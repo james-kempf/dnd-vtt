@@ -6,7 +6,7 @@ import { api } from '../lib/api';
 import { useStore } from '../lib/store';
 import { bindSocket, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord } from '../../../shared/types';
-import { Empty, Field, Modal, Panel } from '../components/ui';
+import { Avatar, Box, Button, Card, Column, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, Row, Section, Text, Label, Toolbar, TwoColumn } from '../ui';
 
 export default function Lobby() {
   const navigate = useNavigate();
@@ -55,80 +55,90 @@ export default function Lobby() {
   };
 
   return (
-    <div className="min-h-full px-5 py-10 md:py-16">
-      <div className="max-w-5xl mx-auto grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <section className="enter">
-          <p className="label mb-3">Local tabletop · D&amp;D 5e SRD</p>
-          <h1 className="font-display text-5xl md:text-6xl text-parch leading-[1.02]">Grimoire</h1>
-          <p className="mt-5 text-muted leading-relaxed max-w-md">
-            A virtual tabletop that lives on your machine. Build characters, run the map, roll in the open or in secret.
-            Everything persists in a single local file, and anyone on your network can join from a browser.
-          </p>
-          <div className="mt-8 panel p-5 space-y-4">
-            <Field label="Your name" hint="Shown to the table. Saved on this device.">
-              <input className="input text-base" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} aria-label="Your name" />
-            </Field>
-          </div>
-        </section>
+    <Box height="minFull">
+      <Page width="narrow" padding="airy">
+        <TwoColumn ratio="intro">
+          <Section>
+            <Label as="p" mb="3">Local tabletop · D&amp;D 5e SRD</Label>
+            <Heading level={1} size="hero" font="display" leading="title">Grimoire</Heading>
+            <Text tone="muted" leading="relaxed" measure mt="5">
+              A virtual tabletop that lives on your machine. Build characters, run the map, roll in the open or in secret.
+              Everything persists in a single local file, and anyone on your network can join from a browser.
+            </Text>
+            <Card pad="5" mt="8">
+              <Field label="Your name" hint="Shown to the table. Saved on this device.">
+                <Input scale="base" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} aria-label="Your name" />
+              </Field>
+            </Card>
+          </Section>
 
-        <section className="space-y-6 enter" style={{ animationDelay: '80ms' }}>
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl text-parch">Campaigns</h2>
-            <span className="text-xs text-muted">{campaigns.length} saved</span>
-          </div>
-          {loading && <p className="text-muted text-sm">Loading…</p>}
-          {!loading && campaigns.length === 0 && (
-            <Empty icon={<Swords size={28} />} title="No campaigns yet">Create one below, then sit down at the table.</Empty>
-          )}
-          <ul className="space-y-3">
-            {campaigns.map(c => (
-              <li key={c.id}>
-                <Panel className="card-lift p-4 flex flex-wrap items-center gap-3">
-                  <div className="flex-1 min-w-[10rem]">
-                    <p className="font-display text-lg text-parch">{c.name}</p>
-                    <p className="text-xs text-muted">Started {new Date(c.createdAt).toLocaleDateString()}</p>
-                  </div>
-                  <button className="btn btn-gold btn-sm" onClick={() => joinAsGm(c)}><Crown size={14} /> Run as GM</button>
-                  <button className="btn btn-sm" onClick={() => joinAsPlayer(c)}><UserRound size={14} /> Play</button>
-                  <button className="btn btn-ghost btn-sm" aria-label={`Delete ${c.name}`} onClick={async () => {
-                    if (!confirm(`Delete "${c.name}" and everything in it? This cannot be undone.`)) return;
-                    await api.deleteCampaign(c.id); setCampaigns(cs => cs.filter(x => x.id !== c.id));
-                  }}><Trash2 size={14} /></button>
-                </Panel>
-              </li>
-            ))}
-          </ul>
-          <form className="panel p-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); void create(); }}>
-            <input className="input flex-1" value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
-            <button className="btn btn-gold" type="submit" disabled={!newName.trim()}><Plus size={15} /> Create</button>
-          </form>
-        </section>
-      </div>
+          <Section stack delay>
+            <Toolbar align="between">
+              <Heading level={2} size="xl">Campaigns</Heading>
+              <Text as="span" size="xs" tone="muted">{campaigns.length} saved</Text>
+            </Toolbar>
+            {loading && <Text tone="muted" size="sm">Loading…</Text>}
+            {!loading && campaigns.length === 0 && (
+              <EmptyState icon={<Swords size={28} />} title="No campaigns yet">Create one below, then sit down at the table.</EmptyState>
+            )}
+            <List gap="3">
+              {campaigns.map(c => (
+                <ListItem key={c.id}>
+                  <Card interactive pad="4">
+                    <Row wrap gap="md">
+                      <Column grow minWidth="10rem" gap="none">
+                        <Text size="lg" tone="parch" font="display">{c.name}</Text>
+                        <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()}</Text>
+                      </Column>
+                      <Button variant="gold" size="sm" onClick={() => joinAsGm(c)}><Crown size={14} /> Run as GM</Button>
+                      <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size={14} /> Play</Button>
+                      <Button variant="ghost" size="sm" aria-label={`Delete ${c.name}`} onClick={async () => {
+                        if (!confirm(`Delete "${c.name}" and everything in it? This cannot be undone.`)) return;
+                        await api.deleteCampaign(c.id); setCampaigns(cs => cs.filter(x => x.id !== c.id));
+                      }}><Trash2 size={14} /></Button>
+                    </Row>
+                  </Card>
+                </ListItem>
+              ))}
+            </List>
+            <Card as="form" pad="4" onSubmit={(e) => { e.preventDefault(); void create(); }}>
+              <Row gap="sm" align="stretch">
+                <Input width="fill" value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
+                <Button variant="gold" type="submit" disabled={!newName.trim()}><Plus size={15} /> Create</Button>
+              </Row>
+            </Card>
+          </Section>
+        </TwoColumn>
+      </Page>
 
       {pick && (
-        <Modal title={`Sit down at ${pick.campaign.name}`} onClose={() => setPick(null)}>
-          <p className="text-sm text-muted mb-4">Choose the character you play, or sit as an observer.</p>
-          <ul className="space-y-2">
-            {pick.characters.map(ch => (
-              <li key={ch.id}>
-                <button className="w-full panel-2 p-3 flex items-center gap-3 text-left card-lift" onClick={() => choose(pick.campaign, ch.id)}>
-                  <span className="h-9 w-9 rounded-full bg-panel-3 grid place-items-center text-sm font-display text-gold">{(ch.data.name || '?').slice(0, 1)}</span>
-                  <span className="flex-1">
-                    <span className="block text-parch">{ch.data.name || 'Unnamed'}</span>
-                    <span className="text-xs text-muted">Level {ch.data.level} · played by {ch.owner}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button className="btn" onClick={() => choose(pick.campaign, null)}>Observe only</button>
-            <button className="btn btn-gold" onClick={() => { setPick(null); const c = pick.campaign; setIdentity({ name: name.trim(), role: 'player', characterId: null }); navigate(`/c/${c.id}/characters/new`); }}>
-              <Plus size={14} /> Create a character
-            </button>
-          </div>
-        </Modal>
+        <Dialog title={`Sit down at ${pick.campaign.name}`} onClose={() => setPick(null)}>
+          <Column gap="lg">
+            <Text tone="muted" size="sm">Choose the character you play, or sit as an observer.</Text>
+            <List gap="2">
+              {pick.characters.map(ch => (
+                <ListItem key={ch.id}>
+                  <Card as="button" tone="inset" interactive block pad="3" textLeft onClick={() => choose(pick.campaign, ch.id)}>
+                    <Row gap="md" align="center" as="span">
+                      <Avatar as="span" size="sm" tone="plain" initial={(ch.data.name || '?').slice(0, 1)} />
+                      <Column grow as="span" gap="none">
+                        <Text as="span" tone="parch" block>{ch.data.name || 'Unnamed'}</Text>
+                        <Text as="span" size="xs" tone="muted">Level {ch.data.level} · played by {ch.owner}</Text>
+                      </Column>
+                    </Row>
+                  </Card>
+                </ListItem>
+              ))}
+            </List>
+            <Row wrap align="stretch">
+              <Button onClick={() => choose(pick.campaign, null)}>Observe only</Button>
+              <Button variant="gold" onClick={() => { setPick(null); const c = pick.campaign; setIdentity({ name: name.trim(), role: 'player', characterId: null }); navigate(`/c/${c.id}/characters/new`); }}>
+                <Plus size={14} /> Create a character
+              </Button>
+            </Row>
+          </Column>
+        </Dialog>
       )}
-    </div>
+    </Box>
   );
 }

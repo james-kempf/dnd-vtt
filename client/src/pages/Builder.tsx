@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { emptyCharacter, deriveCharacter } from '../../../shared/character';
 import { ABILITIES, ABILITY_NAMES, POINT_BUY_BUDGET, POINT_BUY_COST, SKILLS, STANDARD_ARRAY, type Ability, fmtMod, abilityMod } from '../../../shared/rules';
 import type { CharacterData, ClassDef, RefData } from '../../../shared/types';
-import { Field, NumberStepper, Panel, PageHeader } from '../components/ui';
+import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Option, Page, PageHeader, Row, Segmented, Select, Text } from '../ui';
 import { classStartingItems, matchEquipment } from '../lib/rules-ui';
 
 const STEPS = ['Concept', 'Abilities', 'Proficiencies', 'Equipment', 'Spells', 'Review'];
@@ -68,7 +68,7 @@ export default function Builder() {
 
   const derived = useMemo(() => (refs ? deriveCharacter({ ...finalDraft, hpCurrent: 1 }, refs) : null), [finalDraft, refs]);
 
-  if (!refs || !derived || !cls) return <div className="p-8 text-muted">Loading rules…</div>;
+  if (!refs || !derived || !cls) return <Box pad="8"><Text tone="muted">Loading rules…</Text></Box>;
   const maxHp = derived.maxHp;
 
   const setMethodAndScores = (m: typeof method) => {
@@ -108,156 +108,158 @@ export default function Builder() {
   };
 
   return (
-    <div className="p-5 md:p-8 max-w-5xl mx-auto">
+    <Page width="narrow">
       <PageHeader kicker="Character creator" title={draft.name || 'New character'} actions={
-        <button className="btn btn-ghost btn-sm" onClick={() => navigate(-1)}><X size={14} /> Cancel</button>
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><X size={14} /> Cancel</Button>
       } />
 
-      <ol className="flex flex-wrap gap-2 mb-6" aria-label="Steps">
-        {STEPS.map((s, i) => (
-          <li key={s}>
-            <button onClick={() => i <= step && setStep(i)} aria-current={i === step ? 'step' : undefined}
-              className={`chip py-1.5 px-3 ${i === step ? 'border-gold text-gold' : i < step ? 'text-parch' : 'text-muted'}`}>
-              <span className="stat-num">{i + 1}</span> {s}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <Box mb="6">
+        <Row as="ol" wrap gap="sm" align="stretch" aria-label="Steps">
+          {STEPS.map((s, i) => (
+            <ListItem key={s}>
+              <Chip as="button" size="lg" tone={i === step ? 'selected' : i < step ? 'plain' : 'muted'} onClick={() => i <= step && setStep(i)} aria-current={i === step ? 'step' : undefined}>
+                <Text as="span" numeric>{i + 1}</Text> {s}
+              </Chip>
+            </ListItem>
+          ))}
+        </Row>
+      </Box>
 
-      <Panel className="p-5 md:p-6 enter" as="section">
+      <Card as="section" pad="page" enter>
         {step === 0 && (
-          <div className="grid md:grid-cols-2 gap-4">
+          <Grid columns={{ xs: 1, md: 2 }} gap="lg">
             <Field label="Character name">
-              <input className="input text-base" value={draft.name} onChange={e => update({ name: e.target.value })} maxLength={60} placeholder="Name your hero" aria-label="Character name" />
+              <Input scale="base" value={draft.name} onChange={e => update({ name: e.target.value })} maxLength={60} placeholder="Name your hero" aria-label="Character name" />
             </Field>
-            <Field label="Level">
+            <Field label="Level" group>
               <NumberStepper label="Level" value={draft.level} min={1} max={20} onChange={n => update({ level: n })} />
             </Field>
             <Field label="Race" hint={race?.traits.join(' · ')}>
-              <select className="input sel" value={draft.race} onChange={e => update({ race: e.target.value })}>
-                {refs.races.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-              </select>
+              <Select value={draft.race} onChange={e => update({ race: e.target.value })}>
+                {refs.races.map(r => <Option key={r.id} value={r.id}>{r.name}</Option>)}
+              </Select>
             </Field>
             <Field label="Class" hint={`d${cls.hitDie} hit die · saves: ${cls.saves.map(s => s.toUpperCase()).join(', ')}`}>
-              <select className="input sel" value={draft.className} onChange={e => pickClass(refs.classes.find(c => c.id === e.target.value)!)}>
-                {refs.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <Select value={draft.className} onChange={e => pickClass(refs.classes.find(c => c.id === e.target.value)!)}>
+                {refs.classes.map(c => <Option key={c.id} value={c.id}>{c.name}</Option>)}
+              </Select>
             </Field>
             <Field label="Background" hint={bg?.feature}>
-              <select className="input sel" value={draft.background} onChange={e => update({ background: e.target.value })}>
-                {refs.backgrounds.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
+              <Select value={draft.background} onChange={e => update({ background: e.target.value })}>
+                {refs.backgrounds.map(b => <Option key={b.id} value={b.id}>{b.name}</Option>)}
+              </Select>
             </Field>
             <Field label="Alignment">
-              <input className="input" value={draft.alignment} onChange={e => update({ alignment: e.target.value })} placeholder="e.g. Chaotic good" maxLength={40} />
+              <Input value={draft.alignment} onChange={e => update({ alignment: e.target.value })} placeholder="e.g. Chaotic good" maxLength={40} />
             </Field>
-          </div>
+          </Grid>
         )}
 
         {step === 1 && (
-          <div className="space-y-5">
-            <div role="radiogroup" aria-label="Score method" className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0d0b09] border border-line-soft max-w-lg">
-              {([['standard', 'Standard array'], ['pointbuy', 'Point buy'], ['manual', 'Manual']] as const).map(([v, l]) => (
-                <button key={v} role="radio" aria-checked={method === v} onClick={() => setMethodAndScores(v)}
-                  className={`rounded-md py-1.5 text-sm transition-colors ${method === v ? 'bg-panel-3 text-gold' : 'text-muted hover:text-parch'}`}>{l}</button>
-              ))}
-            </div>
+          <Box column gap="5">
+            <Box measure="lg">
+              <Segmented size="lg" label="Score method" value={method} onChange={setMethodAndScores} options={[
+                { value: 'standard', label: 'Standard array' },
+                { value: 'pointbuy', label: 'Point buy' },
+                { value: 'manual', label: 'Manual' },
+              ]} />
+            </Box>
             {method === 'pointbuy' && (
-              <p className={`text-sm stat-num ${pointsSpent > POINT_BUY_BUDGET ? 'text-enemy' : 'text-muted'}`}>Points spent {pointsSpent} / {POINT_BUY_BUDGET}</p>
+              <Text size="sm" numeric tone={pointsSpent > POINT_BUY_BUDGET ? 'enemy' : 'muted'}>Points spent {pointsSpent} / {POINT_BUY_BUDGET}</Text>
             )}
             {method === 'standard' && !standardValid && (
-              <p className="text-sm text-gold">Assign each of 15, 14, 13, 12, 10, 8 once.</p>
+              <Text size="sm" tone="gold">Assign each of 15, 14, 13, 12, 10, 8 once.</Text>
             )}
-            <div className="grid sm:grid-cols-2 gap-3">
+            <Grid columns={{ xs: 1, sm: 2 }} gap="md">
               {ABILITIES.map(a => {
                 const base = draft.baseScores[a];
                 const racial = (race?.asi[a] ?? 0) + (draft.race === 'half-elf' ? (racePair[0] === a ? 1 : 0) + (racePair[1] === a ? 1 : 0) : 0);
                 const final = Math.min(20, base + racial);
                 return (
-                  <div key={a} className="panel-2 p-3 flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm text-parch">{ABILITY_NAMES[a]} <span className="text-muted text-xs uppercase">{a}</span></p>
-                      <p className="text-xs text-muted stat-num">{racial ? `base ${base} + ${racial} racial` : ''}</p>
-                    </div>
-                    {method === 'standard' && (
-                      <select className="input sel w-20" value={base} aria-label={`${ABILITY_NAMES[a]} base score`} onChange={e => update({ baseScores: { ...draft.baseScores, [a]: Number(e.target.value) } })}>
-                        {STANDARD_ARRAY.map(v => <option key={v} value={v}>{v}</option>)}
-                      </select>
-                    )}
-                    {method === 'pointbuy' && (
-                      <NumberStepper label={`${ABILITY_NAMES[a]} base score`} value={base} min={8} max={15} size="sm"
-                        onChange={n => update({ baseScores: { ...draft.baseScores, [a]: n } })} />
-                    )}
-                    {method === 'manual' && (
-                      <NumberStepper label={`${ABILITY_NAMES[a]} base score`} value={base} min={3} max={20} size="sm"
-                        onChange={n => update({ baseScores: { ...draft.baseScores, [a]: n } })} />
-                    )}
-                    <div className="text-right w-14">
-                      <p className="font-display text-xl stat-num text-parch leading-none">{final}</p>
-                      <p className="text-xs text-gold stat-num">{fmtMod(abilityMod(final))}</p>
-                    </div>
-                  </div>
+                  <Card key={a} tone="inset" pad="3">
+                    <Row gap="md" align="center">
+                      <Column grow gap="none">
+                        <Text size="sm" tone="parch">{ABILITY_NAMES[a]} <Text as="span" size="xs" tone="muted" uppercase>{a}</Text></Text>
+                        <Text size="xs" tone="muted" numeric>{racial ? `base ${base} + ${racial} racial` : ''}</Text>
+                      </Column>
+                      {method === 'standard' && (
+                        <Select width="20" value={base} aria-label={`${ABILITY_NAMES[a]} base score`} onChange={e => update({ baseScores: { ...draft.baseScores, [a]: Number(e.target.value) } })}>
+                          {STANDARD_ARRAY.map(v => <Option key={v} value={v}>{v}</Option>)}
+                        </Select>
+                      )}
+                      {method === 'pointbuy' && (
+                        <NumberStepper label={`${ABILITY_NAMES[a]} base score`} value={base} min={8} max={15} size="sm"
+                          onChange={n => update({ baseScores: { ...draft.baseScores, [a]: n } })} />
+                      )}
+                      {method === 'manual' && (
+                        <NumberStepper label={`${ABILITY_NAMES[a]} base score`} value={base} min={3} max={20} size="sm"
+                          onChange={n => update({ baseScores: { ...draft.baseScores, [a]: n } })} />
+                      )}
+                      <Box width="14" textRight>
+                        <Text size="xl" font="display" numeric tone="parch" leading="none">{final}</Text>
+                        <Text size="xs" tone="gold" numeric>{fmtMod(abilityMod(final))}</Text>
+                      </Box>
+                    </Row>
+                  </Card>
                 );
               })}
-            </div>
+            </Grid>
             {isHalfElf && (
-              <div className="panel-2 p-4 space-y-2">
-                <p className="label">Half-elf: +1 to two abilities other than Charisma</p>
-                <div className="flex gap-3">
+              <Card tone="inset" pad="4" column gap="2">
+                <Label as="p">Half-elf: +1 to two abilities other than Charisma</Label>
+                <Row gap="md" align="stretch">
                   {[0, 1].map(i => (
-                    <select key={i} className="input sel" value={racePair[i]} aria-label={`Racial bonus ${i + 1}`}
+                    <Select key={i} value={racePair[i]} aria-label={`Racial bonus ${i + 1}`}
                       onChange={e => { const p = [...racePair] as [Ability, Ability]; p[i] = e.target.value as Ability; setRacePair(p); }}>
-                      {ABILITIES.filter(a => a !== 'cha').map(a => <option key={a} value={a}>{ABILITY_NAMES[a]}</option>)}
-                    </select>
+                      {ABILITIES.filter(a => a !== 'cha').map(a => <Option key={a} value={a}>{ABILITY_NAMES[a]}</Option>)}
+                    </Select>
                   ))}
-                </div>
-              </div>
+                </Row>
+              </Card>
             )}
-          </div>
+          </Box>
         )}
 
         {step === 2 && (
-          <div className="space-y-6">
-            <div>
-              <p className="label mb-2">Class skills · choose {cls.skillChoices}</p>
-              <div className="flex flex-wrap gap-1.5">
+          <Box column gap="6">
+            <Column gap="sm">
+              <Label as="p">Class skills · choose {cls.skillChoices}</Label>
+              <Row wrap gap="1.5">
                 {SKILLS.filter(s => cls.skills.includes(s.id)).map(s => {
                   const on = classPicks.includes(s.id);
                   const locked = !on && classPicks.length >= cls.skillChoices;
                   return (
-                    <button key={s.id} aria-pressed={on} disabled={locked} onClick={() => setClassPicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}
-                      className={`chip py-1 transition-colors ${on ? 'border-gold text-gold bg-[#211c14]' : 'hover:text-parch'} disabled:opacity-40`}>{s.name}</button>
+                    <Chip key={s.id} as="button" size="sm" tone={on ? 'selected' : 'plain'} interactive={!on} aria-pressed={on} disabled={locked} onClick={() => setClassPicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}>{s.name}</Chip>
                   );
                 })}
-              </div>
-              <p className="text-xs text-muted mt-2 stat-num">{classPicks.length} / {cls.skillChoices} chosen</p>
-            </div>
+              </Row>
+              <Text size="xs" tone="muted" numeric>{classPicks.length} / {cls.skillChoices} chosen</Text>
+            </Column>
             {bg && (
-              <div>
-                <p className="label mb-2">From background · {bg.name}</p>
-                <div className="flex flex-wrap gap-1.5">{bg.skills.map(s => <span key={s} className="chip text-gold border-gold-deep">{SKILLS.find(x => x.id === s)?.name ?? s}</span>)}</div>
-              </div>
+              <Column gap="sm">
+                <Label as="p">From background · {bg.name}</Label>
+                <Row wrap gap="1.5">{bg.skills.map(s => <Chip key={s} tone="gold">{SKILLS.find(x => x.id === s)?.name ?? s}</Chip>)}</Row>
+              </Column>
             )}
             {isHalfElf && (
-              <div>
-                <p className="label mb-2">Half-elf · choose two more skills · {racePicks.length}/2</p>
-                <div className="flex flex-wrap gap-1.5">
+              <Column gap="sm">
+                <Label as="p">Half-elf · choose two more skills · {racePicks.length}/2</Label>
+                <Row wrap gap="1.5">
                   {SKILLS.filter(s => !bg?.skills.includes(s.id) && !classPicks.includes(s.id)).map(s => {
                     const on = racePicks.includes(s.id);
                     const locked = !on && racePicks.length >= 2;
                     return (
-                      <button key={s.id} aria-pressed={on} disabled={locked} onClick={() => setRacePicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}
-                        className={`chip py-1 transition-colors ${on ? 'border-gold text-gold bg-[#211c14]' : 'hover:text-parch'} disabled:opacity-40`}>{s.name}</button>
+                      <Chip key={s.id} as="button" size="sm" tone={on ? 'selected' : 'plain'} interactive={!on} aria-pressed={on} disabled={locked} onClick={() => setRacePicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}>{s.name}</Chip>
                     );
                   })}
-                </div>
-              </div>
+                </Row>
+              </Column>
             )}
             <Field label="Extra languages" hint="Comma-separated, e.g. Elvish, Dwarvish. Your background and race grant the rest.">
-              <input className="input" value={extraLangs} onChange={e => setExtraLangs(e.target.value)} placeholder="Elvish, Thieves' Cant" maxLength={120} />
+              <Input value={extraLangs} onChange={e => setExtraLangs(e.target.value)} placeholder="Elvish, Thieves' Cant" maxLength={120} />
             </Field>
-            <p className="text-xs text-muted">Tools from background: {bg?.tools.join(', ') || 'none'}. Languages: {finalDraft.languages.join(', ')}.</p>
-          </div>
+            <Text size="xs" tone="muted">Tools from background: {bg?.tools.join(', ') || 'none'}. Languages: {finalDraft.languages.join(', ')}.</Text>
+          </Box>
         )}
 
         {step === 3 && (
@@ -269,55 +271,63 @@ export default function Builder() {
         )}
 
         {step === 5 && (
-          <div className="space-y-5">
-            <div className="grid sm:grid-cols-4 gap-3">
+          <Box column gap="5">
+            <Grid columns={{ xs: 1, sm: 4 }} gap="md">
               <Mini label="HP" value={String(maxHp)} />
               <Mini label="AC" value={String(derived.ac)} hint={derived.acSource} />
               <Mini label="Initiative" value={fmtMod(derived.initiative)} />
               <Mini label="Speed" value={`${derived.speed} ft`} />
-            </div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="panel-2 p-4">
-                <p className="label mb-2">Abilities</p>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  {ABILITIES.map(a => (
-                    <div key={a}><p className="text-[11px] uppercase text-muted">{a}</p><p className="font-display text-lg stat-num leading-tight">{derived.scores[a]}</p><p className="text-xs text-gold stat-num">{fmtMod(derived.mods[a])}</p></div>
-                  ))}
-                </div>
-              </div>
-              <div className="panel-2 p-4 text-sm space-y-1">
-                <p><span className="text-muted">Race</span> {race?.name} · <span className="text-muted">Class</span> {cls.name} {draft.level} · <span className="text-muted">Background</span> {bg?.name}</p>
-                <p><span className="text-muted">Saves</span> {cls.saves.map(s => s.toUpperCase()).join(', ')}</p>
-                <p><span className="text-muted">Skills</span> {finalDraft.skillProfs.map(s => SKILLS.find(x => x.id === s)?.name ?? s).join(', ')}</p>
-                <p><span className="text-muted">Passive Perception</span> {derived.passivePerception}</p>
-                <p><span className="text-muted">Carrying</span> {derived.weight} lb of {derived.carryCapacity} lb</p>
-              </div>
-            </div>
-            {err && <p className="text-sm text-enemy" role="alert">{err}</p>}
-            <p className="text-xs text-muted">Hit points use the average for each level after first. You can roll them on the sheet.</p>
-          </div>
+            </Grid>
+            <Grid columns={{ xs: 1, sm: 2 }} gap="lg">
+              <Card tone="inset" pad="4" column gap="2">
+                <Label as="p">Abilities</Label>
+                <Box textCenter>
+                  <Grid columns={3} gap="sm">
+                    {ABILITIES.map(a => (
+                      <Column key={a} gap="none">
+                        <Text size="tiny" tone="muted" uppercase>{a}</Text>
+                        <Text size="lg" font="display" numeric leading="tight">{derived.scores[a]}</Text>
+                        <Text size="xs" tone="gold" numeric>{fmtMod(derived.mods[a])}</Text>
+                      </Column>
+                    ))}
+                  </Grid>
+                </Box>
+              </Card>
+              <Card tone="inset" pad="4" column gap="1">
+                <Text size="sm"><Text as="span" tone="muted">Race</Text> {race?.name} · <Text as="span" tone="muted">Class</Text> {cls.name} {draft.level} · <Text as="span" tone="muted">Background</Text> {bg?.name}</Text>
+                <Text size="sm"><Text as="span" tone="muted">Saves</Text> {cls.saves.map(s => s.toUpperCase()).join(', ')}</Text>
+                <Text size="sm"><Text as="span" tone="muted">Skills</Text> {finalDraft.skillProfs.map(s => SKILLS.find(x => x.id === s)?.name ?? s).join(', ')}</Text>
+                <Text size="sm"><Text as="span" tone="muted">Passive Perception</Text> {derived.passivePerception}</Text>
+                <Text size="sm"><Text as="span" tone="muted">Carrying</Text> {derived.weight} lb of {derived.carryCapacity} lb</Text>
+              </Card>
+            </Grid>
+            {err && <Text size="sm" tone="enemy" role="alert">{err}</Text>}
+            <Text size="xs" tone="muted">Hit points use the average for each level after first. You can roll them on the sheet.</Text>
+          </Box>
         )}
-      </Panel>
+      </Card>
 
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <button className="btn" onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}><ArrowLeft size={15} /> Back</button>
-        {step < STEPS.length - 1 ? (
-          <button className="btn btn-gold" onClick={() => setStep(s => s + 1)} disabled={!canNext}>Next <ArrowRight size={15} /></button>
-        ) : (
-          <button className="btn btn-gold" onClick={create} disabled={busy || !draft.name.trim()}><Check size={15} /> {busy ? 'Creating…' : 'Create character'}</button>
-        )}
-      </div>
-    </div>
+      <Box mt="5">
+        <Row justify="between" gap="md">
+          <Button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}><ArrowLeft size={15} /> Back</Button>
+          {step < STEPS.length - 1 ? (
+            <Button variant="gold" onClick={() => setStep(s => s + 1)} disabled={!canNext}>Next <ArrowRight size={15} /></Button>
+          ) : (
+            <Button variant="gold" onClick={create} disabled={busy || !draft.name.trim()}><Check size={15} /> {busy ? 'Creating…' : 'Create character'}</Button>
+          )}
+        </Row>
+      </Box>
+    </Page>
   );
 }
 
 function Mini({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="panel-2 p-3 text-center">
-      <p className="label">{label}</p>
-      <p className="font-display text-2xl stat-num text-parch">{value}</p>
-      {hint && <p className="text-[11px] text-muted truncate">{hint}</p>}
-    </div>
+    <Card tone="inset" pad="3" textCenter>
+      <Label as="p">{label}</Label>
+      <Text size="2xl" font="display" numeric tone="parch">{value}</Text>
+      {hint && <Text size="tiny" tone="muted" truncate>{hint}</Text>}
+    </Card>
   );
 }
 
@@ -340,33 +350,37 @@ function EquipmentStep({ draft, update, refs, cls }: { draft: CharacterData; upd
   };
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted">Starting kit for a {cls.name.toLowerCase()}. Toggle what you wear and wield; add anything else from the catalogue.</p>
-      <ul className="space-y-2">
+    <Box column gap="5">
+      <Text size="sm" tone="muted">Starting kit for a {cls.name.toLowerCase()}. Toggle what you wear and wield; add anything else from the catalogue.</Text>
+      <List gap="2">
         {inv.map((it, i) => (
-          <li key={it.uid} className="panel-2 p-3 flex items-center gap-3">
-            <input type="checkbox" checked={it.equipped} disabled={it.kind !== 'weapon' && it.kind !== 'armor'} onChange={e => setInv(inv.map((x, j) => j === i ? { ...x, equipped: e.target.checked } : x))} aria-label={`Equip ${it.name}`} />
-            <span className="flex-1 text-sm text-parch">{it.name} <span className="text-muted text-xs">· {it.kind}</span></span>
-            <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} size="sm" onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
-            <button className="btn btn-ghost btn-sm" aria-label={`Remove ${it.name}`} onClick={() => setInv(inv.filter((_, j) => j !== i))}><Minus size={14} /></button>
-          </li>
+          <Card as="li" key={it.uid} tone="inset" pad="3">
+            <Row gap="md" align="center">
+              <Checkbox checked={it.equipped} disabled={it.kind !== 'weapon' && it.kind !== 'armor'} onChange={e => setInv(inv.map((x, j) => j === i ? { ...x, equipped: e.target.checked } : x))} aria-label={`Equip ${it.name}`} />
+              <Column grow>
+                <Text as="span" size="sm" tone="parch">{it.name} <Text as="span" size="xs" tone="muted">· {it.kind}</Text></Text>
+              </Column>
+              <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} size="sm" onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
+              <Button variant="ghost" size="sm" aria-label={`Remove ${it.name}`} onClick={() => setInv(inv.filter((_, j) => j !== i))}><Minus size={14} /></Button>
+            </Row>
+          </Card>
         ))}
-      </ul>
-      <div className="flex gap-2">
-        <select className="input sel flex-1" value={pick} onChange={e => setPick(e.target.value)} aria-label="Add from catalogue">
-          <option value="">Add from the catalogue…</option>
-          {catalogue.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <button className="btn" onClick={add} disabled={!pick}><Plus size={14} /> Add</button>
-      </div>
-    </div>
+      </List>
+      <Row gap="sm" align="stretch">
+        <Select width="fill" value={pick} onChange={e => setPick(e.target.value)} aria-label="Add from catalogue">
+          <Option value="">Add from the catalogue…</Option>
+          {catalogue.map(c => <Option key={c.id} value={c.id}>{c.name}</Option>)}
+        </Select>
+        <Button onClick={add} disabled={!pick}><Plus size={14} /> Add</Button>
+      </Row>
+    </Box>
   );
 }
 
 function SpellStep({ draft, update, refs, cls }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef }) {
   const [q, setQ] = useState('');
   if (cls.caster === 'none') {
-    return <p className="text-sm text-muted">The {cls.name.toLowerCase()} does not cast spells at level one. Nothing to choose here.</p>;
+    return <Text size="sm" tone="muted">The {cls.name.toLowerCase()} does not cast spells at level one. Nothing to choose here.</Text>;
   }
   const list = refs.spells
     .filter(s => s.classes.includes(cls.id))
@@ -379,21 +393,24 @@ function SpellStep({ draft, update, refs, cls }: { draft: CharacterData; update:
     update({ spellsKnown: [...next], spellsPrepared: [...next] });
   };
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted">Pick the spells {cls.name.toLowerCase()}s start with. Your sheet lets you change them later. {known.size} chosen.</p>
-      <input className="input" placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} aria-label="Filter spells" />
-      <ul className="grid sm:grid-cols-2 gap-2 max-h-[52vh] overflow-auto pr-1">
-        {list.map(s => (
-          <li key={s.id}>
-            <button aria-pressed={known.has(s.id)} onClick={() => toggle(s.id)}
-              className={`w-full text-left panel-2 p-3 transition-colors ${known.has(s.id) ? 'border-gold-deep' : 'hover:border-line'}`}>
-              <span className="flex items-center gap-2"><span className="text-parch text-sm flex-1">{s.name}</span>
-                <span className="text-xs text-muted">{s.level === 0 ? 'cantrip' : `level ${s.level}`}</span></span>
-              <span className="text-xs text-muted block mt-0.5">{s.school} · {s.castingTime}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <Box column gap="4">
+      <Text size="sm" tone="muted">Pick the spells {cls.name.toLowerCase()}s start with. Your sheet lets you change them later. {known.size} chosen.</Text>
+      <Input placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} aria-label="Filter spells" />
+      <Box scroll="both" maxHeight="list" padRight="1">
+        <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="sm">
+          {list.map(s => (
+            <ListItem key={s.id}>
+              <Card as="button" type="button" tone={known.has(s.id) ? 'choiceOn' : 'choice'} pad="3" block textLeft aria-pressed={known.has(s.id)} onClick={() => toggle(s.id)}>
+                <Row as="span" gap="sm" align="center">
+                  <Column as="span" grow><Text as="span" size="sm" tone="parch">{s.name}</Text></Column>
+                  <Text as="span" size="xs" tone="muted">{s.level === 0 ? 'cantrip' : `level ${s.level}`}</Text>
+                </Row>
+                <Text as="span" block size="xs" tone="muted" mt="0.5">{s.school} · {s.castingTime}</Text>
+              </Card>
+            </ListItem>
+          ))}
+        </Grid>
+      </Box>
+    </Box>
   );
 }

@@ -1,13 +1,13 @@
 // SRD bestiary + custom monster creator. Cards drag onto the map; stat blocks roll on click.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { BookOpen, Plus, Search, Skull, Trash2 } from 'lucide-react';
+import { BookOpen, Plus, Skull, Trash2 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
 import { live } from '../lib/socket';
 import { ABILITIES, type Ability } from '../../../shared/rules';
 import type { MonsterAction, MonsterDef } from '../../../shared/types';
-import { Empty, Field, Modal, PageHeader, Panel, NumberStepper } from '../components/ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Field, Grid, Heading, Input, ListItem, NumberStepper, Option, Page, PageHeader, Row, SearchBar, SearchInput, Select, Text, TwoColumn } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
 
@@ -44,51 +44,50 @@ export default function Bestiary() {
   };
 
   return (
-    <div className="p-5 md:p-8 max-w-7xl mx-auto">
+    <Page width="xl">
       <PageHeader kicker="SRD compendium" title="Bestiary" actions={
-        <button className="btn btn-gold" onClick={() => setCreating(true)}><Plus size={15} /> Custom monster</button>
+        <Button variant="gold" onClick={() => setCreating(true)}><Plus size={15} /> Custom monster</Button>
       } />
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] gap-6 items-start">
-        <section className="space-y-4 min-w-0" aria-label="Monster list">
-          <div className="grid sm:grid-cols-[1fr_auto_auto] gap-2">
-            <div className="relative">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input className="input w-full pl-9" placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label="Search monsters" />
-            </div>
-            <select className="input sel" value={cr} onChange={e => setCr(e.target.value)} aria-label="Challenge rating">
-              {CRS.map(c => <option key={c} value={c}>{c ? `CR ${c}` : 'Any CR'}</option>)}
-            </select>
-            <select className="input sel" value={type} onChange={e => setType(e.target.value)} aria-label="Creature type">
-              {TYPES.map(t => <option key={t} value={t}>{t ? t[0].toUpperCase() + t.slice(1) : 'Any type'}</option>)}
-            </select>
-          </div>
-          {loading && <p className="text-sm text-muted">Loading…</p>}
-          {!loading && list.length === 0 && <Empty icon={<Skull size={28} />} title="Nothing matches">Try a looser search, or create a custom monster.</Empty>}
-          <ul className="grid sm:grid-cols-2 gap-2.5">
+      <TwoColumn ratio="list">
+        <Box as="section" column gap="4" minWidth0 aria-label="Monster list">
+          <SearchBar>
+            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label="Search monsters" />
+            <Select value={cr} onChange={e => setCr(e.target.value)} aria-label="Challenge rating">
+              {CRS.map(c => <Option key={c} value={c}>{c ? `CR ${c}` : 'Any CR'}</Option>)}
+            </Select>
+            <Select value={type} onChange={e => setType(e.target.value)} aria-label="Creature type">
+              {TYPES.map(t => <Option key={t} value={t}>{t ? t[0].toUpperCase() + t.slice(1) : 'Any type'}</Option>)}
+            </Select>
+          </SearchBar>
+          {loading && <Text size="sm" tone="muted">Loading…</Text>}
+          {!loading && list.length === 0 && <EmptyState icon={<Skull size={28} />} title="Nothing matches">Try a looser search, or create a custom monster.</EmptyState>}
+          <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="2.5">
             {list.map(m => {
               const active = selected?.id === m.id;
               return (
-                <li key={m.id}>
-                  <button
+                <ListItem key={m.id}>
+                  <Card as="button" type="button" interactive block pad="3.5" textLeft tone={active ? 'raisedSelected' : 'raised'}
                     draggable={gm}
                     onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drop(m))); e.dataTransfer.effectAllowed = 'copy'; }}
-                    onClick={() => setSel(m.id)} aria-pressed={active}
-                    className={`w-full text-left panel p-3.5 card-lift flex items-center gap-3 ${active ? 'border-gold-deep bg-panel-2' : ''}`}>
-                    <span className="h-10 w-10 rounded-full bg-[#1f1a14] border border-line grid place-items-center font-display text-gold shrink-0">{m.cr}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-parch truncate">{m.name}{m.campaignId ? <span className="chip ml-2 text-gold">custom</span> : null}</span>
-                      <span className="block text-xs text-muted truncate capitalize">{m.size} {m.type.split(' (')[0]}</span><span className="block text-[11px] text-muted/80 stat-num">AC {m.ac} · {m.hp} HP</span>
-                    </span>
-                  </button>
-                </li>
+                    onClick={() => setSel(m.id)} aria-pressed={active}>
+                    <Row as="span" gap="md" align="center">
+                      <Avatar as="span" size="md" tone="line" initial={m.cr} />
+                      <Column as="span" grow gap="none">
+                        <Text as="span" block tone="parch" truncate>{m.name}{m.campaignId ? <Chip tone="gold" spaced>custom</Chip> : null}</Text>
+                        <Text as="span" block size="xs" tone="muted" truncate capitalize>{m.size} {m.type.split(' (')[0]}</Text>
+                        <Text as="span" block size="tiny" tone="faint" numeric>AC {m.ac} · {m.hp} HP</Text>
+                      </Column>
+                    </Row>
+                  </Card>
+                </ListItem>
               );
             })}
-          </ul>
-          {gm && <p className="text-xs text-muted">Drag a monster onto the map, or use Place.</p>}
-        </section>
+          </Grid>
+          {gm && <Text size="xs" tone="muted">Drag a monster onto the map, or use Place.</Text>}
+        </Box>
 
-        <section className="min-w-0 lg:sticky lg:top-4" aria-label="Stat block">
+        <Box as="section" minWidth0 sticky aria-label="Stat block">
           {selected ? (
             <StatBlock m={selected}
               onRoll={(expr, label) => live.roll({ expression: expr, label })}
@@ -99,13 +98,13 @@ export default function Bestiary() {
                 setSel(null); void reload();
               } : undefined} />
           ) : (
-            <Empty icon={<BookOpen size={28} />} title="Pick a monster">Its stat block appears here. Click the dice on an attack to roll it in the log.</Empty>
+            <EmptyState icon={<BookOpen size={28} />} title="Pick a monster">Its stat block appears here. Click the dice on an attack to roll it in the log.</EmptyState>
           )}
-        </section>
-      </div>
+        </Box>
+      </TwoColumn>
 
       {creating && <MonsterCreator cid={cid} onClose={() => setCreating(false)} onSaved={(m) => { setCreating(false); setSel(m.id); void reload(); }} />}
-    </div>
+    </Page>
   );
 }
 
@@ -133,50 +132,56 @@ function MonsterCreator({ cid, onClose, onSaved }: { cid: number; onClose: () =>
   };
 
   return (
-    <Modal title="Create a custom monster" onClose={onClose} wide>
-      <div className="grid md:grid-cols-3 gap-3">
-        <Field label="Name"><input className="input" value={m.name} onChange={e => set({ name: e.target.value })} maxLength={60} /></Field>
-        <Field label="Size"><select className="input sel" value={m.size} onChange={e => set({ size: e.target.value })}>{['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].map(s => <option key={s}>{s}</option>)}</select></Field>
-        <Field label="Type"><input className="input" value={m.type} onChange={e => set({ type: e.target.value })} maxLength={60} /></Field>
-        <Field label="Challenge rating"><input className="input" value={m.cr} onChange={e => set({ cr: e.target.value })} maxLength={6} /></Field>
-        <Field label="Armor class"><input type="number" className="input stat-num" value={m.ac} onChange={e => set({ ac: Number(e.target.value) || 0 })} /></Field>
-        <Field label="Hit points"><input type="number" className="input stat-num" value={m.hp} onChange={e => set({ hp: Math.max(1, Number(e.target.value) || 1) })} /></Field>
-        <Field label="HP formula"><input className="input" value={m.hpFormula} onChange={e => set({ hpFormula: e.target.value })} /></Field>
-        <Field label="Speed"><input className="input" value={m.speed} onChange={e => set({ speed: e.target.value })} /></Field>
+    <Dialog title="Create a custom monster" onClose={onClose} size="wide">
+      <Grid columns={{ xs: 1, md: 3 }} gap="md">
+        <Field label="Name"><Input value={m.name} onChange={e => set({ name: e.target.value })} maxLength={60} /></Field>
+        <Field label="Size"><Select value={m.size} onChange={e => set({ size: e.target.value })}>{['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].map(s => <Option key={s}>{s}</Option>)}</Select></Field>
+        <Field label="Type"><Input value={m.type} onChange={e => set({ type: e.target.value })} maxLength={60} /></Field>
+        <Field label="Challenge rating"><Input value={m.cr} onChange={e => set({ cr: e.target.value })} maxLength={6} /></Field>
+        <Field label="Armor class"><Input type="number" numeric value={m.ac} onChange={e => set({ ac: Number(e.target.value) || 0 })} /></Field>
+        <Field label="Hit points"><Input type="number" numeric value={m.hp} onChange={e => set({ hp: Math.max(1, Number(e.target.value) || 1) })} /></Field>
+        <Field label="HP formula"><Input value={m.hpFormula} onChange={e => set({ hpFormula: e.target.value })} /></Field>
+        <Field label="Speed"><Input value={m.speed} onChange={e => set({ speed: e.target.value })} /></Field>
         <Field label="Token art">
-          <input type="file" accept="image/*" className="input text-xs" onChange={async e => {
+          <Input type="file" accept="image/*" scale="xs" onChange={async e => {
             const f = e.target.files?.[0]; if (!f) return;
             try { const { url } = await api.upload(f); set({ portrait: url }); } catch (err) { setErr((err as Error).message); }
           }} />
         </Field>
-      </div>
-      <div className="grid grid-cols-6 gap-2 mt-4">
+      </Grid>
+      <Box mt="4">
+      <Grid columns={6} gap="sm">
         {ABILITIES.map(a => (
-          <Field key={a} label={a.toUpperCase()}>
+          <Field key={a} label={a.toUpperCase()} group>
             <NumberStepper label={a} size="sm" value={m.abilities[a as Ability]} min={1} max={30} onChange={n => set({ abilities: { ...m.abilities, [a]: n } })} />
           </Field>
         ))}
-      </div>
-      <div className="mt-5 space-y-2">
-        <div className="flex items-center justify-between"><h3 className="text-base text-parch">Actions</h3>
-          <button className="btn btn-sm" onClick={() => set({ actions: [...m.actions, { name: 'New action', kind: 'attack', attackBonus: 3, damage: '1d6+1', damageType: 'slashing', desc: '' }] })}><Plus size={13} /> Add</button>
-        </div>
+      </Grid>
+      </Box>
+      <Box mt="5" column gap="2">
+        <Row justify="between" align="center"><Heading level={3} size="base">Actions</Heading>
+          <Button size="sm" onClick={() => set({ actions: [...m.actions, { name: 'New action', kind: 'attack', attackBonus: 3, damage: '1d6+1', damageType: 'slashing', desc: '' }] })}><Plus size={13} /> Add</Button>
+        </Row>
         {m.actions.map((a, i) => (
-          <div key={i} className="panel-2 p-3 grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
-            <Field label="Name"><input className="input" value={a.name} onChange={e => setAction(i, { name: e.target.value })} maxLength={60} /></Field>
-            <Field label="Kind"><select className="input sel" value={a.kind} onChange={e => setAction(i, { kind: e.target.value as 'attack' | 'other' })}><option value="attack">Attack</option><option value="other">Other</option></select></Field>
-            <Field label="To hit"><input type="number" className="input stat-num" value={a.attackBonus ?? 0} onChange={e => setAction(i, { attackBonus: Number(e.target.value) || 0 })} /></Field>
-            <Field label="Damage"><input className="input stat-num" value={a.damage ?? ''} onChange={e => setAction(i, { damage: e.target.value })} placeholder="2d6+3" /></Field>
-            <Field label="Type"><input className="input" value={a.damageType ?? ''} onChange={e => setAction(i, { damageType: e.target.value })} /></Field>
-            <button className="btn btn-ghost btn-sm justify-self-end" aria-label={`Remove action ${a.name}`} onClick={() => set({ actions: m.actions.filter((_, j) => j !== i) })}><Trash2 size={14} /></button>
-          </div>
+          <Card key={i} tone="inset" pad="3">
+            <Grid columns={{ xs: 2, md: 6 }} gap="sm" align="end">
+              <Field label="Name"><Input value={a.name} onChange={e => setAction(i, { name: e.target.value })} maxLength={60} /></Field>
+              <Field label="Kind"><Select value={a.kind} onChange={e => setAction(i, { kind: e.target.value as 'attack' | 'other' })}><Option value="attack">Attack</Option><Option value="other">Other</Option></Select></Field>
+              <Field label="To hit"><Input type="number" numeric value={a.attackBonus ?? 0} onChange={e => setAction(i, { attackBonus: Number(e.target.value) || 0 })} /></Field>
+              <Field label="Damage"><Input numeric value={a.damage ?? ''} onChange={e => setAction(i, { damage: e.target.value })} placeholder="2d6+3" /></Field>
+              <Field label="Type"><Input value={a.damageType ?? ''} onChange={e => setAction(i, { damageType: e.target.value })} /></Field>
+              <Button variant="ghost" size="sm" selfEnd aria-label={`Remove action ${a.name}`} onClick={() => set({ actions: m.actions.filter((_, j) => j !== i) })}><Trash2 size={14} /></Button>
+            </Grid>
+          </Card>
         ))}
-      </div>
-      {err && <p className="text-sm text-enemy mt-3" role="alert">{err}</p>}
-      <div className="mt-5 flex justify-end gap-2">
-        <button className="btn" onClick={onClose}>Cancel</button>
-        <button className="btn btn-gold" onClick={save}>Save monster</button>
-      </div>
-    </Modal>
+      </Box>
+      {err && <Box mt="3"><Text size="sm" tone="enemy" role="alert">{err}</Text></Box>}
+      <Box mt="5">
+        <Row justify="end" gap="sm" align="stretch">
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="gold" onClick={save}>Save monster</Button>
+        </Row>
+      </Box>
+    </Dialog>
   );
 }

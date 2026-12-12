@@ -5,11 +5,9 @@ import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { Chip } from './ui';
+import { Button, buttonClass, Chip, Field, Input, Card, Segmented, Tab, TabList, Row } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
-
-type Tab = DockTab;
 
 export default function Dock() {
   const identity = useStore(s => s.identity);
@@ -17,22 +15,21 @@ export default function Dock() {
   const tab = useStore(s => s.dockTab);
   const setTab = useStore(s => s.setDockTab);
   const dockSheetId = useStore(s => s.dockSheetId);
-  const tabs: { id: Tab; label: string; icon: typeof Dices }[] = [
+  const tabs: { id: DockTab; label: string; icon: typeof Dices }[] = [
     { id: 'log', label: 'Log', icon: MessageSquare },
     { id: 'dice', label: 'Dice', icon: Dices },
-    ...(dockSheetId ? [{ id: 'sheet' as Tab, label: 'Sheet', icon: ScrollText }] : []),
-    ...(isGm ? [{ id: 'sound' as Tab, label: 'Sound', icon: Music }] : []),
+    ...(dockSheetId ? [{ id: 'sheet' as DockTab, label: 'Sheet', icon: ScrollText }] : []),
+    ...(isGm ? [{ id: 'sound' as DockTab, label: 'Sound', icon: Music }] : []),
   ];
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <div role="tablist" className="flex gap-1 p-2 border-b border-line-soft">
+      <TabList variant="filled">
         {tabs.map(t => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm transition-colors ${tab === t.id ? 'bg-panel-3 text-gold' : 'text-muted hover:text-parch'}`}>
+          <Tab key={t.id} selected={tab === t.id} onSelect={() => setTab(t.id)}>
             <t.icon size={15} /> {t.label}
-          </button>
+          </Tab>
         ))}
-      </div>
+      </TabList>
       {tab === 'log' && <LogPane />}
       {tab === 'dice' && <DicePane />}
       {tab === 'sound' && isGm && <SoundPane />}
@@ -66,10 +63,10 @@ function LogPane() {
         <div ref={endRef} />
       </div>
       <form className="p-2 border-t border-line-soft flex flex-col gap-2" onSubmit={(ev) => { ev.preventDefault(); send(); }}>
-        <div className="flex gap-2">
-          <input className="input flex-1" placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} aria-label="Message" maxLength={500} />
-          <button className="btn btn-gold btn-sm" type="submit" aria-label="Send message"><Send size={15} /></button>
-        </div>
+        <Row gap="sm" align="stretch">
+          <Input className="flex-1" placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} aria-label="Message" maxLength={500} />
+          <Button variant="gold" size="sm" type="submit" aria-label="Send message"><Send size={15} /></Button>
+        </Row>
         <label className="flex items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={whisper} onChange={e => setWhisper(e.target.checked)} />
           {identity?.role === 'gm' ? 'Whisper to GM only (shared with you)' : 'Private to the GM'}
@@ -89,21 +86,21 @@ function LogItem({ e, mine }: { e: ChatEntry; mine: boolean }) {
       </div>
     );
   }
-  const tone = e.crit ? 'border-gold text-gold' : e.fumble ? 'border-[#5a2c28] text-[#f0a197]' : 'border-line text-parch';
+  const tone = e.crit ? 'border-gold text-gold' : e.fumble ? 'border-wax-deep text-wax-text' : 'border-line text-parch';
   return (
-    <div className={`panel-2 p-2.5 enter border-l-2 ${e.crit ? 'border-l-gold' : e.fumble ? 'border-l-enemy' : 'border-l-line'}`}>
+    <Card tone="inset" className={`p-2.5 enter border-l-2 ${e.crit ? 'border-l-gold' : e.fumble ? 'border-l-enemy' : 'border-l-line'}`}>
       <div className="flex items-center gap-2 text-xs text-muted">
         <span className={mine ? 'text-gold' : 'text-parch'}>{e.author}</span>
         {e.label && <span className="truncate">· {e.label}</span>}
         {e.visibility === 'gm' && <Chip tone="muted">GM only</Chip>}
         <span className="ml-auto stat-num">{e.expression}</span>
       </div>
-      <div className="flex items-end gap-3 mt-1">
+      <Row align="end" gap="md" className="mt-1">
         <span className={`font-display text-2xl stat-num leading-none ${tone}`}>{e.total}</span>
         <span className="text-[11px] text-muted leading-snug break-all">{e.detail}</span>
-      </div>
-      {(e.crit || e.fumble) && <p className={`text-[11px] mt-1 uppercase tracking-widest ${e.crit ? 'text-gold' : 'text-[#f0a197]'}`}>{e.crit ? 'Critical' : 'Fumble'}</p>}
-    </div>
+      </Row>
+      {(e.crit || e.fumble) && <p className={`text-[11px] mt-1 uppercase tracking-widest ${e.crit ? 'text-gold' : 'text-wax-text'}`}>{e.crit ? 'Critical' : 'Fumble'}</p>}
+    </Card>
   );
 }
 
@@ -133,28 +130,25 @@ function DicePane() {
     <div className="p-3 flex flex-col gap-3 overflow-auto">
       <div className="grid grid-cols-4 gap-1.5">
         {DICE.map(d => (
-          <button key={d} className="btn btn-sm justify-center font-display" onClick={() => addDie(d)} aria-label={`Add a ${d}`}>{d}</button>
+          <Button key={d} size="sm" className="justify-center font-display" onClick={() => addDie(d)} aria-label={`Add a ${d}`}>{d}</Button>
         ))}
-        <button className="btn btn-sm text-muted" onClick={() => setExpr('')} aria-label="Clear dice">clear</button>
+        <Button size="sm" className="text-muted" onClick={() => setExpr('')} aria-label="Clear dice">clear</Button>
       </div>
-      <label className="flex flex-col gap-1">
-        <span className="label">Expression</span>
-        <input className="input stat-num" value={expr} onChange={e => setExpr(e.target.value)} onKeyDown={e => e.key === 'Enter' && roll()} placeholder="2d6+3, 4d6kh3, 1d20+5" aria-label="Dice expression" />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="label">Label</span>
-        <input className="input" value={label} onChange={e => setLabel(e.target.value)} placeholder="Stealth check" aria-label="Roll label" maxLength={60} />
-      </label>
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0d0b09] border border-line-soft" role="radiogroup" aria-label="Roll mode">
-        {(['normal', 'advantage', 'disadvantage'] as const).map(m => (
-          <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
-            className={`rounded-md py-1.5 text-xs capitalize transition-colors ${mode === m ? 'bg-panel-3 text-gold' : 'text-muted hover:text-parch'}`}>{m}</button>
-        ))}
-      </div>
+      <Field label="Expression">
+        <Input numeric value={expr} onChange={e => setExpr(e.target.value)} onKeyDown={e => e.key === 'Enter' && roll()} placeholder="2d6+3, 4d6kh3, 1d20+5" aria-label="Dice expression" />
+      </Field>
+      <Field label="Label">
+        <Input value={label} onChange={e => setLabel(e.target.value)} placeholder="Stealth check" aria-label="Roll label" maxLength={60} />
+      </Field>
+      <Segmented label="Roll mode" value={mode} onChange={setMode} options={[
+        { value: 'normal', label: 'Normal' },
+        { value: 'advantage', label: 'Advantage' },
+        { value: 'disadvantage', label: 'Disadvantage' },
+      ]} />
       <label className="flex items-center gap-2 text-xs text-muted">
         <input type="checkbox" checked={whisper} onChange={e => setWhisper(e.target.checked)} /> Blind roll (GM only)
       </label>
-      <button className="btn btn-gold" onClick={roll} disabled={!expr.trim()}><Dices size={16} /> Roll</button>
+      <Button variant="gold" onClick={roll} disabled={!expr.trim()}><Dices size={16} /> Roll</Button>
     </div>
   );
 }
@@ -196,24 +190,24 @@ function SoundPane() {
       </label>
       <ul className="space-y-2">
         {sounds.map(s => (
-          <li key={s.id} className="panel-2 p-2 flex items-center gap-2">
+          <Card as="li" key={s.id} tone="inset" className="p-2 flex items-center gap-2">
             <span className="flex-1 truncate text-sm">{s.name}</span>
-            <button className="btn btn-sm" onClick={() => cue(s.id, !playing[s.id])} aria-label={`${playing[s.id] ? 'Stop' : 'Play'} ${s.name}`}>
+            <Button size="sm" onClick={() => cue(s.id, !playing[s.id])} aria-label={`${playing[s.id] ? 'Stop' : 'Play'} ${s.name}`}>
               {playing[s.id] ? <Square size={13} /> : <Play size={13} />}
-            </button>
-            <button className="btn btn-ghost btn-sm" aria-label={`Delete ${s.name}`} onClick={async () => { if (campaignId) { await api.deleteSound(campaignId, s.id); setSounds(sounds.filter(x => x.id !== s.id)); } }}>
+            </Button>
+            <Button variant="ghost" size="sm" aria-label={`Delete ${s.name}`} onClick={async () => { if (campaignId) { await api.deleteSound(campaignId, s.id); setSounds(sounds.filter(x => x.id !== s.id)); } }}>
               <Trash2 size={13} />
-            </button>
-          </li>
+            </Button>
+          </Card>
         ))}
       </ul>
       <div className="flex gap-2">
-        <label className={`btn flex-1 cursor-pointer ${busy ? 'opacity-50' : ''}`}>
+        <label className={buttonClass({ className: `flex-1 cursor-pointer ${busy ? 'opacity-50' : ''}` })}>
           <Upload size={15} /> {busy ? 'Uploading…' : 'Add track'}
           <input type="file" accept="audio/*" className="sr-only" disabled={busy}
             onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
         </label>
-        <button className="btn btn-danger" onClick={() => { live.soundCue({ action: 'stopAll' }); setPlaying({}); stopAll(); }}>Stop all</button>
+        <Button variant="danger" onClick={() => { live.soundCue({ action: 'stopAll' }); setPlaying({}); stopAll(); }}>Stop all</Button>
       </div>
     </div>
   );

@@ -2,17 +2,18 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { useSession } from '../lib/session';
 import Sheet from './Sheet';
+import { Box, Centered } from '../ui';
 
 export default function SheetWindow() {
   const { campaignId, charId } = useParams();
   const { identity, state, error } = useSession(Number(campaignId));
 
   if (!identity) return <Navigate to="/" replace />;
-  if (state === 'loading') return <div className="h-screen grid place-items-center text-muted">Opening sheet…</div>;
-  if (state === 'error') return <div className="h-screen grid place-items-center p-6 text-parch">{error}</div>;
+  if (state === 'loading') return <Centered height="screen" tone="muted">Opening sheet…</Centered>;
+  if (state === 'error') return <Centered height="screen" pad="6" tone="parch">{error}</Centered>;
   return (
-    <div className="min-h-screen p-2 md:p-4">
+    <Box height="screen" pad="window">
       <Sheet charId={Number(charId)} variant="window" />
-    </div>
+    </Box>
   );
 }

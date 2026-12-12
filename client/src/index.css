@@ -3,90 +3,224 @@
 @import "@fontsource/cinzel/700.css";
 @import "@fontsource-variable/inter/index.css";
 
-/* Design tokens: dark fantasy, parchment text, gold accents. Warm neutrals only. */
+/* Design tokens: a tabletop at night. Dark leather and wood, aged parchment text, gold leaf,
+   crimson wax. Token names are kept so existing class names still resolve. */
 @theme {
   --font-display: "Cinzel", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
-  --color-ink: #0c0b09;
-  --color-panel: #161411;
-  --color-panel-2: #1d1a16;
-  --color-panel-3: #26221c;
-  --color-line: #373026;
-  --color-line-soft: #2a241d;
-  --color-parch: #ece0c4;
-  --color-muted: #9a8e78;
-  --color-gold: #d1ad63;
-  --color-gold-deep: #9c7a3a;
-  --color-ember: #c4553f;
-  --color-ally: #5fb486;
-  --color-enemy: #d35a52;
-  --color-neutral: #d1ad63;
-  --color-tealish: #4e9a94;
-  --radius-soft: 0.75rem;
+  --color-ink: #0a0705;
+  --color-panel: #1b130d;
+  --color-panel-2: #241910;
+  --color-panel-3: #2f2216;
+  --color-line: #5c4526;
+  --color-line-soft: #3b2c1a;
+  --color-parch: #f2e6c9;
+  --color-muted: #b19a70;
+  --color-gold: #e3b95f;
+  --color-gold-deep: #9d7330;
+  --color-ember: #c0462f;
+  --color-wax-deep: #5a2c28;
+  --color-ally: #7fb069;
+  --color-enemy: #d0604f;
+  --radius-soft: 0.4rem;
+
+  /* Component surfaces: leather wells, buttons, gold leaf, wax seals, the parchment stat block. */
+  --color-ink-top: #1a110b;
+  --color-well: #0d0906;
+  --color-panel-2-top: #2a1d13;
+  --color-chip: #140e09;
+  --color-leather: #2a1d12;
+  --color-leather-hi: #3d2b19;
+  --color-leather-lit: #4a351d;
+  --color-leather-lo: #32230f;
+  --color-leather-press: #1c130a;
+  --color-leather-edge: #6b4f2a;
+  --color-bevel: #050302;
+  --color-gold-leaf-hi: #f2d284;
+  --color-gold-leaf: #b98a33;
+  --color-gold-leaf-lo: #8c6523;
+  --color-gold-shade: #3f2a0c;
+  --color-gold-ink: #1a1107;
+  --color-gold-rim: #efd28a;
+  --color-gold-hover-hi: #f8dc95;
+  --color-gold-hover: #c99840;
+  --color-gold-hover-lo: #9a7029;
+  --color-gold-hover-rim: #f6dc9c;
+  --color-wax: #4a1f18;
+  --color-wax-lo: #32130e;
+  --color-wax-edge: #7a3a30;
+  --color-wax-rim: #b65a4a;
+  --color-wax-text: #f2b3a8;
+  --color-wax-text-hi: #ffd0c6;
+  --color-wax-lit: #5c261d;
+  --color-wax-deeper: #3d1811;
+  --color-wax-press: #26100b;
+  --color-ally-line: #2e5a44;
+  --color-stat-paper: #f3e9d0;
+  --color-stat-paper-hi: #fbf4df;
+  --color-stat-ink: #2b1a10;
+  --color-stat-rule: #c9b48a;
+  --color-stat-red: #7a1f12;
+  --color-stat-brass: #c9a66b;
 }
 
 @layer base {
   html, body, #root { height: 100%; }
   body {
-    background: var(--color-ink);
+    background-color: var(--color-ink);
     color: var(--color-parch);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     background-image:
-      radial-gradient(1200px 600px at 80% -10%, rgba(209,173,99,0.06), transparent 60%),
-      radial-gradient(900px 500px at -10% 110%, rgba(196,85,63,0.05), transparent 60%);
+      radial-gradient(ellipse 900px 480px at 50% -18%, rgba(227,185,95,0.13), transparent 62%),
+      radial-gradient(ellipse 800px 420px at 50% 120%, rgba(192,70,47,0.09), transparent 62%),
+      linear-gradient(180deg, var(--color-ink-top) 0%, var(--color-ink) 100%);
+    background-attachment: fixed;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0.02em; }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0.03em; }
   :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
-  ::selection { background: rgba(209,173,99,0.3); }
-  input[type=number]::-webkit-inner-spin-button { opacity: .4; }
+  ::selection { background: rgba(227,185,95,0.32); }
 }
 
 @layer components {
-  .panel { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: var(--radius-soft); }
-  .panel-2 { background: var(--color-panel-2); border: 1px solid var(--color-line-soft); border-radius: 0.6rem; }
-  .label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+  /* Cards read as framed sheets: a brass rule set just inside the edge, like a character sheet border. */
+  .panel {
+    background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-soft);
+    box-shadow:
+      inset 0 0 0 3px var(--color-panel),
+      inset 0 0 0 4px color-mix(in srgb, var(--color-gold-deep) 32%, transparent),
+      0 14px 32px -20px rgba(0,0,0,0.9);
+  }
+  .panel-2 {
+    background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
+    border: 1px solid var(--color-line-soft);
+    border-radius: var(--radius-soft);
+    box-shadow: inset 0 0 0 2px var(--color-panel-2), inset 0 0 0 3px color-mix(in srgb, var(--color-gold-deep) 22%, transparent);
+  }
+  .label {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted);
+  }
   .input {
-    background: #100e0c; border: 1px solid var(--color-line); border-radius: 0.5rem;
+    background: var(--color-well); border: 1px solid var(--color-line); border-radius: 0.35rem;
     padding: 0.4rem 0.6rem; color: var(--color-parch); font-size: 0.875rem; min-width: 0;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.55);
     transition: border-color .15s, box-shadow .15s;
   }
-  .input:focus { outline: none; border-color: var(--color-gold-deep); box-shadow: 0 0 0 3px rgba(209,173,99,0.15); }
+  .input:focus { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px rgba(227,185,95,0.18); }
+
+  /* Buttons are stamped, not floated: a bevelled face that darkens or brightens and sinks when pressed.
+     They never translate or scale, so nothing shifts under the pointer. */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-    padding: 0.45rem 0.85rem; border-radius: 0.55rem; font-size: 0.85rem; font-weight: 600;
-    border: 1px solid var(--color-line); background: var(--color-panel-3); color: var(--color-parch);
-    transition: transform .15s ease, background-color .15s, border-color .15s, color .15s;
+    padding: 0.45rem 0.9rem; border-radius: 0.35rem; font-family: var(--font-display);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+    border: 1px solid var(--color-leather-edge); background: linear-gradient(180deg, var(--color-leather-hi), var(--color-leather)); color: var(--color-parch);
+    box-shadow: inset 0 1px 0 rgba(255,230,180,0.10), inset 0 0 0 1px rgba(0,0,0,0.25), 0 2px 0 var(--color-bevel);
+    transition: background-color .15s, border-color .15s, color .15s, box-shadow .12s;
     white-space: nowrap; cursor: pointer;
   }
-  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #54483a; }
-  .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-gold { background: linear-gradient(180deg, #dcb772, #b8924c); color: #17120a; border-color: #e3c183; }
-  .btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #e6c683, #c49d57); }
-  .btn-ghost { background: transparent; border-color: transparent; color: var(--color-muted); }
-  .btn-ghost:hover:not(:disabled) { color: var(--color-parch); background: rgba(255,255,255,0.03); }
-  .btn-danger { color: #f0a197; border-color: #5a2c28; background: rgba(196,85,63,0.1); }
-  .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.75rem; border-radius: 0.45rem; }
+  .btn:hover:not(:disabled) {
+    border-color: var(--color-gold-deep); color: var(--color-gold);
+    background: linear-gradient(180deg, var(--color-leather-lit), var(--color-leather-lo));
+  }
+  .btn:active:not(:disabled) {
+    background: var(--color-leather-press);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.65);
+  }
+  .btn:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+  /* The primary action: gold leaf with a wax-seal sheen. */
+  .btn-gold {
+    background: linear-gradient(180deg, var(--color-gold-leaf-hi), var(--color-gold-leaf) 58%, var(--color-gold-leaf-lo));
+    color: var(--color-gold-ink); border-color: var(--color-gold-rim);
+    text-shadow: 0 1px 0 rgba(255,244,210,0.35);
+    box-shadow: inset 0 1px 0 rgba(255,250,225,0.55), inset 0 -1px 0 rgba(80,45,5,0.45), 0 2px 0 var(--color-gold-shade);
+  }
+  .btn-gold:hover:not(:disabled) {
+    background: linear-gradient(180deg, var(--color-gold-hover-hi), var(--color-gold-hover) 58%, var(--color-gold-hover-lo));
+    border-color: var(--color-gold-hover-rim); color: var(--color-gold-ink);
+  }
+  .btn-gold:active:not(:disabled) {
+    background: linear-gradient(180deg, var(--color-gold-leaf), var(--color-gold-hover-lo));
+    box-shadow: inset 0 2px 5px rgba(60,35,5,0.6);
+  }
+
+  .btn-ghost {
+    background: transparent; border-color: transparent; color: var(--color-muted);
+    box-shadow: none;
+  }
+  .btn-ghost:hover:not(:disabled) { color: var(--color-gold); background: rgba(227,185,95,0.08); border-color: transparent; }
+  .btn-ghost:active:not(:disabled) { background: rgba(227,185,95,0.14); box-shadow: none; }
+
+  /* Crimson wax: for destructive actions. */
+  .btn-danger {
+    color: var(--color-wax-text); border-color: var(--color-wax-edge);
+    background: linear-gradient(180deg, var(--color-wax), var(--color-wax-lo));
+  }
+  .btn-danger:hover:not(:disabled) { border-color: var(--color-wax-rim); color: var(--color-wax-text-hi); background: linear-gradient(180deg, var(--color-wax-lit), var(--color-wax-deeper)); }
+  .btn-danger:active:not(:disabled) { background: var(--color-wax-press); box-shadow: inset 0 2px 5px rgba(0,0,0,0.65); }
+
+  .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.72rem; border-radius: 0.25rem; }
+
+  /* Tags read like a tabletop token label: small, brass-edged, square-cornered. */
   .chip {
-    display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 999px;
-    font-size: 0.7rem; border: 1px solid var(--color-line); color: var(--color-parch); background: #120f0c;
+    display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 0.25rem;
+    font-size: 0.7rem; border: 1px solid var(--color-line-soft); color: var(--color-parch); background: var(--color-chip);
+    box-shadow: inset 0 0 0 1px rgba(157,115,48,0.12);
   }
   .stat-num { font-variant-numeric: tabular-nums; }
-  .card-lift { transition: transform .2s ease, border-color .2s, box-shadow .2s; }
-  .card-lift:hover { transform: translateY(-2px); border-color: #54483a; box-shadow: 0 10px 30px -18px rgba(0,0,0,.8); }
+
+  /* Number fields: native spin arrows are hidden everywhere so every numeric field looks the same.
+     A stepper is one joined control: − | value | +. */
+  input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper {
+    display: inline-flex; align-items: stretch; flex-shrink: 0;
+    border: 1px solid var(--color-line); border-radius: 0.35rem; background: var(--color-well); overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.55);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .stepper:focus-within { border-color: var(--color-gold-deep); box-shadow: 0 0 0 3px rgba(227,185,95,0.18); }
+  .stepper .step-btn {
+    background: linear-gradient(180deg, var(--color-leather-hi), var(--color-leather)); color: var(--color-parch);
+    font-family: var(--font-display); font-weight: 600; font-size: 1rem; line-height: 1;
+    border: 0; border-right: 1px solid var(--color-line); cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .stepper .step-btn + input + .step-btn { border-right: 0; border-left: 1px solid var(--color-line); }
+  .stepper .step-btn:hover { color: var(--color-gold); background: linear-gradient(180deg, var(--color-leather-lit), var(--color-leather-lo)); }
+  .stepper .step-btn:active { background: var(--color-leather-press); box-shadow: inset 0 2px 5px rgba(0,0,0,0.65); }
+  .stepper .step-btn:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
+  .stepper input {
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0.25rem 0.2rem;
+    min-width: 0; color: var(--color-parch); font-size: 0.875rem;
+  }
+  .stepper input:focus { outline: none; box-shadow: none; border-color: transparent; }
+
+  /* Clickable cards: the frame lights up with gold leaf. Nothing lifts or moves. */
+  .card-hover { transition: border-color .2s, background-color .2s, box-shadow .2s; }
+  .card-hover:hover {
+    border-color: var(--color-gold-deep);
+    box-shadow: inset 0 0 0 3px var(--color-panel), inset 0 0 0 4px rgba(227,185,95,0.55), 0 14px 32px -20px rgba(0,0,0,0.9);
+  }
+
   .sel { appearance: none; background-image: linear-gradient(45deg,transparent 50%,var(--color-muted) 50%),linear-gradient(135deg,var(--color-muted) 50%,transparent 50%); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 1.8rem; }
 }
 
 /* Parchment stat block (classic 5e look) */
 .statblock {
-  background: #f3e9d0 radial-gradient(circle at 20% 10%, #fbf4df, transparent 60%);
-  color: #2b1a10; border: 1px solid #c9b48a; border-radius: 6px; font-family: "Iowan Old Style", Georgia, serif;
+  background: var(--color-stat-paper) radial-gradient(circle at 20% 10%, var(--color-stat-paper-hi), transparent 60%);
+  color: var(--color-stat-ink); border: 1px solid var(--color-stat-rule); border-radius: 6px; font-family: "Iowan Old Style", Georgia, serif;
   box-shadow: inset 0 0 40px rgba(120,80,30,0.15), 0 14px 40px -20px rgba(0,0,0,.8);
 }
-.statblock h2, .statblock h3 { font-family: "Cinzel", serif; color: #7a1f12; }
-.statblock .sb-rule { height: 2px; background: linear-gradient(90deg,#7a1f12,#c9a66b 60%,transparent); margin: 6px 0; }
-.statblock .sb-tag { color: #7a1f12; font-weight: 700; font-style: normal; margin-right: 4px; }
+.statblock h2, .statblock h3 { font-family: "Cinzel", serif; color: var(--color-stat-red); }
+.statblock .sb-rule { height: 2px; background: linear-gradient(90deg,var(--color-stat-red),var(--color-stat-brass) 60%,transparent); margin: 6px 0; }
+.statblock .sb-tag { color: var(--color-stat-red); font-weight: 700; font-style: normal; margin-right: 4px; }
 
 @keyframes die-roll { 0% { transform: rotateX(0) rotateY(0) scale(.6); opacity:0 } 15% { opacity:1 } 100% { transform: rotateX(720deg) rotateY(540deg) scale(1); } }
 @keyframes ping { 0% { transform: scale(.3); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
@@ -95,4 +229,4 @@
 .enter { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
 .die-anim { animation: die-roll .9s cubic-bezier(.2,.8,.2,1) both; transform-style: preserve-3d; }
 .reduce-motion * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
-@media (prefers-reduced-motion: reduce) { .die-anim, .enter { animation: none; } .card-lift:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .die-anim, .enter { animation: none; } }

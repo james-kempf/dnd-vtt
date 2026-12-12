@@ -6,6 +6,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, House, Map as MapIcon, ScrollText, Users, Wifi, WifiOff } from 'lucide-react';
 import { useStore } from '../lib/store';
 import Dock from './Dock';
+import { Button, Toast } from '../ui';
 import DiceOverlay from './DiceOverlay';
 
 export default function Shell() {
@@ -28,14 +29,13 @@ export default function Shell() {
 
   return (
     <div className="h-full flex overflow-hidden">
-      <nav className="w-14 shrink-0 border-r border-line-soft bg-[#100e0c] flex flex-col items-center gap-1 py-2" aria-label="Workspaces">
-        <button onClick={() => navigate('/')} title="Back to lobby" aria-label="Back to lobby"
-          className="grid place-items-center h-10 w-10 rounded-lg text-muted hover:text-parch hover:bg-panel-2 mb-1">
+      <nav className="w-14 shrink-0 border-r border-line-soft bg-ink flex flex-col items-center gap-1 py-2" aria-label="Workspaces">
+        <Button variant="ghost" onClick={() => navigate('/')} title="Back to lobby" aria-label="Back to lobby" className="mb-1 h-10 w-10 p-0">
           <House size={18} />
-        </button>
+        </Button>
         {rail.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} title={label} aria-label={label}
-            className={({ isActive }) => `grid place-items-center h-10 w-10 rounded-lg transition-colors ${isActive ? 'bg-panel-3 text-gold' : 'text-muted hover:text-parch hover:bg-panel-2'}`}>
+            className={({ isActive }) => `grid place-items-center h-10 w-10 rounded-md border transition-colors ${isActive ? 'bg-panel-3 text-gold border-gold-deep' : 'border-transparent text-muted hover:text-gold hover:bg-panel-2'}`}>
             <Icon size={18} />
           </NavLink>
         ))}
@@ -45,7 +45,7 @@ export default function Shell() {
         <Outlet />
       </main>
 
-      <aside className={`${width} shrink-0 border-l border-line-soft bg-[#100e0c] flex flex-col min-h-0 transition-[width] duration-200`} aria-label="Log, dice, sound and sheet">
+      <aside className={`${width} shrink-0 border-l border-line-soft bg-ink flex flex-col min-h-0 transition-[width] duration-200`} aria-label="Log, dice, sound and sheet">
         <div className="flex items-center gap-2 px-2 py-2 border-b border-line-soft min-w-0">
           {dockOpen && (
             <>
@@ -68,20 +68,16 @@ export default function Shell() {
               </div>
             </>
           )}
-          <button className={`btn btn-ghost btn-sm shrink-0 ${dockOpen ? '' : 'mx-auto'}`} onClick={() => setDockOpen(o => !o)} aria-expanded={dockOpen}
+          <Button variant="ghost" size="sm" className={dockOpen ? 'shrink-0' : 'shrink-0 mx-auto'} onClick={() => setDockOpen(o => !o)} aria-expanded={dockOpen}
             aria-label={dockOpen ? 'Collapse panel' : 'Expand panel'}>
             {dockOpen ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-          </button>
+          </Button>
         </div>
         {dockOpen && <Dock />}
       </aside>
 
       <DiceOverlay />
-      {toast && (
-        <div role="alert" className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] panel px-4 py-2.5 text-sm enter ${toast.tone === 'error' ? 'border-[#5a2c28] text-[#f0a197]' : 'text-parch'}`}>
-          {toast.text}
-        </div>
-      )}
+      {toast && <Toast tone={toast.tone}>{toast.text}</Toast>}
     </div>
   );
 }

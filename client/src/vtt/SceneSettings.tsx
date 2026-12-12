@@ -5,7 +5,7 @@ import type { Scene } from '../../../shared/types';
 import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
-import { Field, Modal, NumberStepper } from '../components/ui';
+import { Button, Dialog, Field, Input, NumberStepper, Card, Select, Grid } from '../ui';
 
 export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }: {
   scene: Scene; onClose: () => void; onCalibrate: () => void; onDeleted: () => void;
@@ -29,61 +29,61 @@ export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }
   };
 
   return (
-    <Modal title={`Scene · ${scene.name}`} onClose={onClose} wide>
+    <Dialog title={`Scene · ${scene.name}`} onClose={onClose} size="wide">
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <Field label="Scene name">
-            <input className="input" defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} aria-label="Scene name" />
+            <Input defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} aria-label="Scene name" />
           </Field>
-          <label className={`panel-2 p-4 flex items-center gap-3 cursor-pointer card-lift ${busy ? 'opacity-60' : ''}`}>
+          <Card as="label" tone="inset" interactive className={`p-4 flex items-center gap-3 cursor-pointer ${busy ? 'opacity-60' : ''}`}>
             <ImagePlus size={20} className="text-gold" />
             <span className="flex-1 text-sm">
               <span className="block text-parch">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</span>
               <span className="text-xs text-muted">PNG, JPG or WebP. Its pixel size becomes the map's size.</span>
             </span>
             <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) void onMap(f); e.target.value = ''; }} />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
+          </Card>
+          <Grid columns={2} gap="md">
             <Field label="Grid type">
-              <select className="input sel" value={scene.gridType} onChange={e => set({ gridType: e.target.value as 'square' | 'hex' })}>
+              <Select value={scene.gridType} onChange={e => set({ gridType: e.target.value as 'square' | 'hex' })}>
                 <option value="square">Square</option>
                 <option value="hex">Hex (flat-top)</option>
-              </select>
+              </Select>
             </Field>
             <Field label="Feet per cell">
-              <input type="number" min={1} max={100} className="input stat-num" value={scene.ftPerCell} onChange={e => set({ ftPerCell: Math.max(1, Number(e.target.value) || 5) })} aria-label="Feet per cell" />
+              <Input type="number" numeric min={1} max={100} value={scene.ftPerCell} onChange={e => set({ ftPerCell: Math.max(1, Number(e.target.value) || 5) })} aria-label="Feet per cell" />
             </Field>
-          </div>
-          <button className="btn w-full" onClick={() => { onClose(); onCalibrate(); }}><Crosshair size={15} /> Calibrate from a known distance</button>
+          </Grid>
+          <Button block onClick={() => { onClose(); onCalibrate(); }}><Crosshair size={15} /> Calibrate from a known distance</Button>
           <p className="text-xs text-muted leading-relaxed">Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</p>
         </div>
         <div className="space-y-4">
           <Field label={`Cell size · ${scene.gridPx}px`}>
             <input type="range" min={20} max={200} value={scene.gridPx} onChange={e => set({ gridPx: Number(e.target.value) })} className="accent-[var(--color-gold)]" aria-label="Cell size" />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Offset X">
+          <Grid columns={2} gap="md">
+            <Field label="Offset X" group>
               <NumberStepper label="Offset X" value={scene.offsetX} min={0} max={scene.gridPx} onChange={n => set({ offsetX: n })} size="sm" />
             </Field>
-            <Field label="Offset Y">
+            <Field label="Offset Y" group>
               <NumberStepper label="Offset Y" value={scene.offsetY} min={0} max={scene.gridPx} onChange={n => set({ offsetY: n })} size="sm" />
             </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
+          </Grid>
+          <Grid columns={2} gap="md">
             <Field label="Grid colour">
               <input type="color" value={scene.gridColor} onChange={e => set({ gridColor: e.target.value })} className="h-9 w-full rounded-lg bg-transparent border border-line" aria-label="Grid colour" />
             </Field>
             <Field label={`Grid opacity · ${Math.round(scene.gridOpacity * 100)}%`}>
               <input type="range" min={0} max={1} step={0.05} value={scene.gridOpacity} onChange={e => set({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" aria-label="Grid opacity" />
             </Field>
-          </div>
+          </Grid>
           <div className="pt-4 border-t border-line-soft">
-            <button className="btn btn-danger btn-sm" onClick={() => { if (confirm(`Delete scene "${scene.name}"?`)) { onDeleted(); onClose(); } }}>
+            <Button variant="danger" size="sm" onClick={() => { if (confirm(`Delete scene "${scene.name}"?`)) { onDeleted(); onClose(); } }}>
               <Trash2 size={13} /> Delete scene
-            </button>
+            </Button>
           </div>
         </div>
       </div>
-    </Modal>
+    </Dialog>
   );
 }

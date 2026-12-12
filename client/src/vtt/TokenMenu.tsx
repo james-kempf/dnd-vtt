@@ -4,13 +4,13 @@ import { Trash2, X } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import type { Faction, Token } from '../../../shared/types';
+import { Button, Chip, Field, Input, Card, Select, Grid, Row } from '../ui';
 
 const SIZES: { v: 1 | 2 | 3; label: string }[] = [{ v: 1, label: 'Medium 1×1' }, { v: 2, label: 'Large 2×2' }, { v: 3, label: 'Huge 3×3' }];
 const FACTIONS: { v: Faction; label: string }[] = [{ v: 'ally', label: 'Ally' }, { v: 'enemy', label: 'Enemy' }, { v: 'neutral', label: 'Neutral' }];
 
 export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: number; token: Token; x: number; y: number; onClose: () => void }) {
   const conditions = useStore(s => s.refs?.conditions ?? []);
-  const ref = useRef<HTMLDivElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -39,13 +39,13 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
   const top = Math.max(8, y - 20);
 
   return (
-    <div ref={ref} role="dialog" aria-label={`${token.name} token`}
-      className="absolute z-30 w-[280px] panel shadow-2xl p-3 enter text-sm" style={{ left: Math.max(8, left), top }}
+    <Card role="dialog" aria-label={`${token.name} token`}
+      className="absolute z-30 w-[280px] shadow-2xl p-3 enter text-sm" style={{ left: Math.max(8, left), top }}
       onMouseDown={e => e.stopPropagation()}>
-      <div className="flex items-center gap-2 mb-3">
+      <Row className="mb-3">
         <span className="font-display text-parch truncate flex-1">{token.name}</span>
-        <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close token menu"><X size={14} /></button>
-      </div>
+        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close token menu"><X size={14} /></Button>
+      </Row>
 
       {token.hp !== null && (
         <div className="mb-3">
@@ -54,13 +54,13 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
             <span className="stat-num text-parch"><b className="font-display text-lg">{token.hp}</b><span className="text-muted"> / {max}</span></span>
           </div>
           <div className="flex gap-1.5">
-            <input ref={amountRef} type="number" min={0} className="input w-20 stat-num" placeholder="amount" aria-label="Amount" />
-            <button className="btn btn-sm btn-danger flex-1" onClick={() => change(-1)}>Damage</button>
-            <button className="btn btn-sm flex-1" onClick={() => change(1)}>Heal</button>
+            <Input ref={amountRef} type="number" min={0} numeric className="w-20" placeholder="amount" aria-label="Amount" />
+            <Button variant="danger" size="sm" className="flex-1" onClick={() => change(-1)}>Damage</Button>
+            <Button size="sm" className="flex-1" onClick={() => change(1)}>Heal</Button>
           </div>
           {token.kind === 'monster' && (
             <label className="flex items-center gap-2 mt-2 text-xs text-muted">Max
-              <input type="number" className="input w-20 stat-num" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} aria-label="Maximum hit points" />
+              <Input type="number" numeric className="w-20" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} aria-label="Maximum hit points" />
             </label>
           )}
         </div>
@@ -71,33 +71,33 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
         {conditions.map(c => {
           const on = token.conditions.includes(c.id);
           return (
-            <button key={c.id} aria-pressed={on} title={c.description} onClick={() => toggleCond(c.id)}
-              className={`chip transition-colors ${on ? 'border-gold text-gold bg-[#211c14]' : 'hover:text-parch'}`}>{c.name}</button>
+            <Chip key={c.id} as="button" tone={on ? 'selected' : 'plain'} interactive={!on} aria-pressed={on} title={c.description} onClick={() => toggleCond(c.id)}
+              className="transition-colors">{c.name}</Chip>
           );
         })}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mb-3">
-        <label className="flex flex-col gap-1"><span className="label">Size</span>
-          <select className="input sel" value={token.size} onChange={e => patch({ size: Number(e.target.value) as 1 | 2 | 3 })}>
+      <Grid columns={2} gap="sm" className="mb-3">
+        <Field label="Size">
+          <Select value={token.size} onChange={e => patch({ size: Number(e.target.value) as 1 | 2 | 3 })}>
             {SIZES.map(s => <option key={s.v} value={s.v}>{s.label}</option>)}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1"><span className="label">Faction</span>
-          <select className="input sel" value={token.faction} onChange={e => patch({ faction: e.target.value as Faction })}>
+          </Select>
+        </Field>
+        <Field label="Faction">
+          <Select value={token.faction} onChange={e => patch({ faction: e.target.value as Faction })}>
             {FACTIONS.map(f => <option key={f.v} value={f.v}>{f.label}</option>)}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </Grid>
 
-      <div className="flex flex-wrap gap-2 items-center">
+      <Row wrap>
         <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={token.hidden} onChange={e => patch({ hidden: e.target.checked })} /> Hidden from players</label>
         <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={token.layer === 'secret'} onChange={e => patch({ layer: e.target.checked ? 'secret' : 'token' })} /> Secret layer</label>
-      </div>
+      </Row>
 
       <div className="mt-3 pt-3 border-t border-line-soft flex justify-end">
-        <button className="btn btn-sm btn-danger" onClick={() => { live.removeToken(sceneId, token.id); onClose(); }}><Trash2 size={13} /> Remove</button>
+        <Button variant="danger" size="sm" onClick={() => { live.removeToken(sceneId, token.id); onClose(); }}><Trash2 size={13} /> Remove</Button>
       </div>
-    </div>
+    </Card>
   );
 }

@@ -1,0 +1,54 @@
+# Design system: Grimoire
+
+Tabletop at night: dark leather and wood, parchment text, gold leaf, crimson wax. Tokens live in
+`client/src/index.css` (`@theme`). Add new tokens there and list them here.
+
+## Colour
+| Token | Value | Use |
+|---|---|---|
+| ink | #0a0705 | page ground |
+| panel / panel-2 / panel-3 | #1b130d / #241910 / #2f2216 | cards, raised surfaces, selected states |
+| line / line-soft | #5c4526 / #3b2c1a | borders, hairlines |
+| parch | #f2e6c9 | primary text |
+| muted | #b19a70 | secondary text, labels |
+| gold / gold-deep | #e3b95f / #9d7330 | the one accent: primary action, focus, selection |
+| ember | #c0462f | destructive |
+| wax-deep | #5a2c28 | destructive borders, over-encumbered chip |
+| ally / enemy | #7fb069 / #d0604f | status (always paired with text or icon) |
+| ally-line | #2e5a44 | ally chip border |
+| ink-top | #1a110b | page gradient top |
+| well | #0d0906 | input and stepper wells |
+| panel-2-top | #2a1d13 | top of raised panel gradient |
+| chip | #140e09 | tag label ground |
+| leather / leather-hi / leather-lit / leather-lo / leather-press | #2a1d12 / #3d2b19 / #4a351d / #32230f / #1c130a | button and step-button face: rest, top, hover, hover bottom, pressed |
+| leather-edge | #6b4f2a | button border |
+| bevel | #050302 | button base shadow |
+| gold-leaf-hi / gold-leaf / gold-leaf-lo | #f2d284 / #b98a33 / #8c6523 | primary button face |
+| gold-shade / gold-ink / gold-rim | #3f2a0c / #1a1107 / #efd28a | primary button shadow, label, border |
+| gold-hover-hi / gold-hover / gold-hover-lo / gold-hover-rim | #f8dc95 / #c99840 / #9a7029 / #f6dc9c | primary button hover and pressed |
+| wax / wax-lo / wax-lit / wax-deeper / wax-press | #4a1f18 / #32130e / #5c261d / #3d1811 / #26100b | destructive button face: rest, bottom, hover, hover bottom, pressed |
+| wax-edge / wax-rim | #7a3a30 / #b65a4a | destructive button border: rest, hover |
+| wax-text / wax-text-hi | #f2b3a8 / #ffd0c6 | destructive button label: rest, hover |
+| stat-paper / stat-paper-hi | #f3e9d0 / #fbf4df | parchment stat block ground and highlight |
+| stat-ink / stat-rule / stat-red / stat-brass | #2b1a10 / #c9b48a / #7a1f12 / #c9a66b | parchment stat block text, rule, heading, brass accent |
+
+## Type
+- Display (Cinzel 600/700): headings, buttons, labels.
+- Body (Inter Variable): everything else. Numbers use `stat-num` (tabular).
+
+## Space and shape
+- 4px grid. Radius scale: 0.25rem (chips, small buttons), 0.35rem (inputs, buttons), 0.4rem (panels).
+- Card inset: one token per card, `INSET` in `ui/Box.tsx` (used by `ui/CharacterSheet.tsx`) = `px-4` (16px) below 1200px and `px-5` (20px) at 1200px+; vertical padding is set per card size.
+  Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They keep their own fixed widths and `py-2.5`.
+- Fixed height exception: the 95px stat-tile height (`StatTile`, the quick-info row, the combat strip and the HP card) is off the 4px grid by design. It is set in `StatTile.tsx` and `CARD_SIZE` in `ui/CharacterSheet.tsx`.
+- Skill row height exception: `SkillRow` is `h-[25.7px]` (off the 4px grid), kept to match the prior skill list. It is set in `ui/CharacterSheet.tsx`.
+- Gap: one gap token, `gap-3` (12px), between stacked cards and as the column gutter at 1200px+. No other off-grid gaps between cards.
+
+## Controls
+- Buttons: `btn` (default), `btn-gold` (primary, one per view), `btn-ghost` (toolbar), `btn-danger` (destructive).
+  No transform on hover or press. Press = inset shadow.
+- Number fields: one look everywhere. Native spin arrows are hidden. A stepper (`NumberStepper`) is
+  a single joined control: − | value | +. A bare `input` is for free entry only.
+- Section headings: sheet panels put the title in `CardFooter` (the card's last child, centred).
+  Exceptions: the combat card labels its sub-sections at their top (compact blocks), the tabbed box's tab bar is its title, and the HP card's `Hit points` caption sits under its readout (compact stat block). None of them has a `CardFooter`.
+- Focus: 2px gold outline, or gold-deep border plus a soft ring on inputs.
