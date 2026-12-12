@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="g" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.35"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="124" fill="#1f1a14"/>
+  <circle cx="128" cy="128" r="112" fill="#7a543a"/>
+  <circle cx="128" cy="128" r="112" fill="url(#g)"/>
+  <g fill="#f4ead2" fill-opacity="0.9"><path d="M60 200 L128 60 L196 200 Z"/><path d="M104 200 L128 140 L152 200 Z" fill="#00000055"/></g>
+  <circle cx="128" cy="128" r="106.0" fill="none" stroke="#c9a227" stroke-width="12"/>
+  <title>Hill Giant</title>
+</svg>

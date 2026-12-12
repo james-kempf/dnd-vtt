@@ -1,0 +1,177 @@
+[
+ {
+  "id": "dwarf",
+  "name": "Dwarf",
+  "asi": {
+   "con": 2
+  },
+  "speed": 25,
+  "size": "Medium",
+  "darkvision": 60,
+  "languages": [
+   "Common",
+   "Dwarvish"
+  ],
+  "traits": [
+   "Dwarven Resilience (advantage vs poison)",
+   "Stonecunning",
+   "Dwarven Combat Training"
+  ]
+ },
+ {
+  "id": "elf",
+  "name": "Elf",
+  "asi": {
+   "dex": 2
+  },
+  "speed": 30,
+  "size": "Medium",
+  "darkvision": 60,
+  "languages": [
+   "Common",
+   "Elvish"
+  ],
+  "traits": [
+   "Keen Senses (Perception)",
+   "Fey Ancestry",
+   "Trance"
+  ]
+ },
+ {
+  "id": "halfling",
+  "name": "Halfling",
+  "asi": {
+   "dex": 2
+  },
+  "speed": 25,
+  "size": "Small",
+  "darkvision": 0,
+  "languages": [
+   "Common",
+   "Halfling"
+  ],
+  "traits": [
+   "Lucky (reroll natural 1s)",
+   "Brave",
+   "Halfling Nimbleness"
+  ]
+ },
+ {
+  "id": "human",
+  "name": "Human",
+  "asi": {
+   "str": 1,
+   "dex": 1,
+   "con": 1,
+   "int": 1,
+   "wis": 1,
+   "cha": 1
+  },
+  "speed": 30,
+  "size": "Medium",
+  "darkvision": 0,
+  "languages": [
+   "Common",
+   "one extra"
+  ],
+  "traits": [
+   "Extra language",
+   "Ability scores +1 each"
+  ]
+ },
+ {
+  "id": "dragonborn",
+  "name": "Dragonborn",
+  "asi": {
+   "str": 2,
+   "cha": 1
+  },
+  "speed": 30,
+  "size": "Medium",
+  "darkvision": 0,
+  "languages": [
+   "Common",
+   "Draconic"
+  ],
+  "traits": [
+   "Draconic Ancestry",
+   "Breath Weapon",
+   "Damage Resistance"
+  ]
+ },
+ {
+  "id": "gnome",
+  "name": "Gnome",
+  "asi": {
+   "int": 2
+  },
+  "speed": 25,
+  "size": "Small",
+  "darkvision": 60,
+  "languages": [
+   "Common",
+   "Gnomish"
+  ],
+  "traits": [
+   "Gnome Cunning"
+  ]
+ },
+ {
+  "id": "half-elf",
+  "name": "Half-Elf",
+  "asi": {
+   "cha": 2
+  },
+  "speed": 30,
+  "size": "Medium",
+  "darkvision": 60,
+  "languages": [
+   "Common",
+   "Elvish",
+   "one extra"
+  ],
+  "traits": [
+   "Fey Ancestry",
+   "Skill Versatility (two skills)",
+   "Two +1 bonuses to any abilities other than Charisma (choose in builder)"
+  ]
+ },
+ {
+  "id": "half-orc",
+  "name": "Half-Orc",
+  "asi": {
+   "str": 2,
+   "con": 1
+  },
+  "speed": 30,
+  "size": "Medium",
+  "darkvision": 60,
+  "languages": [
+   "Common",
+   "Orc"
+  ],
+  "traits": [
+   "Relentless Endurance",
+   "Savage Attacks"
+  ]
+ },
+ {
+  "id": "tiefling",
+  "name": "Tiefling",
+  "asi": {
+   "cha": 2,
+   "int": 1
+  },
+  "speed": 30,
+  "size": "Medium",
+  "darkvision": 60,
+  "languages": [
+   "Common",
+   "Infernal"
+  ],
+  "traits": [
+   "Hellish Resistance (fire)",
+   "Infernal Legacy"
+  ]
+ }
+]

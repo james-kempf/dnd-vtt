@@ -1,0 +1,12 @@
+[
+ {"id":"acolyte","name":"Acolyte","skills":["insight","religion"],"tools":[],"languages":2,"feature":"Shelter of the Faithful"},
+ {"id":"criminal","name":"Criminal","skills":["deception","stealth"],"tools":["one gaming set","thieves' tools"],"languages":0,"feature":"Criminal Contact"},
+ {"id":"folk-hero","name":"Folk Hero","skills":["animal-handling","survival"],"tools":["one artisan's tools","vehicles (land)"],"languages":0,"feature":"Rustic Hospitality"},
+ {"id":"noble","name":"Noble","skills":["history","persuasion"],"tools":["one gaming set"],"languages":1,"feature":"Position of Privilege"},
+ {"id":"sage","name":"Sage","skills":["arcana","history"],"tools":[],"languages":2,"feature":"Researcher"},
+ {"id":"soldier","name":"Soldier","skills":["athletics","intimidation"],"tools":["one gaming set","vehicles (land)"],"languages":0,"feature":"Military Rank"},
+ {"id":"charlatan","name":"Charlatan","skills":["deception","sleight-of-hand"],"tools":["disguise kit","forgery kit"],"languages":0,"feature":"False Identity"},
+ {"id":"hermit","name":"Hermit","skills":["medicine","religion"],"tools":["herbalism kit"],"languages":1,"feature":"Discovery"},
+ {"id":"outlander","name":"Outlander","skills":["athletics","survival"],"tools":["one musical instrument"],"languages":1,"feature":"Wanderer"},
+ {"id":"entertainer","name":"Entertainer","skills":["acrobatics","performance"],"tools":["disguise kit","one musical instrument"],"languages":0,"feature":"By Popular Demand"}
+]

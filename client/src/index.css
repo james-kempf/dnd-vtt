@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "@fontsource/cinzel/600.css";
+@import "@fontsource/cinzel/700.css";
+@import "@fontsource-variable/inter/index.css";
+
+/* Design tokens: dark fantasy, parchment text, gold accents. Warm neutrals only. */
+@theme {
+  --font-display: "Cinzel", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --color-ink: #0c0b09;
+  --color-panel: #161411;
+  --color-panel-2: #1d1a16;
+  --color-panel-3: #26221c;
+  --color-line: #373026;
+  --color-line-soft: #2a241d;
+  --color-parch: #ece0c4;
+  --color-muted: #9a8e78;
+  --color-gold: #d1ad63;
+  --color-gold-deep: #9c7a3a;
+  --color-ember: #c4553f;
+  --color-ally: #5fb486;
+  --color-enemy: #d35a52;
+  --color-neutral: #d1ad63;
+  --color-tealish: #4e9a94;
+  --radius-soft: 0.75rem;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--color-ink);
+    color: var(--color-parch);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, rgba(209,173,99,0.06), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(196,85,63,0.05), transparent 60%);
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0.02em; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  ::selection { background: rgba(209,173,99,0.3); }
+  input[type=number]::-webkit-inner-spin-button { opacity: .4; }
+}
+
+@layer components {
+  .panel { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: var(--radius-soft); }
+  .panel-2 { background: var(--color-panel-2); border: 1px solid var(--color-line-soft); border-radius: 0.6rem; }
+  .label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+  .input {
+    background: #100e0c; border: 1px solid var(--color-line); border-radius: 0.5rem;
+    padding: 0.4rem 0.6rem; color: var(--color-parch); font-size: 0.875rem; min-width: 0;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .input:focus { outline: none; border-color: var(--color-gold-deep); box-shadow: 0 0 0 3px rgba(209,173,99,0.15); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    padding: 0.45rem 0.85rem; border-radius: 0.55rem; font-size: 0.85rem; font-weight: 600;
+    border: 1px solid var(--color-line); background: var(--color-panel-3); color: var(--color-parch);
+    transition: transform .15s ease, background-color .15s, border-color .15s, color .15s;
+    white-space: nowrap; cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #54483a; }
+  .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-gold { background: linear-gradient(180deg, #dcb772, #b8924c); color: #17120a; border-color: #e3c183; }
+  .btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #e6c683, #c49d57); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--color-muted); }
+  .btn-ghost:hover:not(:disabled) { color: var(--color-parch); background: rgba(255,255,255,0.03); }
+  .btn-danger { color: #f0a197; border-color: #5a2c28; background: rgba(196,85,63,0.1); }
+  .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.75rem; border-radius: 0.45rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 999px;
+    font-size: 0.7rem; border: 1px solid var(--color-line); color: var(--color-parch); background: #120f0c;
+  }
+  .stat-num { font-variant-numeric: tabular-nums; }
+  .card-lift { transition: transform .2s ease, border-color .2s, box-shadow .2s; }
+  .card-lift:hover { transform: translateY(-2px); border-color: #54483a; box-shadow: 0 10px 30px -18px rgba(0,0,0,.8); }
+  .sel { appearance: none; background-image: linear-gradient(45deg,transparent 50%,var(--color-muted) 50%),linear-gradient(135deg,var(--color-muted) 50%,transparent 50%); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 1.8rem; }
+}
+
+/* Parchment stat block (classic 5e look) */
+.statblock {
+  background: #f3e9d0 radial-gradient(circle at 20% 10%, #fbf4df, transparent 60%);
+  color: #2b1a10; border: 1px solid #c9b48a; border-radius: 6px; font-family: "Iowan Old Style", Georgia, serif;
+  box-shadow: inset 0 0 40px rgba(120,80,30,0.15), 0 14px 40px -20px rgba(0,0,0,.8);
+}
+.statblock h2, .statblock h3 { font-family: "Cinzel", serif; color: #7a1f12; }
+.statblock .sb-rule { height: 2px; background: linear-gradient(90deg,#7a1f12,#c9a66b 60%,transparent); margin: 6px 0; }
+.statblock .sb-tag { color: #7a1f12; font-weight: 700; font-style: normal; margin-right: 4px; }
+
+@keyframes die-roll { 0% { transform: rotateX(0) rotateY(0) scale(.6); opacity:0 } 15% { opacity:1 } 100% { transform: rotateX(720deg) rotateY(540deg) scale(1); } }
+@keyframes ping { 0% { transform: scale(.3); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
+@keyframes pulse-ring { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.enter { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+.die-anim { animation: die-roll .9s cubic-bezier(.2,.8,.2,1) both; transform-style: preserve-3d; }
+.reduce-motion * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+@media (prefers-reduced-motion: reduce) { .die-anim, .enter { animation: none; } .card-lift:hover { transform: none; } }

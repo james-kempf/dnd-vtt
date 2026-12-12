@@ -1,0 +1,18 @@
+[
+ {"id":"blinded","name":"Blinded","short":"BLI","description":"Can't see. Fails sight checks. Attacks have disadvantage; attacks against have advantage."},
+ {"id":"charmed","name":"Charmed","short":"CHA","description":"Can't attack the charmer. Charmer has advantage on social checks against it."},
+ {"id":"concentrating","name":"Concentrating","short":"CON","description":"Maintaining a concentration spell. A failed CON save (DC 10 or half damage) breaks it."},
+ {"id":"deafened","name":"Deafened","short":"DEF","description":"Can't hear. Fails hearing checks."},
+ {"id":"frightened","name":"Frightened","short":"FRI","description":"Disadvantage on checks and attacks while the source is in sight; can't move closer to it."},
+ {"id":"grappled","name":"Grappled","short":"GRP","description":"Speed becomes 0. Ends if the grappler is incapacitated or moved away."},
+ {"id":"incapacitated","name":"Incapacitated","short":"INC","description":"Can't take actions or reactions."},
+ {"id":"invisible","name":"Invisible","short":"INV","description":"Heavily obscured. Attacks have advantage; attacks against have disadvantage."},
+ {"id":"paralyzed","name":"Paralyzed","short":"PAR","description":"Incapacitated, can't move or speak. Fails STR and DEX saves. Attacks have advantage; hits within 5 ft are critical."},
+ {"id":"petrified","name":"Petrified","short":"PET","description":"Turned to stone. Incapacitated, resistant to all damage, immune to poison and disease."},
+ {"id":"poisoned","name":"Poisoned","short":"POI","description":"Disadvantage on attack rolls and ability checks."},
+ {"id":"prone","name":"Prone","short":"PRO","description":"Only crawling. Disadvantage on attacks. Melee attacks against have advantage; ranged have disadvantage."},
+ {"id":"restrained","name":"Restrained","short":"RES","description":"Speed 0. Attacks have disadvantage; attacks against have advantage. Disadvantage on DEX saves."},
+ {"id":"stunned","name":"Stunned","short":"STU","description":"Incapacitated, can't move, speaks falteringly. Fails STR and DEX saves. Attacks against have advantage."},
+ {"id":"unconscious","name":"Unconscious","short":"UNC","description":"Incapacitated, prone, drops held items. Fails STR and DEX saves. Hits within 5 ft are critical."},
+ {"id":"exhaustion","name":"Exhaustion","short":"EXH","description":"Cumulative levels 1-6: -1 per level to d20 tests, speed reduced, death at 6."}
+]

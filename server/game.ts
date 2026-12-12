@@ -1,0 +1,141 @@
+// Campaign state operations shared by REST and socket handlers, plus the
+// per-role view filter (the server, not the client, decides what a player may see).
+import { db, json } from './db';
+import type {
+  Scene, Token, Role, Combat, ChatEntry, CharacterRecord, CharacterData,
+  RefData, CombatEntry,
+} from '../shared/types';
+import { deriveCharacter } from '../shared/character';
+
+export const sceneRow = (id: number) =>
+  db.prepare('SELECT data FROM scenes WHERE id = ?').get(id) as { data: string } | undefined;
+
+export function getScene(id: number): Scene | null {
+  const row = sceneRow(id);
+  return row ? json<Scene>(row.data) : null;
+}
+
+export function saveScene(scene: Scene): void {
+  db.prepare('UPDATE scenes SET name = ?, data = ? WHERE id = ?')
+    .run(scene.name, JSON.stringify(scene), scene.id);
+}
+
+export function listScenes(campaignId: number): { id: number; name: string }[] {
+  return db.prepare('SELECT id, name FROM scenes WHERE campaign_id = ? ORDER BY id')
+    .all(campaignId) as { id: number; name: string }[];
+}
+
+export function createScene(campaignId: number, name: string, mapUrl: string | null, width = 1400, height = 1000): Scene {
+  const base: Scene = {
+    id: 0, campaignId, name, mapUrl, mapWidth: width, mapHeight: height,
+    gridPx: 70, offsetX: 0, offsetY: 0, ftPerCell: 5, gridType: 'square', gridColor: '#c9a85c', gridOpacity: 0.35,
+    layers: { map: true, grid: true, secret: true, tokens: true, fog: true },
+    fog: [], tokens: [], drawings: [],
+  };
+  const info = db.prepare('INSERT INTO scenes (campaign_id, name, data) VALUES (?, ?, ?)')
+    .run(campaignId, name, JSON.stringify(base));
+  const scene = { ...base, id: Number(info.lastInsertRowid) };
+  saveScene(scene);
+  return scene;
+}
+
+/** What a given viewer may receive. Players never get GM-only tokens, secret-layer
+ *  items, whisper-only drawings; the fog stays as the GM painted it. */
+export function viewFor(scene: Scene, role: Role, characterId: number | null): Scene {
+  if (role === 'gm') return scene;
+  return {
+    ...scene,
+    tokens: scene.tokens.filter(t => !t.hidden && t.layer !== 'secret'),
+    drawings: scene.drawings.filter(d => !d.gmOnly),
+    layers: { ...scene.layers, secret: false },
+  };
+}
+
+export function chatRows(campaignId: number, limit = 150): ChatEntry[] {
+  const rows = db.prepare('SELECT data FROM chat WHERE campaign_id = ? ORDER BY id DESC LIMIT ?')
+    .all(campaignId, limit) as { data: string }[];
+  return rows.map(r => json<ChatEntry>(r.data)).reverse();
+}
+
+export function addChat(campaignId: number, entry: Omit<ChatEntry, 'id' | 'ts'>): ChatEntry {
+  const full = { ...entry, id: 0, ts: Date.now() } as ChatEntry;
+  const info = db.prepare('INSERT INTO chat (campaign_id, data) VALUES (?, ?)').run(campaignId, JSON.stringify(full));
+  full.id = Number(info.lastInsertRowid);
+  db.prepare('UPDATE chat SET data = ? WHERE id = ?').run(JSON.stringify(full), full.id);
+  return full;
+}
+
+export function getCombat(campaignId: number): Combat {
+  const row = db.prepare('SELECT data FROM combat WHERE campaign_id = ?').get(campaignId) as { data: string } | undefined;
+  return row ? json<Combat>(row.data) : { active: false, round: 0, turn: 0, entries: [] };
+}
+
+export function saveCombat(campaignId: number, c: Combat): void {
+  db.prepare(`INSERT INTO combat (campaign_id, data) VALUES (?, ?)
+              ON CONFLICT(campaign_id) DO UPDATE SET data = excluded.data`)
+    .run(campaignId, JSON.stringify(c));
+}
+
+/** Highest initiative first; ties keep insertion order (SRD suggests DEX tie-break, we keep it simple). */
+export function sortEntries(entries: CombatEntry[]): CombatEntry[] {
+  return [...entries].sort((a, b) => b.initiative - a.initiative);
+}
+
+export function getCharacters(campaignId: number): CharacterRecord[] {
+  const rows = db.prepare('SELECT id, campaign_id, owner, updated_at, data FROM characters WHERE campaign_id = ? ORDER BY id')
+    .all(campaignId) as { id: number; campaign_id: number; owner: string; updated_at: number; data: string }[];
+  return rows.map(toRecord);
+}
+
+export function getCharacter(id: number): CharacterRecord | null {
+  const r = db.prepare('SELECT id, campaign_id, owner, updated_at, data FROM characters WHERE id = ?')
+    .get(id) as { id: number; campaign_id: number; owner: string; updated_at: number; data: string } | undefined;
+  return r ? toRecord(r) : null;
+}
+
+function toRecord(r: { id: number; campaign_id: number; owner: string; updated_at: number; data: string }): CharacterRecord {
+  return { id: r.id, campaignId: r.campaign_id, owner: r.owner, updatedAt: r.updated_at, data: json<CharacterData>(r.data) };
+}
+
+export function saveCharacter(id: number, data: CharacterData): void {
+  db.prepare('UPDATE characters SET data = ?, updated_at = ? WHERE id = ?')
+    .run(JSON.stringify(data), Date.now(), id);
+}
+
+/** Keeps every token that represents a character in step with the sheet (HP, AC, name, portrait).
+ *  Returns the ids of scenes that changed so the caller can broadcast them. */
+export function syncCharacterTokens(rec: CharacterRecord, refs: RefData): number[] {
+  const derived = deriveCharacter(rec.data, refs);
+  const rows = db.prepare('SELECT id, data FROM scenes WHERE campaign_id = ?')
+    .all(rec.campaignId) as { id: number; data: string }[];
+  const changed: number[] = [];
+  for (const row of rows) {
+    const scene = json<Scene>(row.data);
+    let dirty = false;
+    for (const t of scene.tokens) {
+      if (t.kind !== 'pc' || t.refId !== String(rec.id)) continue;
+      t.name = rec.data.name || t.name;
+      t.hp = rec.data.hpCurrent;
+      t.maxHp = derived.maxHp;
+      t.portrait = rec.data.portrait;
+      t.conditions = [...rec.data.conditions];
+      dirty = true;
+    }
+    if (dirty) {
+      db.prepare('UPDATE scenes SET data = ? WHERE id = ?').run(JSON.stringify(scene), row.id);
+      changed.push(row.id);
+    }
+  }
+  return changed;
+}
+
+export function newTokenId(): string {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+export function clampToken(t: Token): Token {
+  t.size = (t.size === 2 || t.size === 3 ? t.size : 1) as 1 | 2 | 3;
+  t.x = Math.round(t.x);
+  t.y = Math.round(t.y);
+  return t;
+}

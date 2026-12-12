@@ -1,0 +1,9 @@
+node_modules/
+client/dist/
+dist/
+data/vtt.db
+data/vtt.db-*
+uploads/*
+!uploads/.gitkeep
+.env
+*.log

@@ -1,0 +1,27 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import SheetWindow from './pages/SheetWindow';
+import Lobby from './pages/Lobby';
+import Campaign from './pages/Campaign';
+import Table from './pages/Table';
+import Characters from './pages/Characters';
+import Builder from './pages/Builder';
+import Sheet from './pages/Sheet';
+import Bestiary from './pages/Bestiary';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Lobby />} />
+      <Route path="/c/:campaignId" element={<Campaign />}>
+        <Route index element={<Navigate to="table" replace />} />
+        <Route path="table" element={<Table />} />
+        <Route path="characters" element={<Characters />} />
+        <Route path="characters/new" element={<Builder />} />
+        <Route path="characters/:charId" element={<Sheet />} />
+        <Route path="bestiary" element={<Bestiary />} />
+      </Route>
+      <Route path="/c/:campaignId/sheet/:charId" element={<SheetWindow />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
