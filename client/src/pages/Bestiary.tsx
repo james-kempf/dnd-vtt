@@ -159,7 +159,7 @@ function MonsterCreator({ cid, onClose, onSaved }: { cid: number; onClose: () =>
       </Grid>
       </Box>
       <Box mt="5" column gap="2">
-        <Row justify="between" align="center"><Heading level={3} size="base">Actions</Heading>
+        <Row justify="space-between" align="center"><Heading level={3} size="base">Actions</Heading>
           <Button size="sm" onClick={() => set({ actions: [...m.actions, { name: 'New action', kind: 'attack', attackBonus: 3, damage: '1d6+1', damageType: 'slashing', desc: '' }] })}><Plus size={13} /> Add</Button>
         </Row>
         {m.actions.map((a, i) => (

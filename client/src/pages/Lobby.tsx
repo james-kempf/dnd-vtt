@@ -86,7 +86,8 @@ export default function Lobby() {
                 <ListItem key={c.id}>
                   <Card interactive pad="4">
                     <Row wrap gap="md">
-                      <Column grow minWidth="10rem" gap="none">
+                      {/* An explicit 10rem basis, not the name's content width: the buttons wrap below the name only when 10rem does not fit beside them. */}
+                      <Column grow basis="10rem" gap="none">
                         <Text size="lg" tone="parch" font="display">{c.name}</Text>
                         <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()}</Text>
                       </Column>

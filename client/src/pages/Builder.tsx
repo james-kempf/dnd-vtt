@@ -308,7 +308,7 @@ export default function Builder() {
       </Card>
 
       <Box mt="5">
-        <Row justify="between" gap="md">
+        <Row justify="space-between" gap="md">
           <Button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}><ArrowLeft size={15} /> Back</Button>
           {step < STEPS.length - 1 ? (
             <Button variant="gold" onClick={() => setStep(s => s + 1)} disabled={!canNext}>Next <ArrowRight size={15} /></Button>

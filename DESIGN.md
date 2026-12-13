@@ -39,10 +39,11 @@ Tabletop at night: dark leather and wood, parchment text, gold leaf, crimson wax
 ## Space and shape
 - 4px grid. Radius scale: 0.25rem (chips, small buttons), 0.35rem (inputs, buttons), 0.4rem (panels).
 - Card inset: one token per card, `INSET` in `ui/Box.tsx` (used by `ui/CharacterSheet.tsx`) = `px-4` (16px) below 1200px and `px-5` (20px) at 1200px+; vertical padding is set per card size.
-  Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They keep their own fixed widths and `py-2.5`.
+  Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They keep one fixed width (`w-[85px]`, off the 4px grid so three tiles and two 12px gaps fit the 280px track) and `py-2.5`.
 - Fixed height exception: the 95px stat-tile height (`StatTile`, the quick-info row, the combat strip and the HP card) is off the 4px grid by design. It is set in `StatTile.tsx` and `CARD_SIZE` in `ui/CharacterSheet.tsx`.
 - Skill row height exception: `SkillRow` is `h-[25.7px]` (off the 4px grid), kept to match the prior skill list. It is set in `ui/CharacterSheet.tsx`.
 - Gap: one gap token, `gap-3` (12px), between stacked cards and as the column gutter at 1200px+. No other off-grid gaps between cards.
+- Flex layout (`ui/Flex.tsx`, modelled on the salt-ds layouts): `Row` (FlexLayout: `gap`, `align`, `justify`, `wrap`) and `Column` (StackLayout: `gap`, `align`, `justify`). Either takes the FlexItem props `grow` and `basis` when it sits inside another flex container. Like salt FlexItem, an item defaults to grow 0, shrink 1, basis auto: it starts from its content size, so most items need no `basis`. `grow` (`true` or a ratio 1–4) adds a share of the leftover space (`<Column grow={2}>` takes twice the leftover of `<Column grow>` siblings) and lets the item shrink below its content (`min-w-0 min-h-0`) so it truncates or scrolls. `basis` is an optional override taking any CSS flex-basis value (a number is px), set inline: `basis={0}` for equal shares regardless of content, or a length as the wrap threshold in a `wrap` Row. Every prop is one plain value at every window size (no responsive objects). Fixed column tracks (the sheet's 280 | 280 | 616) are a grid, not a row: use `Grid` with `tracks` (any `grid-template-columns` value, e.g. `repeat(auto-fit, minmax(…))` so it wraps to fewer columns).
 
 ## Controls
 - Buttons: `btn` (default), `btn-gold` (primary, one per view), `btn-ghost` (toolbar), `btn-danger` (destructive).

@@ -25,7 +25,7 @@ const CARD_SIZE = {
   senses: `flex flex-col ${INSET} py-4 @[1200px]:h-[200px]`,
   proficiencies: `flex flex-col min-h-0 flex-1 ${INSET} py-4`,
   skills: `flex flex-col min-h-0 ${INSET} py-4 @[1200px]:h-full`,
-  combat: 'grid grid-cols-1 divide-y divide-line-soft @[1200px]:grid-cols-2 @[1200px]:divide-x @[1200px]:divide-y-0 grow basis-full @[1200px]:basis-auto min-w-0',
+  combat: 'grid grid-cols-1 divide-y divide-line-soft @[1200px]:grid-cols-2 @[1200px]:divide-x @[1200px]:divide-y-0 grow basis-0 min-w-[min(280px,100%)]',
   tabs: 'flex flex-col flex-1 min-h-[360px] overflow-hidden @[1200px]:min-h-0',
 } as const;
 
@@ -72,7 +72,7 @@ export function InspirationMark({ on }: { on: boolean }) {
 /** Initiative tile: its value is a button that rolls initiative. */
 export function InitiativeTile({ value, onRoll, ariaLabel }: { value: string; onRoll: () => void; ariaLabel: string }) {
   return (
-    <StatTile width="combat" className="justify-start gap-3.5"
+    <StatTile className="justify-start gap-3.5"
       top={<TileLabel>Initiative</TileLabel>}
       value={<Card as="button" type="button" tone="inset" interactive className="w-[60px] h-[30px] grid place-items-center font-display text-lg stat-num text-parch" onClick={onRoll} aria-label={ariaLabel}>{value}</Card>} />
   );
@@ -81,7 +81,7 @@ export function InitiativeTile({ value, onRoll, ariaLabel }: { value: string; on
 /** Armor tile: armor class with its source underneath, captioned Class. */
 export function ArmorTile({ ac, source }: { ac: number; source: string }) {
   return (
-    <StatTile width="combat"
+    <StatTile
       top={<TileLabel>Armor</TileLabel>}
       value={<>
         <span className="font-display text-2xl leading-none stat-num text-parch">{ac}</span>
@@ -223,9 +223,14 @@ export function SkillRow({ name, ability, proficient, expertise, valueText, onPr
   );
 }
 
-/** The top row of the combat card's strip: initiative, armor and the combat card. 95px tall from 1200px. */
+/**
+ * The top row of the combat card's strip: initiative, armor and the combat card. 95px tall from 1200px.
+ * The row wraps by available space: the combat card (`CARD_SIZE.combat`) starts from 0 with a 280px minimum width (capped
+ * at the row), so its chips' content width never forces a wrap. It drops to its own line only when 280px does not fit beside
+ * the two 85px tiles, and grows to fill its line. At 1200px it has 422px, so it never wraps.
+ */
 export function CombatStrip({ children }: { children: ReactNode }) {
-  return <Row gap="md" align="stretch" wrap={{ xs: true, '@1200': false }} className="@[1200px]:h-[95px]">{children}</Row>;
+  return <Row gap="md" align="stretch" wrap className="@[1200px]:h-[95px]">{children}</Row>;
 }
 
 /** Heading line of the attacks list: a caption, then the spell attack beside it when there is one. */

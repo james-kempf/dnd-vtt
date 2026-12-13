@@ -66,7 +66,7 @@ export default function Characters() {
                   <Stat label="AC" value={d ? `${d.ac}` : '–'} icon={<Shield size={12} />} />
                   <Stat label="Init" value={d ? (d.initiative >= 0 ? `+${d.initiative}` : `${d.initiative}`) : '–'} />
                 </Grid>
-                <Row wrap align="stretch" pushEnd>
+                <Row wrap align="stretch" className="mt-auto">
                   <LinkButton size="sm" fill to={`/c/${cid}/characters/${rec.id}`}><ScrollText size={14} /> {mine ? 'Open sheet' : 'View sheet'}</LinkButton>
                   <Button size="sm" aria-label={`Open ${rec.data.name || 'character'} to the side`} title="Open to the side" onClick={() => openSheetInDock(rec.id)}><PanelRight size={14} /></Button>
                   <Button size="sm" aria-label={`Pop out ${rec.data.name || 'character'}'s sheet`} title="Pop out" onClick={() => popOutSheet(cid, rec.id)}><AppWindow size={14} /></Button>

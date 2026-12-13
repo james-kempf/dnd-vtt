@@ -3,8 +3,8 @@
 //
 // Layout follows the desktop spec: at 1200px+ the sheet is a fixed three-column body (saves/senses/
 // proficiencies | skills | combat strip + tabbed box), with a header and a row of stat tiles above.
-// Below that width it stacks into one column. Both layouts are built from Row/Column with responsive
-// direction and width. Section titles sit in CardFooter, not headers. Exceptions: the combat card
+// The quick-info and body tracks are a Grid (SHEET_TRACKS): two equal columns of at least 280px, or one when the pane
+// is narrower, with the wide track spanning the full width; from 1200px the exact 280 | 280 | 616 tracks. Section titles sit in CardFooter, not headers. Exceptions: the combat card
 // labels its sub-sections at their top (they are compact blocks), the tabbed box's tab bar is its
 // title, and the HP card's "Hit points" caption sits under its readout (a compact stat block).
 // The 1200px breakpoint is container-relative (@container on the wrapper): it follows the width of the
@@ -19,6 +19,13 @@ import { deriveCharacter } from '../../../shared/character';
 import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, type Ability } from '../../../shared/rules';
 import type { CharacterData, Derived, SpellDef } from '../../../shared/types';
 import { roll as rollDice } from '../../../shared/dice';
+
+// At most two equal tracks of at least 280px (one when the grid is narrower than 280 + 12 + 280); `min(…, 100%)` keeps a
+// track inside a pane narrower than 280px. From 1200px the class below sets the snapshot's tracks: 280 + 12 + 280 + 12 + 616.
+const SHEET_TRACKS = 'repeat(auto-fit, minmax(min(100%, max(280px, calc((100% - 0.75rem) / 2))), 1fr))';
+const SHEET_TRACKS_1200 = '@[1200px]:grid-cols-[280px_280px_616px]';
+// The 616px track spans every column below 1200px and takes the third track from 1200px.
+const WIDE_TRACK = 'col-span-full @[1200px]:col-span-1';
 import {
   Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, ImageUpload, Input, Label, LinkButton, LineBreak,
   List, ListItem, NumberStepper, Option, Row, Segmented, Select, StatTile, Tab, Table, TableBody, TableCell, TableHead,
@@ -281,7 +288,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   {(it.kind === 'weapon' || it.kind === 'armor') && (
                     <Chip as="button" tone={it.equipped ? 'gold' : 'plain'} aria-pressed={it.equipped} onClick={() => setInv(inv.map((x, j) => j === i ? { ...x, equipped: !x.equipped } : x))}>{it.equipped ? 'equipped' : 'stowed'}</Chip>
                   )}
-                  <Column as="span" grow minWidth="8rem">
+                  {/* An explicit 8rem basis: the name truncates instead of pushing the controls down, until 8rem no longer fits. */}
+                  <Column as="span" grow basis="8rem">
                     <Text as="span" truncate tone="parch">{it.name}</Text>
                   </Column>
                   <Text as="span" size="xs" tone="muted" numeric nowrap>{(it.weight * it.qty).toFixed(1)} lb</Text>
@@ -328,7 +336,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   };
 
   const abilityTile = (a: Ability) => (
-    <StatTile key={a} width="ability" onClick={() => check(a)} ariaLabel={`${ABILITY_NAMES[a]} check ${fmtMod(d.mods[a])}`}
+    <StatTile key={a} onClick={() => check(a)} ariaLabel={`${ABILITY_NAMES[a]} check ${fmtMod(d.mods[a])}`}
       top={<TileLabel>{a.toUpperCase()}</TileLabel>}
       value={<TileValue>{fmtMod(d.mods[a])}</TileValue>}
       badge={<ScoreBadge value={d.scores[a]} />} />
@@ -345,7 +353,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         <Box measure="sheet" centered pad="sheetEdge" padTop="4">
           <Toolbar>
             {variant === 'page' && <LinkButton size="sm" to={`/c/${cid}/characters`}><ChevronLeft size={14} /> Roster</LinkButton>}
-            <Row wrap gap="sm" pushStart>
+            <Row wrap gap="sm" className="ml-auto">
               {variant === 'page' && <Button size="sm" onClick={() => openSheetInDock(id)}><PanelRight size={14} /> Open to the side</Button>}
               <Button size="sm" onClick={() => popOutSheet(cid, id)}><AppWindow size={14} /> Pop out</Button>
               {variant === 'dock' && <Button variant="ghost" size="sm" aria-label="Close sheet panel" onClick={() => openSheetInDock(null)}><X size={14} /></Button>}
@@ -358,7 +366,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         {/* ---------- Header: portrait, name, level, XP, rests. Row 1 is 100px, the header's height. ---------- */}
         <SheetCard size="header">
           <Portrait size="sm" url={draft.portrait} disabled={!canEdit} onChange={url => patch({ portrait: url })} />
-          <Column grow minWidth="12rem" gap="0.5">
+          {/* An explicit 12rem basis, not the name input's default width: the name wraps below the portrait only when 12rem does not fit beside it. */}
+          <Column grow basis="12rem" gap="0.5">
             <Input tone="title" value={draft.name} onChange={e => patch({ name: e.target.value })} aria-label="Character name" maxLength={60} />
             <Text size="sm" tone="muted" capitalize>{draft.race} · {cls.name} {draft.level}{background ? ` · ${background.name}` : ''}</Text>
           </Column>
@@ -376,47 +385,44 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           </Row>
         </SheetCard>
 
-        {/* ---------- Quick info: abilities, proficiency, speed, inspiration, hit points. Below 1200px it stacks: ability tiles
-            centred in equal thirds (justify-around on equal 81px tiles lands on the thirds' centres), then proficiency/speed/
-            inspiration in thirds (each tile in a third-wide wrapper, centred), then HP full width. At 1200px+ it is one row on
-            the body's tracks: abilities 1-3 and 4-6 on 280px tracks, and the rest on the 616px track with HP at its right edge.
-            Gaps are 12px on both layouts, so 280 + 12 + 280 + 12 + 616 = 1200 with no spacer tracks. ---------- */}
-        <Row role="group" aria-label="Quick info" direction={{ xs: 'col', '@1200': 'row' }} gap="md" align="stretch">
-          <Row width={{ xs: 'full', '@1200': 280 }} justify={{ xs: 'around', '@1200': 'between' }} gap={{ xs: 'md', '@1200': 'none' }}>
+        {/* ---------- Quick info: abilities, proficiency, speed, inspiration, hit points. At 1200px+ it matches the snapshot:
+            abilities 1-3 and 4-6 on 280px tracks, then a 616px track with proficiency/speed/inspiration and HitPoints at its
+            right edge. The tracks are 12px apart (gap md): 280 + 12 + 280 + 12 + 616 = 1200. Every StatTile is a fixed 85px
+            wide (three tiles and two gaps, 279px, fit a 280px track) and 95px tall, so tiles match everywhere and rows stay level.
+            Below 1200px the grid has two equal tracks (one on a narrow pane) and the third track spans the full width, so
+            nothing overflows a narrow window. Below 1200px the HP card is full width, so it wraps below the third track's tiles. Every tile row is justify-around, so each tile sits in
+            the middle of its share of the row (gap md stays the minimum spacing). ---------- */}
+        <Grid role="group" aria-label="Quick info" gap="md" tracks={SHEET_TRACKS} className={SHEET_TRACKS_1200}>
+          <Row justify="space-around" gap="md">
             {ABILITIES.slice(0, 3).map(abilityTile)}
           </Row>
-          <Row width={{ xs: 'full', '@1200': 280 }} justify={{ xs: 'around', '@1200': 'between' }} gap={{ xs: 'md', '@1200': 'none' }}>
+          <Row justify="space-around" gap="md">
             {ABILITIES.slice(3).map(abilityTile)}
           </Row>
-          <Row width={{ xs: 'full', '@1200': 616 }} direction={{ xs: 'col', '@1200': 'row' }} gap="md" align="stretch">
-            <Row grow justify="between" gap={{ xs: 'md', '@1200': 'none' }}>
-              <Column width={{ xs: 'full', '@1200': 94 }} align="center" minWidth0>
-                <StatTile width="wide"
-                  top={<TileLabel>Proficiency</TileLabel>}
-                  value={<TileValue>{fmtMod(d.prof)}</TileValue>}
-                  bottom={<Label size="tile" leading="none" tone="parch">Bonus</Label>} />
-              </Column>
-              <Column width={{ xs: 'full', '@1200': 94 }} align="center" minWidth0>
-                <StatTile width="wide"
-                  top={<TileLabel>Walking</TileLabel>}
-                  value={<TileValue>{d.speed}<Text as="span" size="xs" tone="muted"> ft.</Text></TileValue>}
-                  bottom={<Label size="tile" leading="none" tone="parch">Speed</Label>} />
-              </Column>
-              <Column width={{ xs: 'full', '@1200': 72 }} align="center" minWidth0>
-                <StatTile width="narrow" pressed={draft.inspiration} onClick={() => patch({ inspiration: !draft.inspiration })}
-                  top={<InspirationMark on={draft.inspiration} />}
-                  bottom={<Label size="tile" leading="11" center tone="parch">Heroic<LineBreak />Inspiration</Label>} />
-              </Column>
+          <Row wrap gap="md" align="stretch" className={WIDE_TRACK}>
+            <Row grow justify="space-around" gap="md">
+              <StatTile
+                top={<TileLabel>Proficiency</TileLabel>}
+                value={<TileValue>{fmtMod(d.prof)}</TileValue>}
+                bottom={<Label size="tile" leading="none" tone="parch">Bonus</Label>} />
+              <StatTile
+                top={<TileLabel>Walking</TileLabel>}
+                value={<TileValue>{d.speed}<Text as="span" size="xs" tone="muted"> ft.</Text></TileValue>}
+                bottom={<Label size="tile" leading="none" tone="parch">Speed</Label>} />
+              <StatTile pressed={draft.inspiration} onClick={() => patch({ inspiration: !draft.inspiration })}
+                top={<InspirationMark on={draft.inspiration} />}
+                bottom={<Label size="tile" leading="11" center tone="parch">Heroic<LineBreak />Inspiration</Label>} />
             </Row>
             <HitPoints current={draft.hpCurrent} max={d.maxHp} temp={draft.hpTemp} onChange={patch} />
           </Row>
-        </Row>
+        </Grid>
 
-        {/* ---------- Body: three columns (280 | 280 | 616 with 12px gaps) at 1200px+, stacked in this order below it. The body
-            takes the fieldset's remaining height, and the columns stretch to it. ---------- */}
-        <Row direction={{ xs: 'col', '@1200': 'row' }} gap="md" align="stretch" fill>
+        {/* ---------- Body: the same tracks as quick info. From 1200px the body takes the fieldset's remaining height
+            (`grow min-h-0`) and its single row is that height (`minmax(0, 1fr)`), so each column is exactly the body's
+            height and its lists scroll inside it. Below 1200px rows size to their content. ---------- */}
+        <Grid gap="md" tracks={SHEET_TRACKS} className={`${SHEET_TRACKS_1200} grow min-h-0 @[1200px]:grid-rows-[minmax(0,1fr)]`}>
           {/* ---------- Column A: saving throws, senses, proficiencies & training. Stacked with the gap-3 token (12px). ---------- */}
-          <Column width={{ xs: 'full', '@1200': 280 }} gap="md" minWidth0 minHeight0>
+          <Column gap="md" className="min-h-0">
             <SheetCard size="saves">
               <SavesGrid>
                 {ABILITIES.map(a => (
@@ -449,7 +455,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           </Column>
 
           {/* ---------- Column B: skills ---------- */}
-          <Column width={{ xs: 'full', '@1200': 280 }} minWidth0 minHeight0>
+          <Column className="min-h-0">
             <SheetCard size="skills">
               <Box mb="1">
                 <Row justify="end">
@@ -486,14 +492,14 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           </Column>
 
           {/* ---------- Column C: combat strip + tabbed primary box. The strip's cards and the box below use the gap-3 token, and the strip starts on the column edge. ---------- */}
-          <Column width={{ xs: 'full', '@1200': 616 }} gap="md" minWidth0 minHeight0>
+          <Column gap="md" className={`${WIDE_TRACK} min-h-0`}>
             <CombatStrip>
               <InitiativeTile value={fmtMod(d.initiative)} onRoll={() => roll(`1d20${fmtMod(d.initiative)}`, 'Initiative')} ariaLabel={`Roll initiative ${fmtMod(d.initiative)}`} />
               <ArmorTile ac={d.ac} source={d.acSource} />
               <SheetCard size="combat">
                 <SheetSection wideScroll>
                   <TileLabel>Exhaustion &amp; death</TileLabel>
-                  <Row wrap justify="between" gap="sm">
+                  <Row wrap justify="space-between" gap="sm">
                     <Text as="span" size="xs" tone="muted">Exhaustion</Text>
                     <NumberStepper label="Exhaustion level" size="sm" value={draft.exhaustion} min={0} max={6} onChange={n => patch({ exhaustion: n })} />
                   </Row>
@@ -504,7 +510,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   )}
                 </SheetSection>
                 <SheetSection relative innerRef={condRef}>
-                  <Row justify="between">
+                  <Row justify="space-between">
                     <TileLabel>Conditions</TileLabel>
                     <TextButton ref={condBtnRef} aria-expanded={condOpen} onClick={() => setCondOpen(o => !o)}>{condOpen ? 'Done' : 'Add active conditions'}</TextButton>
                   </Row>
@@ -543,7 +549,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               </SheetPanel>
             </SheetCard>
           </Column>
-        </Row>
+        </Grid>
       </SheetFrame>
     </Box>
   );

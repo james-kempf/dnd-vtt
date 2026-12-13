@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes } from 'react';
 import { cx } from './cx';
 
 // Responsive keys. `xs` is the unprefixed base class; `sm` to `xl` are viewport breakpoints (Tailwind defaults).
@@ -111,6 +111,13 @@ export interface GridProps extends HTMLAttributes<HTMLElement> {
    * `{ xs: 1, md: 3, '@1200': 6 }`. Container keys need an ancestor with `@container`. Default 1.
    */
   columns?: Responsive<ColumnCount>;
+  /**
+   * Explicit tracks: any CSS `grid-template-columns` value, set through the `--grid-tracks` variable. Replaces
+   * `columns`. Use it for unequal or content-driven tracks, e.g. `repeat(auto-fit, minmax(min(280px, 100%), 1fr))`
+   * wraps to fewer columns as the grid narrows. A prefixed `grid-cols-*` class in `className` still overrides it at
+   * that width, because variant classes come after the base class.
+   */
+  tracks?: string;
   /** Gap on both axes. Default `sm` when no axis gap is set. */
   gap?: GapSize;
   /** Column gap only. Overrides `gap` for the horizontal axis. */
@@ -127,10 +134,11 @@ export interface GridProps extends HTMLAttributes<HTMLElement> {
  * CSS grid container with a fixed number of equal columns. Items past the column count wrap to the next row.
  * Container keys (`@sm`, `@md`, `@lg`, `@xl`, `@1200`) respond to the nearest `@container` ancestor, which the consumer must set.
  */
-export function Grid({ as: Tag = 'div', columns = 1, gap, columnGap, rowGap, align, justify, className, ...rest }: GridProps) {
+export function Grid({ as: Tag = 'div', columns = 1, tracks, gap, columnGap, rowGap, align, justify, className, style, ...rest }: GridProps) {
   return (
     <Tag
-      className={cx(GRID.base, resolveResponsive(GRID.columns, columns), gapClasses({ gap, columnGap, rowGap }), align && GRID.align[align], justify && GRID.justify[justify], className)}
+      className={cx(GRID.base, tracks === undefined ? resolveResponsive(GRID.columns, columns) : 'grid-cols-(--grid-tracks)', gapClasses({ gap, columnGap, rowGap }), align && GRID.align[align], justify && GRID.justify[justify], className)}
+      style={tracks === undefined ? style : { '--grid-tracks': tracks, ...style } as CSSProperties}
       {...rest}
     />
   );
