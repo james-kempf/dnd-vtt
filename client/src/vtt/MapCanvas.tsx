@@ -6,12 +6,13 @@ import { Stage, Layer, Image as KImage, Rect, Line, Circle, Group, Text, Shape }
 import Konva from 'konva';
 import useImage from 'use-image';
 import type { Drawing, FogOp, Scene, Token } from '../../../shared/types';
+import { legacyDrawColor } from '../../../shared/drawColors';
 import { live } from '../lib/socket';
 import { bus } from '../lib/bus';
 import { distanceFeet, feetToPx, hexGeom, hexPoints, snapTopLeft } from './geometry';
 
 export type Tool =
-  | 'select' | 'ruler' | 'ping' | 'draw' | 'cone' | 'circle' | 'cube' | 'line' | 'calibrate'
+  | 'select' | 'ruler' | 'ping' | 'draw' | 'cone' | 'circle' | 'cube' | 'line' | 'erase' | 'calibrate'
   | 'fog-brush' | 'fog-rect' | 'fog-circle' | 'fog-poly';
 
 export const FOG_TOOLS: Tool[] = ['fog-brush', 'fog-rect', 'fog-circle', 'fog-poly'];
@@ -22,6 +23,8 @@ interface Props {
   me: { name: string; characterId: number | null };
   tool: Tool;
   fogMode: 'reveal' | 'hide';
+  /** Colour for new drawings and their previews (#rrggbb). Without one, the pre-picker colour for the role. */
+  drawColor?: string;
   selected: string[];
   onSelect: (ids: string[]) => void;
   turnTokenId: string | null;
@@ -42,10 +45,21 @@ type Preview =
 type P = { x: number; y: number };
 
 const FOG_COLOR = '#07060a';
+
+/** Cube from raw corner a toward drag point b; only the side is snapped to 5 ft steps. */
+function cubeRect(scene: Scene, a: P, b: P): { x: number; y: number; side: number } | null {
+  const s = feetToPx(scene, 5);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const extent = Math.max(Math.abs(dx), Math.abs(dy));
+  if (extent < s / 2) return null;
+  const side = Math.max(s, Math.round(extent / s) * s);
+  return { x: dx < 0 ? a.x - side : a.x, y: dy < 0 ? a.y - side : a.y, side };
+}
 const RING: Record<Token['faction'], string> = { ally: '#5fb486', enemy: '#d35a52', neutral: '#d1ad63' };
 
 export default function MapCanvas(props: Props) {
   const { scene, gm, me, tool, fogMode, selected, onSelect, turnTokenId, onTokenMenu, onCalibrated, onZoomChange, onDropToken } = props;
+  const drawColor = props.drawColor ?? legacyDrawColor(gm);
   const wrap = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ w: 0, h: 0 }); // 0 until the container is measured
@@ -96,7 +110,7 @@ export default function MapCanvas(props: Props) {
   };
 
   const emitDrawing = (d: Partial<Drawing> & Pick<Drawing, 'kind' | 'points'>) => {
-    live.addDrawing(scene.id, { id: '', color: gm ? '#d1ad63' : '#9fd3c7', gmOnly: false, author: me.name, ...d } as Drawing);
+    live.addDrawing(scene.id, { id: '', color: drawColor, gmOnly: false, author: me.name, ...d } as Drawing);
   };
 
   // ---- pointer handling ------------------------------------------------------------
@@ -116,6 +130,9 @@ export default function MapCanvas(props: Props) {
       case 'fog-brush': setPreview({ kind: 'fog-stroke', points: [p.x, p.y] }); break;
       case 'fog-rect': case 'fog-circle': setPreview({ kind: tool === 'fog-rect' ? 'fog-rect' : 'fog-circle', a: p, b: p }); break;
       case 'fog-poly': setPoly(pts => [...pts, p.x, p.y]); break;
+      case 'erase':
+        if (e.target.name() === 'drawing') live.removeDrawing(scene.id, e.target.id());
+        break;
       case 'ping': live.addDrawing(scene.id, { id: '', kind: 'ping', points: [p.x, p.y], color: '#e7c98a', gmOnly: false, author: me.name }); break;
       case 'calibrate': {
         const next = [...calib, p];
@@ -158,9 +175,12 @@ export default function MapCanvas(props: Props) {
     } else if (pv.kind === 'fog-circle' && gm) {
       const r = Math.hypot(pv.b.x - pv.a.x, pv.b.y - pv.a.y);
       if (r > 2) live.fogOp(scene.id, { kind: fogMode, shape: { type: 'circle', x: pv.a.x, y: pv.a.y, r } });
-    } else if (pv.kind === 'cone' || pv.kind === 'circle' || pv.kind === 'cube' || pv.kind === 'line') {
+    } else if (pv.kind === 'cube') {
+      const r = cubeRect(scene, pv.a, pv.b);
+      if (r) emitDrawing({ kind: 'cube', points: [r.x, r.y], size: r.side });
+    } else if (pv.kind === 'cone' || pv.kind === 'circle' || pv.kind === 'line') {
       const dx = pv.b.x - pv.a.x, dy = pv.b.y - pv.a.y;
-      const raw = pv.kind === 'cube' ? Math.max(Math.abs(dx), Math.abs(dy)) : Math.hypot(dx, dy);
+      const raw = Math.hypot(dx, dy);
       if (raw < g * 0.5) return;
       const size = Math.max(1, Math.round(raw / g)) * g;
       emitDrawing({
@@ -176,6 +196,52 @@ export default function MapCanvas(props: Props) {
       live.fogOp(scene.id, { kind: fogMode, shape: { type: 'poly', points: poly } });
     }
     setPoly([]);
+  };
+
+  // ---- right-drag pan ---------------------------------------------------------------
+  // A right press pans the view in every tool, over every target. Below the threshold it stays a plain
+  // right click, so the token menu opens on release (contextmenu fires on press on Linux/macOS, on release on Windows).
+  const rightPan = useRef<{ sx: number; sy: number; vx: number; vy: number; moved: boolean; menu?: () => void } | null>(null);
+  const rightPanMoved = useRef(false); // whether the last right press panned; read by a contextmenu that arrives after release
+  const stopRightPan = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopRightPan.current?.(), []);
+
+  const onRightDown = (e: React.MouseEvent) => {
+    if (e.button !== 2) return;
+    stopRightPan.current?.();
+    rightPan.current = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false };
+    rightPanMoved.current = false;
+    // Window listeners keep the pan alive outside the canvas and always end it on release or focus loss.
+    const move = (ev: MouseEvent) => {
+      const rp = rightPan.current;
+      if (!rp) return;
+      if (!(ev.buttons & 2)) { end(); return; } // release happened where we could not see it
+      const dx = ev.clientX - rp.sx, dy = ev.clientY - rp.sy;
+      if (!rp.moved && Math.hypot(dx, dy) < 4) return;
+      rp.moved = true;
+      setView(v => ({ ...v, x: rp.vx + dx, y: rp.vy + dy }));
+    };
+    const up = (ev: MouseEvent) => { if (ev.button === 2) end(); };
+    const end = () => {
+      const rp = rightPan.current;
+      rightPan.current = null;
+      rightPanMoved.current = !!rp?.moved;
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+      window.removeEventListener('blur', end);
+      stopRightPan.current = null;
+      if (rp && !rp.moved) rp.menu?.();
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+    window.addEventListener('blur', end);
+    stopRightPan.current = end;
+  };
+
+  // Opens a right-click menu only if the right press did not pan: deferred to release while the press is down.
+  const requestMenu = (open: () => void) => {
+    if (rightPan.current) rightPan.current.menu = open;
+    else if (!rightPanMoved.current) open();
   };
 
   // ---- token drag -----------------------------------------------------------------
@@ -206,6 +272,7 @@ export default function MapCanvas(props: Props) {
   return (
     <div ref={wrap} className="relative w-full h-full overflow-hidden bg-[#080706]" style={{ cursor }}
       onContextMenu={e => e.preventDefault()}
+      onMouseDown={onRightDown}
       onDragOver={e => { if (gm) e.preventDefault(); }}
       onDrop={(e) => {
         if (!gm) return;
@@ -265,7 +332,8 @@ export default function MapCanvas(props: Props) {
         </Layer>
 
         {/* 3. Drawings (under tokens) */}
-        <Layer listening={false}>
+        {/* Hit-testable only while erasing, so drawings never swallow clicks meant for other tools. */}
+        <Layer listening={tool === 'erase'}>
           {drawings.map(d => <DrawingNode key={d.id} d={d} />)}
         </Layer>
 
@@ -286,7 +354,8 @@ export default function MapCanvas(props: Props) {
                 if (gm && 'shiftKey' in evt.evt && evt.evt.shiftKey) onSelect(selected.includes(t.id) ? selected.filter(x => x !== t.id) : [...selected, t.id]);
                 else onSelect([t.id]);
               }}
-              onMenu={(x, y) => { if (gm) onTokenMenu(t.id, x, y); }}
+              // Double-click opens directly; only the right-click path is gated by right-drag pan detection.
+              onMenu={(x, y, direct) => { if (!gm) return; const open = () => onTokenMenu(t.id, x, y); if (direct) open(); else requestMenu(open); }}
               onDrag={n => dragTo(t, n)}
               onDragEnd={n => dragEnd(t, n)}
             />
@@ -305,7 +374,7 @@ export default function MapCanvas(props: Props) {
 
         {/* 6. Overlay: previews, calibration, pings */}
         <Layer listening={false}>
-          {preview && <PreviewNode pv={preview} scene={scene} />}
+          {preview && <PreviewNode pv={preview} scene={scene} color={drawColor} />}
           {poly.length >= 2 && <Line points={poly} stroke="#e7c98a" strokeWidth={2} dash={[6, 4]} closed={false} />}
           {calib.length === 1 && <Circle x={calib[0].x} y={calib[0].y} radius={5} fill="#e7c98a" />}
           {pings.map(p => <PingRing key={p.key} x={p.x} y={p.y} />)}
@@ -378,31 +447,31 @@ function DrawingNode({ d }: { d: Drawing }) {
   const op = 0.9;
   switch (d.kind) {
     case 'freehand':
-      return <Line points={d.points} stroke={col} strokeWidth={3} lineCap="round" lineJoin="round" tension={0.4} opacity={op} />;
+      return <Line id={d.id} name="drawing" points={d.points} stroke={col} strokeWidth={3} hitStrokeWidth={16} lineCap="round" lineJoin="round" tension={0.4} opacity={op} />;
     case 'circle':
-      return <Circle x={d.points[0]} y={d.points[1]} radius={d.size ?? 0} stroke={col} strokeWidth={2} fill={`${col}22`} />;
+      return <Circle id={d.id} name="drawing" x={d.points[0]} y={d.points[1]} radius={d.size ?? 0} stroke={col} strokeWidth={2} fill={`${col}22`} />;
     case 'cube':
-      return <Rect x={d.points[0]} y={d.points[1]} width={d.size ?? 0} height={d.size ?? 0} stroke={col} strokeWidth={2} fill={`${col}22`} />;
+      return <Rect id={d.id} name="drawing" x={d.points[0]} y={d.points[1]} width={d.size ?? 0} height={d.size ?? 0} stroke={col} strokeWidth={2} fill={`${col}22`} />;
     case 'line': {
       const w = d.width ?? 10;
-      return <Rect x={d.points[0]} y={d.points[1] - w / 2} width={d.size ?? 0} height={w} rotation={((d.angle ?? 0) * 180) / Math.PI} offsetY={0}
-        stroke={col} strokeWidth={2} fill={`${col}22`} transformsEnabled="position" />;
+      return <Rect id={d.id} name="drawing" x={d.points[0]} y={d.points[1]} width={d.size ?? 0} height={w} rotation={((d.angle ?? 0) * 180) / Math.PI} offsetY={w / 2}
+        stroke={col} strokeWidth={2} fill={`${col}22`} />;
     }
     case 'cone': {
       const a = d.angle ?? 0, L = d.size ?? 0, h = Math.atan(0.5); // ~26.6° half-angle, 53° cone
       const ox = d.points[0], oy = d.points[1];
       const pts = [ox, oy, ox + L * Math.cos(a - h), oy + L * Math.sin(a - h), ox + L * Math.cos(a + h), oy + L * Math.sin(a + h)];
-      return <Line points={pts} closed stroke={col} strokeWidth={2} fill={`${col}22`} />;
+      return <Line id={d.id} name="drawing" points={pts} closed stroke={col} strokeWidth={2} fill={`${col}22`} />;
     }
     default:
       return null;
   }
 }
 
-function PreviewNode({ pv, scene }: { pv: Preview; scene: Scene }) {
+function PreviewNode({ pv, scene, color }: { pv: Preview; scene: Scene; color: string }) {
   const g = scene.gridPx;
   if (pv.kind === 'draw' || pv.kind === 'fog-stroke') {
-    return <Line points={pv.points} stroke={pv.kind === 'draw' ? '#d1ad63' : '#ffffff'} strokeWidth={pv.kind === 'draw' ? 3 : 1} opacity={0.6} lineCap="round" lineJoin="round" dash={pv.kind === 'fog-stroke' ? [4, 4] : undefined} />;
+    return <Line points={pv.points} stroke={pv.kind === 'draw' ? color : '#ffffff'} strokeWidth={pv.kind === 'draw' ? 3 : 1} opacity={0.6} lineCap="round" lineJoin="round" dash={pv.kind === 'fog-stroke' ? [4, 4] : undefined} />;
   }
   if (pv.kind === 'fog-rect') {
     return <Rect x={Math.min(pv.a.x, pv.b.x)} y={Math.min(pv.a.y, pv.b.y)} width={Math.abs(pv.b.x - pv.a.x)} height={Math.abs(pv.b.y - pv.a.y)} stroke="#e7c98a" dash={[6, 4]} strokeWidth={2} />;
@@ -422,19 +491,23 @@ function PreviewNode({ pv, scene }: { pv: Preview; scene: Scene }) {
       </Group>
     );
   }
+  if (pv.kind === 'cube') {
+    const r = cubeRect(scene, pv.a, pv.b);
+    if (!r) return null;
+    const ft = Math.round((r.side / feetToPx(scene, 5)) * 5);
+    return <Group><Rect x={r.x} y={r.y} width={r.side} height={r.side} stroke={color} fill={`${color}22`} strokeWidth={2} /><Text x={r.x + 10} y={r.y - 18} text={`${ft} ft`} fontSize={Math.max(12, g / 4)} fill="#f3e6c8" fontStyle="bold" /></Group>;
+  }
   // templates
   const dx = pv.b.x - pv.a.x, dy = pv.b.y - pv.a.y;
-  const raw = pv.kind === 'cube' ? Math.max(Math.abs(dx), Math.abs(dy)) : Math.hypot(dx, dy);
+  const raw = Math.hypot(dx, dy);
   const size = Math.max(1, Math.round(raw / g)) * g;
   const angle = Math.atan2(dy, dx);
   const feet = (size / g) * scene.ftPerCell;
   const label = <Text x={pv.a.x + 10} y={pv.a.y - 18} text={`${feet} ft`} fontSize={Math.max(12, g / 4)} fill="#f3e6c8" fontStyle="bold" />;
-  const color = '#d1ad63';
   if (pv.kind === 'circle') return <Group><Circle x={pv.a.x} y={pv.a.y} radius={size} stroke={color} fill={`${color}22`} strokeWidth={2} />{label}</Group>;
-  if (pv.kind === 'cube') return <Group><Rect x={pv.a.x} y={pv.a.y} width={size} height={size} stroke={color} fill={`${color}22`} strokeWidth={2} />{label}</Group>;
   if (pv.kind === 'line') {
     const w = feetToPx(scene, 5);
-    return <Group><Rect x={pv.a.x} y={pv.a.y - w / 2} width={size} height={w} rotation={(angle * 180) / Math.PI} stroke={color} fill={`${color}22`} strokeWidth={2} />{label}</Group>;
+    return <Group><Rect x={pv.a.x} y={pv.a.y} offsetY={w / 2} width={size} height={w} rotation={(angle * 180) / Math.PI} stroke={color} fill={`${color}22`} strokeWidth={2} />{label}</Group>;
   }
   const h = Math.atan(0.5);
   const pts = [pv.a.x, pv.a.y, pv.a.x + size * Math.cos(angle - h), pv.a.y + size * Math.sin(angle - h), pv.a.x + size * Math.cos(angle + h), pv.a.y + size * Math.sin(angle + h)];
@@ -456,15 +529,15 @@ function PingRing({ x, y }: { x: number; y: number }) {
 function TokenNode(props: {
   token: Token; scene: Scene; gm: boolean; canDrag: boolean; selected: boolean; isTurn: boolean;
   onClick: (e: Konva.KonvaEventObject<MouseEvent>) => void;
-  onMenu: (x: number, y: number) => void;
+  onMenu: (x: number, y: number, direct?: boolean) => void;
   onDrag: (n: Konva.Node) => void;
   onDragEnd: (n: Konva.Node) => void;
 }) {
   const { token: t, scene, gm, canDrag, selected, isTurn } = props;
-  const openMenu = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const openMenu = (e: Konva.KonvaEventObject<MouseEvent>, direct = false) => {
     if (!gm) return;
     const p = e.target.getStage()?.getPointerPosition();
-    if (p) props.onMenu(p.x, p.y);
+    if (p) props.onMenu(p.x, p.y, direct);
   };
   const px = t.size * scene.gridPx;
   const r = px / 2 - 3;
@@ -486,7 +559,7 @@ function TokenNode(props: {
       onDragEnd={e => props.onDragEnd(e.target)}
       onClick={props.onClick}
       onContextMenu={(e) => { e.evt.preventDefault(); openMenu(e); }}
-      onDblClick={(e) => openMenu(e)}
+      onDblClick={(e) => openMenu(e, true)}
       onMouseEnter={(e) => { const s = e.target.getStage(); if (s && canDrag) s.container().style.cursor = 'grab'; }}
       onMouseLeave={(e) => { const s = e.target.getStage(); if (s) s.container().style.cursor = ''; }}
     >

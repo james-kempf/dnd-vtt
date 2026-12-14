@@ -31,6 +31,11 @@ Tabletop at night: dark leather and wood, parchment text, gold leaf, crimson wax
 | wax-text / wax-text-hi | #f2b3a8 / #ffd0c6 | destructive button label: rest, hover |
 | stat-paper / stat-paper-hi | #f3e9d0 / #fbf4df | parchment stat block ground and highlight |
 | stat-ink / stat-rule / stat-red / stat-brass | #2b1a10 / #c9b48a / #7a1f12 / #c9a66b | parchment stat block text, rule, heading, brass accent |
+| draw-gold / draw-parchment / draw-ember / draw-blood / draw-rose | #e3b95f / #f2e6c9 / #e0643f / #b3261e / #e58bb0 | drawing palette (map ink), warm hues |
+| draw-moss / draw-verdigris / draw-azure / draw-amethyst / draw-soot | #8cc36a / #9fd3c7 / #6f9ce0 / #b48ae0 / #2b1a10 | drawing palette (map ink), cool hues and a dark ink for light maps |
+
+The drawing palette is the only set of colours for drawings and templates. The canvas paints with literal hex, so
+`shared/drawColors.ts` mirrors these tokens (names and values); change both together.
 
 ## Type
 - Display (Cinzel 600/700): headings, buttons, labels.
@@ -57,6 +62,15 @@ Tabletop at night: dark leather and wood, parchment text, gold leaf, crimson wax
   The list is a raised panel (`panel-2` gradient, `line` border) portalled to the page with fixed position, so scroll
   containers do not clip it; it opens upward when there is more room above. Options: active row `panel-3` with gold
   text, chosen option has a gold check, disabled option 45% opacity. Keyboard follows the APG select-only combobox.
+- Colour picker (`ui/ColorPicker.tsx`): the only way to choose a colour; there is no `<input type="color">` or system picker.
+  Trigger is a ghost icon button holding a round swatch of the current colour; its name says the colour
+  (`Drawing colour: Gold`). States: rest; hover (gold text tint like other ghost buttons); open (pressed look);
+  focus (2px gold outline); disabled (45% opacity). The panel is a raised panel (as the Dropdown list) portalled with
+  fixed position, centred on the trigger and above it when there is room. It shows the label and current colour name,
+  then a 5-column radio group of 24px round swatches. Swatch states: rest (dark hairline); hover (gold-deep ring);
+  chosen (4px gold ring, no glyph; a 2px CanvasText outline in forced-colors mode); focus (2px gold outline outside the ring). Keys: arrows and
+  Home/End move and choose, Enter or Space chooses and closes, Escape or Tab closes and refocuses the trigger;
+  a click chooses and closes, a press outside closes.
 - Checkbox (`ui/Checkbox.tsx`): the native input with `appearance: none` (`check-box`), 16px, radius 0.25rem.
   States: unchecked (well, `line` border); hover (gold-deep border); checked (gold-leaf face, gold-ink tick);
   indeterminate (gold-leaf face, gold-ink dash); focus (2px gold outline); disabled (45% opacity, not-allowed).

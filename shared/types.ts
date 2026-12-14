@@ -243,6 +243,7 @@ export interface ClientToServer {
   'fog:reset': (p: { sceneId: number; revealAll: boolean }) => void;
   'drawing:add': (p: { sceneId: number; drawing: Drawing }) => void;
   'drawing:clear': (p: { sceneId: number; onlyMine?: boolean }) => void;
+  'drawing:remove': (p: { sceneId: number; id: string }) => void;
   'combat:set': (p: { entries: CombatEntry[] }) => void;
   'combat:add': (p: { entries: { tokenId: string; name: string; bonus: number }[] }) => void;
   'combat:next': () => void;

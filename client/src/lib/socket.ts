@@ -29,6 +29,7 @@ export const live = {
   fogReset: (sceneId: number, revealAll: boolean) => emit('fog:reset', { sceneId, revealAll }),
   addDrawing: (sceneId: number, drawing: Drawing) => emit('drawing:add', { sceneId, drawing }),
   clearDrawings: (sceneId: number, onlyMine = false) => emit('drawing:clear', { sceneId, onlyMine }),
+  removeDrawing: (sceneId: number, id: string) => emit('drawing:remove', { sceneId, id }),
   setCombat: (entries: CombatEntry[]) => emit('combat:set', { entries }),
   addToCombat: (entries: { tokenId: string; name: string; bonus: number }[]) => emit('combat:add', { entries }),
   nextTurn: () => emit('combat:next'),

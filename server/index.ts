@@ -13,6 +13,7 @@ import { loadRefs } from './refs';
 import * as game from './game';
 import { roll, describe, isValidExpression, type RollMode } from '../shared/dice';
 import { deriveCharacter, emptyCharacter } from '../shared/character';
+import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import type {
   CampaignSummary, CharacterData, Combat, CombatEntry, Drawing, FogOp, MonsterDef, Role,
   Scene, SoundAsset, Snapshot, Token,
@@ -323,7 +324,11 @@ io.on('connection', (socket) => {
     if (!gmOnly(sess)) return fail('Only the GM can edit the map.');
     const scene = updateScene(Number(p.sceneId), (s) => {
       const allowed = ['name', 'mapUrl', 'mapWidth', 'mapHeight', 'gridPx', 'offsetX', 'offsetY', 'ftPerCell', 'gridType', 'gridColor', 'gridOpacity', 'layers'] as const;
-      for (const k of allowed) if (k in (p.patch ?? {})) (s as any)[k] = (p.patch as any)[k];
+      for (const k of allowed) if (k in (p.patch ?? {})) {
+        // The grid colour picker offers palette values only (all #rrggbb); stored legacy values are left alone.
+        if (k === 'gridColor' && !isDrawColor((p.patch as any)[k])) continue;
+        (s as any)[k] = (p.patch as any)[k];
+      }
     });
     if (scene) { broadcastScene(cid, scene.id); broadcastSceneList(cid); }
   }));
@@ -407,6 +412,9 @@ io.on('connection', (socket) => {
 
   socket.on('drawing:add', (p) => withCampaign((cid) => {
     const d = p.drawing as Drawing;
+    // Colour is painted on every client's canvas: refuse anything but #rrggbb; an old client that sends none gets the pre-picker colour.
+    if (d.color === undefined || d.color === null || d.color === '') d.color = legacyDrawColor(gmOnly(sess));
+    else if (!isDrawColor(d.color)) return;
     if (d.kind === 'ping') {
       // Pings are a moment, not a fixture: broadcast to the scene's viewers and do not store.
       const activeId = campaignSummary(cid)?.activeSceneId ?? null;
@@ -427,11 +435,25 @@ io.on('connection', (socket) => {
   }));
 
   socket.on('drawing:clear', (p) => withCampaign((cid) => {
+    if (game.getScene(Number(p.sceneId))?.campaignId !== cid) return;
     const scene = updateScene(Number(p.sceneId), (s) => {
       s.drawings = p.onlyMine
         ? s.drawings.filter(d => d.author !== sess.name)
         : (gmOnly(sess) ? [] : s.drawings.filter(d => d.author !== sess.name));
     });
+    if (scene) broadcastScene(cid, scene.id);
+  }));
+
+  socket.on('drawing:remove', (p) => withCampaign((cid) => {
+    const id = String(p.id ?? '');
+    if (!id) return;
+    const current = game.getScene(Number(p.sceneId));
+    if (!current || current.campaignId !== cid) return;
+    const target = current.drawings.find(d => d.id === id);
+    if (!target) return;
+    // Names are self-chosen, so a matching author alone must not let a player erase GM-only drawings.
+    if (!gmOnly(sess) && (target.author !== sess.name || target.gmOnly)) return fail('You can only erase your own drawings.');
+    const scene = updateScene(current.id, (s) => { s.drawings = s.drawings.filter(d => d.id !== id); });
     if (scene) broadcastScene(cid, scene.id);
   }));
 

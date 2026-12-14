@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Circle, Crosshair, Eraser, Eye, EyeOff, Layers, Minus, MousePointer2, Paintbrush, Pen, Pentagon,
-  Plus, Ruler, Scan, Settings2, Square, Triangle, BoxSelect, CircleDashed, Sparkles, Moon, Map as MapIcon,
+  Plus, Ruler, Scan, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sparkles, Moon, Map as MapIcon,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
@@ -12,10 +12,21 @@ import TokenMenu from '../vtt/TokenMenu';
 import Initiative from '../vtt/Initiative';
 import SceneSettings from '../vtt/SceneSettings';
 import { snapTopLeft } from '../vtt/geometry';
-import { Box, Button, Chip, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar } from '../ui';
+import { Box, Button, Chip, ColorPicker, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar } from '../ui';
+import { DRAW_COLORS, defaultDrawColor, isDrawColor } from '../../../shared/drawColors';
 import type { MonsterDef, Token } from '../../../shared/types';
 
 const SIZE_FOR: Record<string, 1 | 2 | 3> = { tiny: 1, small: 1, medium: 1, large: 2, huge: 3, gargantuan: 3 };
+
+// The drawing colour is remembered per player name on this device.
+const drawColorKey = (name: string) => `grimoire.drawColor.${name}`;
+function loadDrawColor(name: string, gm: boolean): string {
+  try {
+    const saved = localStorage.getItem(drawColorKey(name));
+    if (isDrawColor(saved)) return saved;
+  } catch { /* storage blocked: fall through */ }
+  return defaultDrawColor(gm);
+}
 
 export default function Table() {
   const identity = useStore(s => s.identity)!;
@@ -35,6 +46,11 @@ export default function Table() {
   const [initOpen, setInitOpen] = useState(true);
   const [layersOpen, setLayersOpen] = useState(false);
   const [monsters, setMonsters] = useState<Map<string, MonsterDef>>(new Map());
+  const [drawColor, setDrawColor] = useState(() => loadDrawColor(identity.name, gm));
+  const chooseDrawColor = (c: string) => {
+    setDrawColor(c);
+    try { localStorage.setItem(drawColorKey(identity.name), c); } catch { /* not remembered; still used this session */ }
+  };
 
   // GMs see the active scene by default; players receive it automatically.
   useEffect(() => {
@@ -50,8 +66,9 @@ export default function Table() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Dropdown triggers are buttons with role=combobox; they consume typeahead and keys like native selects.
-      if ((e.target as HTMLElement).closest('input,textarea,select,[role=combobox]')) return;
-      const map: Record<string, Tool> = { v: 'select', r: 'ruler', p: 'ping', d: 'draw', c: 'cone', o: 'circle', q: 'cube', l: 'line', b: 'fog-brush' };
+      // The colour picker's swatches (radiogroup) own their arrows, Enter, Space and Escape.
+      if ((e.target as HTMLElement).closest('input,textarea,select,[role=combobox],[role=radiogroup]')) return;
+      const map: Record<string, Tool> = { v: 'select', r: 'ruler', p: 'ping', d: 'draw', c: 'cone', o: 'circle', q: 'cube', l: 'line', e: 'erase', b: 'fog-brush' };
       const t = map[e.key.toLowerCase()];
       if (t && (gm || !FOG_TOOLS.includes(t))) setTool(t);
       if (e.key === 'Delete' && gm && selected.length && scene) selected.forEach(id => live.removeToken(scene.id, id));
@@ -112,6 +129,7 @@ export default function Table() {
           me={{ name: identity.name, characterId: identity.characterId }}
           tool={tool}
           fogMode={fogMode}
+          drawColor={drawColor}
           selected={selected}
           onSelect={setSelected}
           turnTokenId={turnId}
@@ -148,12 +166,14 @@ export default function Table() {
                 <Tb t="select" label="Select and pan (V)" icon={MousePointer2} />
                 <Tb t="ruler" label="Measure distance (R)" icon={Ruler} />
                 <Tb t="ping" label="Ping a spot (P)" icon={Crosshair} />
-                <Tb t="draw" label="Freehand draw (D)" icon={Pen} />
                 <Divider />
+                <Tb t="draw" label="Freehand draw (D)" icon={Pen} />
                 <Tb t="cone" label="Cone template (C)" icon={Triangle} />
                 <Tb t="circle" label="Circle template (O)" icon={Circle} />
                 <Tb t="cube" label="Cube template (Q)" icon={Square} />
                 <Tb t="line" label="Line template (L)" icon={Minus} />
+                <Tb t="erase" label="Erase a drawing (E)" icon={Eraser} />
+                <ColorPicker label="Drawing color" options={DRAW_COLORS} value={drawColor} onChange={chooseDrawColor} />
                 {gm && (
                   <>
                     <Divider />
@@ -168,7 +188,7 @@ export default function Table() {
                     <Button variant="ghost" size="icon" aria-label="Reveal the whole map" title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sparkles size={16} /></Button>
                     <Button variant="ghost" size="icon" aria-label="Cover the whole map" title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size={16} /></Button>
                     <Divider />
-                    <Button variant="ghost" size="icon" aria-label="Clear freehand drawings" title="Clear drawings" onClick={() => live.clearDrawings(scene.id)}><Eraser size={16} /></Button>
+                    <Button variant="ghost" size="icon" aria-label="Clear all drawings" title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size={16} /></Button>
                     <Button variant="ghost" size="icon" aria-label="Scene settings" title="Scene settings" onClick={() => setSettings(true)}><Settings2 size={16} /></Button>
                     <Button variant="ghost" size="icon" aria-label="Layers" aria-pressed={layersOpen} title="Layers" onClick={() => setLayersOpen(o => !o)}><Layers size={16} /></Button>
                   </>

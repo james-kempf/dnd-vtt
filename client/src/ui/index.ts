@@ -8,6 +8,7 @@ export { Pill } from './Pill';
 export { Field } from './Field';
 export { Input, SearchInput, Textarea, type InputProps, type InputWidth, type InputTone, type TextareaProps } from './Input';
 export { Dropdown, type DropdownProps, type DropdownOption } from './Dropdown';
+export { ColorPicker, type ColorPickerProps, type ColorOption } from './ColorPicker';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { NumberStepper, type StepperSize } from './NumberStepper';
 export { Chip, type ChipProps, type ChipTone } from './Chip';

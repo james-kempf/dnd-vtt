@@ -5,7 +5,8 @@ import type { Scene } from '../../../shared/types';
 import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
-import { Button, Dialog, Field, Input, NumberStepper, Card, Dropdown, Grid } from '../ui';
+import { Button, Dialog, Field, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker } from '../ui';
+import { DRAW_COLORS } from '../../../shared/drawColors';
 
 export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }: {
   scene: Scene; onClose: () => void; onCalibrate: () => void; onDeleted: () => void;
@@ -68,8 +69,9 @@ export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }
             </Field>
           </Grid>
           <Grid columns={2} gap="md">
-            <Field label="Grid colour">
-              <input type="color" value={scene.gridColor} onChange={e => set({ gridColor: e.target.value })} className="h-9 w-full rounded-lg bg-transparent border border-line" aria-label="Grid colour" />
+            {/* group: the picker's trigger names itself ("Grid colour: Gold"), so the caption cannot be a <label for>. */}
+            <Field label="Grid colour" group>
+              <ColorPicker label="Grid colour" options={DRAW_COLORS} value={scene.gridColor} onChange={v => set({ gridColor: v })} />
             </Field>
             <Field label={`Grid opacity · ${Math.round(scene.gridOpacity * 100)}%`}>
               <input type="range" min={0} max={1} step={0.05} value={scene.gridOpacity} onChange={e => set({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" aria-label="Grid opacity" />
