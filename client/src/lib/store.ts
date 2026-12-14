@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
-  CampaignSummary, ChatEntry, Combat, CharacterRecord, RefData, Role, Scene, SoundAsset, Snapshot,
+  CampaignSummary, ChatEntry, Combat, CharacterRecord, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot,
 } from '../../../shared/types';
 
 export interface Identity { name: string; role: Role; characterId: number | null }
@@ -16,7 +16,7 @@ interface State {
   connected: boolean;
   joinedCampaignId: number | null;
   campaign: CampaignSummary | null;
-  scenes: { id: number; name: string }[];
+  scenes: SceneSummary[];
   activeSceneId: number | null;
   scene: Scene | null;           // the scene being shown (GM: the one being edited)
   characters: CharacterRecord[];
@@ -36,7 +36,7 @@ interface State {
   setDockTab: (t: DockTab) => void;
   openSheetInDock: (id: number | null) => void;
   setScene: (s: Scene | null) => void;
-  setSceneList: (activeSceneId: number | null, scenes: { id: number; name: string }[]) => void;
+  setSceneList: (activeSceneId: number | null, scenes: SceneSummary[]) => void;
   moveToken: (sceneId: number, id: string, x: number, y: number) => void;
   setCharacters: (c: CharacterRecord[]) => void;
   upsertCharacter: (c: CharacterRecord) => void;

@@ -11,6 +11,7 @@ import MapCanvas, { FOG_TOOLS, type DropPayload, type Tool } from '../vtt/MapCan
 import TokenMenu from '../vtt/TokenMenu';
 import Initiative from '../vtt/Initiative';
 import SceneSettings from '../vtt/SceneSettings';
+import { useCreateScene } from '../vtt/useCreateScene';
 import { snapTopLeft } from '../vtt/geometry';
 import { Box, Button, Chip, ColorPicker, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar } from '../ui';
 import { DRAW_COLORS, defaultDrawColor, isDrawColor } from '../../../shared/drawColors';
@@ -212,30 +213,21 @@ function SceneBar({ floating = false }: { floating?: boolean }) {
   const scenes = useStore(s => s.scenes);
   const activeSceneId = useStore(s => s.activeSceneId);
   const scene = useStore(s => s.scene);
-  const campaignId = useStore(s => s.campaign?.id) ?? null;
   const [name, setName] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { create: createScene, busy } = useCreateScene();
 
   const create = async () => {
-    if (!campaignId || !name.trim()) return;
-    setBusy(true);
-    try {
-      const s = await api.createScene(campaignId, { name: name.trim() });
-      setName('');
-      live.viewScene(s.id);
-    } finally {
-      setBusy(false);
-    }
+    if (await createScene(name)) setName('');
   };
 
   const controls = (
     <>
+    {scene && scene.id !== activeSceneId && (
+        <Button variant="gold" size="sm" onClick={() => live.activateScene(scene.id)} title="Show this scene to players">Show to players</Button>
+      )}
       <Dropdown width="44" scale="compact" value={scene?.id} disabled={scenes.length === 0} placeholder={scenes.length ? 'Choose a scene' : 'No scenes yet'}
         onChange={id => live.viewScene(id)} aria-label="Scene on screen"
         options={scenes.map(s => ({ value: s.id, label: `${s.name}${s.id === activeSceneId ? ' · live' : ''}` }))} />
-      {scene && scene.id !== activeSceneId && (
-        <Button variant="gold" size="sm" onClick={() => live.activateScene(scene.id)} title="Show this scene to players">Show to players</Button>
-      )}
       <Row as="form" gap="xs" align="stretch" onSubmit={e => { e.preventDefault(); void create(); }}>
         <Input width="32" scale="compact" placeholder="New scene" value={name} onChange={e => setName(e.target.value)} aria-label="New scene name" maxLength={60} />
         <Button size="sm" type="submit" disabled={!name.trim() || busy} aria-label="Add scene"><Plus size={14} /></Button>

@@ -213,12 +213,15 @@ export interface Combat { active: boolean; round: number; turn: number; entries:
 export interface SoundCue { id: string; name: string; url: string; loop: boolean }
 export interface SoundAsset { id: number; campaignId: number; name: string; url: string }
 
+/** One row of a campaign's scene list (no tokens or fog: just enough to pick and preview a scene). */
+export interface SceneSummary { id: number; name: string; mapUrl: string | null }
+
 export interface CampaignSummary { id: number; name: string; createdAt: number; activeSceneId: number | null }
 
 export interface Snapshot {
   role: Role;
   campaign: CampaignSummary;
-  scenes: { id: number; name: string }[];
+  scenes: SceneSummary[];
   scene: Scene | null;            // GM: any scene; player: the active one only
   characters: CharacterRecord[];
   combat: Combat;
@@ -255,7 +258,7 @@ export interface ClientToServer {
 export interface ServerToClient {
   'chat:entry': (e: ChatEntry) => void;
   'scene:state': (s: Scene | null) => void;
-  'scene:list': (p: { activeSceneId: number | null; scenes: { id: number; name: string }[] }) => void;
+  'scene:list': (p: { activeSceneId: number | null; scenes: SceneSummary[] }) => void;
   'token:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
   'combat:state': (c: Combat) => void;
   'character:state': (c: CharacterRecord) => void;

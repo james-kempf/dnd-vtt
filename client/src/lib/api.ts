@@ -1,5 +1,5 @@
 // Thin fetch helpers for the REST half of the server (reference data, campaigns, uploads).
-import type { CampaignSummary, CharacterRecord, MonsterDef, RefData, Scene, SoundAsset } from '../../../shared/types';
+import type { CampaignSummary, CharacterRecord, MonsterDef, RefData, Scene, SceneSummary, SoundAsset } from '../../../shared/types';
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -17,7 +17,7 @@ export const api = {
   campaigns: () => req<CampaignSummary[]>('GET', '/api/campaigns'),
   createCampaign: (name: string) => req<CampaignSummary>('POST', '/api/campaigns', { name }),
   deleteCampaign: (id: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${id}`),
-  campaign: (id: number) => req<{ campaign: CampaignSummary; scenes: { id: number; name: string }[]; characters: CharacterRecord[]; sounds: SoundAsset[] }>('GET', `/api/campaigns/${id}`),
+  campaign: (id: number) => req<{ campaign: CampaignSummary; scenes: SceneSummary[]; characters: CharacterRecord[]; sounds: SoundAsset[] }>('GET', `/api/campaigns/${id}`),
   createCharacter: (campaignId: number, data: unknown, owner: string) => req<CharacterRecord>('POST', `/api/campaigns/${campaignId}/characters`, { data, owner }),
   deleteCharacter: (campaignId: number, cid: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/characters/${cid}`),
   monsters: (campaignId: number | null, q = '', cr = '', type = '') => {

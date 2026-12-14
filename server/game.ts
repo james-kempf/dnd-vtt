@@ -2,7 +2,7 @@
 // per-role view filter (the server, not the client, decides what a player may see).
 import { db, json } from './db';
 import type {
-  Scene, Token, Role, Combat, ChatEntry, CharacterRecord, CharacterData,
+  Scene, SceneSummary, Token, Role, Combat, ChatEntry, CharacterRecord, CharacterData,
   RefData, CombatEntry,
 } from '../shared/types';
 import { deriveCharacter } from '../shared/character';
@@ -20,9 +20,15 @@ export function saveScene(scene: Scene): void {
     .run(scene.name, JSON.stringify(scene), scene.id);
 }
 
-export function listScenes(campaignId: number): { id: number; name: string }[] {
-  return db.prepare('SELECT id, name FROM scenes WHERE campaign_id = ? ORDER BY id')
-    .all(campaignId) as { id: number; name: string }[];
+export function listScenes(campaignId: number): SceneSummary[] {
+  return db.prepare("SELECT id, name, json_extract(data, '$.mapUrl') AS mapUrl FROM scenes WHERE campaign_id = ? ORDER BY id")
+    .all(campaignId) as SceneSummary[];
+}
+
+/** The scene list a given role may receive: only the GM gets map URLs, so players can't load maps of scenes not yet shown. */
+export function listScenesFor(campaignId: number, role: Role): SceneSummary[] {
+  const scenes = listScenes(campaignId);
+  return role === 'gm' ? scenes : scenes.map(s => ({ ...s, mapUrl: null }));
 }
 
 export function createScene(campaignId: number, name: string, mapUrl: string | null, width = 1400, height = 1000): Scene {

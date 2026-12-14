@@ -106,7 +106,8 @@ app.get('/api/campaigns/:id', (req, res) => {
   if (!c) return res.status(404).json({ error: 'Campaign not found' });
   res.json({
     campaign: c,
-    scenes: game.listScenes(id),
+    // Unauthenticated, so no role: send the player view.
+    scenes: game.listScenesFor(id, 'player'),
     characters: game.getCharacters(id),
     sounds: db.prepare('SELECT id, campaign_id AS campaignId, name, url FROM sounds WHERE campaign_id = ? ORDER BY id').all(id),
   });
@@ -201,7 +202,10 @@ function broadcastScene(campaignId: number, sceneId: number) {
 
 function broadcastSceneList(campaignId: number) {
   const active = campaignSummary(campaignId)?.activeSceneId ?? null;
-  io.to(`campaign:${campaignId}`).emit('scene:list', { activeSceneId: active, scenes: game.listScenes(campaignId) });
+  const byRole = { gm: game.listScenesFor(campaignId, 'gm'), player: game.listScenesFor(campaignId, 'player') };
+  for (const s of campaignSessions(campaignId)) {
+    s.socket.emit('scene:list', { activeSceneId: active, scenes: byRole[s.role] });
+  }
 }
 
 function broadcastCombat(campaignId: number) {
@@ -251,7 +255,7 @@ io.on('connection', (socket) => {
     const snapshot: Snapshot = {
       role: sess.role,
       campaign,
-      scenes: game.listScenes(campaignId),
+      scenes: game.listScenesFor(campaignId, sess.role),
       scene: scene ? game.viewFor(scene, sess.role, sess.characterId) : (activeId ? viewOrNull(activeId, sess) : null),
       characters: game.getCharacters(campaignId),
       combat: game.getCombat(campaignId),
