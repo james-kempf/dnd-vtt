@@ -209,7 +209,61 @@
     box-shadow: inset 0 0 0 3px var(--color-panel), inset 0 0 0 4px rgba(227,185,95,0.55), 0 14px 32px -20px rgba(0,0,0,0.9);
   }
 
-  .sel { appearance: none; background-image: linear-gradient(45deg,transparent 50%,var(--color-muted) 50%),linear-gradient(135deg,var(--color-muted) 50%,transparent 50%); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 1.8rem; }
+  /* Dropdown: an input-well trigger with a chevron, and a raised panel list. The chosen option carries a
+     gold check; the keyboard or pointer position is a panel-3 row. */
+  .dropdown {
+    display: inline-flex; align-items: center; gap: 0.5rem; text-align: left; cursor: pointer;
+  }
+  .dropdown:focus-visible { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px rgba(227,185,95,0.18); }
+  .dropdown[aria-expanded=true] { border-color: var(--color-gold-deep); }
+  .dropdown:hover:not(:disabled) .dropdown-chevron { color: var(--color-gold); }
+  .dropdown:disabled { opacity: .45; cursor: not-allowed; }
+  .dropdown-sizer { display: grid; flex: 1; min-width: 0; }
+  .dropdown-sizer-item { grid-area: 1 / 1; visibility: hidden; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dropdown-chevron { flex-shrink: 0; color: var(--color-muted); transition: color .15s, rotate .15s; }
+  .dropdown[aria-expanded=true] .dropdown-chevron { rotate: 180deg; color: var(--color-gold); }
+  .dropdown-list {
+    position: fixed; z-index: 70; overflow-y: auto; padding: 0.25rem; margin: 0; list-style: none;
+    background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
+    border: 1px solid var(--color-line); border-radius: 0.35rem;
+    box-shadow: inset 0 0 0 1px rgba(157,115,48,0.12), 0 14px 32px -12px rgba(0,0,0,0.9);
+    font-size: 0.875rem; color: var(--color-parch);
+  }
+  .dropdown-option {
+    display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.6rem 0.35rem 0.4rem;
+    border-radius: 0.25rem; white-space: nowrap; cursor: pointer;
+  }
+  .dropdown-option[data-active] { background: var(--color-panel-3); color: var(--color-gold); }
+  .dropdown-option[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+  .dropdown-check { flex-shrink: 0; color: var(--color-gold); visibility: hidden; }
+  .dropdown-option[aria-selected=true] .dropdown-check { visibility: visible; }
+
+  /* Checkbox: the native input with appearance none, so focus, keyboard and forms stay native.
+     Unchecked is an input well; checked and mixed are a gold-leaf face with a gold-ink mark. */
+  .check-box {
+    appearance: none; display: inline-grid; place-content: center; flex-shrink: 0; margin: 0;
+    width: 1rem; height: 1rem; border: 1px solid var(--color-line); border-radius: 0.25rem;
+    background: var(--color-well); box-shadow: inset 0 1px 3px rgba(0,0,0,0.55); cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+  }
+  .check-box::before {
+    content: ""; width: 0.7rem; height: 0.7rem; background-color: var(--color-gold-ink);
+    mask: var(--check-icon) no-repeat center / contain; scale: 0; transition: scale .12s ease;
+  }
+  .check-box:hover:not(:disabled) { border-color: var(--color-gold-deep); }
+  .check-box:is(:checked, :indeterminate) {
+    background: linear-gradient(180deg, var(--color-gold-leaf-hi), var(--color-gold-leaf) 58%, var(--color-gold-leaf-lo));
+    border-color: var(--color-gold-rim); box-shadow: inset 0 1px 0 rgba(255,250,225,0.55);
+  }
+  .check-box:checked { --check-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>"); }
+  .check-box:indeterminate { --check-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'><line x1='5' y1='12' x2='19' y2='12'/></svg>"); }
+  .check-box:is(:checked, :indeterminate)::before { scale: 1; }
+  .check-box:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  .check-box:disabled { opacity: .45; cursor: not-allowed; }
+  @media (forced-colors: active) { .check-box::before { background-color: CanvasText; } }
+  .check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 1.5rem; cursor: pointer; }
+  .check:hover:not(:has(:disabled)) { color: var(--color-parch); }
+  .check:has(:disabled) { cursor: not-allowed; }
 }
 
 /* Parchment stat block (classic 5e look) */

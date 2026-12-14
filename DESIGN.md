@@ -50,6 +50,17 @@ Tabletop at night: dark leather and wood, parchment text, gold leaf, crimson wax
   No transform on hover or press. Press = inset shadow.
 - Number fields: one look everywhere. Native spin arrows are hidden. A stepper (`NumberStepper`) is
   a single joined control: − | value | +. A bare `input` is for free entry only.
+- Dropdown (`ui/Dropdown.tsx`): the only choose-one-from-a-list control; there is no native `<select>`.
+  Trigger is an input well (`input dropdown`) with a muted chevron, as wide as its longest option unless `width` is set.
+  States: rest; hover (chevron gold); focus (gold-deep border plus soft ring, like inputs); open (gold-deep border,
+  chevron turns gold and flips); disabled (45% opacity, not-allowed); empty (placeholder in muted).
+  The list is a raised panel (`panel-2` gradient, `line` border) portalled to the page with fixed position, so scroll
+  containers do not clip it; it opens upward when there is more room above. Options: active row `panel-3` with gold
+  text, chosen option has a gold check, disabled option 45% opacity. Keyboard follows the APG select-only combobox.
+- Checkbox (`ui/Checkbox.tsx`): the native input with `appearance: none` (`check-box`), 16px, radius 0.25rem.
+  States: unchecked (well, `line` border); hover (gold-deep border); checked (gold-leaf face, gold-ink tick);
+  indeterminate (gold-leaf face, gold-ink dash); focus (2px gold outline); disabled (45% opacity, not-allowed).
+  With `label`, the box and its muted xs text share one `<label>` row (`check`); text brightens to parch on hover.
 - Section headings: sheet panels put the title in `CardFooter` (the card's last child, centred).
   Exceptions: the combat card labels its sub-sections at their top (compact blocks), the tabbed box's tab bar is its title, and the HP card's `Hit points` caption sits under its readout (compact stat block). None of them has a `CardFooter`.
 - Focus: 2px gold outline, or gold-deep border plus a soft ring on inputs.

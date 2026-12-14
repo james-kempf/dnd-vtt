@@ -4,7 +4,7 @@ import { Trash2, X } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import type { Faction, Token } from '../../../shared/types';
-import { Button, Chip, Field, Input, Card, Select, Grid, Row } from '../ui';
+import { Button, Chip, Field, Input, Card, Checkbox, Dropdown, Grid, Row } from '../ui';
 
 const SIZES: { v: 1 | 2 | 3; label: string }[] = [{ v: 1, label: 'Medium 1×1' }, { v: 2, label: 'Large 2×2' }, { v: 3, label: 'Huge 3×3' }];
 const FACTIONS: { v: Faction; label: string }[] = [{ v: 'ally', label: 'Ally' }, { v: 'enemy', label: 'Enemy' }, { v: 'neutral', label: 'Neutral' }];
@@ -79,20 +79,16 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
 
       <Grid columns={2} gap="sm" className="mb-3">
         <Field label="Size">
-          <Select value={token.size} onChange={e => patch({ size: Number(e.target.value) as 1 | 2 | 3 })}>
-            {SIZES.map(s => <option key={s.v} value={s.v}>{s.label}</option>)}
-          </Select>
+          <Dropdown value={token.size} onChange={size => patch({ size })} options={SIZES.map(s => ({ value: s.v, label: s.label }))} />
         </Field>
         <Field label="Faction">
-          <Select value={token.faction} onChange={e => patch({ faction: e.target.value as Faction })}>
-            {FACTIONS.map(f => <option key={f.v} value={f.v}>{f.label}</option>)}
-          </Select>
+          <Dropdown value={token.faction} onChange={faction => patch({ faction })} options={FACTIONS.map(f => ({ value: f.v, label: f.label }))} />
         </Field>
       </Grid>
 
       <Row wrap>
-        <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={token.hidden} onChange={e => patch({ hidden: e.target.checked })} /> Hidden from players</label>
-        <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={token.layer === 'secret'} onChange={e => patch({ layer: e.target.checked ? 'secret' : 'token' })} /> Secret layer</label>
+        <Checkbox label="Hidden from players" checked={token.hidden} onChange={e => patch({ hidden: e.target.checked })} />
+        <Checkbox label="Secret layer" checked={token.layer === 'secret'} onChange={e => patch({ layer: e.target.checked ? 'secret' : 'token' })} />
       </Row>
 
       <div className="mt-3 pt-3 border-t border-line-soft flex justify-end">

@@ -1,8 +1,8 @@
-import type { InputHTMLAttributes, OptionHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
 import { Search } from 'lucide-react';
 import { cx } from './cx';
 
-// `input` and `sel` are the token classes in index.css. Number fields hide native spin arrows globally.
+// `input` is the token class in index.css. Number fields hide native spin arrows globally.
 const INPUT = {
   base: 'input',
   numeric: 'stat-num',
@@ -24,13 +24,15 @@ const INPUT = {
   leadingIcon: 'pl-9',
 } as const;
 
-const SELECT = 'input sel';
 const TEXTAREA = {
   base: 'input resize-y',
   size: { sm: 'min-h-14', lg: 'min-h-40 flex-1' },
 } as const;
 
 export type InputWidth = keyof typeof INPUT.width;
+// Shared with Dropdown, so a dropdown trigger sizes like a text field.
+export const INPUT_WIDTH = INPUT.width;
+export const INPUT_SCALE = INPUT.scale;
 export type InputTone = keyof typeof INPUT.tone;
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -53,24 +55,6 @@ export function Input({ numeric = false, align = 'start', width, scale = 'defaul
       {...rest}
     />
   );
-}
-
-export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  width?: InputWidth;
-  scale?: 'default' | 'compact';
-  children?: ReactNode;
-}
-
-export function Select({ width, scale = 'default', children, className, ...rest }: SelectProps & { className?: string }) {
-  return <select className={cx(SELECT, INPUT.scale[scale], width && INPUT.width[width], className)} {...rest}>{children}</select>;
-}
-
-export function Checkbox(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input type="checkbox" {...props} />;
-}
-
-export function Option(props: OptionHTMLAttributes<HTMLOptionElement>) {
-  return <option {...props} />;
 }
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {

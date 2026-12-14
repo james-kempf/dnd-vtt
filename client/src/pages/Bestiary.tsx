@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { live } from '../lib/socket';
 import { ABILITIES, type Ability } from '../../../shared/rules';
 import type { MonsterAction, MonsterDef } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Field, Grid, Heading, Input, ListItem, NumberStepper, Option, Page, PageHeader, Row, SearchBar, SearchInput, Select, Text, TwoColumn } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Field, Grid, Heading, Input, ListItem, NumberStepper, Page, PageHeader, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
 
@@ -53,12 +53,10 @@ export default function Bestiary() {
         <Box as="section" column gap="4" minWidth0 aria-label="Monster list">
           <SearchBar>
             <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label="Search monsters" />
-            <Select value={cr} onChange={e => setCr(e.target.value)} aria-label="Challenge rating">
-              {CRS.map(c => <Option key={c} value={c}>{c ? `CR ${c}` : 'Any CR'}</Option>)}
-            </Select>
-            <Select value={type} onChange={e => setType(e.target.value)} aria-label="Creature type">
-              {TYPES.map(t => <Option key={t} value={t}>{t ? t[0].toUpperCase() + t.slice(1) : 'Any type'}</Option>)}
-            </Select>
+            <Dropdown value={cr} onChange={setCr} aria-label="Challenge rating"
+              options={CRS.map(c => ({ value: c, label: c ? `CR ${c}` : 'Any CR' }))} />
+            <Dropdown value={type} onChange={setType} aria-label="Creature type"
+              options={TYPES.map(t => ({ value: t, label: t ? t[0].toUpperCase() + t.slice(1) : 'Any type' }))} />
           </SearchBar>
           {loading && <Text size="sm" tone="muted">Loading…</Text>}
           {!loading && list.length === 0 && <EmptyState icon={<Skull size={28} />} title="Nothing matches">Try a looser search, or create a custom monster.</EmptyState>}
@@ -135,7 +133,7 @@ function MonsterCreator({ cid, onClose, onSaved }: { cid: number; onClose: () =>
     <Dialog title="Create a custom monster" onClose={onClose} size="wide">
       <Grid columns={{ xs: 1, md: 3 }} gap="md">
         <Field label="Name"><Input value={m.name} onChange={e => set({ name: e.target.value })} maxLength={60} /></Field>
-        <Field label="Size"><Select value={m.size} onChange={e => set({ size: e.target.value })}>{['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].map(s => <Option key={s}>{s}</Option>)}</Select></Field>
+        <Field label="Size"><Dropdown value={m.size} onChange={size => set({ size })} options={['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].map(s => ({ value: s, label: s }))} /></Field>
         <Field label="Type"><Input value={m.type} onChange={e => set({ type: e.target.value })} maxLength={60} /></Field>
         <Field label="Challenge rating"><Input value={m.cr} onChange={e => set({ cr: e.target.value })} maxLength={6} /></Field>
         <Field label="Armor class"><Input type="number" numeric value={m.ac} onChange={e => set({ ac: Number(e.target.value) || 0 })} /></Field>
@@ -166,7 +164,7 @@ function MonsterCreator({ cid, onClose, onSaved }: { cid: number; onClose: () =>
           <Card key={i} tone="inset" pad="3">
             <Grid columns={{ xs: 2, md: 6 }} gap="sm" align="end">
               <Field label="Name"><Input value={a.name} onChange={e => setAction(i, { name: e.target.value })} maxLength={60} /></Field>
-              <Field label="Kind"><Select value={a.kind} onChange={e => setAction(i, { kind: e.target.value as 'attack' | 'other' })}><Option value="attack">Attack</Option><Option value="other">Other</Option></Select></Field>
+              <Field label="Kind"><Dropdown value={a.kind} onChange={kind => setAction(i, { kind })} options={[{ value: 'attack', label: 'Attack' }, { value: 'other', label: 'Other' }]} /></Field>
               <Field label="To hit"><Input type="number" numeric value={a.attackBonus ?? 0} onChange={e => setAction(i, { attackBonus: Number(e.target.value) || 0 })} /></Field>
               <Field label="Damage"><Input numeric value={a.damage ?? ''} onChange={e => setAction(i, { damage: e.target.value })} placeholder="2d6+3" /></Field>
               <Field label="Type"><Input value={a.damageType ?? ''} onChange={e => setAction(i, { damageType: e.target.value })} /></Field>

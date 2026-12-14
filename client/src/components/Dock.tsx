@@ -5,7 +5,7 @@ import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { Button, buttonClass, Chip, Field, Input, Card, Segmented, Tab, TabList, Row } from '../ui';
+import { Button, buttonClass, Checkbox, Chip, Field, Input, Card, Segmented, Tab, TabList, Row } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
 
@@ -67,10 +67,8 @@ function LogPane() {
           <Input className="flex-1" placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} aria-label="Message" maxLength={500} />
           <Button variant="gold" size="sm" type="submit" aria-label="Send message"><Send size={15} /></Button>
         </Row>
-        <label className="flex items-center gap-2 text-xs text-muted">
-          <input type="checkbox" checked={whisper} onChange={e => setWhisper(e.target.checked)} />
-          {identity?.role === 'gm' ? 'Whisper to GM only (shared with you)' : 'Private to the GM'}
-        </label>
+        <Checkbox checked={whisper} onChange={e => setWhisper(e.target.checked)}
+          label={identity?.role === 'gm' ? 'Whisper to GM only (shared with you)' : 'Private to the GM'} />
       </form>
     </div>
   );
@@ -145,9 +143,7 @@ function DicePane() {
         { value: 'advantage', label: 'Advantage' },
         { value: 'disadvantage', label: 'Disadvantage' },
       ]} />
-      <label className="flex items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={whisper} onChange={e => setWhisper(e.target.checked)} /> Blind roll (GM only)
-      </label>
+      <Checkbox label="Blind roll (GM only)" checked={whisper} onChange={e => setWhisper(e.target.checked)} />
       <Button variant="gold" onClick={roll} disabled={!expr.trim()}><Dices size={16} /> Roll</Button>
     </div>
   );

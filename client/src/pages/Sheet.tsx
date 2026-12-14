@@ -28,7 +28,7 @@ const SHEET_TRACKS_1200 = '@[1200px]:grid-cols-[280px_280px_616px]';
 const WIDE_TRACK = 'col-span-full @[1200px]:col-span-1';
 import {
   Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, ImageUpload, Input, Label, LinkButton, LineBreak,
-  List, ListItem, NumberStepper, Option, Row, Segmented, Select, StatTile, Tab, Table, TableBody, TableCell, TableHead,
+  List, ListItem, NumberStepper, Dropdown, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead,
   TableHeaderCell, TableRow, Text, TextButton, Textarea, Toolbar, CardFooter,
   AttackHeader, ArmorTile, ConditionList, ConditionPopover, DeathSaves, HitPointsCard, InitiativeTile, InspirationMark,
   InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetCard, SheetFrame, SheetPanel,
@@ -601,10 +601,8 @@ function SpellPicker({ known, classId, allSpells, onChange }: { known: string[];
     <Card tone="inset" pad="3" column gap="2">
       <Row gap="sm" align="stretch">
         <Input width="fill" placeholder="Search class spells" value={q} onChange={e => setQ(e.target.value)} aria-label="Search class spells" />
-        <Select width="28" value={level} onChange={e => setLevel(e.target.value === 'all' ? 'all' : Number(e.target.value))} aria-label="Spell level">
-          <Option value="all">All levels</Option>
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => <Option key={l} value={l}>{l === 0 ? 'Cantrip' : `Level ${l}`}</Option>)}
-        </Select>
+        <Dropdown<'all' | number> width="28" value={level} onChange={setLevel} aria-label="Spell level"
+          options={[{ value: 'all', label: 'All levels' }, ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => ({ value: l, label: l === 0 ? 'Cantrip' : `Level ${l}` }))]} />
         <Button variant="ghost" size="sm" onClick={() => setOpen(false)} aria-label="Close spell picker"><X size={14} /></Button>
       </Row>
       <Box scroll="both" maxHeight="picker">
@@ -653,9 +651,8 @@ function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prep
           {s.level > 0 && (
             <Box padTop="1">
               <Row gap="sm" align="center">
-                <Select width="36" value={lvl} onChange={e => setLvl(Number(e.target.value))} aria-label="Slot level to use">
-                  {castLevels.map(l => <Option key={l} value={l}>Level {l} slot</Option>)}
-                </Select>
+                <Dropdown width="36" value={lvl} onChange={setLvl} aria-label="Slot level to use"
+                  options={castLevels.map(l => ({ value: l, label: `Level ${l} slot` }))} />
                 <Button variant="gold" size="sm" disabled={!castLevels.length} onClick={() => onCast(lvl)}><Zap size={13} /> Cast</Button>
                 {!castLevels.length && <Text as="span" size="xs" tone="muted">No slots left to cast this spell.</Text>}
               </Row>
@@ -672,12 +669,12 @@ function AddItem({ onAdd, onCustom, refs }: { onAdd: (k: 'weapon' | 'armor' | 'g
   const [custom, setCustom] = useState('');
   return (
     <FieldAndAction>
-      <Select value={pick} onChange={e => { setPick(e.target.value); if (e.target.value) { const [k, id] = e.target.value.split(':') as ['weapon' | 'armor' | 'gear', string]; onAdd(k, id); setPick(''); } }} aria-label="Add equipment">
-        <Option value="">Add equipment…</Option>
-        {refs.equipment.weapons.map(w => <Option key={w.id} value={`weapon:${w.id}`}>{w.name} (weapon)</Option>)}
-        {refs.equipment.armor.map(a => <Option key={a.id} value={`armor:${a.id}`}>{a.name} (armor)</Option>)}
-        {refs.equipment.gear.map(g => <Option key={g.id} value={`gear:${g.id}`}>{g.name}</Option>)}
-      </Select>
+      <Dropdown value={pick} onChange={v => { setPick(v); if (v) { const [k, id] = v.split(':') as ['weapon' | 'armor' | 'gear', string]; onAdd(k, id); setPick(''); } }} aria-label="Add equipment" placeholder="Add equipment…"
+        options={[
+          ...refs.equipment.weapons.map(w => ({ value: `weapon:${w.id}`, label: `${w.name} (weapon)` })),
+          ...refs.equipment.armor.map(a => ({ value: `armor:${a.id}`, label: `${a.name} (armor)` })),
+          ...refs.equipment.gear.map(g => ({ value: `gear:${g.id}`, label: g.name })),
+        ]} />
       <Row as="form" gap="xs" align="stretch" onSubmit={e => { e.preventDefault(); if (custom.trim()) { onCustom(custom.trim()); setCustom(''); } }}>
         <Input width="36" placeholder="Custom item" value={custom} onChange={e => setCustom(e.target.value)} aria-label="Custom item name" maxLength={60} />
         <Button size="sm" type="submit" aria-label="Add custom item"><Plus size={14} /></Button>

@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { emptyCharacter, deriveCharacter } from '../../../shared/character';
 import { ABILITIES, ABILITY_NAMES, POINT_BUY_BUDGET, POINT_BUY_COST, SKILLS, STANDARD_ARRAY, type Ability, fmtMod, abilityMod } from '../../../shared/rules';
 import type { CharacterData, ClassDef, RefData } from '../../../shared/types';
-import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Option, Page, PageHeader, Row, Segmented, Select, Text } from '../ui';
+import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Page, PageHeader, Row, Segmented, Dropdown, Text } from '../ui';
 import { classStartingItems, matchEquipment } from '../lib/rules-ui';
 
 const STEPS = ['Concept', 'Abilities', 'Proficiencies', 'Equipment', 'Spells', 'Review'];
@@ -135,19 +135,13 @@ export default function Builder() {
               <NumberStepper label="Level" value={draft.level} min={1} max={20} onChange={n => update({ level: n })} />
             </Field>
             <Field label="Race" hint={race?.traits.join(' · ')}>
-              <Select value={draft.race} onChange={e => update({ race: e.target.value })}>
-                {refs.races.map(r => <Option key={r.id} value={r.id}>{r.name}</Option>)}
-              </Select>
+              <Dropdown value={draft.race} onChange={race => update({ race })} options={refs.races.map(r => ({ value: r.id, label: r.name }))} />
             </Field>
             <Field label="Class" hint={`d${cls.hitDie} hit die · saves: ${cls.saves.map(s => s.toUpperCase()).join(', ')}`}>
-              <Select value={draft.className} onChange={e => pickClass(refs.classes.find(c => c.id === e.target.value)!)}>
-                {refs.classes.map(c => <Option key={c.id} value={c.id}>{c.name}</Option>)}
-              </Select>
+              <Dropdown value={draft.className} onChange={id => pickClass(refs.classes.find(c => c.id === id)!)} options={refs.classes.map(c => ({ value: c.id, label: c.name }))} />
             </Field>
             <Field label="Background" hint={bg?.feature}>
-              <Select value={draft.background} onChange={e => update({ background: e.target.value })}>
-                {refs.backgrounds.map(b => <Option key={b.id} value={b.id}>{b.name}</Option>)}
-              </Select>
+              <Dropdown value={draft.background} onChange={background => update({ background })} options={refs.backgrounds.map(b => ({ value: b.id, label: b.name }))} />
             </Field>
             <Field label="Alignment">
               <Input value={draft.alignment} onChange={e => update({ alignment: e.target.value })} placeholder="e.g. Chaotic good" maxLength={40} />
@@ -183,9 +177,8 @@ export default function Builder() {
                         <Text size="xs" tone="muted" numeric>{racial ? `base ${base} + ${racial} racial` : ''}</Text>
                       </Column>
                       {method === 'standard' && (
-                        <Select width="20" value={base} aria-label={`${ABILITY_NAMES[a]} base score`} onChange={e => update({ baseScores: { ...draft.baseScores, [a]: Number(e.target.value) } })}>
-                          {STANDARD_ARRAY.map(v => <Option key={v} value={v}>{v}</Option>)}
-                        </Select>
+                        <Dropdown width="20" value={base} aria-label={`${ABILITY_NAMES[a]} base score`} onChange={v => update({ baseScores: { ...draft.baseScores, [a]: v } })}
+                          options={STANDARD_ARRAY.map(v => ({ value: v, label: String(v) }))} />
                       )}
                       {method === 'pointbuy' && (
                         <NumberStepper label={`${ABILITY_NAMES[a]} base score`} value={base} min={8} max={15} size="sm"
@@ -209,10 +202,9 @@ export default function Builder() {
                 <Label as="p">Half-elf: +1 to two abilities other than Charisma</Label>
                 <Row gap="md" align="stretch">
                   {[0, 1].map(i => (
-                    <Select key={i} value={racePair[i]} aria-label={`Racial bonus ${i + 1}`}
-                      onChange={e => { const p = [...racePair] as [Ability, Ability]; p[i] = e.target.value as Ability; setRacePair(p); }}>
-                      {ABILITIES.filter(a => a !== 'cha').map(a => <Option key={a} value={a}>{ABILITY_NAMES[a]}</Option>)}
-                    </Select>
+                    <Dropdown key={i} value={racePair[i]} aria-label={`Racial bonus ${i + 1}`}
+                      onChange={v => { const p = [...racePair] as [Ability, Ability]; p[i] = v; setRacePair(p); }}
+                      options={ABILITIES.filter(a => a !== 'cha').map(a => ({ value: a, label: ABILITY_NAMES[a] }))} />
                   ))}
                 </Row>
               </Card>
@@ -367,10 +359,8 @@ function EquipmentStep({ draft, update, refs, cls }: { draft: CharacterData; upd
         ))}
       </List>
       <Row gap="sm" align="stretch">
-        <Select width="fill" value={pick} onChange={e => setPick(e.target.value)} aria-label="Add from catalogue">
-          <Option value="">Add from the catalogue…</Option>
-          {catalogue.map(c => <Option key={c.id} value={c.id}>{c.name}</Option>)}
-        </Select>
+        <Dropdown width="fill" value={pick} onChange={setPick} aria-label="Add from catalogue" placeholder="Add from the catalogue…"
+          options={catalogue.map(c => ({ value: c.id, label: c.name }))} />
         <Button onClick={add} disabled={!pick}><Plus size={14} /> Add</Button>
       </Row>
     </Box>

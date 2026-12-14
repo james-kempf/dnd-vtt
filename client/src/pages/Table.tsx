@@ -12,7 +12,7 @@ import TokenMenu from '../vtt/TokenMenu';
 import Initiative from '../vtt/Initiative';
 import SceneSettings from '../vtt/SceneSettings';
 import { snapTopLeft } from '../vtt/geometry';
-import { Box, Button, Chip, Column, Divider, EmptyState, Floating, Input, Option, Overlay, Row, Select, Toolbar } from '../ui';
+import { Box, Button, Chip, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar } from '../ui';
 import type { MonsterDef, Token } from '../../../shared/types';
 
 const SIZE_FOR: Record<string, 1 | 2 | 3> = { tiny: 1, small: 1, medium: 1, large: 2, huge: 3, gargantuan: 3 };
@@ -49,7 +49,8 @@ export default function Table() {
   // Tool shortcuts (GM and players alike) — ignored while typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (/input|textarea|select/i.test((e.target as HTMLElement).tagName)) return;
+      // Dropdown triggers are buttons with role=combobox; they consume typeahead and keys like native selects.
+      if ((e.target as HTMLElement).closest('input,textarea,select,[role=combobox]')) return;
       const map: Record<string, Tool> = { v: 'select', r: 'ruler', p: 'ping', d: 'draw', c: 'cone', o: 'circle', q: 'cube', l: 'line', b: 'fog-brush' };
       const t = map[e.key.toLowerCase()];
       if (t && (gm || !FOG_TOOLS.includes(t))) setTool(t);
@@ -209,11 +210,9 @@ function SceneBar({ floating = false }: { floating?: boolean }) {
 
   const controls = (
     <>
-      <Select width="44" scale="compact" value={scene?.id ?? ''} disabled={scenes.length === 0}
-        onChange={e => live.viewScene(Number(e.target.value))} aria-label="Scene on screen">
-        {scenes.length === 0 && <Option value="">No scenes yet</Option>}
-        {scenes.map(s => <Option key={s.id} value={s.id}>{s.name}{s.id === activeSceneId ? ' · live' : ''}</Option>)}
-      </Select>
+      <Dropdown width="44" scale="compact" value={scene?.id} disabled={scenes.length === 0} placeholder={scenes.length ? 'Choose a scene' : 'No scenes yet'}
+        onChange={id => live.viewScene(id)} aria-label="Scene on screen"
+        options={scenes.map(s => ({ value: s.id, label: `${s.name}${s.id === activeSceneId ? ' · live' : ''}` }))} />
       {scene && scene.id !== activeSceneId && (
         <Button variant="gold" size="sm" onClick={() => live.activateScene(scene.id)} title="Show this scene to players">Show to players</Button>
       )}

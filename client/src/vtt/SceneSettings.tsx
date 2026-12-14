@@ -5,7 +5,7 @@ import type { Scene } from '../../../shared/types';
 import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
-import { Button, Dialog, Field, Input, NumberStepper, Card, Select, Grid } from '../ui';
+import { Button, Dialog, Field, Input, NumberStepper, Card, Dropdown, Grid } from '../ui';
 
 export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }: {
   scene: Scene; onClose: () => void; onCalibrate: () => void; onDeleted: () => void;
@@ -45,10 +45,8 @@ export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }
           </Card>
           <Grid columns={2} gap="md">
             <Field label="Grid type">
-              <Select value={scene.gridType} onChange={e => set({ gridType: e.target.value as 'square' | 'hex' })}>
-                <option value="square">Square</option>
-                <option value="hex">Hex (flat-top)</option>
-              </Select>
+              <Dropdown<'square' | 'hex'> value={scene.gridType} onChange={gridType => set({ gridType })}
+                options={[{ value: 'square', label: 'Square' }, { value: 'hex', label: 'Hex (flat-top)' }]} />
             </Field>
             <Field label="Feet per cell">
               <Input type="number" numeric min={1} max={100} value={scene.ftPerCell} onChange={e => set({ ftPerCell: Math.max(1, Number(e.target.value) || 5) })} aria-label="Feet per cell" />
