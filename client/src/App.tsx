@@ -8,6 +8,7 @@ import Builder from './pages/Builder';
 import Sheet from './pages/Sheet';
 import Bestiary from './pages/Bestiary';
 import Scenes from './pages/Scenes';
+import Spells from './pages/Spells';
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="characters/new" element={<Builder />} />
         <Route path="characters/:charId" element={<Sheet />} />
         <Route path="bestiary" element={<Bestiary />} />
+        <Route path="spells" element={<Spells />} />
         <Route path="scenes" element={<Scenes />} />
       </Route>
       <Route path="/c/:campaignId/sheet/:charId" element={<SheetWindow />} />

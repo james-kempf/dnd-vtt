@@ -1,5 +1,5 @@
 // SRD bestiary + custom monster creator. Cards drag onto the map; stat blocks roll on click.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AlertTriangle, Plus, SearchX, Skull, Trash2 } from 'lucide-react';
 import { useStore } from '../lib/store';
@@ -10,6 +10,7 @@ import type { MonsterAction, MonsterDef } from '../../../shared/types';
 import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Field, Grid, Heading, ImageUpload, Input, ListItem, NumberStepper, Page, PageHeader, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
+import { useWiderThan } from '../lib/useWiderThan';
 
 type Monster = MonsterDef & { id: string; campaignId: number | null };
 
@@ -19,21 +20,6 @@ const crValue = (cr: string) => { const [n, d] = cr.split('/').map(Number); retu
 const SIZE_FOR: Record<string, 1 | 2 | 3> = { tiny: 1, small: 1, medium: 1, large: 2, huge: 3, gargantuan: 3 };
 // Two cards across once each can be 216px wide; one below that.
 const CARD_TRACKS = 'repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr))';
-
-/** True while the element is at least `px` wide. Read before paint so the first frame uses the right layout. */
-function useWiderThan(px: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(true);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setWide(el.clientWidth >= px);
-    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= px));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [px]);
-  return [ref, wide] as const;
-}
 
 export default function Bestiary() {
   const { campaignId } = useParams();
