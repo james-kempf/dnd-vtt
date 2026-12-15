@@ -1,18 +1,86 @@
 import type { Ability } from './rules';
 
 // ---------- Reference (seed) data ----------
+/** Spells a feature or option lets you pick. Without `anyClass` the pool is the class list; without `level`
+ *  it is every level you have slots for (or cantrips when `cantrip`). `fromKnown` picks among spells already
+ *  known (Spell Mastery) instead of learning new ones; `countsAsKnown` takes the picks out of the class's
+ *  spells-known increase for that level (Magical Secrets). */
+export interface SpellGrant {
+  count: number; label: string; anyClass?: boolean; cantrip?: boolean; level?: number;
+  fromKnown?: boolean; countsAsKnown?: boolean;
+}
+/** Limited uses of a feature, shown as a marker on the sheet. `max` is a fixed count, a table indexed by
+ *  level - 1 (class level for class features, character level for racial traits; `null` = unlimited), or a
+ *  formula: `level` × level + `ability` modifier + `add`, at least `min`. `kind` picks the marker: `pips`
+ *  (one checkbox per use, the default), `pool` (a counter, for points such as ki), or `dc` (a counter of uses
+ *  whose save DC is `dc.base` + `dc.step` per use, as Relentless Rage). `shortFrom` makes a long-rest
+ *  feature recharge on a short rest from that level (Font of Inspiration). */
+export interface UsesDef {
+  max: number | (number | null)[] | { level?: number; ability?: Ability; add?: number; min?: number };
+  recharge: 'short' | 'long';
+  kind?: 'pips' | 'pool' | 'dc';
+  /** What a pool counts, e.g. "ki points". */
+  unit?: string;
+  dc?: { base: number; step: number };
+  shortFrom?: number;
+}
+/** A class or subclass feature gained at a class level (or a racial trait). A feature may ask for a choice. */
+export interface FeatureDef {
+  id: string; level: number; name: string; description: string;
+  /** Limited uses, tracked in CharacterData.featureUses. */
+  uses?: UsesDef;
+  /** Choose `count` options from the option group (optionally only the listed option ids). */
+  choice?: { group: string; count: number; options?: string[] };
+  /** Choose this many proficient skills to gain expertise in. */
+  expertise?: number;
+  /** Choose this many new skill proficiencies. */
+  skills?: number;
+  grants?: SpellGrant[];
+  /** Ability Score Improvement (or a feat). */
+  asi?: boolean;
+  /** The feature where the subclass is chosen. */
+  subclass?: boolean;
+  /** Armor proficiencies the feature adds. */
+  armor?: string[];
+}
+export interface SubclassDef { id: string; name: string; description: string; features: FeatureDef[] }
+export interface ClassSpellcasting {
+  /** known: a fixed list that can swap one spell per level; prepared: picks daily from the whole list;
+   *  spellbook: the wizard adds two spells to the book each level. */
+  style: 'known' | 'prepared' | 'spellbook';
+  cantrips?: number[];   // cantrips known at levels 1-20
+  known?: number[];      // spells known at levels 1-20 (known casters)
+  swap?: boolean;        // may replace one known spell on level-up
+}
 export interface ClassDef {
   id: string; name: string; hitDie: number; primary: Ability[]; saves: Ability[];
   caster: 'full' | 'half' | 'pact' | 'none'; spellAbility: Ability | null;
   armor: string[]; weapons: string[]; skillChoices: number; skills: string[];
   startingEquipment: string[]; features: string[];
+  // Level progression (data/seed/class-progression.json). Optional so an older seed still loads.
+  subclassLevel?: number; subclassLabel?: string; asiLevels?: number[];
+  spellcasting?: ClassSpellcasting | null;
+  progression?: FeatureDef[]; subclasses?: SubclassDef[];
 }
+export interface OptionDef {
+  id: string; name: string; description: string;
+  prereq?: { level?: number; pact?: string; spell?: string };
+  grants?: SpellGrant[];
+  /** Skill proficiencies the option adds. */
+  skills?: string[];
+  damageType?: string;
+}
+export interface OptionGroupDef { id: string; name: string; options: OptionDef[] }
+export interface FeatDef { id: string; name: string; description: string; prereq?: { ability: Ability; min: number } }
 export interface RaceDef {
   id: string; name: string; asi: Partial<Record<Ability, number>>; speed: number;
   size: string; darkvision: number; languages: string[]; traits: string[];
+  /** The traits described for the sheet (level is the character level the trait needs). */
+  features?: FeatureDef[];
 }
 export interface BackgroundDef {
   id: string; name: string; skills: string[]; tools: string[]; languages: number; feature: string;
+  featureDescription?: string;
 }
 export interface ConditionDef { id: string; name: string; short: string; description: string }
 export interface SpellDef {
@@ -50,6 +118,7 @@ export interface MonsterDef {
 export interface RefData {
   classes: ClassDef[]; races: RaceDef[]; backgrounds: BackgroundDef[];
   conditions: ConditionDef[]; spells: SpellDef[]; equipment: EquipmentRef;
+  options: OptionGroupDef[]; feats: FeatDef[];
 }
 
 // ---------- Characters ----------
@@ -96,6 +165,33 @@ export interface CharacterData {
   portrait: string | null;
   personality: { traits: string; ideals: string; bonds: string; flaws: string };
   notes: string;
+  /** Choices made at each class level (level 1 from the builder, then one per Level Up). Older
+   *  characters have none; their features are listed without choices. */
+  levels: LevelRecord[];
+  /** Uses spent of limited-use features, keyed by feature id (FeatureEntry.id). Missing = none spent. */
+  featureUses: Record<string, number>;
+}
+
+/** What the player chose when they took a level. Applied on confirm; removing the top level reverts it. */
+export interface LevelRecord {
+  level: number;
+  subclass?: string;
+  /** The character's subclass text before `subclass` was picked (an older free-text value), for undo. */
+  prevSubclass?: string;
+  asi?: Partial<Record<Ability, number>>;
+  feat?: string;
+  /** Feature id -> chosen option ids. */
+  options?: Record<string, string[]>;
+  /** Skills that gained expertise at this level. */
+  expertise?: string[];
+  /** Skill proficiencies this level added (bonus proficiencies, invocations). */
+  skills?: string[];
+  /** Spell pick key -> chosen spell ids, as chosen in the flow. */
+  spells?: Record<string, string[]>;
+  /** Spell ids this level added to `spellsKnown` (for undo). */
+  learned?: string[];
+  /** One known spell replaced by another. */
+  swap?: { from: string; to: string };
 }
 
 export interface CharacterRecord {
@@ -125,6 +221,31 @@ export interface Derived {
   carryCapacity: number;
   encumbrance: 'none' | 'encumbered' | 'heavily';
   attacks: { id: string; name: string; bonus: number; damage: string; damageType: string; range: string; finesse: boolean }[];
+  armorProfs: string[];
+  /** Class, subclass and feat features gained so far, with the choices made for them. */
+  features: FeatureEntry[];
+}
+
+export interface FeatureEntry {
+  id: string; level: number; name: string; description: string;
+  /** Where it came from: the class, subclass or race name, 'Feat' or 'Background'. */
+  source: string;
+  kind: 'class' | 'race' | 'background' | 'feat';
+  /** Limited uses at the current level, when the feature has them. */
+  uses?: FeatureUses;
+  /** Chosen options (name and description), if the feature asks for a choice. */
+  choices: { name: string; description: string }[];
+  /** True when the feature asks for a choice that was never made (characters from before level choices). */
+  pending: boolean;
+}
+
+/** A feature's uses at the current level. `used` is clamped to `max`; `unlimited` features have no marker count. */
+export interface FeatureUses {
+  max: number; used: number; unlimited: boolean;
+  recharge: 'short' | 'long';
+  kind: 'pips' | 'pool' | 'dc';
+  unit?: string;
+  dc?: { base: number; step: number };
 }
 
 // ---------- Dice / session protocol ----------

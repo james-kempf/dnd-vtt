@@ -42,7 +42,8 @@ npm run dev
 
 Open <http://localhost:5173>.
 
-On first start, the server creates `data/vtt.db` and loads the SRD data from `data/seed/*.json`.
+On first start, the server creates `data/vtt.db` and loads the SRD data from `data/seed/*.json`. When those files
+change, the next start reloads them (reference data and SRD monsters only; campaigns, characters and custom monsters are kept).
 
 ## Hosting it on your LAN
 
@@ -86,7 +87,7 @@ To keep it running in the background, use your OS's service manager or `pm2`.
 | Path | Contents |
 |---|---|
 | `data/vtt.db` | Everything you have created. Back this file up to keep a campaign. |
-| `data/seed/*.json` | SRD reference data (classes, races, backgrounds, spells, equipment, conditions, monsters). |
+| `data/seed/*.json` | SRD reference data (classes, races, backgrounds, spells, equipment, conditions, monsters). Class levels, subclasses and features are in `class-progression.json`, class options (Fighting Style, invocations, ...) in `class-options.json`, feats in `feats.json`. |
 | `uploads/` | Battlemaps, portraits, token art, audio. |
 
 Reload the SRD data (keeps campaigns and custom monsters): `npm run seed`.
@@ -115,11 +116,17 @@ app is built for a trusted home network. Do not expose it to the internet.
 
 ## Limits and known gaps
 
-- **SRD coverage is a starter set**: 12 classes, 9 races, 10 backgrounds, 51 spells, 395 monsters (322 SRD-style, 73 beast sheets added from the token pack), 16 conditions and
+- **SRD coverage is a starter set**: 12 classes (one SRD subclass each), 9 races, 10 backgrounds, 104 spells, 1 feat (Grappler), 395 monsters (322 SRD-style, 73 beast sheets added from the token pack), 16 conditions and
   the common weapons, armour and gear. Add more by editing `data/seed/*.json` and running `npm run seed`.
-- **Class features are listed, not automated.** Subclasses, feats, multiclassing, and most class-specific
-  mechanics (Sneak Attack damage, Rage, and so on) are not computed. Level-up is a level stepper; HP uses the average unless
-  you enter a roll (the sheet stores `hpGains` per level, but the UI for entering rolls is not built).
+- **Level up is single-class.** Characters are created at level 1; **Level up** on the sheet walks through hit points
+  (average, rolled or entered), the subclass, new features and their options, Ability Score Improvement or feat, and
+  spells, then a summary to confirm. The top level can be removed, which reverts its choices. Multiclassing is not supported.
+  Swapping an eldritch invocation on level-up is not offered.
+- **Most class features are listed, not automated.** The sheet lists every feature with its source and choices. Derived
+  values apply ASIs, Primal Champion, Fighting Style (Defense, Archery), Draconic Resilience, Unarmored Movement, Fast
+  Movement, Jack of All Trades, Remarkable Athlete, Aura of Protection, Diamond Soul, Slippery Mind, expertise and the Life
+  Domain's heavy armour. Others (Sneak Attack damage, Rage, Dueling, and so on) are text only. `npx tsx tools/levelup-check.ts`
+  levels every class from 1 to 20 and checks the derived values.
 - **Dice are 2D.** The roll shows an animated die and plays a synthesized clatter, not a physics-based 3D roller.
 - **Hex grids** are flat-top. Snapping and distance follow the hex rules; hex templates are not implemented
   (cones, circles and cubes use pixel geometry on either grid).

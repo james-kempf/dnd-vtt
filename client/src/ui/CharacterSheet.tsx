@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import { Dices, Sparkles } from 'lucide-react';
+import { ChevronRight, Dices, Sparkles } from 'lucide-react';
 import { cx } from './cx';
 import { Button } from './Button';
 import { INSET } from './Box';
@@ -314,6 +314,50 @@ export function InventoryRow({ children }: { children: ReactNode }) {
 /** Disclosure that opens a spell's description. */
 export function SpellDisclosure({ open, onClick, children }: { open: boolean; onClick: () => void; children: ReactNode }) {
   return <button className="flex-1 text-left min-w-0" onClick={onClick} aria-expanded={open}>{children}</button>;
+}
+
+/** One feature on the Features & Traits tab: a bordered row. The header line holds the disclosure and the
+ *  usage marker side by side (never nested), so using a marker does not open or close the row. */
+export function FeatureRow({ children }: { children: ReactNode }) {
+  return <Card as="li" tone="inset" className="px-2.5 py-1.5 text-sm">{children}</Card>;
+}
+
+/** Header line of a FeatureRow: the disclosure, then the usage marker, wrapping below on a narrow pane. */
+export function FeatureHead({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{children}</div>;
+}
+
+/** Disclosure that opens a feature's description: a chevron (turns a quarter when open) and the name line. */
+export function FeatureDisclosure({ open, controls, onClick, children }: { open: boolean; controls: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-expanded={open} aria-controls={controls} onClick={onClick}
+      className="group flex flex-1 basis-[14rem] min-w-0 items-start gap-1.5 rounded-sm py-0.5 text-left">
+      <ChevronRight size={14} aria-hidden className={cx('mt-[3px] shrink-0 text-muted transition-transform motion-reduce:transition-none group-hover:text-gold', open && 'rotate-90 text-gold')} />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">{children}</span>
+    </button>
+  );
+}
+
+/** Usage marker beside a feature: the control (pips or a counter) and its recharge caption. */
+export function FeatureUsage({ label, recharge, children }: { label: string; recharge: ReactNode; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="ml-auto flex items-center gap-2">
+      {children}
+      <span className="label text-[9px] text-muted whitespace-nowrap">{recharge}</span>
+    </div>
+  );
+}
+
+/** One checkbox per use; a ticked box is a spent use. Ticking box k spends uses up to k; clearing it gives back k and above. */
+export function UsePips({ name, max, used, onChange }: { name: string; max: number; used: number; onChange: (used: number) => void }) {
+  return (
+    <span className="flex flex-wrap items-center gap-1">
+      {Array.from({ length: max }, (_, k) => (
+        <Checkbox key={k} checked={k < used} aria-label={`${name} use ${k + 1} of ${max} spent`}
+          onChange={() => onChange(k < used ? k : k + 1)} />
+      ))}
+    </span>
+  );
 }
 
 /** Option in the spell picker: a bordered row that shows the chosen state. */

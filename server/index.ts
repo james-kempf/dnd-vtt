@@ -12,7 +12,7 @@ import { seedReference } from './seed';
 import { loadRefs } from './refs';
 import * as game from './game';
 import { roll, describe, isValidExpression, type RollMode } from '../shared/dice';
-import { deriveCharacter, emptyCharacter } from '../shared/character';
+import { deriveCharacter, normalizeCharacter } from '../shared/character';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import type {
   CampaignSummary, CharacterData, Combat, CombatEntry, Drawing, FogOp, MonsterDef, Role,
@@ -135,7 +135,7 @@ app.delete('/api/campaigns/:id/scenes/:sid', (req, res) => {
 // ----- characters (REST create; live edits go through the socket) -----
 app.post('/api/campaigns/:id/characters', (req, res) => {
   const campaignId = Number(req.params.id);
-  const data: CharacterData = { ...emptyCharacter(), ...(req.body?.data ?? {}) };
+  const data: CharacterData = normalizeCharacter(req.body?.data ?? {});
   const derived = deriveCharacter(data, refs);
   data.hpCurrent = derived.maxHp;
   const info = db.prepare('INSERT INTO characters (campaign_id, owner, updated_at, data) VALUES (?, ?, ?, ?)')
@@ -539,7 +539,7 @@ io.on('connection', (socket) => {
     if (!rec || rec.campaignId !== cid) return fail('Character not found.');
     const owns = sess.role === 'gm' || rec.owner === sess.name;
     if (!owns) return fail('You can only edit your own character.');
-    const data: CharacterData = { ...emptyCharacter(), ...p.data };
+    const data: CharacterData = normalizeCharacter(p.data);
     const derived = deriveCharacter(data, refs);
     data.hpCurrent = Math.max(0, Math.min(data.hpCurrent, derived.maxHp));
     game.saveCharacter(rec.id, data);

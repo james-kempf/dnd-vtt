@@ -1,0 +1,662 @@
+[
+ {
+  "id": "fighting-style",
+  "name": "Fighting Style",
+  "options": [
+   {
+    "id": "archery",
+    "name": "Archery",
+    "description": "+2 bonus to attack rolls with ranged weapons."
+   },
+   {
+    "id": "defense",
+    "name": "Defense",
+    "description": "+1 bonus to AC while you are wearing armor."
+   },
+   {
+    "id": "dueling",
+    "name": "Dueling",
+    "description": "+2 to damage rolls with a melee weapon held in one hand when you wield no other weapons."
+   },
+   {
+    "id": "great-weapon-fighting",
+    "name": "Great Weapon Fighting",
+    "description": "Reroll a 1 or 2 on a damage die for a two-handed or versatile melee weapon wielded in two hands; use the new roll."
+   },
+   {
+    "id": "protection",
+    "name": "Protection",
+    "description": "While wielding a shield, use your reaction to impose disadvantage on an attack against a creature within 5 feet of you."
+   },
+   {
+    "id": "two-weapon-fighting",
+    "name": "Two-Weapon Fighting",
+    "description": "Add your ability modifier to the damage of your off-hand attack."
+   }
+  ]
+ },
+ {
+  "id": "favored-enemy",
+  "name": "Favored Enemy",
+  "options": [
+   {
+    "id": "aberrations",
+    "name": "Aberrations",
+    "description": "Your favored enemies include aberrations."
+   },
+   {
+    "id": "beasts",
+    "name": "Beasts",
+    "description": "Your favored enemies include beasts."
+   },
+   {
+    "id": "celestials",
+    "name": "Celestials",
+    "description": "Your favored enemies include celestials."
+   },
+   {
+    "id": "constructs",
+    "name": "Constructs",
+    "description": "Your favored enemies include constructs."
+   },
+   {
+    "id": "dragons",
+    "name": "Dragons",
+    "description": "Your favored enemies include dragons."
+   },
+   {
+    "id": "elementals",
+    "name": "Elementals",
+    "description": "Your favored enemies include elementals."
+   },
+   {
+    "id": "fey",
+    "name": "Fey",
+    "description": "Your favored enemies include fey."
+   },
+   {
+    "id": "fiends",
+    "name": "Fiends",
+    "description": "Your favored enemies include fiends."
+   },
+   {
+    "id": "giants",
+    "name": "Giants",
+    "description": "Your favored enemies include giants."
+   },
+   {
+    "id": "monstrosities",
+    "name": "Monstrosities",
+    "description": "Your favored enemies include monstrosities."
+   },
+   {
+    "id": "oozes",
+    "name": "Oozes",
+    "description": "Your favored enemies include oozes."
+   },
+   {
+    "id": "plants",
+    "name": "Plants",
+    "description": "Your favored enemies include plants."
+   },
+   {
+    "id": "undead",
+    "name": "Undead",
+    "description": "Your favored enemies include undead."
+   },
+   {
+    "id": "humanoids-two-races",
+    "name": "Humanoids (two races)",
+    "description": "Two races of humanoid, such as gnolls and orcs, are your favored enemies."
+   }
+  ]
+ },
+ {
+  "id": "favored-terrain",
+  "name": "Favored Terrain",
+  "options": [
+   {
+    "id": "arctic",
+    "name": "Arctic",
+    "description": "Arctic is a favored terrain."
+   },
+   {
+    "id": "coast",
+    "name": "Coast",
+    "description": "Coast is a favored terrain."
+   },
+   {
+    "id": "desert",
+    "name": "Desert",
+    "description": "Desert is a favored terrain."
+   },
+   {
+    "id": "forest",
+    "name": "Forest",
+    "description": "Forest is a favored terrain."
+   },
+   {
+    "id": "grassland",
+    "name": "Grassland",
+    "description": "Grassland is a favored terrain."
+   },
+   {
+    "id": "mountain",
+    "name": "Mountain",
+    "description": "Mountain is a favored terrain."
+   },
+   {
+    "id": "swamp",
+    "name": "Swamp",
+    "description": "Swamp is a favored terrain."
+   },
+   {
+    "id": "underdark",
+    "name": "Underdark",
+    "description": "Underdark is a favored terrain."
+   }
+  ]
+ },
+ {
+  "id": "land-terrain",
+  "name": "Circle Land",
+  "options": [
+   {
+    "id": "arctic",
+    "name": "Arctic",
+    "description": "Circle spells: hold person, spike growth (3rd); sleet storm, slow (5th); freedom of movement, ice storm (7th); commune with nature, cone of cold (9th)."
+   },
+   {
+    "id": "coast",
+    "name": "Coast",
+    "description": "Circle spells: mirror image, misty step (3rd); water breathing, water walk (5th); control water, freedom of movement (7th); conjure elemental, scrying (9th)."
+   },
+   {
+    "id": "desert",
+    "name": "Desert",
+    "description": "Circle spells: blur, silence (3rd); create food and water, protection from energy (5th); blight, hallucinatory terrain (7th); insect plague, wall of stone (9th)."
+   },
+   {
+    "id": "forest",
+    "name": "Forest",
+    "description": "Circle spells: barkskin, spider climb (3rd); call lightning, plant growth (5th); divination, freedom of movement (7th); commune with nature, tree stride (9th)."
+   },
+   {
+    "id": "grassland",
+    "name": "Grassland",
+    "description": "Circle spells: invisibility, pass without trace (3rd); daylight, haste (5th); divination, freedom of movement (7th); dream, insect plague (9th)."
+   },
+   {
+    "id": "mountain",
+    "name": "Mountain",
+    "description": "Circle spells: spider climb, spike growth (3rd); lightning bolt, meld into stone (5th); stone shape, stoneskin (7th); passwall, wall of stone (9th)."
+   },
+   {
+    "id": "swamp",
+    "name": "Swamp",
+    "description": "Circle spells: acid arrow, darkness (3rd); water walk, stinking cloud (5th); freedom of movement, locate creature (7th); insect plague, scrying (9th)."
+   },
+   {
+    "id": "underdark",
+    "name": "Underdark",
+    "description": "Circle spells: spider climb, web (3rd); gaseous form, stinking cloud (5th); greater invisibility, stone shape (7th); cloudkill, insect plague (9th)."
+   }
+  ]
+ },
+ {
+  "id": "draconic-ancestry",
+  "name": "Dragon Ancestor",
+  "options": [
+   {
+    "id": "black-dragon",
+    "name": "Black Dragon",
+    "description": "Damage type: acid.",
+    "damageType": "acid"
+   },
+   {
+    "id": "blue-dragon",
+    "name": "Blue Dragon",
+    "description": "Damage type: lightning.",
+    "damageType": "lightning"
+   },
+   {
+    "id": "brass-dragon",
+    "name": "Brass Dragon",
+    "description": "Damage type: fire.",
+    "damageType": "fire"
+   },
+   {
+    "id": "bronze-dragon",
+    "name": "Bronze Dragon",
+    "description": "Damage type: lightning.",
+    "damageType": "lightning"
+   },
+   {
+    "id": "copper-dragon",
+    "name": "Copper Dragon",
+    "description": "Damage type: acid.",
+    "damageType": "acid"
+   },
+   {
+    "id": "gold-dragon",
+    "name": "Gold Dragon",
+    "description": "Damage type: fire.",
+    "damageType": "fire"
+   },
+   {
+    "id": "green-dragon",
+    "name": "Green Dragon",
+    "description": "Damage type: poison.",
+    "damageType": "poison"
+   },
+   {
+    "id": "red-dragon",
+    "name": "Red Dragon",
+    "description": "Damage type: fire.",
+    "damageType": "fire"
+   },
+   {
+    "id": "silver-dragon",
+    "name": "Silver Dragon",
+    "description": "Damage type: cold.",
+    "damageType": "cold"
+   },
+   {
+    "id": "white-dragon",
+    "name": "White Dragon",
+    "description": "Damage type: cold.",
+    "damageType": "cold"
+   }
+  ]
+ },
+ {
+  "id": "metamagic",
+  "name": "Metamagic",
+  "options": [
+   {
+    "id": "careful-spell",
+    "name": "Careful Spell",
+    "description": "1 sorcery point: up to CHA modifier creatures automatically succeed on the spell's save."
+   },
+   {
+    "id": "distant-spell",
+    "name": "Distant Spell",
+    "description": "1 sorcery point: double a spell's range, or make a touch spell reach 30 feet."
+   },
+   {
+    "id": "empowered-spell",
+    "name": "Empowered Spell",
+    "description": "1 sorcery point: reroll up to CHA modifier damage dice."
+   },
+   {
+    "id": "extended-spell",
+    "name": "Extended Spell",
+    "description": "1 sorcery point: double a spell's duration, up to 24 hours."
+   },
+   {
+    "id": "heightened-spell",
+    "name": "Heightened Spell",
+    "description": "3 sorcery points: one target has disadvantage on its first save against the spell."
+   },
+   {
+    "id": "quickened-spell",
+    "name": "Quickened Spell",
+    "description": "2 sorcery points: cast a 1-action spell as a bonus action."
+   },
+   {
+    "id": "subtle-spell",
+    "name": "Subtle Spell",
+    "description": "1 sorcery point: cast without verbal or somatic components."
+   },
+   {
+    "id": "twinned-spell",
+    "name": "Twinned Spell",
+    "description": "Sorcery points equal to the spell's level (1 for a cantrip): target a second creature with a single-target spell."
+   }
+  ]
+ },
+ {
+  "id": "pact-boon",
+  "name": "Pact Boon",
+  "options": [
+   {
+    "id": "pact-of-the-chain",
+    "name": "Pact of the Chain",
+    "description": "Learn find familiar and cast it as a ritual; your familiar can be an imp, pseudodragon, quasit or sprite, and can attack with your reaction."
+   },
+   {
+    "id": "pact-of-the-blade",
+    "name": "Pact of the Blade",
+    "description": "Create a pact weapon in your empty hand as an action; you are proficient with it and it counts as magical."
+   },
+   {
+    "id": "pact-of-the-tome",
+    "name": "Pact of the Tome",
+    "description": "Receive a Book of Shadows holding three cantrips from any class's spell list.",
+    "grants": [
+     {
+      "count": 3,
+      "cantrip": true,
+      "anyClass": true,
+      "label": "Book of Shadows cantrips"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eldritch-invocations",
+  "name": "Eldritch Invocation",
+  "options": [
+   {
+    "id": "agonizing-blast",
+    "name": "Agonizing Blast",
+    "description": "Add your CHA modifier to the damage of eldritch blast.",
+    "prereq": {
+     "spell": "eldritch-blast"
+    }
+   },
+   {
+    "id": "armor-of-shadows",
+    "name": "Armor of Shadows",
+    "description": "Cast mage armor on yourself at will, without a slot or components."
+   },
+   {
+    "id": "ascendant-step",
+    "name": "Ascendant Step",
+    "description": "Cast levitate on yourself at will.",
+    "prereq": {
+     "level": 9
+    }
+   },
+   {
+    "id": "beast-speech",
+    "name": "Beast Speech",
+    "description": "Cast speak with animals at will."
+   },
+   {
+    "id": "beguiling-influence",
+    "name": "Beguiling Influence",
+    "description": "Gain proficiency in Deception and Persuasion.",
+    "skills": [
+     "deception",
+     "persuasion"
+    ]
+   },
+   {
+    "id": "bewitching-whispers",
+    "name": "Bewitching Whispers",
+    "description": "Cast compulsion once with a warlock slot per long rest.",
+    "prereq": {
+     "level": 7
+    }
+   },
+   {
+    "id": "book-of-ancient-secrets",
+    "name": "Book of Ancient Secrets",
+    "description": "Inscribe two 1st-level ritual spells from any class in your Book of Shadows and cast them as rituals; add more as you find them.",
+    "prereq": {
+     "pact": "pact-of-the-tome"
+    }
+   },
+   {
+    "id": "chains-of-carceri",
+    "name": "Chains of Carceri",
+    "description": "Cast hold monster at will on a celestial, fiend or elemental.",
+    "prereq": {
+     "level": 15,
+     "pact": "pact-of-the-chain"
+    }
+   },
+   {
+    "id": "devil-s-sight",
+    "name": "Devil's Sight",
+    "description": "See normally in darkness, magical and nonmagical, to 120 feet."
+   },
+   {
+    "id": "dreadful-word",
+    "name": "Dreadful Word",
+    "description": "Cast confusion once with a warlock slot per long rest.",
+    "prereq": {
+     "level": 7
+    }
+   },
+   {
+    "id": "eldritch-sight",
+    "name": "Eldritch Sight",
+    "description": "Cast detect magic at will."
+   },
+   {
+    "id": "eldritch-spear",
+    "name": "Eldritch Spear",
+    "description": "Eldritch blast has a range of 300 feet.",
+    "prereq": {
+     "spell": "eldritch-blast"
+    }
+   },
+   {
+    "id": "eyes-of-the-rune-keeper",
+    "name": "Eyes of the Rune Keeper",
+    "description": "You can read all writing."
+   },
+   {
+    "id": "fiendish-vigor",
+    "name": "Fiendish Vigor",
+    "description": "Cast false life on yourself at will as a 1st-level spell."
+   },
+   {
+    "id": "gaze-of-two-minds",
+    "name": "Gaze of Two Minds",
+    "description": "Touch a willing humanoid to perceive through its senses until the end of your next turn."
+   },
+   {
+    "id": "lifedrinker",
+    "name": "Lifedrinker",
+    "description": "Your pact weapon deals extra necrotic damage equal to your CHA modifier.",
+    "prereq": {
+     "level": 12,
+     "pact": "pact-of-the-blade"
+    }
+   },
+   {
+    "id": "mask-of-many-faces",
+    "name": "Mask of Many Faces",
+    "description": "Cast disguise self at will."
+   },
+   {
+    "id": "master-of-myriad-forms",
+    "name": "Master of Myriad Forms",
+    "description": "Cast alter self at will.",
+    "prereq": {
+     "level": 15
+    }
+   },
+   {
+    "id": "minions-of-chaos",
+    "name": "Minions of Chaos",
+    "description": "Cast conjure elemental once with a warlock slot per long rest.",
+    "prereq": {
+     "level": 9
+    }
+   },
+   {
+    "id": "mire-the-mind",
+    "name": "Mire the Mind",
+    "description": "Cast slow once with a warlock slot per long rest.",
+    "prereq": {
+     "level": 5
+    }
+   },
+   {
+    "id": "misty-visions",
+    "name": "Misty Visions",
+    "description": "Cast silent image at will."
+   },
+   {
+    "id": "one-with-shadows",
+    "name": "One with Shadows",
+    "description": "In dim light or darkness, become invisible as an action until you move or act.",
+    "prereq": {
+     "level": 5
+    }
+   },
+   {
+    "id": "otherworldly-leap",
+    "name": "Otherworldly Leap",
+    "description": "Cast jump on yourself at will.",
+    "prereq": {
+     "level": 9
+    }
+   },
+   {
+    "id": "repelling-blast",
+    "name": "Repelling Blast",
+    "description": "Push a creature hit by eldritch blast up to 10 feet away.",
+    "prereq": {
+     "spell": "eldritch-blast"
+    }
+   },
+   {
+    "id": "sculptor-of-flesh",
+    "name": "Sculptor of Flesh",
+    "description": "Cast polymorph once with a warlock slot per long rest.",
+    "prereq": {
+     "level": 7
+    }
+   },
+   {
+    "id": "sign-of-ill-omen",
+    "name": "Sign of Ill Omen",
+    "description": "Cast bestow curse once with a warlock slot per long rest.",
+    "prereq": {
+     "level": 5
+    }
+   },
+   {
+    "id": "thief-of-five-fates",
+    "name": "Thief of Five Fates",
+    "description": "Cast bane once with a warlock slot per long rest."
+   },
+   {
+    "id": "thirsting-blade",
+    "name": "Thirsting Blade",
+    "description": "Attack twice with your pact weapon when you take the Attack action.",
+    "prereq": {
+     "level": 5,
+     "pact": "pact-of-the-blade"
+    }
+   },
+   {
+    "id": "visions-of-distant-realms",
+    "name": "Visions of Distant Realms",
+    "description": "Cast arcane eye at will.",
+    "prereq": {
+     "level": 15
+    }
+   },
+   {
+    "id": "voice-of-the-chain-master",
+    "name": "Voice of the Chain Master",
+    "description": "Communicate telepathically with your familiar and perceive through its senses at any distance on the same plane.",
+    "prereq": {
+     "pact": "pact-of-the-chain"
+    }
+   },
+   {
+    "id": "whispers-of-the-grave",
+    "name": "Whispers of the Grave",
+    "description": "Cast speak with dead at will.",
+    "prereq": {
+     "level": 9
+    }
+   },
+   {
+    "id": "witch-sight",
+    "name": "Witch Sight",
+    "description": "See the true form of shapechangers and creatures concealed by illusion or transmutation within 30 feet.",
+    "prereq": {
+     "level": 15
+    }
+   }
+  ]
+ },
+ {
+  "id": "hunters-prey",
+  "name": "Hunter's Prey",
+  "options": [
+   {
+    "id": "colossus-slayer",
+    "name": "Colossus Slayer",
+    "description": "Once per turn, a weapon hit deals an extra 1d8 damage to a creature below its HP maximum."
+   },
+   {
+    "id": "giant-killer",
+    "name": "Giant Killer",
+    "description": "When a Large or larger creature within 5 feet attacks you, use your reaction to attack it right after."
+   },
+   {
+    "id": "horde-breaker",
+    "name": "Horde Breaker",
+    "description": "Once per turn, make another attack against a different creature within 5 feet of the original target."
+   }
+  ]
+ },
+ {
+  "id": "defensive-tactics",
+  "name": "Defensive Tactics",
+  "options": [
+   {
+    "id": "escape-the-horde",
+    "name": "Escape the Horde",
+    "description": "Opportunity attacks against you have disadvantage."
+   },
+   {
+    "id": "multiattack-defense",
+    "name": "Multiattack Defense",
+    "description": "After a creature hits you, you gain +4 AC against its later attacks this turn."
+   },
+   {
+    "id": "steel-will",
+    "name": "Steel Will",
+    "description": "Advantage on saving throws against being frightened."
+   }
+  ]
+ },
+ {
+  "id": "hunter-multiattack",
+  "name": "Multiattack",
+  "options": [
+   {
+    "id": "volley",
+    "name": "Volley",
+    "description": "As an action, make a ranged attack against every creature within 10 feet of a point you can see in range."
+   },
+   {
+    "id": "whirlwind-attack",
+    "name": "Whirlwind Attack",
+    "description": "As an action, make a melee attack against every creature within 5 feet of you."
+   }
+  ]
+ },
+ {
+  "id": "superior-hunters-defense",
+  "name": "Superior Hunter's Defense",
+  "options": [
+   {
+    "id": "evasion",
+    "name": "Evasion",
+    "description": "When a DEX save would deal half damage, you take none on a success and half on a failure."
+   },
+   {
+    "id": "stand-against-the-tide",
+    "name": "Stand Against the Tide",
+    "description": "When a hostile creature misses you with a melee attack, use your reaction to make it repeat the attack against another creature."
+   },
+   {
+    "id": "uncanny-dodge",
+    "name": "Uncanny Dodge",
+    "description": "When an attacker you can see hits you, use your reaction to halve the damage."
+   }
+  ]
+ }
+]

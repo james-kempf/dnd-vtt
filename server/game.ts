@@ -5,7 +5,7 @@ import type {
   Scene, SceneSummary, Token, Role, Combat, ChatEntry, CharacterRecord, CharacterData,
   RefData, CombatEntry,
 } from '../shared/types';
-import { deriveCharacter } from '../shared/character';
+import { deriveCharacter, normalizeCharacter } from '../shared/character';
 
 export const sceneRow = (id: number) =>
   db.prepare('SELECT data FROM scenes WHERE id = ?').get(id) as { data: string } | undefined;
@@ -100,7 +100,7 @@ export function getCharacter(id: number): CharacterRecord | null {
 }
 
 function toRecord(r: { id: number; campaign_id: number; owner: string; updated_at: number; data: string }): CharacterRecord {
-  return { id: r.id, campaignId: r.campaign_id, owner: r.owner, updatedAt: r.updated_at, data: json<CharacterData>(r.data) };
+  return { id: r.id, campaignId: r.campaign_id, owner: r.owner, updatedAt: r.updated_at, data: normalizeCharacter(json<Partial<CharacterData>>(r.data)) };
 }
 
 export function saveCharacter(id: number, data: CharacterData): void {

@@ -1,5 +1,7 @@
 // The interactive character sheet. Every number is derived (shared/character.ts); every roll
 // goes through the server; every edit autosaves over the socket. Non-owners get a read-only view.
+// The level is changed only through Level up (components/LevelUp.tsx) or by removing the top level, so every
+// level's choices are recorded in `levels` (shared/levelup.ts).
 //
 // Layout follows the desktop spec: at 1200px+ the sheet is a fixed three-column body (saves/senses/
 // proficiencies | skills | combat strip + tabbed box), with a header and a row of stat tiles above.
@@ -11,13 +13,15 @@
 // sheet's pane, so the dock and pop-out variants switch layouts with their panel width, not the viewport.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BedDouble, Coffee, Plus, Search, Sparkles, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight } from 'lucide-react';
+import { BedDouble, Coffee, Plus, Search, Sparkles, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight, ArrowUpCircle, Undo2 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { deriveCharacter } from '../../../shared/character';
-import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, type Ability } from '../../../shared/rules';
-import type { CharacterData, Derived, SpellDef } from '../../../shared/types';
+import { deriveCharacter, findSubclass, restFeatureUses } from '../../../shared/character';
+import { removeTopLevel } from '../../../shared/levelup';
+import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, levelForXp, type Ability } from '../../../shared/rules';
+import { LevelUpDialog } from '../components/LevelUp';
+import type { CharacterData, Derived, FeatureEntry, FeatureUses, SpellDef } from '../../../shared/types';
 import { roll as rollDice } from '../../../shared/dice';
 
 // At most two equal tracks of at least 280px (one when the grid is narrower than 280 + 12 + 280); `min(…, 100%)` keeps a
@@ -33,7 +37,7 @@ import {
   AttackHeader, ArmorTile, ConditionList, ConditionPopover, DeathSaves, HitPointsCard, InitiativeTile, InspirationMark,
   InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetCard, SheetFrame, SheetPanel,
   SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter,
-  TileLabel, TileValue, CombatStrip, FieldAndAction,
+  TileLabel, TileValue, CombatStrip, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips,
 } from '../ui';
 import { characterDrop, matchEquipment, uid } from '../lib/rules-ui';
 import { popOutSheet } from '../lib/windows';
@@ -71,6 +75,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const [tab, setTab] = useState<SheetTab>('actions');
   const [spellFilter, setSpellFilter] = useState<'all' | 'prepared'>('all');
   const [condOpen, setCondOpen] = useState(false);
+  const [levelUpOpen, setLevelUpOpen] = useState(false);
   const condRef = useRef<HTMLDivElement>(null);
   const condBtnRef = useRef<HTMLButtonElement>(null);
   const tabsId = useId();
@@ -121,8 +126,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
 
   const d: Derived = deriveCharacter(draft, refs);
   const cls = refs.classes.find(c => c.id === draft.className) ?? refs.classes[0];
-  const race = refs.races.find(r => r.id === draft.race);
   const background = refs.backgrounds.find(b => b.id === draft.background);
+  const subclassName = findSubclass(cls, draft.subclass)?.name;
   const roll = (expression: string, label: string, mm: Mode = mode) => live.roll({ expression, label, mode: mm });
   const check = (ab: Ability, label?: string) => roll(`1d20${fmtMod(d.mods[ab])}`, label ?? `${ABILITY_NAMES[ab]} check`);
   const save = (ab: Ability) => roll(`1d20${fmtMod(d.saves[ab].value)}`, `${ABILITY_NAMES[ab]} save`);
@@ -145,6 +150,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       hpCurrent: d.maxHp, hpTemp: 0, hitDiceUsed: Math.max(0, draft.hitDiceUsed - recover),
       slotsUsed: Array(9).fill(0), exhaustion: Math.max(0, draft.exhaustion - 1),
       deathSaves: { successes: 0, failures: 0 }, conditions: draft.conditions.filter(c => c !== 'unconscious'),
+      featureUses: restFeatureUses(draft, refs, 'long'),
     });
     showToast(`${draft.name || 'The hero'} takes a long rest.`);
   };
@@ -159,8 +165,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
     }
     // Warlock pact magic comes back on a short rest; other slots do not.
     const slotsUsed = cls.caster === 'pact' ? Array(9).fill(0) : draft.slotsUsed;
-    patch({ hpCurrent: Math.min(d.maxHp, draft.hpCurrent + healed), hitDiceUsed: used, slotsUsed });
-    showToast(`Short rest: healed ${healed}.`);
+    patch({ hpCurrent: Math.min(d.maxHp, draft.hpCurrent + healed), hitDiceUsed: used, slotsUsed, featureUses: restFeatureUses(draft, refs, 'short') });
+    showToast(spend ? `Short rest: healed ${healed}.` : 'Short rest: no hit dice left to spend.');
   };
 
   // ---- inventory ----------------------------------------------------------------------
@@ -181,6 +187,13 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
     if ((draft.slotsUsed[idx] ?? 0) >= (slots[idx] ?? 0)) return showToast(`No level ${level} slots left.`, 'error');
     const used = [...draft.slotsUsed]; used[idx] = (used[idx] ?? 0) + 1;
     patch({ slotsUsed: used });
+  };
+
+  // Spent uses of a limited-use feature; zero drops the key so the record stays small.
+  const setFeatureUses = (fid: string, used: number) => {
+    const next = { ...(draft.featureUses ?? {}) };
+    if (used > 0) next[fid] = used; else delete next[fid];
+    patch({ featureUses: next });
   };
 
   const activeConditions = draft.conditions.map(id => refs.conditions.find(c => c.id === id)).filter(Boolean) as typeof refs.conditions;
@@ -303,12 +316,11 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         );
 
       case 'features':
+        // Class, subclass, feat, racial and background features (shared/character.ts), each a collapsible row.
         return (
-          <List gap="2" bulleted size="sm" tone="parch90">
-            {cls.features.map(f => <ListItem key={f}>{cls.name}: {f}</ListItem>)}
-            {race?.traits.map(t => <ListItem key={t}>{race.name}: {t}</ListItem>)}
-            {background && <ListItem>Background ({background.name}): {background.feature}</ListItem>}
-            {!cls.features.length && !race?.traits.length && !background && <ListItem unstyled tone="muted">Nothing recorded.</ListItem>}
+          <List gap="1.5">
+            {d.features.map(f => <FeatureItem key={f.id} feature={f} onUses={n => setFeatureUses(f.id, n)} />)}
+            {!d.features.length && <ListItem size="sm" tone="muted">Nothing recorded.</ListItem>}
           </List>
         );
 
@@ -361,6 +373,10 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           </Toolbar>
         </Box>
       )}
+      {levelUpOpen && canEdit && (
+        <LevelUpDialog character={draft} refs={refs} onClose={() => setLevelUpOpen(false)}
+          onConfirm={next => { commit(next); setLevelUpOpen(false); showToast(`${next.name || 'The hero'} reached level ${next.level}.`); }} />
+      )}
       <SheetFrame disabled={!canEdit} label={`${draft.name} sheet`}>
 
         {/* ---------- Header: portrait, name, level, XP, rests. Row 1 is 100px, the header's height. ---------- */}
@@ -369,10 +385,20 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           {/* An explicit 12rem basis, not the name input's default width: the name wraps below the portrait only when 12rem does not fit beside it. */}
           <Column grow basis="12rem" gap="0.5">
             <Input tone="title" value={draft.name} onChange={e => patch({ name: e.target.value })} aria-label="Character name" maxLength={60} />
-            <Text size="sm" tone="muted" capitalize>{draft.race} · {cls.name} {draft.level}{background ? ` · ${background.name}` : ''}</Text>
+            <Text size="sm" tone="muted" capitalize>{draft.race} · {cls.name} {draft.level}{subclassName ? ` (${subclassName})` : ''}{background ? ` · ${background.name}` : ''}</Text>
           </Column>
           <Row wrap gap="md" align="center">
-            <Field label="Level" group><NumberStepper label="Level" size="sm" value={draft.level} min={1} max={20} onChange={n => patch({ level: n })} /></Field>
+            <Field label="Level" group>
+              <Row gap="xs" align="center">
+                <Chip numeric>{draft.level}</Chip>
+                {/* Gold once the XP reaches the next level's threshold. */}
+                <Button size="sm" variant={levelForXp(draft.xp) > draft.level ? 'gold' : 'default'} onClick={() => draft.level >= 20 ? showToast('Level 20 is the highest level.', 'error') : setLevelUpOpen(true)}><ArrowUpCircle size={13} /> Level up</Button>
+                {draft.level > 1 && (
+                  <ConfirmButton variant="ghost" size="sm" label={`Remove level ${draft.level}`} idle={<Undo2 size={13} />} armed={`Remove level ${draft.level}?`}
+                    onConfirm={() => { commit(removeTopLevel(draft, refs)); showToast(`Removed level ${draft.level}.`); }} />
+                )}
+              </Row>
+            </Field>
             <Field label="XP"><Input type="number" numeric width="24" value={draft.xp} min={0} onChange={e => patch({ xp: Math.max(0, Number(e.target.value) || 0) })} aria-label="Experience points" /></Field>
           </Row>
           <Row wrap gap="1.5" align="center">
@@ -380,7 +406,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
             <Button size="sm" onClick={dropTheTable}><Sparkles size={13} /> Place on map</Button>
             <Label mr>Hit dice</Label>
             <Chip numeric title="Hit dice remaining">{d.hitDice.remaining} / {d.hitDice.total} d{d.hitDice.die}</Chip>
-            <Button size="sm" onClick={() => d.hitDice.remaining < 1 ? showToast('No hit dice left to spend.', 'error') : shortRest(1)}><Coffee size={13} /> Short rest</Button>
+            {/* With no hit dice left the rest still recovers short-rest features (and pact slots); it just heals nothing. */}
+            <Button size="sm" onClick={() => shortRest(d.hitDice.remaining < 1 ? 0 : 1)}><Coffee size={13} /> Short rest</Button>
             <Button size="sm" onClick={longRest}><BedDouble size={13} /> Long rest</Button>
           </Row>
         </SheetCard>
@@ -445,7 +472,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
 
             <SheetCard size="proficiencies">
               <Box fill scroll="y" column gap="2">
-                <ProfileGroup label="Armor" items={cls.armor} />
+                <ProfileGroup label="Armor" items={d.armorProfs} />
                 <ProfileGroup label="Weapons" items={cls.weapons} />
                 <ProfileGroup label="Tools" items={draft.toolProfs} />
                 <ProfileGroup label="Languages" items={draft.languages} />
@@ -661,6 +688,58 @@ function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prep
         </Box>
       )}
     </Card>
+  );
+}
+
+/** A feature row: the name line opens its description; the usage marker sits beside it and stays visible. */
+function FeatureItem({ feature: f, onUses }: { feature: FeatureEntry; onUses: (used: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const tag = f.kind === 'race' ? f.source : f.kind === 'background' ? `${f.source} background` : `${f.source} ${f.level}`;
+  const details = f.choices.filter(ch => ch.description);
+  return (
+    <FeatureRow>
+      <FeatureHead>
+        <FeatureDisclosure open={open} controls={panelId} onClick={() => setOpen(o => !o)}>
+          <Text as="span" tone="parch">{f.name}</Text>
+          <Chip tone="muted" numeric>{tag}</Chip>
+          {f.choices.map(ch => <Chip key={ch.name} tone="gold" title={ch.description}>{ch.name}</Chip>)}
+          {f.pending && <Chip tone="muted">not chosen</Chip>}
+        </FeatureDisclosure>
+        {f.uses && <UsesMarker name={f.name} uses={f.uses} onChange={onUses} />}
+      </FeatureHead>
+      <Box id={panelId} hidden={!open} mt="2" column gap="2" enter>
+        <Text size="sm" tone="parch85" leading="relaxed">{f.description || 'No description recorded.'}</Text>
+        {details.map(ch => (
+          <Text key={ch.name} size="xs" tone="muted" leading="relaxed"><Text as="span" tone="gold">{ch.name}</Text> · {ch.description}</Text>
+        ))}
+      </Box>
+    </FeatureRow>
+  );
+}
+
+/** Usage marker: checkboxes for a few uses, a counter for a pool (ki, sorcery points, Lay on Hands), or a
+ *  counter of uses with the save DC they set (Relentless Rage). Max and recharge come from the derivation. */
+function UsesMarker({ name, uses: u, onChange }: { name: string; uses: FeatureUses; onChange: (used: number) => void }) {
+  if (u.unlimited) return <FeatureUsage label={`${name}: unlimited uses`} recharge=""><Chip tone="muted">Unlimited</Chip></FeatureUsage>;
+  const recharge = u.recharge === 'short' ? 'Short rest' : 'Long rest';
+  const label = `${name}: ${u.max - u.used} of ${u.max} left, recharges on a ${u.recharge} rest`;
+  return (
+    <FeatureUsage label={label} recharge={recharge}>
+      {u.kind === 'pips' && <UsePips name={name} max={u.max} used={u.used} onChange={onChange} />}
+      {u.kind === 'pool' && (
+        <>
+          <NumberStepper size="sm" label={`${name} ${u.unit ?? 'points'} left`} value={u.max - u.used} min={0} max={u.max} onChange={n => onChange(u.max - n)} />
+          <Text as="span" size="xs" tone="muted" numeric nowrap>/ {u.max}</Text>
+        </>
+      )}
+      {u.kind === 'dc' && (
+        <>
+          <NumberStepper size="sm" label={`${name} uses since a rest`} value={u.used} min={0} max={u.max} onChange={onChange} />
+          <Chip tone="gold" numeric>DC {(u.dc?.base ?? 10) + (u.dc?.step ?? 5) * u.used}</Chip>
+        </>
+      )}
+    </FeatureUsage>
   );
 }
 

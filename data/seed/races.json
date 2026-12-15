@@ -16,6 +16,26 @@
    "Dwarven Resilience (advantage vs poison)",
    "Stonecunning",
    "Dwarven Combat Training"
+  ],
+  "features": [
+   {
+    "id": "dwarf-dwarven-resilience",
+    "level": 1,
+    "name": "Dwarven Resilience",
+    "description": "You have advantage on saving throws against poison and resistance to poison damage."
+   },
+   {
+    "id": "dwarf-stonecunning",
+    "level": 1,
+    "name": "Stonecunning",
+    "description": "When you make an Intelligence (History) check about the origin of stonework, you are proficient and add double your proficiency bonus."
+   },
+   {
+    "id": "dwarf-dwarven-combat-training",
+    "level": 1,
+    "name": "Dwarven Combat Training",
+    "description": "You are proficient with the battleaxe, handaxe, light hammer and warhammer."
+   }
   ]
  },
  {
@@ -35,6 +55,26 @@
    "Keen Senses (Perception)",
    "Fey Ancestry",
    "Trance"
+  ],
+  "features": [
+   {
+    "id": "elf-keen-senses",
+    "level": 1,
+    "name": "Keen Senses",
+    "description": "You are proficient in the Perception skill."
+   },
+   {
+    "id": "elf-fey-ancestry",
+    "level": 1,
+    "name": "Fey Ancestry",
+    "description": "You have advantage on saving throws against being charmed, and magic cannot put you to sleep."
+   },
+   {
+    "id": "elf-trance",
+    "level": 1,
+    "name": "Trance",
+    "description": "You do not sleep. Instead you meditate deeply for 4 hours a day, which gives you the same benefit a human gets from 8 hours of sleep."
+   }
   ]
  },
  {
@@ -54,6 +94,26 @@
    "Lucky (reroll natural 1s)",
    "Brave",
    "Halfling Nimbleness"
+  ],
+  "features": [
+   {
+    "id": "halfling-lucky",
+    "level": 1,
+    "name": "Lucky",
+    "description": "When you roll a 1 on the d20 for an attack roll, ability check or saving throw, you can reroll the die and must use the new roll."
+   },
+   {
+    "id": "halfling-brave",
+    "level": 1,
+    "name": "Brave",
+    "description": "You have advantage on saving throws against being frightened."
+   },
+   {
+    "id": "halfling-halfling-nimbleness",
+    "level": 1,
+    "name": "Halfling Nimbleness",
+    "description": "You can move through the space of any creature that is of a size larger than yours."
+   }
   ]
  },
  {
@@ -77,6 +137,20 @@
   "traits": [
    "Extra language",
    "Ability scores +1 each"
+  ],
+  "features": [
+   {
+    "id": "human-extra-language",
+    "level": 1,
+    "name": "Extra Language",
+    "description": "You can speak, read and write one extra language of your choice."
+   },
+   {
+    "id": "human-ability-score-increase",
+    "level": 1,
+    "name": "Ability Score Increase",
+    "description": "Each of your ability scores increases by 1."
+   }
   ]
  },
  {
@@ -97,6 +171,30 @@
    "Draconic Ancestry",
    "Breath Weapon",
    "Damage Resistance"
+  ],
+  "features": [
+   {
+    "id": "dragonborn-draconic-ancestry",
+    "level": 1,
+    "name": "Draconic Ancestry",
+    "description": "You have draconic ancestry of one dragon type, which sets the damage type of your breath weapon and your damage resistance."
+   },
+   {
+    "id": "dragonborn-breath-weapon",
+    "level": 1,
+    "name": "Breath Weapon",
+    "description": "As an action, exhale destructive energy in a 5 by 30 ft. line or a 15 ft. cone, by your ancestry. Each creature in the area makes a DEX or CON save (DC 8 + CON modifier + proficiency bonus), taking 2d6 damage on a failure and half on a success. The damage rises to 3d6 at 6th level, 4d6 at 11th and 5d6 at 16th. Once per short or long rest.",
+    "uses": {
+     "max": 1,
+     "recharge": "short"
+    }
+   },
+   {
+    "id": "dragonborn-damage-resistance",
+    "level": 1,
+    "name": "Damage Resistance",
+    "description": "You have resistance to the damage type associated with your draconic ancestry."
+   }
   ]
  },
  {
@@ -114,6 +212,14 @@
   ],
   "traits": [
    "Gnome Cunning"
+  ],
+  "features": [
+   {
+    "id": "gnome-gnome-cunning",
+    "level": 1,
+    "name": "Gnome Cunning",
+    "description": "You have advantage on all Intelligence, Wisdom and Charisma saving throws against magic."
+   }
   ]
  },
  {
@@ -134,6 +240,26 @@
    "Fey Ancestry",
    "Skill Versatility (two skills)",
    "Two +1 bonuses to any abilities other than Charisma (choose in builder)"
+  ],
+  "features": [
+   {
+    "id": "half-elf-fey-ancestry",
+    "level": 1,
+    "name": "Fey Ancestry",
+    "description": "You have advantage on saving throws against being charmed, and magic cannot put you to sleep."
+   },
+   {
+    "id": "half-elf-skill-versatility",
+    "level": 1,
+    "name": "Skill Versatility",
+    "description": "You gain proficiency in two skills of your choice."
+   },
+   {
+    "id": "half-elf-ability-score-increase",
+    "level": 1,
+    "name": "Ability Score Increase",
+    "description": "Your Charisma increases by 2, and two other ability scores of your choice increase by 1."
+   }
   ]
  },
  {
@@ -153,6 +279,24 @@
   "traits": [
    "Relentless Endurance",
    "Savage Attacks"
+  ],
+  "features": [
+   {
+    "id": "half-orc-relentless-endurance",
+    "level": 1,
+    "name": "Relentless Endurance",
+    "description": "When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. Once per long rest.",
+    "uses": {
+     "max": 1,
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "half-orc-savage-attacks",
+    "level": 1,
+    "name": "Savage Attacks",
+    "description": "When you score a critical hit with a melee weapon attack, roll one of the weapon’s damage dice one additional time and add it to the extra damage of the critical hit."
+   }
   ]
  },
  {
@@ -172,6 +316,45 @@
   "traits": [
    "Hellish Resistance (fire)",
    "Infernal Legacy"
+  ],
+  "features": [
+   {
+    "id": "tiefling-hellish-resistance",
+    "level": 1,
+    "name": "Hellish Resistance",
+    "description": "You have resistance to fire damage."
+   },
+   {
+    "id": "tiefling-infernal-legacy",
+    "level": 1,
+    "name": "Infernal Legacy",
+    "description": "You know the thaumaturgy cantrip. From 3rd level you can cast hellish rebuke as a 2nd-level spell, and from 5th level darkness, each once per long rest. Charisma is your spellcasting ability for these spells.",
+    "uses": {
+     "max": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "recharge": "long"
+    }
+   }
   ]
  }
 ]

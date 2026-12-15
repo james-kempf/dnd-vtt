@@ -1,0 +1,362 @@
+// Check for the pure level-up rules (shared/levelup.ts). Builds a level-1 character of every class the
+// way the builder does, levels it to 20 with deterministic choices, and asserts the derived values at
+// each level: HP, proficiency, ASIs, spell slots, cantrips and spells known, subclass features, class
+// options and their mechanical effects. Then removes levels back to 1 and checks that each undo
+// restores the earlier state, and that a character saved before level choices still loads and levels up.
+// Reads the reference data straight from data/seed (no database). Usage: npx tsx tools/levelup-check.ts
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { clampFeatureUses, deriveCharacter, emptyCharacter, finalScores, normalizeCharacter, restFeatureUses } from '../shared/character';
+import { commitFirstLevel, commitLevel, emptyDraft, missingChoices, planLevel, removeTopLevel, type LevelDraft, type LevelPlan } from '../shared/levelup';
+import { ABILITIES, type Ability, profBonus, spellSlots } from '../shared/rules';
+import type { CharacterData, ClassDef, RefData } from '../shared/types';
+
+const SEED = join(process.cwd(), 'data', 'seed');
+const read = <T>(f: string): T => JSON.parse(readFileSync(join(SEED, f), 'utf8')) as T;
+const progression = read<Record<string, Partial<ClassDef>>>('class-progression.json');
+const equipment = read<RefData['equipment']>('equipment.json');
+const refs: RefData = {
+  classes: read<ClassDef[]>('classes.json').map(c => ({ ...c, ...(progression[c.id] ?? {}) })),
+  races: read('races.json'), backgrounds: read('backgrounds.json'), conditions: read('conditions.json'),
+  spells: read('spells.json'), equipment, options: read('class-options.json'), feats: read('feats.json'),
+};
+
+let failures = 0;
+let checks = 0;
+const shortfalls: string[] = [];
+function assert(ok: boolean, msg: string) {
+  checks++;
+  if (!ok) { failures++; console.error(`FAIL ${msg}`); }
+}
+const eq = (a: unknown, b: unknown, msg: string) => assert(JSON.stringify(a) === JSON.stringify(b), `${msg}: got ${JSON.stringify(a)}, want ${JSON.stringify(b)}`);
+
+// Option ids picked first when available, so specific mechanics get exercised.
+const PREFER = ['defense', 'pact-of-the-tome', 'agonizing-blast', 'beguiling-influence', 'red-dragon'];
+const prefer = <T extends { id: string }>(xs: T[], n: number) => [...xs.filter(x => PREFER.includes(x.id)), ...xs.filter(x => !PREFER.includes(x.id))].slice(0, n);
+
+/** Deterministic choices for a plan. ASI: +2 to the primary ability, otherwise spread over the lowest-capped scores. */
+function choose(c: CharacterData, plan: LevelPlan, primary: Ability): LevelDraft {
+  let draft: LevelDraft = { ...emptyDraft(), hp: plan.avgHp };
+  if (plan.needsSubclass) draft.subclass = plan.cls.subclasses![0].id;
+  // Re-plan with the subclass so its features and picks appear; picks can unlock more picks (Pact of the Tome).
+  for (let pass = 0; pass < 3; pass++) {
+    const p = planLevel(c, refs, plan.level, draft);
+    for (const o of p.optionPicks) draft.options[o.feature.id] = prefer(o.available, o.required).map(x => x.id);
+    if (p.skills) draft.skills = p.skills.pool.slice(0, p.skills.required);
+    const p2 = planLevel(c, refs, plan.level, draft);
+    if (p2.expertise) draft.expertise = p2.expertise.pool.slice(0, p2.expertise.required);
+    for (const s of p2.spellPicks) {
+      // Prefer spells with a known id so Agonizing Blast's prerequisite (eldritch blast) shows up early.
+      draft.spells[s.key] = s.pool.slice(0, s.required).map(x => x.id);
+    }
+    if (p2.asi) {
+      const scores = finalScores(c, refs);
+      const asi: Partial<Record<Ability, number>> = {};
+      let left = 2;
+      for (const a of [primary, ...ABILITIES.filter(x => x !== primary)]) {
+        const room = Math.min(left, 20 - scores[a]);
+        if (room > 0) { asi[a] = room; left -= room; }
+        if (!left) break;
+      }
+      draft = { ...draft, asiMode: 'asi', asi };
+    }
+  }
+  return draft;
+}
+
+function levelOne(cls: ClassDef): CharacterData {
+  const c = emptyCharacter();
+  c.name = `Test ${cls.name}`;
+  c.race = 'human';
+  c.className = cls.id;
+  c.background = 'acolyte';
+  const order = [cls.primary[0], 'con' as Ability, ...ABILITIES.filter(a => a !== cls.primary[0] && a !== 'con')];
+  const array = [15, 14, 13, 12, 10, 8];
+  order.forEach((a, i) => { c.baseScores[a] = array[i]; });
+  c.skillProfs = [...new Set([...cls.skills.slice(0, cls.skillChoices), 'insight', 'religion'])];
+  const list = refs.spells.filter(s => s.classes.includes(cls.id));
+  const sc = cls.spellcasting;
+  if (sc && cls.caster !== 'half') {
+    // Eldritch blast first, as a warlock would.
+    const cantrips = list.filter(s => s.level === 0).sort((a, b) => Number(b.id === 'eldritch-blast') - Number(a.id === 'eldritch-blast'));
+    const first = list.filter(s => s.level === 1);
+    const nCantrips = sc.cantrips?.[0] ?? 0;
+    const nSpells = sc.style === 'known' ? sc.known![0] : sc.style === 'spellbook' ? 6 : 0;
+    c.spellsKnown = [...cantrips.slice(0, nCantrips), ...first.slice(0, nSpells)].map(s => s.id);
+    c.spellsPrepared = [...c.spellsKnown];
+  }
+  c.inventory = [];
+  const plan = planLevel(c, refs, 1, emptyDraft());
+  const draft = choose(c, plan, cls.primary[0]);
+  eq(missingChoices(c, refs, planLevel(c, refs, 1, draft), draft, { needHp: false }), [], `${cls.id} L1 choices complete`);
+  const done = commitFirstLevel(c, refs, draft);
+  return { ...done, hpCurrent: deriveCharacter(done, refs).maxHp }; // the server fills current HP on create
+}
+
+function countSpells(c: CharacterData) {
+  const spells = c.spellsKnown.map(id => refs.spells.find(s => s.id === id)!);
+  return { cantrips: spells.filter(s => s.level === 0).length, leveled: spells.filter(s => s.level > 0).length };
+}
+
+/** A DEX skill the character is not proficient in (for half-proficiency checks). */
+const unskilledDex = (c: CharacterData) => ['acrobatics', 'sleight-of-hand', 'stealth'].find(s => !c.skillProfs.includes(s))!;
+
+for (const cls of refs.classes) {
+  const primary = cls.primary[0];
+  let c = levelOne(cls);
+  const history: CharacterData[] = [c];
+  const base = finalScores(c, refs);
+  const expectScores = { ...base };
+  const subLevel = cls.subclassLevel!;
+  const sub = cls.subclasses![0];
+  let extra = 0; // spells learned beyond the class tables (Bonus Cantrip, Additional Magical Secrets, Mystic Arcanum, Book of Shadows)
+
+  for (let level = 2; level <= 20; level++) {
+    const plan = planLevel(c, refs, level, emptyDraft());
+    const draft = choose(c, plan, primary);
+    const full = planLevel(c, refs, level, draft);
+    for (const p of full.spellPicks) if (p.required < p.count) shortfalls.push(`${cls.id} L${level} ${p.label}: ${p.required}/${p.count}`);
+    for (const p of full.optionPicks) if (p.required < p.count) shortfalls.push(`${cls.id} L${level} ${p.feature.name}: ${p.required}/${p.count}`);
+    eq(missingChoices(c, refs, full, draft), [], `${cls.id} L${level} choices complete`);
+    const grants = [...full.features.flatMap(f => f.def.grants ?? []), ...refs.options.flatMap(g => g.options).flatMap(o => o.grants ?? [])];
+    for (const p of full.spellPicks) {
+      if (!p.learn || p.key === 'known' || p.key === 'cantrips' || p.key === 'spellbook') continue;
+      if (!grants.find(g => g.label === p.label)?.countsAsKnown) extra += p.required;
+    }
+    if (full.asi) for (const [a, n] of Object.entries(draft.asi)) expectScores[a as Ability] += n!;
+    c = commitLevel(c, refs, draft);
+    history.push(c);
+    const d = deriveCharacter(c, refs);
+    const tag = `${cls.id} L${level}`;
+
+    eq(c.level, level, `${tag} level`);
+    eq(d.prof, profBonus(level), `${tag} proficiency`);
+    const con = d.mods.con;
+    const avg = Math.floor(cls.hitDie / 2) + 1;
+    const draconic = cls.id === 'sorcerer' ? level : 0;
+    eq(d.maxHp, cls.hitDie + con + (level - 1) * (avg + con) + draconic, `${tag} max HP`);
+    eq(c.hpCurrent, d.maxHp, `${tag} current HP follows the new maximum`);
+    const asiCount = (cls.asiLevels ?? []).filter(l => l <= level).length;
+    eq(c.levels.filter(r => r.asi || r.feat).length, asiCount, `${tag} ASIs taken`);
+    const want = { ...expectScores };
+    if (cls.id === 'barbarian' && level >= 20) { want.str = Math.min(24, want.str + 4); want.con = Math.min(24, want.con + 4); }
+    eq(d.scores, want, `${tag} ability scores`);
+    eq(d.spellcasting?.slots ?? null, cls.caster === 'none' ? null : spellSlots(cls.caster, level), `${tag} spell slots`);
+
+    // Spells and cantrips known: the class tables plus extra grants (any-class picks may be cantrips, so count both).
+    const sc = cls.spellcasting;
+    const n = countSpells(c);
+    const table = (sc?.cantrips?.[level - 1] ?? 0) + (sc?.style === 'known' ? sc.known![level - 1] : sc?.style === 'spellbook' ? 6 + 2 * (level - 1) : 0);
+    if (sc && sc.style !== 'prepared') eq(n.cantrips + n.leveled, table + extra, `${tag} spells and cantrips known`);
+    if (sc?.style === 'prepared' && sc.cantrips) eq(n.cantrips, sc.cantrips[level - 1] + extra, `${tag} cantrips known`);
+
+    // Subclass chosen at its level, and its features listed exactly up to this level.
+    eq(c.subclass, level >= subLevel ? sub.id : '', `${tag} subclass`);
+    const listed = d.features.filter(f => f.source === sub.name).map(f => f.id);
+    eq(listed, sub.features.filter(f => f.level <= level).map(f => f.id), `${tag} subclass features`);
+    const classListed = d.features.filter(f => f.source === cls.name).map(f => f.id);
+    eq(classListed, (cls.progression ?? []).filter(f => f.level <= level).sort((a, b) => a.level - b.level).map(f => f.id), `${tag} class features`);
+    eq(d.features.filter(f => f.pending).map(f => f.name), [], `${tag} no pending choices`);
+  }
+
+  // Mechanics at 20 (and some on the way).
+  const d20 = deriveCharacter(c, refs);
+  const at = (lvl: number) => deriveCharacter(history[lvl - 1], refs);
+  if (cls.id === 'fighter') {
+    const withMail = { ...c, inventory: [{ uid: 'a', name: 'Chain mail', kind: 'armor' as const, ref: 'chain-mail', qty: 1, weight: 55, equipped: true }] };
+    eq(deriveCharacter(withMail, refs).ac, 17, 'fighter Defense: chain mail 16 + 1');
+    const bow = { ...c, inventory: [{ uid: 'b', name: 'Longbow', kind: 'weapon' as const, ref: 'longbow', qty: 1, weight: 2, equipped: true }] };
+    const fighterArchery = c.levels.flatMap(r => Object.values(r.options ?? {}).flat()).includes('archery');
+    eq(fighterArchery, true, 'champion took Archery as the additional style');
+    eq(deriveCharacter(bow, refs).attacks[0]?.bonus, d20.mods.dex + d20.prof + 2, 'Archery +2 to ranged attacks');
+    const sk = unskilledDex(history[6]);
+    eq(at(7).skills[sk].value, at(7).mods.dex + Math.ceil(at(7).prof / 2), 'Remarkable Athlete on a non-proficient DEX skill');
+    eq(at(6).skills[sk].value, at(6).mods.dex, 'no Remarkable Athlete before 7');
+  }
+  if (cls.id === 'sorcerer') eq(d20.ac, 10 + 3 + d20.mods.dex, 'Draconic Resilience AC 13 + DEX');
+  if (cls.id === 'monk') {
+    eq(ABILITIES.every(a => at(14).saves[a].proficient), true, 'Diamond Soul: all saves proficient at 14');
+    eq(at(13).saves.int.proficient, false, 'no Diamond Soul at 13');
+    eq(d20.speed, 30 + 30, 'Unarmored Movement +30 at 18+');
+  }
+  if (cls.id === 'rogue') {
+    eq(at(15).saves.wis.proficient, true, 'Slippery Mind at 15');
+    eq(c.skillExpertise.length, 4, 'rogue expertise in four skills');
+  }
+  if (cls.id === 'paladin') {
+    eq(at(6).saves.str.value - at(6).mods.str, Math.max(1, at(6).mods.cha), 'Aura of Protection');
+    eq(at(5).saves.str.value, at(5).mods.str, 'no aura before 6');
+  }
+  if (cls.id === 'bard') {
+    const sk = unskilledDex(history[1]);
+    eq(at(2).skills[sk].value, at(2).mods.dex + 1, 'Jack of All Trades on a non-proficient skill');
+    eq(at(2).initiative, at(2).mods.dex + 1, 'Jack of All Trades on initiative');
+    eq(c.skillExpertise.length, 4, 'bard expertise in four skills');
+  }
+  if (cls.id === 'barbarian') eq(d20.speed, 30 + 10, 'Fast Movement');
+  if (cls.id === 'cleric') eq(d20.armorProfs.includes('heavy'), true, 'Life Domain heavy armor');
+  if (cls.id === 'warlock') {
+    const opts = c.levels.flatMap(r => Object.values(r.options ?? {}).flat());
+    eq(opts.includes('pact-of-the-tome'), true, 'warlock took Pact of the Tome');
+    eq(opts.includes('agonizing-blast'), true, 'Agonizing Blast offered once eldritch blast is known');
+    eq(opts.filter(o => refs.options.find(g => g.id === 'eldritch-invocations')!.options.some(x => x.id === o)).length, 8, 'eight invocations by 20');
+    eq(['deception', 'persuasion'].every(s => c.skillProfs.includes(s)), true, 'Beguiling Influence skills');
+    // Mystic Arcanum spells are not part of spells known, so Level Up may not swap them away.
+    const arcanum = c.levels.flatMap(r => Object.entries(r.spells ?? {}).filter(([k]) => k.startsWith('warlock-mystic-arcanum')).flatMap(([, ids]) => ids));
+    const from13 = planLevel(history[11], refs, 13, emptyDraft()).swap?.from.map(s => s.id) ?? [];
+    assert(arcanum.length > 0 && history[11].spellsKnown.includes(arcanum[0]), 'warlock learned a 6th-level arcanum spell at 11');
+    eq(from13.filter(id => arcanum.includes(id)), [], 'warlock L13 swap list excludes arcanum spells');
+  }
+  if (cls.id === 'bard') {
+    const secrets = history[5].levels.find(r => r.level === 6)?.spells?.['lore-additional-magical-secrets-6:0'] ?? [];
+    const from7 = planLevel(history[5], refs, 7, emptyDraft()).swap?.from.map(s => s.id) ?? [];
+    eq([secrets.length, from7.filter(id => secrets.includes(id))], [2, []], 'bard L7 swap list excludes Additional Magical Secrets');
+  }
+
+  // Feature uses: maximum at key levels (computed in shared/character.ts from the seed's `uses`).
+  const uses = (lvl: number, id: string) => at(lvl).features.find(f => f.id === id)?.uses;
+  const maxAt = (id: string, levels: number[]) => levels.map(l => { const u = uses(l, id); return u ? (u.unlimited ? 'unlimited' : u.max) : null; });
+  if (cls.id === 'barbarian') {
+    eq(maxAt('barbarian-rage-1', [1, 2, 3, 5, 6, 11, 12, 16, 17, 19, 20]), [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 'unlimited'], 'Rage uses by level');
+    eq(uses(1, 'barbarian-rage-1')?.recharge, 'long', 'Rage recharges on a long rest');
+    const rr = uses(11, 'barbarian-relentless-rage-11');
+    eq([rr?.kind, rr?.recharge, rr?.dc], ['dc', 'short', { base: 10, step: 5 }], 'Relentless Rage is a DC counter reset on a short rest');
+  }
+  if (cls.id === 'monk') {
+    eq(maxAt('monk-ki-2', [1]), [null], 'no ki at monk 1');
+    for (let l = 2; l <= 20; l++) eq(uses(l, 'monk-ki-2')?.max, l, `ki points = monk level ${l}`);
+    eq([uses(2, 'monk-ki-2')?.kind, uses(2, 'monk-ki-2')?.recharge], ['pool', 'short'], 'ki is a short-rest pool');
+  }
+  if (cls.id === 'cleric') eq(maxAt('cleric-channel-divinity-2', [1, 2, 5, 6, 17, 18, 20]), [null, 1, 1, 2, 2, 3, 3], 'cleric Channel Divinity 1/2/3');
+  if (cls.id === 'paladin') {
+    for (let l = 1; l <= 20; l++) eq(uses(l, 'paladin-lay-on-hands-1')?.max, 5 * l, `Lay on Hands = 5 x paladin level ${l}`);
+    eq(uses(3, 'devotion-channel-divinity-3')?.max, 1, 'paladin Channel Divinity once per short rest');
+    eq(uses(1, 'paladin-divine-sense-1')?.max, Math.max(1, 1 + at(1).mods.cha), 'Divine Sense = 1 + CHA (min 1)');
+  }
+  if (cls.id === 'bard') {
+    for (const l of [1, 4, 5, 12, 20]) eq(uses(l, 'bard-bardic-inspiration-1')?.max, Math.max(1, at(l).mods.cha), `Bardic Inspiration = CHA mod at ${l}`);
+    eq([uses(4, 'bard-bardic-inspiration-1')?.recharge, uses(5, 'bard-bardic-inspiration-1')?.recharge], ['long', 'short'], 'Font of Inspiration: short rest from 5');
+    const lowCha = { ...history[0], baseScores: { ...history[0].baseScores, cha: 8 } };
+    eq(deriveCharacter(lowCha, refs).features.find(f => f.id === 'bard-bardic-inspiration-1')?.uses?.max, 1, 'Bardic Inspiration at least 1');
+  }
+  if (cls.id === 'fighter') {
+    eq(maxAt('fighter-second-wind-1', [1, 20]), [1, 1], 'Second Wind once');
+    eq(maxAt('fighter-action-surge-2', [1, 2, 16, 17]), [null, 1, 1, 2], 'Action Surge 1, 2 from 17');
+    eq(maxAt('fighter-indomitable-9', [8, 9, 12, 13, 16, 17]), [null, 1, 1, 2, 2, 3], 'Indomitable 1/2/3');
+  }
+  if (cls.id === 'sorcerer') eq(maxAt('sorcerer-font-of-magic-2', [1, 2, 10, 20]), [null, 2, 10, 20], 'sorcery points = sorcerer level');
+  if (cls.id === 'druid') eq(maxAt('druid-wild-shape-2', [2, 19, 20]), [2, 2, 'unlimited'], 'Wild Shape twice, unlimited at 20');
+  if (cls.id === 'wizard') eq(maxAt('wizard-arcane-recovery-1', [1, 20]), [1, 1], 'Arcane Recovery once');
+
+  // Spent uses: clamped when the maximum drops (removing a level), dropped when the feature is lost.
+  if (cls.id === 'barbarian') {
+    const spent = { ...history[5], featureUses: { 'barbarian-rage-1': 4 } }; // level 6: 4 rages
+    eq(uses(6, 'barbarian-rage-1')?.max, 4, 'rage max at 6');
+    const down = removeTopLevel(spent, refs);
+    eq(down.featureUses, { 'barbarian-rage-1': 3 }, 'removing level 6 clamps spent rages to the new max 3');
+    eq(deriveCharacter({ ...history[4], featureUses: { 'barbarian-rage-1': 9 } }, refs).features.find(f => f.id === 'barbarian-rage-1')?.uses?.used, 3, 'derived used is clamped to max');
+    eq(clampFeatureUses({ ...history[19], featureUses: { 'barbarian-rage-1': 5 } }, refs), {}, 'unlimited rage at 20 keeps no spent count');
+    const rested = { ...history[10], featureUses: { 'barbarian-rage-1': 2, 'barbarian-relentless-rage-11': 1 } };
+    eq(restFeatureUses(rested, refs, 'short'), { 'barbarian-rage-1': 2 }, 'short rest resets Relentless Rage only');
+    eq(restFeatureUses(rested, refs, 'long'), {}, 'long rest resets every feature');
+  }
+  if (cls.id === 'monk') {
+    const down = removeTopLevel({ ...history[1], featureUses: { 'monk-ki-2': 2, 'not-a-feature': 1 } }, refs);
+    eq(down.featureUses, {}, 'removing monk 2 drops spent ki (feature lost) and unknown keys');
+  }
+
+  // Undo every level and compare with the state saved before it was taken.
+  let back = c;
+  for (let level = 20; level > 1; level--) {
+    back = removeTopLevel(back, refs);
+    const want = history[level - 2];
+    const pick = (x: CharacterData) => ({ level: x.level, subclass: x.subclass, levels: x.levels, hpGains: x.hpGains, known: [...x.spellsKnown].sort(), prepared: [...x.spellsPrepared].sort(), skills: [...x.skillProfs].sort(), expertise: [...x.skillExpertise].sort() });
+    eq(pick(back), pick(want), `${cls.id} undo to L${level - 1}`);
+  }
+}
+
+// A swap replaces one known spell, and undo puts it back.
+{
+  const cls = refs.classes.find(c => c.id === 'sorcerer')!;
+  let c = levelOne(cls);
+  const plan = planLevel(c, refs, 2, emptyDraft());
+  const draft = choose(c, plan, 'cha');
+  const from = plan.swap!.from[0].id;
+  const to = planLevel(c, refs, 2, draft).swap!.to.find(s => !Object.values(draft.spells).flat().includes(s.id))!.id;
+  draft.swap = { from, to };
+  c = commitLevel(c, refs, draft);
+  eq([c.spellsKnown.includes(from), c.spellsKnown.includes(to)], [false, true], 'swap replaces the spell');
+  const undone = removeTopLevel(c, refs);
+  eq([undone.spellsKnown.includes(from), undone.spellsKnown.includes(to)], [true, false], 'undo restores the swapped spell');
+}
+
+// Feat instead of an ASI: Grappler needs STR 13.
+{
+  const cls = refs.classes.find(c => c.id === 'fighter')!;
+  let c = levelOne(cls);
+  for (let level = 2; level <= 3; level++) c = commitLevel(c, refs, choose(c, planLevel(c, refs, level, emptyDraft()), 'str'));
+  const draft = { ...choose(c, planLevel(c, refs, 4, emptyDraft()), 'str'), asiMode: 'feat' as const, feat: 'grappler', asi: {} };
+  c = commitLevel(c, refs, draft);
+  const d = deriveCharacter(c, refs);
+  eq(d.features.some(f => f.source === 'Feat' && f.name === 'Grappler'), true, 'Grappler listed as a feat');
+  const p = planLevel(c, refs, 5, emptyDraft());
+  eq(p.asi, false, 'no ASI at fighter 5');
+  const wizard = levelOne(refs.classes.find(x => x.id === 'wizard')!);
+  let w = { ...wizard, baseScores: { ...wizard.baseScores, str: 8 } };
+  for (let level = 2; level <= 3; level++) w = commitLevel(w, refs, choose(w, planLevel(w, refs, level, emptyDraft()), 'int'));
+  const wd = { ...choose(w, planLevel(w, refs, 4, emptyDraft()), 'int'), asiMode: 'feat' as const, feat: 'grappler', asi: {} };
+  eq(missingChoices(w, refs, planLevel(w, refs, 4, wd), wd).includes('Feat'), true, 'Grappler refused below STR 13');
+  const over = { ...choose(w, planLevel(w, refs, 4, emptyDraft()), 'int'), asi: { int: 2, wis: 1 } };
+  eq(missingChoices(w, refs, planLevel(w, refs, 4, over), over).includes('Ability Score Improvement'), true, 'ASI over +2 refused');
+}
+
+// A character saved before level choices existed: no `levels`, level 5, no subclass.
+{
+  const legacy = JSON.parse(JSON.stringify(levelOne(refs.classes.find(c => c.id === 'fighter')!))) as Partial<CharacterData>;
+  delete legacy.levels;
+  legacy.level = 5;
+  const c = normalizeCharacter(legacy);
+  eq(c.levels, [], 'legacy character gets an empty level list');
+  eq(c.featureUses, {}, 'legacy character gets empty feature uses');
+  eq(normalizeCharacter({ ...legacy, featureUses: { a: 2, b: -1, c: 1.7, d: 'x' as unknown as number } }).featureUses, { a: 2, c: 1 }, 'feature uses keep whole positive counts');
+  eq(normalizeCharacter({ ...legacy, featureUses: [3] as unknown as Record<string, number> }).featureUses, {}, 'malformed feature uses reset');
+  const d = deriveCharacter(c, refs);
+  assert(d.features.some(f => f.pending), 'legacy features with unmade choices are marked pending');
+  const plan = planLevel(c, refs, 6, emptyDraft());
+  eq(plan.needsSubclass, true, 'legacy character past its subclass level is offered the subclass');
+  const next = commitLevel(c, refs, choose(c, plan, 'str'));
+  eq([next.level, next.subclass], [6, 'champion'], 'legacy character levels up');
+  // Free-text subclass that matches no SRD subclass: picking one at Level Up, then undoing, restores the text.
+  const custom = { ...c, subclass: 'Battle Master' };
+  const customNext = commitLevel(custom, refs, choose(custom, planLevel(custom, refs, 6, emptyDraft()), 'str'));
+  eq(customNext.subclass, 'champion', 'legacy free-text subclass replaced by the pick');
+  eq(removeTopLevel(customNext, refs).subclass, 'Battle Master', 'undo restores the legacy subclass text');
+
+  // Picking the subclass late brings its earlier features and their picks (Circle of the Land at druid 3).
+  const druid = normalizeCharacter({ ...levelOne(refs.classes.find(x => x.id === 'druid')!), levels: undefined, level: 2 } as Partial<CharacterData>);
+  const dp = planLevel(druid, refs, 3, { ...emptyDraft(), subclass: 'land' });
+  eq(dp.features.filter(f => f.source === 'Circle of the Land').map(f => f.def.level), [2, 2, 2], 'late subclass lists its 2nd-level features');
+  eq([dp.optionPicks.some(p => p.group.id === 'land-terrain'), dp.spellPicks.some(p => p.label === 'Bonus cantrip')], [true, true], 'late subclass asks for its earlier picks');
+  const dn = commitLevel(druid, refs, choose(druid, dp, 'wis'));
+  eq(deriveCharacter(dn, refs).features.filter(f => f.pending).map(f => f.name), [], 'late subclass picks are shown as made');
+}
+
+// Racial traits and the background feature are listed with descriptions; racial uses follow character level.
+{
+  const base = levelOne(refs.classes.find(c => c.id === 'fighter')!);
+  const dragon = deriveCharacter({ ...base, race: 'dragonborn' }, refs);
+  const breath = dragon.features.find(f => f.id === 'dragonborn-breath-weapon');
+  eq([breath?.kind, breath?.uses?.max, breath?.uses?.recharge], ['race', 1, 'short'], 'Dragonborn Breath Weapon once per short rest');
+  eq(deriveCharacter({ ...base, race: 'half-orc' }, refs).features.find(f => f.id === 'half-orc-relentless-endurance')?.uses?.recharge, 'long', 'Relentless Endurance once per long rest');
+  eq(deriveCharacter({ ...base, race: 'halfling' }, refs).features.find(f => f.id === 'halfling-lucky')?.uses, undefined, 'Halfling Lucky has no uses');
+  const tief = (level: number) => deriveCharacter({ ...base, race: 'tiefling', level }, refs).features.find(f => f.id === 'tiefling-infernal-legacy')?.uses?.max;
+  eq([tief(1), tief(3), tief(5)], [undefined, 1, 2], 'Infernal Legacy uses by character level');
+  const bg = dragon.features.find(f => f.kind === 'background');
+  eq([bg?.name, bg?.description ? 'described' : 'missing'], ['Shelter of the Faithful', 'described'], 'background feature listed with a description');
+  eq(refs.races.every(r => (r.features ?? []).length > 0 && r.features!.every(f => f.description)), true, 'every race has described traits');
+  eq(refs.backgrounds.every(b => !!b.featureDescription), true, 'every background feature is described');
+}
+
+console.log(`${checks} checks, ${failures} failed`);
+if (shortfalls.length) console.log(`Catalogue shortfalls (fewer spells/options than the rules allow; the pick asks for what exists):\n  ${shortfalls.join('\n  ')}`);
+process.exit(failures ? 1 : 0);

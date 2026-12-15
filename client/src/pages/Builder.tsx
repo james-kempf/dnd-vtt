@@ -1,16 +1,20 @@
-// Step-by-step character creator: concept, abilities, proficiencies, equipment, spells, review.
+// Step-by-step character creator: concept, abilities, proficiencies, class features, equipment, spells, review.
+// Characters are created at level 1; higher levels are taken one at a time with Level Up on the sheet, so every
+// level's choices go through the same flow (shared/levelup.ts).
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Plus, Minus, X } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
-import { emptyCharacter, deriveCharacter } from '../../../shared/character';
+import { emptyCharacter, deriveCharacter, findSubclass } from '../../../shared/character';
+import { commitFirstLevel, emptyDraft, missingChoices, planLevel, type LevelDraft } from '../../../shared/levelup';
+import { FirstLevelChoices } from '../components/LevelUp';
 import { ABILITIES, ABILITY_NAMES, POINT_BUY_BUDGET, POINT_BUY_COST, SKILLS, STANDARD_ARRAY, type Ability, fmtMod, abilityMod } from '../../../shared/rules';
 import type { CharacterData, ClassDef, RefData } from '../../../shared/types';
 import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Page, PageHeader, Row, Segmented, Dropdown, Text } from '../ui';
 import { classStartingItems, matchEquipment } from '../lib/rules-ui';
 
-const STEPS = ['Concept', 'Abilities', 'Proficiencies', 'Equipment', 'Spells', 'Review'];
+const STEPS = ['Concept', 'Abilities', 'Proficiencies', 'Features', 'Equipment', 'Spells', 'Review'];
 
 export default function Builder() {
   const { campaignId } = useParams();
@@ -30,6 +34,7 @@ export default function Builder() {
   const [racePicks, setRacePicks] = useState<string[]>([]);
   const [racePair, setRacePair] = useState<[Ability, Ability]>(['str', 'dex']);
   const [extraLangs, setExtraLangs] = useState('');
+  const [levelDraft, setLevelDraft] = useState<LevelDraft>(emptyDraft);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -66,7 +71,13 @@ export default function Builder() {
     };
   }, [draft, bg, race, classPicks, racePicks, extraLangs, racePair, method]);
 
-  const derived = useMemo(() => (refs ? deriveCharacter({ ...finalDraft, hpCurrent: 1 }, refs) : null), [finalDraft, refs]);
+  // The level-1 choices (Draconic Resilience, Defense, ...) change HP and AC; until they are complete the
+  // Review falls back to the character without them.
+  const reviewed = useMemo<CharacterData>(() => {
+    if (!refs) return finalDraft;
+    try { return commitFirstLevel(finalDraft, refs, levelDraft); } catch { return finalDraft; }
+  }, [finalDraft, refs, levelDraft]);
+  const derived = useMemo(() => (refs ? deriveCharacter({ ...reviewed, hpCurrent: 1 }, refs) : null), [reviewed, refs]);
 
   if (!refs || !derived || !cls) return <Box pad="8"><Text tone="muted">Loading rules…</Text></Box>;
   const maxHp = derived.maxHp;
@@ -85,13 +96,14 @@ export default function Builder() {
     if (step === 0) return draft.name.trim().length > 0;
     if (step === 1) return method !== 'pointbuy' || pointsSpent <= POINT_BUY_BUDGET;
     if (step === 2) return classPicks.length === cls.skillChoices && (!isHalfElf || racePicks.length === 2);
+    if (step === 3) return missingChoices(finalDraft, refs, planLevel(finalDraft, refs, 1, levelDraft), levelDraft, { needHp: false }).length === 0;
     return true;
   })();
 
   const create = async () => {
     setBusy(true); setErr('');
     try {
-      const data: CharacterData = { ...finalDraft, hpCurrent: maxHp };
+      const data: CharacterData = commitFirstLevel({ ...finalDraft, hpCurrent: maxHp }, refs, levelDraft);
       const rec = await api.createCharacter(cid, data, identity.name);
       showToast(`${data.name} is ready.`);
       navigate(`/c/${cid}/characters/${rec.id}`);
@@ -104,6 +116,7 @@ export default function Builder() {
 
   const pickClass = (c: ClassDef) => {
     setClassPicks([]);
+    setLevelDraft(emptyDraft());
     setDraft(d => ({ ...d, className: c.id, slotsUsed: Array(9).fill(0), inventory: classStartingItems(c, refs.equipment) }));
   };
 
@@ -130,9 +143,6 @@ export default function Builder() {
           <Grid columns={{ xs: 1, md: 2 }} gap="lg">
             <Field label="Character name">
               <Input scale="base" value={draft.name} onChange={e => update({ name: e.target.value })} maxLength={60} placeholder="Name your hero" aria-label="Character name" />
-            </Field>
-            <Field label="Level" group>
-              <NumberStepper label="Level" value={draft.level} min={1} max={20} onChange={n => update({ level: n })} />
             </Field>
             <Field label="Race" hint={race?.traits.join(' · ')}>
               <Dropdown value={draft.race} onChange={race => update({ race })} options={refs.races.map(r => ({ value: r.id, label: r.name }))} />
@@ -255,14 +265,21 @@ export default function Builder() {
         )}
 
         {step === 3 && (
-          <EquipmentStep draft={draft} update={update} refs={refs} cls={cls} />
+          <Box column gap="4">
+            <Text size="sm" tone="muted">What a level-1 {cls.name.toLowerCase()} gains. Later levels are added with Level up on the sheet.</Text>
+            <FirstLevelChoices character={finalDraft} refs={refs} draft={levelDraft} onChange={setLevelDraft} />
+          </Box>
         )}
 
         {step === 4 && (
-          <SpellStep draft={draft} update={update} refs={refs} cls={cls} />
+          <EquipmentStep draft={draft} update={update} refs={refs} cls={cls} />
         )}
 
         {step === 5 && (
+          <SpellStep draft={draft} update={update} refs={refs} cls={cls} />
+        )}
+
+        {step === 6 && (
           <Box column gap="5">
             <Grid columns={{ xs: 1, sm: 4 }} gap="md">
               <Mini label="HP" value={String(maxHp)} />
@@ -286,7 +303,7 @@ export default function Builder() {
                 </Box>
               </Card>
               <Card tone="inset" pad="4" column gap="1">
-                <Text size="sm"><Text as="span" tone="muted">Race</Text> {race?.name} · <Text as="span" tone="muted">Class</Text> {cls.name} {draft.level} · <Text as="span" tone="muted">Background</Text> {bg?.name}</Text>
+                <Text size="sm"><Text as="span" tone="muted">Race</Text> {race?.name} · <Text as="span" tone="muted">Class</Text> {cls.name} {draft.level}{findSubclass(cls, levelDraft.subclass) ? ` (${findSubclass(cls, levelDraft.subclass)!.name})` : ''} · <Text as="span" tone="muted">Background</Text> {bg?.name}</Text>
                 <Text size="sm"><Text as="span" tone="muted">Saves</Text> {cls.saves.map(s => s.toUpperCase()).join(', ')}</Text>
                 <Text size="sm"><Text as="span" tone="muted">Skills</Text> {finalDraft.skillProfs.map(s => SKILLS.find(x => x.id === s)?.name ?? s).join(', ')}</Text>
                 <Text size="sm"><Text as="span" tone="muted">Passive Perception</Text> {derived.passivePerception}</Text>
@@ -294,7 +311,7 @@ export default function Builder() {
               </Card>
             </Grid>
             {err && <Text size="sm" tone="enemy" role="alert">{err}</Text>}
-            <Text size="xs" tone="muted">Hit points use the average for each level after first. You can roll them on the sheet.</Text>
+            <Text size="xs" tone="muted">Your character starts at level 1. Use Level up on the sheet to advance; each level asks for hit points and that level's choices.</Text>
           </Box>
         )}
       </Card>

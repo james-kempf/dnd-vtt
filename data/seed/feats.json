@@ -1,0 +1,11 @@
+[
+ {
+  "id": "grappler",
+  "name": "Grappler",
+  "prereq": {
+   "ability": "str",
+   "min": 13
+  },
+  "description": "You have advantage on attack rolls against a creature you are grappling, and you can use your action to try to pin a grappled creature: on a success, you and it are both restrained until the grapple ends."
+ }
+]

@@ -1,0 +1,2569 @@
+{
+ "barbarian": {
+  "subclassLevel": 3,
+  "subclassLabel": "Primal Path",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": null,
+  "progression": [
+   {
+    "id": "barbarian-rage-1",
+    "level": 1,
+    "name": "Rage",
+    "description": "As a bonus action, enter a rage for 1 minute: advantage on STR checks and saves, bonus melee damage with STR weapons (+2, +3 at 9th, +4 at 16th), and resistance to bludgeoning, piercing and slashing damage. Uses per long rest: 2, rising to 3 at 3rd, 4 at 6th, 5 at 12th, 6 at 17th, unlimited at 20th.",
+    "uses": {
+     "max": [
+      2,
+      2,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      6,
+      null
+     ],
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "barbarian-unarmored-defense-1",
+    "level": 1,
+    "name": "Unarmored Defense",
+    "description": "While you wear no armor, your AC is 10 + DEX modifier + CON modifier. A shield still applies."
+   },
+   {
+    "id": "barbarian-reckless-attack-2",
+    "level": 2,
+    "name": "Reckless Attack",
+    "description": "On your first attack in a turn you can attack recklessly: advantage on STR melee attacks this turn, but attacks against you have advantage until your next turn."
+   },
+   {
+    "id": "barbarian-danger-sense-2",
+    "level": 2,
+    "name": "Danger Sense",
+    "description": "Advantage on DEX saves against effects you can see, unless blinded, deafened or incapacitated."
+   },
+   {
+    "id": "barbarian-primal-path-3",
+    "level": 3,
+    "name": "Primal Path",
+    "description": "Choose the path that shapes your rage. It grants features at 3rd, 6th, 10th and 14th level.",
+    "subclass": true
+   },
+   {
+    "id": "barbarian-extra-attack-5",
+    "level": 5,
+    "name": "Extra Attack",
+    "description": "Attack twice, instead of once, when you take the Attack action."
+   },
+   {
+    "id": "barbarian-fast-movement-5",
+    "level": 5,
+    "name": "Fast Movement",
+    "description": "Your speed increases by 10 feet while you are not wearing heavy armor."
+   },
+   {
+    "id": "barbarian-feral-instinct-7",
+    "level": 7,
+    "name": "Feral Instinct",
+    "description": "Advantage on initiative rolls. If surprised, you can still act on your first turn if you enter a rage first."
+   },
+   {
+    "id": "barbarian-brutal-critical-9",
+    "level": 9,
+    "name": "Brutal Critical",
+    "description": "Roll one additional weapon damage die on a melee critical hit (two dice at 13th level, three at 17th)."
+   },
+   {
+    "id": "barbarian-relentless-rage-11",
+    "level": 11,
+    "name": "Relentless Rage",
+    "description": "If you drop to 0 HP while raging, make a DC 10 CON save to drop to 1 HP instead. The DC rises by 5 each use until a rest.",
+    "uses": {
+     "max": 10,
+     "recharge": "short",
+     "kind": "dc",
+     "dc": {
+      "base": 10,
+      "step": 5
+     }
+    }
+   },
+   {
+    "id": "barbarian-persistent-rage-15",
+    "level": 15,
+    "name": "Persistent Rage",
+    "description": "Your rage ends early only if you fall unconscious or choose to end it."
+   },
+   {
+    "id": "barbarian-indomitable-might-18",
+    "level": 18,
+    "name": "Indomitable Might",
+    "description": "If your total for a STR check is less than your STR score, use the score instead."
+   },
+   {
+    "id": "barbarian-primal-champion-20",
+    "level": 20,
+    "name": "Primal Champion",
+    "description": "Your STR and CON scores increase by 4. Your maximum for those scores is now 24."
+   },
+   {
+    "id": "barbarian-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "barbarian-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "barbarian-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "barbarian-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "barbarian-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "berserker",
+    "name": "Path of the Berserker",
+    "description": "Rage as a red storm of violence.",
+    "features": [
+     {
+      "id": "berserker-frenzy-3",
+      "level": 3,
+      "name": "Frenzy",
+      "description": "While raging you can go into a frenzy: make one melee weapon attack as a bonus action each turn. When the rage ends you gain one level of exhaustion."
+     },
+     {
+      "id": "berserker-mindless-rage-6",
+      "level": 6,
+      "name": "Mindless Rage",
+      "description": "You cannot be charmed or frightened while raging; such effects are suspended for the rage."
+     },
+     {
+      "id": "berserker-intimidating-presence-10",
+      "level": 10,
+      "name": "Intimidating Presence",
+      "description": "Use an action to frighten a creature within 30 feet (WIS save, DC 8 + prof + CHA) until the end of your next turn."
+     },
+     {
+      "id": "berserker-retaliation-14",
+      "level": 14,
+      "name": "Retaliation",
+      "description": "When a creature within 5 feet damages you, use your reaction to make a melee weapon attack against it."
+     }
+    ]
+   }
+  ]
+ },
+ "bard": {
+  "subclassLevel": 3,
+  "subclassLabel": "Bard College",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "known",
+   "cantrips": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "known": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    15,
+    16,
+    18,
+    19,
+    19,
+    20,
+    22,
+    22,
+    22
+   ],
+   "swap": true
+  },
+  "progression": [
+   {
+    "id": "bard-spellcasting-1",
+    "level": 1,
+    "name": "Spellcasting",
+    "description": "You cast bard spells using Charisma. You know a fixed number of spells and can swap one when you gain a level."
+   },
+   {
+    "id": "bard-bardic-inspiration-1",
+    "level": 1,
+    "name": "Bardic Inspiration",
+    "description": "As a bonus action, give a creature within 60 feet an inspiration die (d6) to add to one roll in the next 10 minutes. Uses equal your CHA modifier per long rest. The die grows to d8 at 5th, d10 at 10th and d12 at 15th.",
+    "uses": {
+     "max": {
+      "ability": "cha",
+      "min": 1
+     },
+     "recharge": "long",
+     "shortFrom": 5
+    }
+   },
+   {
+    "id": "bard-jack-of-all-trades-2",
+    "level": 2,
+    "name": "Jack of All Trades",
+    "description": "Add half your proficiency bonus, rounded down, to any ability check that does not already include your proficiency bonus."
+   },
+   {
+    "id": "bard-song-of-rest-2",
+    "level": 2,
+    "name": "Song of Rest",
+    "description": "Allies who spend hit dice during a short rest while hearing you perform regain an extra 1d6 HP (d8 at 9th, d10 at 13th, d12 at 17th)."
+   },
+   {
+    "id": "bard-bard-college-3",
+    "level": 3,
+    "name": "Bard College",
+    "description": "Choose a college. It grants features at 3rd, 6th and 14th level.",
+    "subclass": true
+   },
+   {
+    "id": "bard-expertise-3",
+    "level": 3,
+    "name": "Expertise",
+    "description": "Choose two of your skill proficiencies. Your proficiency bonus is doubled for checks with them.",
+    "expertise": 2
+   },
+   {
+    "id": "bard-font-of-inspiration-5",
+    "level": 5,
+    "name": "Font of Inspiration",
+    "description": "You regain all uses of Bardic Inspiration on a short or long rest."
+   },
+   {
+    "id": "bard-countercharm-6",
+    "level": 6,
+    "name": "Countercharm",
+    "description": "As an action, start a performance that gives you and nearby allies advantage on saves against being frightened or charmed."
+   },
+   {
+    "id": "bard-expertise-10",
+    "level": 10,
+    "name": "Expertise",
+    "description": "Choose two more of your skill proficiencies to gain expertise.",
+    "expertise": 2
+   },
+   {
+    "id": "bard-magical-secrets-10",
+    "level": 10,
+    "name": "Magical Secrets",
+    "description": "Learn two spells from any class. They count as bard spells and against your spells known.",
+    "grants": [
+     {
+      "count": 2,
+      "anyClass": true,
+      "countsAsKnown": true,
+      "label": "Magical Secrets"
+     }
+    ]
+   },
+   {
+    "id": "bard-magical-secrets-14",
+    "level": 14,
+    "name": "Magical Secrets",
+    "description": "Learn two more spells from any class.",
+    "grants": [
+     {
+      "count": 2,
+      "anyClass": true,
+      "countsAsKnown": true,
+      "label": "Magical Secrets"
+     }
+    ]
+   },
+   {
+    "id": "bard-magical-secrets-18",
+    "level": 18,
+    "name": "Magical Secrets",
+    "description": "Learn two more spells from any class.",
+    "grants": [
+     {
+      "count": 2,
+      "anyClass": true,
+      "countsAsKnown": true,
+      "label": "Magical Secrets"
+     }
+    ]
+   },
+   {
+    "id": "bard-superior-inspiration-20",
+    "level": 20,
+    "name": "Superior Inspiration",
+    "description": "When you roll initiative with no uses of Bardic Inspiration left, you regain one use."
+   },
+   {
+    "id": "bard-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "bard-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "bard-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "bard-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "bard-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "lore",
+    "name": "College of Lore",
+    "description": "Collectors of knowledge and cutting wit.",
+    "features": [
+     {
+      "id": "lore-bonus-proficiencies-3",
+      "level": 3,
+      "name": "Bonus Proficiencies",
+      "description": "Gain proficiency with three skills of your choice.",
+      "skills": 3
+     },
+     {
+      "id": "lore-cutting-words-3",
+      "level": 3,
+      "name": "Cutting Words",
+      "description": "As a reaction, spend a Bardic Inspiration die to subtract it from a creature's attack roll, ability check or damage roll."
+     },
+     {
+      "id": "lore-additional-magical-secrets-6",
+      "level": 6,
+      "name": "Additional Magical Secrets",
+      "description": "Learn two spells from any class. They do not count against your spells known.",
+      "grants": [
+       {
+        "count": 2,
+        "anyClass": true,
+        "label": "Additional Magical Secrets"
+       }
+      ]
+     },
+     {
+      "id": "lore-peerless-skill-14",
+      "level": 14,
+      "name": "Peerless Skill",
+      "description": "When you make an ability check, you can spend a Bardic Inspiration die and add it to the roll."
+     }
+    ]
+   }
+  ]
+ },
+ "cleric": {
+  "subclassLevel": 1,
+  "subclassLabel": "Divine Domain",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "prepared",
+   "cantrips": [
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ]
+  },
+  "progression": [
+   {
+    "id": "cleric-spellcasting-1",
+    "level": 1,
+    "name": "Spellcasting",
+    "description": "You prepare cleric spells using Wisdom: WIS modifier + cleric level spells each day from the whole cleric list."
+   },
+   {
+    "id": "cleric-divine-domain-1",
+    "level": 1,
+    "name": "Divine Domain",
+    "description": "Choose a domain. It grants domain spells and features at 1st, 2nd, 6th, 8th and 17th level.",
+    "subclass": true
+   },
+   {
+    "id": "cleric-channel-divinity-2",
+    "level": 2,
+    "name": "Channel Divinity",
+    "description": "Channel divine energy for an effect from your class or domain. Once per short rest (twice from 6th, three times from 18th).",
+    "uses": {
+     "max": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+     ],
+     "recharge": "short"
+    }
+   },
+   {
+    "id": "cleric-channel-divinity-turn-undead-2",
+    "level": 2,
+    "name": "Channel Divinity: Turn Undead",
+    "description": "Undead within 30 feet that fail a WIS save are turned for 1 minute."
+   },
+   {
+    "id": "cleric-destroy-undead-5",
+    "level": 5,
+    "name": "Destroy Undead",
+    "description": "Undead of CR 1/2 or lower that fail against Turn Undead are destroyed (CR 1 at 8th, 2 at 11th, 3 at 14th, 4 at 17th)."
+   },
+   {
+    "id": "cleric-divine-intervention-10",
+    "level": 10,
+    "name": "Divine Intervention",
+    "description": "Call on your deity for aid. Roll d100; if the roll is at most your cleric level, the deity intervenes. Once per week on success."
+   },
+   {
+    "id": "cleric-divine-intervention-improvement-20",
+    "level": 20,
+    "name": "Divine Intervention Improvement",
+    "description": "Your call for intervention succeeds automatically."
+   },
+   {
+    "id": "cleric-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "cleric-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "cleric-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "cleric-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "cleric-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "life",
+    "name": "Life Domain",
+    "description": "Healers who channel positive energy.",
+    "features": [
+     {
+      "id": "life-domain-spells-1",
+      "level": 1,
+      "name": "Domain Spells",
+      "description": "Always prepared: bless, cure wounds (1st); lesser restoration, spiritual weapon (3rd); beacon of hope, revivify (5th); death ward, guardian of faith (7th); mass cure wounds, raise dead (9th)."
+     },
+     {
+      "id": "life-bonus-proficiency-1",
+      "level": 1,
+      "name": "Bonus Proficiency",
+      "description": "You gain proficiency with heavy armor.",
+      "armor": [
+       "heavy"
+      ]
+     },
+     {
+      "id": "life-disciple-of-life-1",
+      "level": 1,
+      "name": "Disciple of Life",
+      "description": "Healing spells of 1st level or higher restore an extra 2 + the spell's level HP."
+     },
+     {
+      "id": "life-channel-divinity-preserve-life-2",
+      "level": 2,
+      "name": "Channel Divinity: Preserve Life",
+      "description": "As an action, restore HP equal to five times your cleric level, split among creatures within 30 feet (each up to half its maximum)."
+     },
+     {
+      "id": "life-blessed-healer-6",
+      "level": 6,
+      "name": "Blessed Healer",
+      "description": "When you cast a healing spell of 1st level or higher on another creature, you regain 2 + the spell's level HP."
+     },
+     {
+      "id": "life-divine-strike-8",
+      "level": 8,
+      "name": "Divine Strike",
+      "description": "Once per turn, a weapon hit deals an extra 1d8 radiant damage (2d8 at 14th level)."
+     },
+     {
+      "id": "life-supreme-healing-17",
+      "level": 17,
+      "name": "Supreme Healing",
+      "description": "Healing dice from your spells are always their maximum value."
+     }
+    ]
+   }
+  ]
+ },
+ "druid": {
+  "subclassLevel": 2,
+  "subclassLabel": "Druid Circle",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "prepared",
+   "cantrips": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "progression": [
+   {
+    "id": "druid-druidic-1",
+    "level": 1,
+    "name": "Druidic",
+    "description": "You know Druidic, the secret language of druids, and can leave hidden messages in it."
+   },
+   {
+    "id": "druid-spellcasting-1",
+    "level": 1,
+    "name": "Spellcasting",
+    "description": "You prepare druid spells using Wisdom: WIS modifier + druid level spells each day."
+   },
+   {
+    "id": "druid-wild-shape-2",
+    "level": 2,
+    "name": "Wild Shape",
+    "description": "As an action, take the shape of a beast you have seen, twice per short rest. Max CR 1/4 with no flying or swimming speed; CR 1/2 without flying at 4th; CR 1 at 8th.",
+    "uses": {
+     "max": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      null
+     ],
+     "recharge": "short"
+    }
+   },
+   {
+    "id": "druid-druid-circle-2",
+    "level": 2,
+    "name": "Druid Circle",
+    "description": "Choose a circle. It grants features at 2nd, 6th, 10th and 14th level.",
+    "subclass": true
+   },
+   {
+    "id": "druid-timeless-body-18",
+    "level": 18,
+    "name": "Timeless Body",
+    "description": "You age one year for every ten that pass."
+   },
+   {
+    "id": "druid-beast-spells-18",
+    "level": 18,
+    "name": "Beast Spells",
+    "description": "You can cast many druid spells while in Wild Shape, using verbal and somatic components."
+   },
+   {
+    "id": "druid-archdruid-20",
+    "level": 20,
+    "name": "Archdruid",
+    "description": "Unlimited Wild Shape uses, and you can ignore verbal, somatic and non-costly material components of druid spells."
+   },
+   {
+    "id": "druid-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "druid-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "druid-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "druid-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "druid-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "land",
+    "name": "Circle of the Land",
+    "description": "Keepers of ancient knowledge tied to a land.",
+    "features": [
+     {
+      "id": "land-bonus-cantrip-2",
+      "level": 2,
+      "name": "Bonus Cantrip",
+      "description": "Learn one additional druid cantrip.",
+      "grants": [
+       {
+        "count": 1,
+        "cantrip": true,
+        "label": "Bonus cantrip"
+       }
+      ]
+     },
+     {
+      "id": "land-natural-recovery-2",
+      "level": 2,
+      "name": "Natural Recovery",
+      "description": "Once per long rest, during a short rest, recover spell slots with a combined level up to half your druid level (rounded up), none 6th or higher.",
+      "uses": {
+       "max": 1,
+       "recharge": "long"
+      }
+     },
+     {
+      "id": "land-circle-spells-2",
+      "level": 2,
+      "name": "Circle Spells",
+      "description": "Choose the land where you became a druid. Its circle spells are always prepared once you reach 3rd, 5th, 7th and 9th level.",
+      "choice": {
+       "group": "land-terrain",
+       "count": 1
+      }
+     },
+     {
+      "id": "land-land-s-stride-6",
+      "level": 6,
+      "name": "Land's Stride",
+      "description": "Nonmagical difficult terrain costs no extra movement, and you have advantage on saves against magically created plants that impede movement."
+     },
+     {
+      "id": "land-nature-s-ward-10",
+      "level": 10,
+      "name": "Nature's Ward",
+      "description": "You cannot be charmed or frightened by elementals or fey, and you are immune to poison and disease."
+     },
+     {
+      "id": "land-nature-s-sanctuary-14",
+      "level": 14,
+      "name": "Nature's Sanctuary",
+      "description": "Beasts and plants must make a WIS save to attack you, or choose another target."
+     }
+    ]
+   }
+  ]
+ },
+ "fighter": {
+  "subclassLevel": 3,
+  "subclassLabel": "Martial Archetype",
+  "asiLevels": [
+   4,
+   6,
+   8,
+   12,
+   14,
+   16,
+   19
+  ],
+  "spellcasting": null,
+  "progression": [
+   {
+    "id": "fighter-fighting-style-1",
+    "level": 1,
+    "name": "Fighting Style",
+    "description": "Adopt a style of fighting as your specialty.",
+    "choice": {
+     "group": "fighting-style",
+     "count": 1
+    }
+   },
+   {
+    "id": "fighter-second-wind-1",
+    "level": 1,
+    "name": "Second Wind",
+    "description": "As a bonus action, regain 1d10 + fighter level HP. Once per short rest.",
+    "uses": {
+     "max": 1,
+     "recharge": "short"
+    }
+   },
+   {
+    "id": "fighter-action-surge-2",
+    "level": 2,
+    "name": "Action Surge",
+    "description": "Take one additional action on your turn. Once per short rest (twice from 17th level, but only once per turn).",
+    "uses": {
+     "max": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+     ],
+     "recharge": "short"
+    }
+   },
+   {
+    "id": "fighter-martial-archetype-3",
+    "level": 3,
+    "name": "Martial Archetype",
+    "description": "Choose an archetype. It grants features at 3rd, 7th, 10th, 15th and 18th level.",
+    "subclass": true
+   },
+   {
+    "id": "fighter-extra-attack-5",
+    "level": 5,
+    "name": "Extra Attack",
+    "description": "Attack twice when you take the Attack action (three times at 11th level, four at 20th)."
+   },
+   {
+    "id": "fighter-indomitable-9",
+    "level": 9,
+    "name": "Indomitable",
+    "description": "Reroll a failed saving throw and use the new roll. Once per long rest (twice from 13th, three times from 17th).",
+    "uses": {
+     "max": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3
+     ],
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "fighter-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "fighter-ability-score-improvement-6",
+    "level": 6,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "fighter-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "fighter-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "fighter-ability-score-improvement-14",
+    "level": 14,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "fighter-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "fighter-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "champion",
+    "name": "Champion",
+    "description": "Raw physical power honed to deadly perfection.",
+    "features": [
+     {
+      "id": "champion-improved-critical-3",
+      "level": 3,
+      "name": "Improved Critical",
+      "description": "Your weapon attacks score a critical hit on a roll of 19 or 20."
+     },
+     {
+      "id": "champion-remarkable-athlete-7",
+      "level": 7,
+      "name": "Remarkable Athlete",
+      "description": "Add half your proficiency bonus, rounded up, to STR, DEX and CON checks that do not already use it. Running long jumps grow by your STR modifier in feet."
+     },
+     {
+      "id": "champion-additional-fighting-style-10",
+      "level": 10,
+      "name": "Additional Fighting Style",
+      "description": "Choose a second Fighting Style.",
+      "choice": {
+       "group": "fighting-style",
+       "count": 1
+      }
+     },
+     {
+      "id": "champion-superior-critical-15",
+      "level": 15,
+      "name": "Superior Critical",
+      "description": "Your weapon attacks score a critical hit on a roll of 18 to 20."
+     },
+     {
+      "id": "champion-survivor-18",
+      "level": 18,
+      "name": "Survivor",
+      "description": "At the start of each turn, if you have no more than half your HP left (and at least 1), regain 5 + CON modifier HP."
+     }
+    ]
+   }
+  ]
+ },
+ "monk": {
+  "subclassLevel": 3,
+  "subclassLabel": "Monastic Tradition",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": null,
+  "progression": [
+   {
+    "id": "monk-unarmored-defense-1",
+    "level": 1,
+    "name": "Unarmored Defense",
+    "description": "Without armor or a shield, your AC is 10 + DEX modifier + WIS modifier."
+   },
+   {
+    "id": "monk-martial-arts-1",
+    "level": 1,
+    "name": "Martial Arts",
+    "description": "Unarmed strikes and monk weapons can use DEX and deal a martial arts die (d4, d6 at 5th, d8 at 11th, d10 at 17th). Make one unarmed strike as a bonus action after attacking."
+   },
+   {
+    "id": "monk-ki-2",
+    "level": 2,
+    "name": "Ki",
+    "description": "You have ki points equal to your monk level, regained on a short rest. Spend them on Flurry of Blows, Patient Defense and Step of the Wind.",
+    "uses": {
+     "max": {
+      "level": 1
+     },
+     "recharge": "short",
+     "kind": "pool",
+     "unit": "ki points"
+    }
+   },
+   {
+    "id": "monk-unarmored-movement-2",
+    "level": 2,
+    "name": "Unarmored Movement",
+    "description": "Your speed increases while you wear no armor or shield: +10 ft, +15 at 6th, +20 at 10th, +25 at 14th, +30 at 18th. From 9th level you can move along walls and across liquids."
+   },
+   {
+    "id": "monk-monastic-tradition-3",
+    "level": 3,
+    "name": "Monastic Tradition",
+    "description": "Choose a tradition. It grants features at 3rd, 6th, 11th and 17th level.",
+    "subclass": true
+   },
+   {
+    "id": "monk-deflect-missiles-3",
+    "level": 3,
+    "name": "Deflect Missiles",
+    "description": "Use your reaction to reduce ranged weapon damage by 1d10 + DEX modifier + monk level; at 0 you can catch and throw it back for 1 ki."
+   },
+   {
+    "id": "monk-slow-fall-4",
+    "level": 4,
+    "name": "Slow Fall",
+    "description": "Use your reaction to reduce falling damage by five times your monk level."
+   },
+   {
+    "id": "monk-extra-attack-5",
+    "level": 5,
+    "name": "Extra Attack",
+    "description": "Attack twice when you take the Attack action."
+   },
+   {
+    "id": "monk-stunning-strike-5",
+    "level": 5,
+    "name": "Stunning Strike",
+    "description": "Spend 1 ki when you hit with a melee weapon attack: the target makes a CON save or is stunned until the end of your next turn."
+   },
+   {
+    "id": "monk-ki-empowered-strikes-6",
+    "level": 6,
+    "name": "Ki-Empowered Strikes",
+    "description": "Your unarmed strikes count as magical."
+   },
+   {
+    "id": "monk-evasion-7",
+    "level": 7,
+    "name": "Evasion",
+    "description": "When a DEX save would deal half damage, you take none on a success and half on a failure."
+   },
+   {
+    "id": "monk-stillness-of-mind-7",
+    "level": 7,
+    "name": "Stillness of Mind",
+    "description": "Use your action to end one effect causing you to be charmed or frightened."
+   },
+   {
+    "id": "monk-purity-of-body-10",
+    "level": 10,
+    "name": "Purity of Body",
+    "description": "You are immune to disease and poison."
+   },
+   {
+    "id": "monk-tongue-of-the-sun-and-moon-13",
+    "level": 13,
+    "name": "Tongue of the Sun and Moon",
+    "description": "You understand all spoken languages, and any creature that knows a language understands you."
+   },
+   {
+    "id": "monk-diamond-soul-14",
+    "level": 14,
+    "name": "Diamond Soul",
+    "description": "You gain proficiency in all saving throws, and can spend 1 ki to reroll a failed save."
+   },
+   {
+    "id": "monk-timeless-body-15",
+    "level": 15,
+    "name": "Timeless Body",
+    "description": "You no longer need food or water and suffer none of the frailty of old age."
+   },
+   {
+    "id": "monk-empty-body-18",
+    "level": 18,
+    "name": "Empty Body",
+    "description": "Spend 4 ki to become invisible and resist all damage but force for 1 minute, or 8 ki to cast astral projection."
+   },
+   {
+    "id": "monk-perfect-self-20",
+    "level": 20,
+    "name": "Perfect Self",
+    "description": "When you roll initiative with no ki left, you regain 4 ki points."
+   },
+   {
+    "id": "monk-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "monk-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "monk-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "monk-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "monk-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "open-hand",
+    "name": "Way of the Open Hand",
+    "description": "Masters of unarmed combat.",
+    "features": [
+     {
+      "id": "open-hand-open-hand-technique-3",
+      "level": 3,
+      "name": "Open Hand Technique",
+      "description": "When you hit with a Flurry of Blows attack, you can knock the target prone (DEX save), push it 15 feet (STR save), or deny it reactions."
+     },
+     {
+      "id": "open-hand-wholeness-of-body-6",
+      "level": 6,
+      "name": "Wholeness of Body",
+      "description": "As an action, regain HP equal to three times your monk level. Once per long rest.",
+      "uses": {
+       "max": 1,
+       "recharge": "long"
+      }
+     },
+     {
+      "id": "open-hand-tranquility-11",
+      "level": 11,
+      "name": "Tranquility",
+      "description": "At the end of a long rest you gain the effect of a sanctuary spell until your next long rest."
+     },
+     {
+      "id": "open-hand-quivering-palm-17",
+      "level": 17,
+      "name": "Quivering Palm",
+      "description": "Spend 3 ki on an unarmed hit to set lethal vibrations; later end them as an action: CON save or drop to 0 HP, or take 10d10 necrotic on a success."
+     }
+    ]
+   }
+  ]
+ },
+ "paladin": {
+  "subclassLevel": 3,
+  "subclassLabel": "Sacred Oath",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "prepared"
+  },
+  "progression": [
+   {
+    "id": "paladin-divine-sense-1",
+    "level": 1,
+    "name": "Divine Sense",
+    "description": "As an action, sense celestials, fiends and undead within 60 feet. Uses: 1 + CHA modifier per long rest.",
+    "uses": {
+     "max": {
+      "ability": "cha",
+      "add": 1,
+      "min": 1
+     },
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "paladin-lay-on-hands-1",
+    "level": 1,
+    "name": "Lay on Hands",
+    "description": "A pool of healing equal to five times your paladin level, restored on a long rest. Spend 5 points to cure a disease or poison.",
+    "uses": {
+     "max": {
+      "level": 5
+     },
+     "recharge": "long",
+     "kind": "pool",
+     "unit": "HP"
+    }
+   },
+   {
+    "id": "paladin-fighting-style-2",
+    "level": 2,
+    "name": "Fighting Style",
+    "description": "Adopt a style of fighting as your specialty.",
+    "choice": {
+     "group": "fighting-style",
+     "count": 1,
+     "options": [
+      "defense",
+      "dueling",
+      "great-weapon-fighting",
+      "protection"
+     ]
+    }
+   },
+   {
+    "id": "paladin-spellcasting-2",
+    "level": 2,
+    "name": "Spellcasting",
+    "description": "You prepare paladin spells using Charisma: CHA modifier + half your paladin level (minimum one)."
+   },
+   {
+    "id": "paladin-divine-smite-2",
+    "level": 2,
+    "name": "Divine Smite",
+    "description": "When you hit with a melee weapon attack, expend a spell slot to deal 2d8 radiant damage plus 1d8 per slot level above 1st (max 5d8), +1d8 against undead or fiends."
+   },
+   {
+    "id": "paladin-divine-health-3",
+    "level": 3,
+    "name": "Divine Health",
+    "description": "You are immune to disease."
+   },
+   {
+    "id": "paladin-sacred-oath-3",
+    "level": 3,
+    "name": "Sacred Oath",
+    "description": "Swear an oath. It grants oath spells and features at 3rd, 7th, 15th and 20th level.",
+    "subclass": true
+   },
+   {
+    "id": "paladin-extra-attack-5",
+    "level": 5,
+    "name": "Extra Attack",
+    "description": "Attack twice when you take the Attack action."
+   },
+   {
+    "id": "paladin-aura-of-protection-6",
+    "level": 6,
+    "name": "Aura of Protection",
+    "description": "You and friendly creatures within 10 feet add your CHA modifier (minimum +1) to saving throws while you are conscious. The aura grows to 30 feet at 18th level."
+   },
+   {
+    "id": "paladin-aura-of-courage-10",
+    "level": 10,
+    "name": "Aura of Courage",
+    "description": "You and friendly creatures within 10 feet cannot be frightened while you are conscious (30 feet at 18th)."
+   },
+   {
+    "id": "paladin-improved-divine-smite-11",
+    "level": 11,
+    "name": "Improved Divine Smite",
+    "description": "Your melee weapon hits deal an extra 1d8 radiant damage."
+   },
+   {
+    "id": "paladin-cleansing-touch-14",
+    "level": 14,
+    "name": "Cleansing Touch",
+    "description": "As an action, end one spell on yourself or a willing creature you touch. Uses: CHA modifier (minimum 1) per long rest.",
+    "uses": {
+     "max": {
+      "ability": "cha",
+      "min": 1
+     },
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "paladin-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "paladin-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "paladin-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "paladin-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "paladin-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "devotion",
+    "name": "Oath of Devotion",
+    "description": "The ideals of justice, virtue and order.",
+    "features": [
+     {
+      "id": "devotion-oath-spells-3",
+      "level": 3,
+      "name": "Oath Spells",
+      "description": "Always prepared: protection from evil and good, sanctuary (3rd); lesser restoration, zone of truth (5th); beacon of hope, dispel magic (9th); freedom of movement, guardian of faith (13th); commune, flame strike (17th)."
+     },
+     {
+      "id": "devotion-channel-divinity-3",
+      "level": 3,
+      "name": "Channel Divinity",
+      "description": "Sacred Weapon: add CHA modifier to attack rolls with a weapon for 1 minute. Turn the Unholy: fiends and undead within 30 feet that fail a WIS save are turned.",
+      "uses": {
+       "max": 1,
+       "recharge": "short"
+      }
+     },
+     {
+      "id": "devotion-aura-of-devotion-7",
+      "level": 7,
+      "name": "Aura of Devotion",
+      "description": "You and friendly creatures within 10 feet cannot be charmed while you are conscious (30 feet at 18th)."
+     },
+     {
+      "id": "devotion-purity-of-spirit-15",
+      "level": 15,
+      "name": "Purity of Spirit",
+      "description": "You are always under the effects of protection from evil and good."
+     },
+     {
+      "id": "devotion-holy-nimbus-20",
+      "level": 20,
+      "name": "Holy Nimbus",
+      "description": "As an action, emanate bright light for 1 minute: enemies starting their turn in it take 10 radiant damage, and you have advantage on saves against fiend and undead spells. Once per long rest.",
+      "uses": {
+       "max": 1,
+       "recharge": "long"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "ranger": {
+  "subclassLevel": 3,
+  "subclassLabel": "Ranger Archetype",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "known",
+   "known": [
+    0,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    8,
+    8,
+    9,
+    9,
+    10,
+    10,
+    11,
+    11
+   ],
+   "swap": true
+  },
+  "progression": [
+   {
+    "id": "ranger-favored-enemy-1",
+    "level": 1,
+    "name": "Favored Enemy",
+    "description": "Choose a type of favored enemy. You have advantage on WIS (Survival) checks to track them and INT checks to recall information about them, and learn one of their languages.",
+    "choice": {
+     "group": "favored-enemy",
+     "count": 1
+    }
+   },
+   {
+    "id": "ranger-natural-explorer-1",
+    "level": 1,
+    "name": "Natural Explorer",
+    "description": "Choose a favored terrain. While travelling there, difficult terrain does not slow your group and you stay alert to danger; INT and WIS checks about it use double proficiency.",
+    "choice": {
+     "group": "favored-terrain",
+     "count": 1
+    }
+   },
+   {
+    "id": "ranger-fighting-style-2",
+    "level": 2,
+    "name": "Fighting Style",
+    "description": "Adopt a style of fighting as your specialty.",
+    "choice": {
+     "group": "fighting-style",
+     "count": 1,
+     "options": [
+      "archery",
+      "defense",
+      "dueling",
+      "two-weapon-fighting"
+     ]
+    }
+   },
+   {
+    "id": "ranger-spellcasting-2",
+    "level": 2,
+    "name": "Spellcasting",
+    "description": "You cast ranger spells using Wisdom. You know a fixed number of spells and can swap one when you gain a level."
+   },
+   {
+    "id": "ranger-ranger-archetype-3",
+    "level": 3,
+    "name": "Ranger Archetype",
+    "description": "Choose an archetype. It grants features at 3rd, 7th, 11th and 15th level.",
+    "subclass": true
+   },
+   {
+    "id": "ranger-primeval-awareness-3",
+    "level": 3,
+    "name": "Primeval Awareness",
+    "description": "Spend a spell slot to sense aberrations, celestials, dragons, elementals, fey, fiends and undead within 1 mile (6 in favored terrain) for 1 minute per slot level."
+   },
+   {
+    "id": "ranger-extra-attack-5",
+    "level": 5,
+    "name": "Extra Attack",
+    "description": "Attack twice when you take the Attack action."
+   },
+   {
+    "id": "ranger-favored-enemy-6",
+    "level": 6,
+    "name": "Favored Enemy",
+    "description": "Choose an additional favored enemy.",
+    "choice": {
+     "group": "favored-enemy",
+     "count": 1
+    }
+   },
+   {
+    "id": "ranger-natural-explorer-6",
+    "level": 6,
+    "name": "Natural Explorer",
+    "description": "Choose an additional favored terrain.",
+    "choice": {
+     "group": "favored-terrain",
+     "count": 1
+    }
+   },
+   {
+    "id": "ranger-land-s-stride-8",
+    "level": 8,
+    "name": "Land's Stride",
+    "description": "Nonmagical difficult terrain costs no extra movement, and you have advantage on saves against magically created plants that impede movement."
+   },
+   {
+    "id": "ranger-natural-explorer-10",
+    "level": 10,
+    "name": "Natural Explorer",
+    "description": "Choose an additional favored terrain.",
+    "choice": {
+     "group": "favored-terrain",
+     "count": 1
+    }
+   },
+   {
+    "id": "ranger-hide-in-plain-sight-10",
+    "level": 10,
+    "name": "Hide in Plain Sight",
+    "description": "Spend 1 minute camouflaging yourself to gain +10 on DEX (Stealth) checks while you stay still."
+   },
+   {
+    "id": "ranger-favored-enemy-14",
+    "level": 14,
+    "name": "Favored Enemy",
+    "description": "Choose an additional favored enemy.",
+    "choice": {
+     "group": "favored-enemy",
+     "count": 1
+    }
+   },
+   {
+    "id": "ranger-vanish-14",
+    "level": 14,
+    "name": "Vanish",
+    "description": "Hide as a bonus action, and you cannot be tracked by nonmagical means unless you choose to leave a trail."
+   },
+   {
+    "id": "ranger-feral-senses-18",
+    "level": 18,
+    "name": "Feral Senses",
+    "description": "Attacking a creature you cannot see has no disadvantage, and you know where invisible creatures within 30 feet are."
+   },
+   {
+    "id": "ranger-foe-slayer-20",
+    "level": 20,
+    "name": "Foe Slayer",
+    "description": "Once per turn, add your WIS modifier to the attack roll or damage roll of an attack against a favored enemy."
+   },
+   {
+    "id": "ranger-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "ranger-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "ranger-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "ranger-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "ranger-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "hunter",
+    "name": "Hunter",
+    "description": "A bulwark between civilization and the terrors of the wild.",
+    "features": [
+     {
+      "id": "hunter-hunter-s-prey-3",
+      "level": 3,
+      "name": "Hunter's Prey",
+      "description": "Choose one technique.",
+      "choice": {
+       "group": "hunters-prey",
+       "count": 1
+      }
+     },
+     {
+      "id": "hunter-defensive-tactics-7",
+      "level": 7,
+      "name": "Defensive Tactics",
+      "description": "Choose one defensive technique.",
+      "choice": {
+       "group": "defensive-tactics",
+       "count": 1
+      }
+     },
+     {
+      "id": "hunter-multiattack-11",
+      "level": 11,
+      "name": "Multiattack",
+      "description": "Choose one attack technique.",
+      "choice": {
+       "group": "hunter-multiattack",
+       "count": 1
+      }
+     },
+     {
+      "id": "hunter-superior-hunter-s-defense-15",
+      "level": 15,
+      "name": "Superior Hunter's Defense",
+      "description": "Choose one defensive technique.",
+      "choice": {
+       "group": "superior-hunters-defense",
+       "count": 1
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "rogue": {
+  "subclassLevel": 3,
+  "subclassLabel": "Roguish Archetype",
+  "asiLevels": [
+   4,
+   8,
+   10,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": null,
+  "progression": [
+   {
+    "id": "rogue-expertise-1",
+    "level": 1,
+    "name": "Expertise",
+    "description": "Choose two of your skill proficiencies. Your proficiency bonus is doubled for checks with them.",
+    "expertise": 2
+   },
+   {
+    "id": "rogue-sneak-attack-1",
+    "level": 1,
+    "name": "Sneak Attack",
+    "description": "Once per turn, deal extra damage to a creature you hit with a finesse or ranged weapon if you have advantage or an ally is next to it: 1d6, plus 1d6 at every odd rogue level (10d6 at 19th)."
+   },
+   {
+    "id": "rogue-thieves-cant-1",
+    "level": 1,
+    "name": "Thieves' Cant",
+    "description": "You know the secret mix of jargon and signs that rogues use to pass messages."
+   },
+   {
+    "id": "rogue-cunning-action-2",
+    "level": 2,
+    "name": "Cunning Action",
+    "description": "Dash, Disengage or Hide as a bonus action."
+   },
+   {
+    "id": "rogue-roguish-archetype-3",
+    "level": 3,
+    "name": "Roguish Archetype",
+    "description": "Choose an archetype. It grants features at 3rd, 9th, 13th and 17th level.",
+    "subclass": true
+   },
+   {
+    "id": "rogue-uncanny-dodge-5",
+    "level": 5,
+    "name": "Uncanny Dodge",
+    "description": "When an attacker you can see hits you, use your reaction to halve the damage."
+   },
+   {
+    "id": "rogue-expertise-6",
+    "level": 6,
+    "name": "Expertise",
+    "description": "Choose two more of your skill proficiencies to gain expertise.",
+    "expertise": 2
+   },
+   {
+    "id": "rogue-evasion-7",
+    "level": 7,
+    "name": "Evasion",
+    "description": "When a DEX save would deal half damage, you take none on a success and half on a failure."
+   },
+   {
+    "id": "rogue-reliable-talent-11",
+    "level": 11,
+    "name": "Reliable Talent",
+    "description": "When you make an ability check with a proficient skill, treat a d20 roll of 9 or lower as a 10."
+   },
+   {
+    "id": "rogue-blindsense-14",
+    "level": 14,
+    "name": "Blindsense",
+    "description": "You know the location of hidden or invisible creatures within 10 feet, if you can hear."
+   },
+   {
+    "id": "rogue-slippery-mind-15",
+    "level": 15,
+    "name": "Slippery Mind",
+    "description": "You gain proficiency in Wisdom saving throws."
+   },
+   {
+    "id": "rogue-elusive-18",
+    "level": 18,
+    "name": "Elusive",
+    "description": "No attack roll has advantage against you while you are not incapacitated."
+   },
+   {
+    "id": "rogue-stroke-of-luck-20",
+    "level": 20,
+    "name": "Stroke of Luck",
+    "description": "Turn a missed attack into a hit, or a failed check into a 20. Once per short rest.",
+    "uses": {
+     "max": 1,
+     "recharge": "short"
+    }
+   },
+   {
+    "id": "rogue-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "rogue-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "rogue-ability-score-improvement-10",
+    "level": 10,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "rogue-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "rogue-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "rogue-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "thief",
+    "name": "Thief",
+    "description": "Burglars, bandits and treasure hunters.",
+    "features": [
+     {
+      "id": "thief-fast-hands-3",
+      "level": 3,
+      "name": "Fast Hands",
+      "description": "Use Cunning Action to make a Sleight of Hand check, use thieves' tools, or take the Use an Object action."
+     },
+     {
+      "id": "thief-second-story-work-3",
+      "level": 3,
+      "name": "Second-Story Work",
+      "description": "Climbing costs no extra movement, and running jumps cover extra distance equal to your DEX modifier in feet."
+     },
+     {
+      "id": "thief-supreme-sneak-9",
+      "level": 9,
+      "name": "Supreme Sneak",
+      "description": "Advantage on DEX (Stealth) checks if you move no more than half your speed in a turn."
+     },
+     {
+      "id": "thief-use-magic-device-13",
+      "level": 13,
+      "name": "Use Magic Device",
+      "description": "You ignore class, race and level requirements on the use of magic items."
+     },
+     {
+      "id": "thief-thief-s-reflexes-17",
+      "level": 17,
+      "name": "Thief's Reflexes",
+      "description": "Take two turns in the first round of combat: your normal turn and another at your initiative minus 10."
+     }
+    ]
+   }
+  ]
+ },
+ "sorcerer": {
+  "subclassLevel": 1,
+  "subclassLabel": "Sorcerous Origin",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "known",
+   "cantrips": [
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "known": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    12,
+    13,
+    13,
+    14,
+    14,
+    15,
+    15,
+    15,
+    15
+   ],
+   "swap": true
+  },
+  "progression": [
+   {
+    "id": "sorcerer-spellcasting-1",
+    "level": 1,
+    "name": "Spellcasting",
+    "description": "You cast sorcerer spells using Charisma. You know a fixed number of spells and can swap one when you gain a level."
+   },
+   {
+    "id": "sorcerer-sorcerous-origin-1",
+    "level": 1,
+    "name": "Sorcerous Origin",
+    "description": "Choose the source of your power. It grants features at 1st, 6th, 14th and 18th level.",
+    "subclass": true
+   },
+   {
+    "id": "sorcerer-font-of-magic-2",
+    "level": 2,
+    "name": "Font of Magic",
+    "description": "You have sorcery points equal to your sorcerer level, regained on a long rest. Convert them into spell slots and back.",
+    "uses": {
+     "max": {
+      "level": 1
+     },
+     "recharge": "long",
+     "kind": "pool",
+     "unit": "sorcery points"
+    }
+   },
+   {
+    "id": "sorcerer-metamagic-3",
+    "level": 3,
+    "name": "Metamagic",
+    "description": "Choose two Metamagic options to twist your spells using sorcery points.",
+    "choice": {
+     "group": "metamagic",
+     "count": 2
+    }
+   },
+   {
+    "id": "sorcerer-metamagic-10",
+    "level": 10,
+    "name": "Metamagic",
+    "description": "Choose an additional Metamagic option.",
+    "choice": {
+     "group": "metamagic",
+     "count": 1
+    }
+   },
+   {
+    "id": "sorcerer-metamagic-17",
+    "level": 17,
+    "name": "Metamagic",
+    "description": "Choose an additional Metamagic option.",
+    "choice": {
+     "group": "metamagic",
+     "count": 1
+    }
+   },
+   {
+    "id": "sorcerer-sorcerous-restoration-20",
+    "level": 20,
+    "name": "Sorcerous Restoration",
+    "description": "Regain 4 expended sorcery points when you finish a short rest."
+   },
+   {
+    "id": "sorcerer-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "sorcerer-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "sorcerer-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "sorcerer-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "sorcerer-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "draconic",
+    "name": "Draconic Bloodline",
+    "description": "Magic inherited from a dragon ancestor.",
+    "features": [
+     {
+      "id": "draconic-dragon-ancestor-1",
+      "level": 1,
+      "name": "Dragon Ancestor",
+      "description": "Choose your dragon ancestor; its damage type is used by later features. You speak Draconic and double your proficiency bonus on CHA checks with dragons.",
+      "choice": {
+       "group": "draconic-ancestry",
+       "count": 1
+      }
+     },
+     {
+      "id": "draconic-draconic-resilience-1",
+      "level": 1,
+      "name": "Draconic Resilience",
+      "description": "Your HP maximum increases by 1 per sorcerer level. Without armor, your AC is 13 + DEX modifier."
+     },
+     {
+      "id": "draconic-elemental-affinity-6",
+      "level": 6,
+      "name": "Elemental Affinity",
+      "description": "Add your CHA modifier to one damage roll of a spell of your ancestry's damage type, and spend 1 sorcery point to resist that type for 1 hour."
+     },
+     {
+      "id": "draconic-dragon-wings-14",
+      "level": 14,
+      "name": "Dragon Wings",
+      "description": "As a bonus action, sprout wings and gain a flying speed equal to your current speed."
+     },
+     {
+      "id": "draconic-draconic-presence-18",
+      "level": 18,
+      "name": "Draconic Presence",
+      "description": "Spend 5 sorcery points to exude an aura of awe or fear (60 feet, WIS save) for up to 1 minute."
+     }
+    ]
+   }
+  ]
+ },
+ "warlock": {
+  "subclassLevel": 1,
+  "subclassLabel": "Otherworldly Patron",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "known",
+   "cantrips": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "known": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    10,
+    11,
+    11,
+    12,
+    12,
+    13,
+    13,
+    14,
+    14,
+    15,
+    15
+   ],
+   "swap": true
+  },
+  "progression": [
+   {
+    "id": "warlock-otherworldly-patron-1",
+    "level": 1,
+    "name": "Otherworldly Patron",
+    "description": "Strike a bargain with a patron. It grants features at 1st, 6th, 10th and 14th level.",
+    "subclass": true
+   },
+   {
+    "id": "warlock-pact-magic-1",
+    "level": 1,
+    "name": "Pact Magic",
+    "description": "You cast warlock spells using Charisma. Your few slots are all the same level and return on a short rest. You can swap one known spell when you gain a level."
+   },
+   {
+    "id": "warlock-eldritch-invocations-2",
+    "level": 2,
+    "name": "Eldritch Invocations",
+    "description": "Learn two eldritch invocations.",
+    "choice": {
+     "group": "eldritch-invocations",
+     "count": 2
+    }
+   },
+   {
+    "id": "warlock-pact-boon-3",
+    "level": 3,
+    "name": "Pact Boon",
+    "description": "Your patron grants a gift.",
+    "choice": {
+     "group": "pact-boon",
+     "count": 1
+    }
+   },
+   {
+    "id": "warlock-eldritch-invocations-5",
+    "level": 5,
+    "name": "Eldritch Invocations",
+    "description": "Learn an additional invocation.",
+    "choice": {
+     "group": "eldritch-invocations",
+     "count": 1
+    }
+   },
+   {
+    "id": "warlock-eldritch-invocations-7",
+    "level": 7,
+    "name": "Eldritch Invocations",
+    "description": "Learn an additional invocation.",
+    "choice": {
+     "group": "eldritch-invocations",
+     "count": 1
+    }
+   },
+   {
+    "id": "warlock-eldritch-invocations-9",
+    "level": 9,
+    "name": "Eldritch Invocations",
+    "description": "Learn an additional invocation.",
+    "choice": {
+     "group": "eldritch-invocations",
+     "count": 1
+    }
+   },
+   {
+    "id": "warlock-mystic-arcanum-6th-level-11",
+    "level": 11,
+    "name": "Mystic Arcanum (6th level)",
+    "description": "Choose one 6th-level warlock spell. Cast it once per long rest without a spell slot.",
+    "grants": [
+     {
+      "count": 1,
+      "level": 6,
+      "label": "Mystic Arcanum (6th)"
+     }
+    ],
+    "uses": {
+     "max": 1,
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "warlock-eldritch-invocations-12",
+    "level": 12,
+    "name": "Eldritch Invocations",
+    "description": "Learn an additional invocation.",
+    "choice": {
+     "group": "eldritch-invocations",
+     "count": 1
+    }
+   },
+   {
+    "id": "warlock-mystic-arcanum-7th-level-13",
+    "level": 13,
+    "name": "Mystic Arcanum (7th level)",
+    "description": "Choose one 7th-level warlock spell.",
+    "grants": [
+     {
+      "count": 1,
+      "level": 7,
+      "label": "Mystic Arcanum (7th)"
+     }
+    ],
+    "uses": {
+     "max": 1,
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "warlock-mystic-arcanum-8th-level-15",
+    "level": 15,
+    "name": "Mystic Arcanum (8th level)",
+    "description": "Choose one 8th-level warlock spell.",
+    "grants": [
+     {
+      "count": 1,
+      "level": 8,
+      "label": "Mystic Arcanum (8th)"
+     }
+    ],
+    "uses": {
+     "max": 1,
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "warlock-eldritch-invocations-15",
+    "level": 15,
+    "name": "Eldritch Invocations",
+    "description": "Learn an additional invocation.",
+    "choice": {
+     "group": "eldritch-invocations",
+     "count": 1
+    }
+   },
+   {
+    "id": "warlock-mystic-arcanum-9th-level-17",
+    "level": 17,
+    "name": "Mystic Arcanum (9th level)",
+    "description": "Choose one 9th-level warlock spell.",
+    "grants": [
+     {
+      "count": 1,
+      "level": 9,
+      "label": "Mystic Arcanum (9th)"
+     }
+    ],
+    "uses": {
+     "max": 1,
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "warlock-eldritch-invocations-18",
+    "level": 18,
+    "name": "Eldritch Invocations",
+    "description": "Learn an additional invocation.",
+    "choice": {
+     "group": "eldritch-invocations",
+     "count": 1
+    }
+   },
+   {
+    "id": "warlock-eldritch-master-20",
+    "level": 20,
+    "name": "Eldritch Master",
+    "description": "Spend 1 minute entreating your patron to regain all expended Pact Magic slots. Once per long rest."
+   },
+   {
+    "id": "warlock-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "warlock-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "warlock-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "warlock-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "warlock-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "fiend",
+    "name": "The Fiend",
+    "description": "A pact with a fiend from the lower planes.",
+    "features": [
+     {
+      "id": "fiend-expanded-spell-list-1",
+      "level": 1,
+      "name": "Expanded Spell List",
+      "description": "These count as warlock spells for you: burning hands, command (1st); blindness/deafness, scorching ray (2nd); fireball, stinking cloud (3rd); fire shield, wall of fire (4th); flame strike, hallow (5th)."
+     },
+     {
+      "id": "fiend-dark-one-s-blessing-1",
+      "level": 1,
+      "name": "Dark One's Blessing",
+      "description": "When you reduce a hostile creature to 0 HP, gain temporary HP equal to CHA modifier + warlock level (minimum 1)."
+     },
+     {
+      "id": "fiend-dark-one-s-own-luck-6",
+      "level": 6,
+      "name": "Dark One's Own Luck",
+      "description": "Add a d10 to an ability check or saving throw after seeing the roll. Once per short rest.",
+      "uses": {
+       "max": 1,
+       "recharge": "short"
+      }
+     },
+     {
+      "id": "fiend-fiendish-resilience-10",
+      "level": 10,
+      "name": "Fiendish Resilience",
+      "description": "After a short or long rest, choose a damage type to resist until you choose another (not from magical or silvered weapons)."
+     },
+     {
+      "id": "fiend-hurl-through-hell-14",
+      "level": 14,
+      "name": "Hurl Through Hell",
+      "description": "When you hit a creature, send it through the lower planes until the end of your next turn; non-fiends take 10d10 psychic damage. Once per long rest.",
+      "uses": {
+       "max": 1,
+       "recharge": "long"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "wizard": {
+  "subclassLevel": 2,
+  "subclassLabel": "Arcane Tradition",
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "style": "spellbook",
+   "cantrips": [
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ]
+  },
+  "progression": [
+   {
+    "id": "wizard-spellcasting-1",
+    "level": 1,
+    "name": "Spellcasting",
+    "description": "You cast wizard spells using Intelligence from your spellbook. Each level you add two wizard spells to it; you prepare INT modifier + wizard level of them each day."
+   },
+   {
+    "id": "wizard-arcane-recovery-1",
+    "level": 1,
+    "name": "Arcane Recovery",
+    "description": "Once per day during a short rest, recover spell slots with a combined level up to half your wizard level (rounded up), none 6th or higher.",
+    "uses": {
+     "max": 1,
+     "recharge": "long"
+    }
+   },
+   {
+    "id": "wizard-arcane-tradition-2",
+    "level": 2,
+    "name": "Arcane Tradition",
+    "description": "Choose a school of magic. It grants features at 2nd, 6th, 10th and 14th level.",
+    "subclass": true
+   },
+   {
+    "id": "wizard-spell-mastery-18",
+    "level": 18,
+    "name": "Spell Mastery",
+    "description": "Choose a 1st-level and a 2nd-level spell in your spellbook. You can cast them at their lowest level without a slot.",
+    "grants": [
+     {
+      "count": 1,
+      "level": 1,
+      "fromKnown": true,
+      "label": "Spell Mastery (1st)"
+     },
+     {
+      "count": 1,
+      "level": 2,
+      "fromKnown": true,
+      "label": "Spell Mastery (2nd)"
+     }
+    ]
+   },
+   {
+    "id": "wizard-signature-spells-20",
+    "level": 20,
+    "name": "Signature Spells",
+    "description": "Choose two 3rd-level spells in your spellbook. They are always prepared and each can be cast once at 3rd level without a slot per short rest.",
+    "grants": [
+     {
+      "count": 2,
+      "level": 3,
+      "fromKnown": true,
+      "label": "Signature Spells"
+     }
+    ]
+   },
+   {
+    "id": "wizard-ability-score-improvement-4",
+    "level": 4,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "wizard-ability-score-improvement-8",
+    "level": 8,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "wizard-ability-score-improvement-12",
+    "level": 12,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "wizard-ability-score-improvement-16",
+    "level": 16,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   },
+   {
+    "id": "wizard-ability-score-improvement-19",
+    "level": 19,
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score by 2, or two scores by 1 each (maximum 20), or take a feat instead.",
+    "asi": true
+   }
+  ],
+  "subclasses": [
+   {
+    "id": "evocation",
+    "name": "School of Evocation",
+    "description": "Masters of elemental force.",
+    "features": [
+     {
+      "id": "evocation-evocation-savant-2",
+      "level": 2,
+      "name": "Evocation Savant",
+      "description": "Copying an evocation spell into your spellbook costs half the gold and time."
+     },
+     {
+      "id": "evocation-sculpt-spells-2",
+      "level": 2,
+      "name": "Sculpt Spells",
+      "description": "When you cast an evocation spell, choose up to 1 + spell level creatures to automatically succeed on its save and take no damage."
+     },
+     {
+      "id": "evocation-potent-cantrip-6",
+      "level": 6,
+      "name": "Potent Cantrip",
+      "description": "Creatures that succeed on a save against your damaging cantrips still take half damage."
+     },
+     {
+      "id": "evocation-empowered-evocation-10",
+      "level": 10,
+      "name": "Empowered Evocation",
+      "description": "Add your INT modifier to one damage roll of any wizard evocation spell you cast."
+     },
+     {
+      "id": "evocation-overchannel-14",
+      "level": 14,
+      "name": "Overchannel",
+      "description": "Deal maximum damage with a wizard spell of 5th level or lower. Repeated use before a long rest deals you necrotic damage."
+     }
+    ]
+   }
+  ]
+ }
+}

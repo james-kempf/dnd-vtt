@@ -12,5 +12,7 @@ export function loadRefs(): RefData {
     conditions: by('condition'),
     spells: by('spell'),
     equipment: { weapons: by('weapon'), armor: by('armor'), gear: by('gear') },
+    options: by('option'),
+    feats: by('feat'),
   };
 }
