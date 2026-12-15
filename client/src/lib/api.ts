@@ -32,7 +32,6 @@ export const api = {
   deleteMonster: (campaignId: number, mid: string) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/monsters/${mid}`),
   createScene: (campaignId: number, body: { name: string; mapUrl?: string | null; mapWidth?: number; mapHeight?: number }) =>
     req<Scene>('POST', `/api/campaigns/${campaignId}/scenes`, body),
-  deleteScene: (campaignId: number, sid: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/scenes/${sid}`),
   addSound: (campaignId: number, name: string, url: string) => req<SoundAsset>('POST', `/api/campaigns/${campaignId}/sounds`, { name, url }),
   deleteSound: (campaignId: number, sid: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/sounds/${sid}`),
   derive: (cid: number) => req<import('../../../shared/types').Derived>('GET', `/api/derive/${cid}`),

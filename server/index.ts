@@ -115,25 +115,13 @@ app.get('/api/campaigns/:id', (req, res) => {
   });
 });
 
-// ----- scenes (GM create / delete; viewing and editing go through the socket) -----
+// ----- scenes (GM create; viewing, editing and deleting go through the socket, which knows the role) -----
 app.post('/api/campaigns/:id/scenes', (req, res) => {
   const campaignId = Number(req.params.id);
   const scene = game.createScene(campaignId, String(req.body?.name ?? 'New Scene').slice(0, 60), req.body?.mapUrl ?? null, Number(req.body?.mapWidth) || 1400, Number(req.body?.mapHeight) || 1000);
   res.json(scene);
   broadcastSceneList(campaignId);
 });
-app.delete('/api/campaigns/:id/scenes/:sid', (req, res) => {
-  const campaignId = Number(req.params.id);
-  db.prepare('DELETE FROM scenes WHERE id = ? AND campaign_id = ?').run(Number(req.params.sid), campaignId);
-  const c = campaignSummary(campaignId);
-  if (c?.activeSceneId === Number(req.params.sid)) {
-    const next = game.listScenes(campaignId)[0]?.id ?? null;
-    db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(next, campaignId);
-  }
-  res.json({ ok: true });
-  broadcastSceneList(campaignId);
-});
-
 // ----- characters (REST create; live edits go through the socket) -----
 app.post('/api/campaigns/:id/characters', (req, res) => {
   const campaignId = Number(req.params.id);
@@ -324,6 +312,26 @@ io.on('connection', (socket) => {
       s.socket.emit('scene:state', scene ? game.viewFor(scene, s.role, s.characterId) : null);
     }
     broadcastSceneList(cid);
+  }));
+
+  socket.on('scene:delete', (p) => withCampaign((cid) => {
+    if (!gmOnly(sess)) return fail('Only the GM can delete scenes.');
+    const id = Number(p.sceneId);
+    // Tokens, fog and drawings live in the scene row, so one DELETE removes them all.
+    const removed = db.transaction(() => {
+      if (db.prepare('DELETE FROM scenes WHERE id = ? AND campaign_id = ?').run(id, cid).changes === 0) return null;
+      const wasActive = campaignSummary(cid)?.activeSceneId === id;
+      if (wasActive) db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(game.listScenes(cid)[0]?.id ?? null, cid);
+      return { wasActive };
+    })();
+    if (!removed) return;
+    // List first so a GM whose screen is cleared below falls back to the new active scene.
+    broadcastSceneList(cid);
+    const active = campaignSummary(cid)?.activeSceneId ?? null;
+    for (const s of campaignSessions(cid)) {
+      s.socket.emit('scene:deleted', { sceneId: id });
+      if (removed.wasActive && s.role !== 'gm') s.socket.emit('scene:state', active ? viewOrNull(active, s) : null);
+    }
   }));
 
   socket.on('scene:update', (p) => withCampaign((cid) => {

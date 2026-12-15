@@ -20,6 +20,7 @@ export const live = {
     socket.emit('scene:view', { sceneId });
   },
   activateScene: (sceneId: number) => emit('scene:activate', { sceneId }),
+  deleteScene: (sceneId: number) => emit('scene:delete', { sceneId }),
   updateScene: (sceneId: number, patch: Parameters<ClientToServer['scene:update']>[0]['patch']) => emit('scene:update', { sceneId, patch }),
   upsertToken: (sceneId: number, token: Token) => emit('token:upsert', { sceneId, token }),
   moveToken: (sceneId: number, id: string, x: number, y: number) => emit('token:move', { sceneId, id, x, y }),
@@ -77,6 +78,8 @@ export function bindSocket(): void {
     if (st().identity?.role === 'player' || !cur || !s || cur.id === s.id) st().setScene(s);
   });
   socket.on('scene:list', (p) => st().setSceneList(p.activeSceneId, p.scenes));
+  // Drop a scene that no longer exists; the Table then opens the active scene, if any.
+  socket.on('scene:deleted', (p) => { if (st().scene?.id === p.sceneId) st().setScene(null); });
   socket.on('token:moved', (p) => st().moveToken(p.sceneId, p.id, p.x, p.y));
   socket.on('drawing:moved', (p) => st().moveDrawing(p.sceneId, p.id, p.x, p.y));
   socket.on('combat:state', (c) => st().setCombat(c));

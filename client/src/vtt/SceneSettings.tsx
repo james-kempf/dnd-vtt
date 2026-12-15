@@ -6,11 +6,11 @@ import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
 import { detectMapGrid } from './gridDetect';
-import { Button, Dialog, Field, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker } from '../ui';
+import { Button, ConfirmButton, Dialog, Field, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker } from '../ui';
 import { DRAW_COLORS } from '../../../shared/drawColors';
 
-export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }: {
-  scene: Scene; onClose: () => void; onCalibrate: () => void; onDeleted: () => void;
+export default function SceneSettings({ scene, onClose, onCalibrate }: {
+  scene: Scene; onClose: () => void; onCalibrate: () => void;
 }) {
   const showToast = useStore(s => s.showToast);
   const [busy, setBusy] = useState(false);
@@ -85,9 +85,8 @@ export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }
             </Field>
           </Grid>
           <div className="pt-4 border-t border-line-soft">
-            <Button variant="danger" size="sm" onClick={() => { if (confirm(`Delete scene "${scene.name}"?`)) { onDeleted(); onClose(); } }}>
-              <Trash2 size={13} /> Delete scene
-            </Button>
+            <ConfirmButton variant="danger" size="sm" label={`Delete ${scene.name}`} idle={<><Trash2 size={13} /> Delete scene</>} armed="Delete scene?"
+              onConfirm={() => { live.deleteScene(scene.id); onClose(); }} />
           </div>
         </div>
       </div>

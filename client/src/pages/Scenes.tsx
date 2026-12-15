@@ -1,11 +1,11 @@
-// All scenes (GM only): every scene in the campaign, with the same create / open / show-to-players actions as the Table's scene bar.
+// All scenes (GM only): every scene in the campaign, with the same create / open / show-to-players actions as the Table's scene bar, plus delete.
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Eye, ImageOff, Layers, Map as MapIcon, Plus, SearchX } from 'lucide-react';
+import { Eye, ImageOff, Layers, Map as MapIcon, Plus, SearchX, Trash2 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { useCreateScene } from '../vtt/useCreateScene';
-import { Box, Button, Card, Chip, Column, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, PageHeader, Row, SearchInput } from '../ui';
+import { Box, Button, Card, Chip, Column, ConfirmButton, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, PageHeader, Row, SearchInput } from '../ui';
 
 export default function Scenes() {
   const identity = useStore(s => s.identity)!;
@@ -68,6 +68,8 @@ export default function Scenes() {
                       <Button size="sm" onClick={() => open(s.id)} aria-label={`Open ${s.name} on the table`}>
                         <MapIcon size={14} /> Open
                       </Button>
+                      <ConfirmButton variant="ghost" size="sm" label={`Delete ${s.name}`} idle={<Trash2 size={14} />} armed="Delete?"
+                        onConfirm={() => live.deleteScene(s.id)} />
                     </Row>
                   </Card>
                 </ListItem>

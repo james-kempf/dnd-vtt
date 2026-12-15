@@ -208,8 +208,7 @@ export default function Table() {
       </Box>
 
       {gm && settings && scene && (
-        <SceneSettings scene={scene} onClose={() => setSettings(false)} onCalibrate={() => setTool('calibrate')}
-          onDeleted={async () => { if (campaignId) { await api.deleteScene(campaignId, scene.id); useStore.getState().setScene(null); } }} />
+        <SceneSettings scene={scene} onClose={() => setSettings(false)} onCalibrate={() => setTool('calibrate')} />
       )}
     </Box>
   );

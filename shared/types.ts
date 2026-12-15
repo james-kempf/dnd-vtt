@@ -358,6 +358,8 @@ export interface ClientToServer {
   'chat:send': (p: { text: string; whisper?: boolean }) => void;
   'scene:activate': (p: { sceneId: number }) => void;
   'scene:view': (p: { sceneId: number }) => void;
+  /** GM only. Removes the scene with its tokens, fog and drawings; if it was live, the first remaining scene goes live. */
+  'scene:delete': (p: { sceneId: number }) => void;
   'scene:update': (p: { sceneId: number; patch: Partial<Omit<Scene, 'id' | 'campaignId' | 'fog' | 'tokens' | 'drawings'>> }) => void;
   'token:upsert': (p: { sceneId: number; token: Token }) => void;
   'token:move': (p: { sceneId: number; id: string; x: number; y: number }) => void;
@@ -382,6 +384,7 @@ export interface ServerToClient {
   'chat:entry': (e: ChatEntry) => void;
   'scene:state': (s: Scene | null) => void;
   'scene:list': (p: { activeSceneId: number | null; scenes: SceneSummary[] }) => void;
+  'scene:deleted': (p: { sceneId: number }) => void;
   'token:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
   'drawing:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
   'combat:state': (c: Combat) => void;
