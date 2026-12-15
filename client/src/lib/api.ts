@@ -1,5 +1,6 @@
-// Thin fetch helpers for the REST half of the server (reference data, campaigns, uploads).
-import type { CampaignSummary, CharacterRecord, MonsterDef, RefData, Scene, SceneSummary, SoundAsset } from '../../../shared/types';
+// Thin fetch helpers for the REST half of the server (reference data, campaigns, uploads). Changes that need
+// the caller's role (scenes, deleting characters, sounds) go through the socket instead: see live in socket.ts.
+import type { CampaignSummary, CharacterRecord, MonsterDef, RefData, SceneSummary, SoundAsset } from '../../../shared/types';
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -19,7 +20,6 @@ export const api = {
   deleteCampaign: (id: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${id}`),
   campaign: (id: number) => req<{ campaign: CampaignSummary; scenes: SceneSummary[]; characters: CharacterRecord[]; sounds: SoundAsset[] }>('GET', `/api/campaigns/${id}`),
   createCharacter: (campaignId: number, data: unknown, owner: string) => req<CharacterRecord>('POST', `/api/campaigns/${campaignId}/characters`, { data, owner }),
-  deleteCharacter: (campaignId: number, cid: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/characters/${cid}`),
   monsters: (campaignId: number | null, q = '', cr = '', type = '') => {
     const p = new URLSearchParams();
     if (campaignId) p.set('campaignId', String(campaignId));
@@ -30,10 +30,6 @@ export const api = {
   },
   createMonster: (campaignId: number, m: unknown) => req<MonsterDef>('POST', `/api/campaigns/${campaignId}/monsters`, m),
   deleteMonster: (campaignId: number, mid: string) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/monsters/${mid}`),
-  createScene: (campaignId: number, body: { name: string; mapUrl?: string | null; mapWidth?: number; mapHeight?: number }) =>
-    req<Scene>('POST', `/api/campaigns/${campaignId}/scenes`, body),
-  addSound: (campaignId: number, name: string, url: string) => req<SoundAsset>('POST', `/api/campaigns/${campaignId}/sounds`, { name, url }),
-  deleteSound: (campaignId: number, sid: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/sounds/${sid}`),
   derive: (cid: number) => req<import('../../../shared/types').Derived>('GET', `/api/derive/${cid}`),
   upload: async (file: File): Promise<{ url: string; kind: string }> => {
     const fd = new FormData();

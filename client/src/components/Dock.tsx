@@ -152,7 +152,6 @@ function DicePane() {
 function SoundPane() {
   const sounds = useStore(s => s.sounds);
   const campaignId = useStore(s => s.campaign?.id);
-  const setSounds = useStore(s => s.setSounds);
   const showToast = useStore(s => s.showToast);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState<Record<number, boolean>>({});
@@ -163,8 +162,8 @@ function SoundPane() {
     setBusy(true);
     try {
       const { url } = await api.upload(file);
-      const s = await api.addSound(campaignId, file.name.replace(/\.[^.]+$/, ''), url);
-      setSounds([...sounds, s]);
+      // The server's sounds:list broadcast updates the list.
+      await live.addSound(file.name.replace(/\.[^.]+$/, ''), url);
     } catch (err) {
       showToast((err as Error).message, 'error');
     } finally {
@@ -191,7 +190,7 @@ function SoundPane() {
             <Button size="sm" onClick={() => cue(s.id, !playing[s.id])} aria-label={`${playing[s.id] ? 'Stop' : 'Play'} ${s.name}`}>
               {playing[s.id] ? <Square size={13} /> : <Play size={13} />}
             </Button>
-            <Button variant="ghost" size="sm" aria-label={`Delete ${s.name}`} onClick={async () => { if (campaignId) { await api.deleteSound(campaignId, s.id); setSounds(sounds.filter(x => x.id !== s.id)); } }}>
+            <Button variant="ghost" size="sm" aria-label={`Delete ${s.name}`} onClick={() => live.deleteSound(s.id).catch(err => showToast((err as Error).message, 'error'))}>
               <Trash2 size={13} />
             </Button>
           </Card>

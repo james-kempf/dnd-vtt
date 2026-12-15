@@ -172,6 +172,7 @@ for (const cls of refs.classes) {
     const sk = unskilledDex(history[6]);
     eq(at(7).skills[sk].value, at(7).mods.dex + Math.ceil(at(7).prof / 2), 'Remarkable Athlete on a non-proficient DEX skill');
     eq(at(6).skills[sk].value, at(6).mods.dex, 'no Remarkable Athlete before 7');
+    eq([at(7).checks.str, at(7).checks.int], [at(7).mods.str + Math.ceil(at(7).prof / 2), at(7).mods.int], 'Remarkable Athlete on plain STR checks only');
   }
   if (cls.id === 'sorcerer') eq(d20.ac, 10 + 3 + d20.mods.dex, 'Draconic Resilience AC 13 + DEX');
   if (cls.id === 'monk') {
@@ -191,6 +192,8 @@ for (const cls of refs.classes) {
     const sk = unskilledDex(history[1]);
     eq(at(2).skills[sk].value, at(2).mods.dex + 1, 'Jack of All Trades on a non-proficient skill');
     eq(at(2).initiative, at(2).mods.dex + 1, 'Jack of All Trades on initiative');
+    eq(ABILITIES.map(a => at(2).checks[a]), ABILITIES.map(a => at(2).mods[a] + 1), 'Jack of All Trades on plain ability checks');
+    eq(ABILITIES.map(a => at(1).checks[a]), ABILITIES.map(a => at(1).mods[a]), 'no Jack of All Trades at bard 1');
     eq(c.skillExpertise.length, 4, 'bard expertise in four skills');
   }
   if (cls.id === 'barbarian') eq(d20.speed, 30 + 10, 'Fast Movement');
@@ -211,6 +214,21 @@ for (const cls of refs.classes) {
     const secrets = history[5].levels.find(r => r.level === 6)?.spells?.['lore-additional-magical-secrets-6:0'] ?? [];
     const from7 = planLevel(history[5], refs, 7, emptyDraft()).swap?.from.map(s => s.id) ?? [];
     eq([secrets.length, from7.filter(id => secrets.includes(id))], [2, []], 'bard L7 swap list excludes Additional Magical Secrets');
+    // Magical Secrets spells count as bard spells known, so Level Up may swap them, even from another class's list.
+    const d10 = choose(history[8], planLevel(history[8], refs, 10, emptyDraft()), primary);
+    const pick = planLevel(history[8], refs, 10, d10).spellPicks.find(p => p.key === 'bard-magical-secrets-10:0')!;
+    const foreign = pick.pool.find(s => s.level >= 1 && !s.classes.includes('bard') && !Object.values(d10.spells).flat().includes(s.id))!;
+    d10.spells[pick.key] = [foreign.id, ...d10.spells[pick.key].filter(id => id !== foreign.id)].slice(0, pick.required);
+    const b10 = commitLevel(history[8], refs, d10);
+    const swap11 = planLevel(b10, refs, 11, emptyDraft()).swap;
+    eq(swap11?.from.some(s => s.id === foreign.id), true, 'bard L11 swap list offers a Magical Secrets spell');
+    eq(swap11?.to.some(s => !s.classes.includes('bard')), false, 'bard swap replacements come from the bard list');
+    const d11 = { ...choose(b10, planLevel(b10, refs, 11, emptyDraft()), primary) };
+    const to = planLevel(b10, refs, 11, d11).swap!.to.find(s => !Object.values(d11.spells).flat().includes(s.id))!.id;
+    d11.swap = { from: foreign.id, to };
+    const b11 = commitLevel(b10, refs, d11);
+    eq([b11.spellsKnown.includes(foreign.id), b11.spellsKnown.includes(to)], [false, true], 'Magical Secrets spell swapped away');
+    eq(removeTopLevel(b11, refs).spellsKnown.includes(foreign.id), true, 'undo restores the swapped Magical Secrets spell');
   }
 
   // Feature uses: maximum at key levels (computed in shared/character.ts from the seed's `uses`).
@@ -247,6 +265,15 @@ for (const cls of refs.classes) {
   if (cls.id === 'sorcerer') eq(maxAt('sorcerer-font-of-magic-2', [1, 2, 10, 20]), [null, 2, 10, 20], 'sorcery points = sorcerer level');
   if (cls.id === 'druid') eq(maxAt('druid-wild-shape-2', [2, 19, 20]), [2, 2, 'unlimited'], 'Wild Shape twice, unlimited at 20');
   if (cls.id === 'wizard') eq(maxAt('wizard-arcane-recovery-1', [1, 20]), [1, 1], 'Arcane Recovery once');
+  if (cls.id === 'warlock') eq([uses(20, 'warlock-eldritch-master-20')?.max, uses(20, 'warlock-eldritch-master-20')?.recharge], [1, 'long'], 'Eldritch Master once per long rest');
+  if (cls.id === 'wizard') eq([uses(20, 'wizard-signature-spells-20')?.max, uses(20, 'wizard-signature-spells-20')?.recharge], [2, 'short'], 'Signature Spells: two casts per short rest');
+  if (cls.id === 'sorcerer') {
+    const spent = (lvl: number, n: number) => ({ ...history[lvl - 1], featureUses: { 'sorcerer-font-of-magic-2': n } });
+    eq(restFeatureUses(spent(20, 10), refs, 'short'), { 'sorcerer-font-of-magic-2': 6 }, 'Sorcerous Restoration: short rest gives back 4 sorcery points');
+    eq(restFeatureUses(spent(20, 3), refs, 'short'), {}, 'Sorcerous Restoration: no more than were spent');
+    eq(restFeatureUses(spent(19, 10), refs, 'short'), { 'sorcerer-font-of-magic-2': 10 }, 'no Sorcerous Restoration before 20');
+    eq(restFeatureUses(spent(20, 10), refs, 'long'), {}, 'long rest restores every sorcery point');
+  }
 
   // Spent uses: clamped when the maximum drops (removing a level), dropped when the feature is lost.
   if (cls.id === 'barbarian') {

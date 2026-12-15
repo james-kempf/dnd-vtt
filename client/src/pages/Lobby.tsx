@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Crown, Plus, Swords, Trash2, UserRound } from 'lucide-react';
 import { api } from '../lib/api';
 import { useStore } from '../lib/store';
-import { bindSocket, socket } from '../lib/socket';
+import { bindSocket, leaveCampaign, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord } from '../../../shared/types';
 import { Avatar, Box, Button, Card, Column, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, Row, Section, Text, Label, Toolbar, TwoColumn } from '../ui';
 
@@ -20,7 +20,8 @@ export default function Lobby() {
   const [pick, setPick] = useState<{ campaign: CampaignSummary; characters: CharacterRecord[] } | null>(null);
 
   const load = () => api.campaigns().then(setCampaigns).catch(() => showToast('Could not reach the server.', 'error')).finally(() => setLoading(false));
-  useEffect(() => { bindSocket(); if (!socket.connected) socket.connect(); void load(); }, []);
+  // Arriving here leaves any campaign this tab was in: no presence, toasts or sound cues from that table, and no rejoin on reconnect.
+  useEffect(() => { bindSocket(); if (!socket.connected) socket.connect(); leaveCampaign(); void load(); }, []);
 
   const ensureName = () => {
     const n = name.trim();

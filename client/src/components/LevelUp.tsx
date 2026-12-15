@@ -143,7 +143,8 @@ function SubclassPicker({ plan, value, onChange }: { plan: LevelPlan; value?: st
       <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="sm">
         {(plan.cls.subclasses ?? []).map(s => (
           <ListItem key={s.id}>
-            <Card as="button" type="button" tone={value === s.id ? 'choiceOn' : 'choice'} pad="3" block textLeft aria-pressed={value === s.id} onClick={() => onChange(s.id)}>
+            {/* Picking the chosen subclass again changes nothing: onChange clears the picks that depend on it. */}
+            <Card as="button" type="button" tone={value === s.id ? 'choiceOn' : 'choice'} pad="3" block textLeft aria-pressed={value === s.id} onClick={() => value !== s.id && onChange(s.id)}>
               <Text as="span" block tone="parch">{s.name}</Text>
               <Text as="span" block size="xs" tone="muted" mt="0.5">{s.description}</Text>
               <Text as="span" block size="xs" tone="muted" mt="1">{s.features.map(f => `${ordinal(f.level)}: ${f.name}`).join(' · ')}</Text>

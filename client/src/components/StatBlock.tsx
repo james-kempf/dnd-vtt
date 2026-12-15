@@ -42,8 +42,10 @@ function challenge(cr: string): { xp: number; pb: number } | null {
 }
 
 // Spell lists come as lines: "* 1st level (4 slots): …" for prepared spells, "At will: …", "3/day each: …" or
-// "Cantrips (at will): …" for others. Without the "* ", a line counts when its short label names a level, at will or /day.
-const SPELL_LINE = /^(?:\* |(?=[^:]{0,40}(?:level|at will|\/day)[^:]{0,40}: ))/i;
+// "Cantrips (at will): …" for others. A "* " line counts only with a short "Label: " (a footnote such as the archmage's
+// "* The archmage casts these spells on itself before combat." stays prose); without it, the label must name a level,
+// at will or /day.
+const SPELL_LINE = /^(?:\* (?=[^:]{1,40}: )|(?=[^:]{0,40}(?:level|at will|\/day)[^:]{0,40}: ))/i;
 const LEAD = /^\*\*(.+?)\*\*\s*(.*)$/;
 
 /** Splits lines into runs, in source order: each run of consecutive spell lines becomes one list. */

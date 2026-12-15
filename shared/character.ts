@@ -165,13 +165,17 @@ export function clampFeatureUses(c: CharacterData, refs: RefData): Record<string
   return out;
 }
 
-/** Spent uses after a rest: a short rest recovers short-rest features, a long rest recovers every feature. */
+/** Spent uses after a rest: a short rest recovers short-rest features, a long rest recovers every feature.
+ *  Sorcerous Restoration (sorcerer 20) also gives back 4 spent sorcery points on a short rest. */
 export function restFeatureUses(c: CharacterData, refs: RefData, rest: 'short' | 'long'): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const f of deriveCharacter(c, refs).features) {
+  const features = deriveCharacter(c, refs).features;
+  const restoration = rest === 'short' && features.some(f => f.id === 'sorcerer-sorcerous-restoration-20');
+  for (const f of features) {
     if (!f.uses || f.uses.used <= 0) continue;
     if (rest === 'long' || f.uses.recharge === 'short') continue;
-    out[f.id] = f.uses.used;
+    const used = restoration && f.id === 'sorcerer-font-of-magic-2' ? Math.max(0, f.uses.used - 4) : f.uses.used;
+    if (used > 0) out[f.id] = used;
   }
   return out;
 }
@@ -256,6 +260,7 @@ export function deriveCharacter(c: CharacterData, refs: RefData): Derived {
   // Remarkable Athlete (half, rounded up, STR/DEX/CON). Initiative is a DEX check, so it gets them too.
   const halfProf = (ab: Ability) => has('bard-jack-of-all-trades-2') ? Math.floor(prof / 2)
     : has('champion-remarkable-athlete-7') && (ab === 'str' || ab === 'dex' || ab === 'con') ? Math.ceil(prof / 2) : 0;
+  const checks = Object.fromEntries(ABILITIES.map(a => [a, mods[a] + halfProf(a)])) as Record<Ability, number>;
   const skills: Derived['skills'] = {};
   for (const s of SKILLS) {
     const proficient = c.skillProfs.includes(s.id);
@@ -327,9 +332,9 @@ export function deriveCharacter(c: CharacterData, refs: RefData): Derived {
   }
 
   return {
-    scores, mods, prof, saves, skills,
+    scores, mods, prof, saves, checks, skills,
     ac, acSource: source,
-    initiative: mods.dex + halfProf('dex'),
+    initiative: checks.dex,
     speed,
     passivePerception,
     maxHp,

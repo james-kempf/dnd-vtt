@@ -3,8 +3,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
-  CampaignSummary, ChatEntry, Combat, CharacterRecord, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot,
+  CampaignSummary, ChatEntry, Combat, CharacterRecord, Drawing, FogOp, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot, Token,
 } from '../../../shared/types';
+
+/** The server keeps a scene's newest 400 drawings; appended drawings are capped the same way here. */
+const DRAWING_CAP = 400;
 
 export interface Identity { name: string; role: Role; characterId: number | null }
 
@@ -14,11 +17,14 @@ interface State {
   identity: Identity | null;
   refs: RefData | null;
   connected: boolean;
+  /** True from a successful join until the next disconnect or leave: actions sent meanwhile are held, not lost. */
+  joined: boolean;
   joinedCampaignId: number | null;
   campaign: CampaignSummary | null;
   scenes: SceneSummary[];
   activeSceneId: number | null;
   scene: Scene | null;           // the scene being shown (GM: the one being edited)
+  pendingSceneId: number | null; // GM: a scene asked for with scene:view whose state has not arrived yet
   characters: CharacterRecord[];
   combat: Combat;
   chat: ChatEntry[];
@@ -30,14 +36,21 @@ interface State {
   setIdentity: (i: Identity | null) => void;
   setRefs: (r: RefData) => void;
   setConnected: (c: boolean) => void;
+  setJoined: (j: boolean) => void;
   applySnapshot: (s: Snapshot, campaignId: number) => void;
   dockTab: DockTab;
   dockSheetId: number | null;
   setDockTab: (t: DockTab) => void;
   openSheetInDock: (id: number | null) => void;
   setScene: (s: Scene | null) => void;
+  setPendingScene: (id: number | null) => void;
+  addFog: (sceneId: number, op: FogOp) => void;
+  addDrawing: (sceneId: number, d: Drawing) => void;
   setSceneList: (activeSceneId: number | null, scenes: SceneSummary[]) => void;
   moveToken: (sceneId: number, id: string, x: number, y: number) => void;
+  putToken: (sceneId: number, token: Token, before: string | null) => void;
+  dropToken: (sceneId: number, id: string) => void;
+  patchScene: (sceneId: number, patch: Partial<Scene>) => void;
   moveDrawing: (sceneId: number, id: string, x: number, y: number) => void;
   setCharacters: (c: CharacterRecord[]) => void;
   upsertCharacter: (c: CharacterRecord) => void;
@@ -57,11 +70,13 @@ export const useStore = create<State>()(
       identity: null,
       refs: null,
       connected: false,
+      joined: false,
       joinedCampaignId: null,
       campaign: null,
       scenes: [],
       activeSceneId: null,
       scene: null,
+      pendingSceneId: null,
       characters: [],
       combat: { active: false, round: 0, turn: 0, entries: [] },
       chat: [],
@@ -73,12 +88,14 @@ export const useStore = create<State>()(
       setIdentity: (identity) => set({ identity }),
       setRefs: (refs) => set({ refs }),
       setConnected: (connected) => set({ connected }),
+      setJoined: (joined) => set({ joined }),
       applySnapshot: (s, campaignId) => set({
         joinedCampaignId: campaignId,
         campaign: s.campaign,
         scenes: s.scenes,
         activeSceneId: s.campaign.activeSceneId,
         scene: s.scene,
+        pendingSceneId: null,
         characters: s.characters,
         combat: s.combat,
         chat: s.chat,
@@ -89,11 +106,41 @@ export const useStore = create<State>()(
       setDockTab: (dockTab) => set({ dockTab }),
       openSheetInDock: (dockSheetId) => set({ dockSheetId, dockTab: dockSheetId ? 'sheet' : 'log' }),
       setScene: (scene) => set({ scene }),
+      setPendingScene: (pendingSceneId) => set({ pendingSceneId }),
+      addFog: (sceneId, op) => {
+        const sc = get().scene;
+        if (sc && sc.id === sceneId) set({ scene: { ...sc, fog: [...sc.fog, op] } });
+      },
+      addDrawing: (sceneId, d) => {
+        const sc = get().scene;
+        if (sc && sc.id === sceneId) set({ scene: { ...sc, drawings: [...sc.drawings, d].slice(-DRAWING_CAP) } });
+      },
       setSceneList: (activeSceneId, scenes) => set({ activeSceneId, scenes }),
       moveToken: (sceneId, id, x, y) => {
         const sc = get().scene;
         if (!sc || sc.id !== sceneId) return;
         set({ scene: { ...sc, tokens: sc.tokens.map(t => (t.id === id ? { ...t, x, y } : t)) } });
+      },
+      // A known token is replaced in place; a new one goes under `before` (the server's draw order), else on top.
+      putToken: (sceneId, token, before) => {
+        const sc = get().scene;
+        if (!sc || sc.id !== sceneId) return;
+        let tokens: Token[];
+        if (sc.tokens.some(t => t.id === token.id)) tokens = sc.tokens.map(t => (t.id === token.id ? token : t));
+        else {
+          const i = before === null ? -1 : sc.tokens.findIndex(t => t.id === before);
+          tokens = i < 0 ? [...sc.tokens, token] : [...sc.tokens.slice(0, i), token, ...sc.tokens.slice(i)];
+        }
+        set({ scene: { ...sc, tokens } });
+      },
+      dropToken: (sceneId, id) => {
+        const sc = get().scene;
+        if (!sc || sc.id !== sceneId || !sc.tokens.some(t => t.id === id)) return;
+        set({ scene: { ...sc, tokens: sc.tokens.filter(t => t.id !== id) } });
+      },
+      patchScene: (sceneId, patch) => {
+        const sc = get().scene;
+        if (sc && sc.id === sceneId) set({ scene: { ...sc, ...patch } });
       },
       // Same translation as the server's drawing:move: the anchor lands on x,y and the other points follow.
       moveDrawing: (sceneId, id, x, y) => {
@@ -122,7 +169,7 @@ export const useStore = create<State>()(
         set({ toast: { id, text, tone } });
         setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, 3200);
       },
-      clearJoin: () => set({ joinedCampaignId: null }),
+      clearJoin: () => set({ joinedCampaignId: null, joined: false, pendingSceneId: null }),
     }),
     {
       name: 'grimoire.identity',

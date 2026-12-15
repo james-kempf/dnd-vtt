@@ -15,7 +15,7 @@ import { roll, describe, isValidExpression, type RollMode } from '../shared/dice
 import { deriveCharacter, normalizeCharacter } from '../shared/character';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import type {
-  CampaignSummary, CharacterData, Combat, CombatEntry, Drawing, FogOp, MonsterDef, Role,
+  CampaignSummary, CharacterData, Combat, Drawing, FogOp, MonsterDef, Role,
   Scene, SoundAsset, Snapshot, Token,
 } from '../shared/types';
 
@@ -99,7 +99,13 @@ app.post('/api/campaigns', (req, res) => {
   res.json(campaignSummary(id));
 });
 app.delete('/api/campaigns/:id', (req, res) => {
-  db.prepare('DELETE FROM campaigns WHERE id = ?').run(Number(req.params.id));
+  const id = Number(req.params.id);
+  db.prepare('DELETE FROM campaigns WHERE id = ?').run(id);
+  // Anyone still at that table is sent out: their session no longer points at a campaign, so later
+  // actions get "Join a campaign first." instead of writing rows for a campaign that is gone.
+  for (const s of campaignSessions(id)) s.campaignId = null;
+  io.to(`campaign:${id}`).emit('campaign:deleted', { campaignId: id });
+  io.in(`campaign:${id}`).socketsLeave(`campaign:${id}`);
   res.json({ ok: true });
 });
 app.get('/api/campaigns/:id', (req, res) => {
@@ -115,14 +121,8 @@ app.get('/api/campaigns/:id', (req, res) => {
   });
 });
 
-// ----- scenes (GM create; viewing, editing and deleting go through the socket, which knows the role) -----
-app.post('/api/campaigns/:id/scenes', (req, res) => {
-  const campaignId = Number(req.params.id);
-  const scene = game.createScene(campaignId, String(req.body?.name ?? 'New Scene').slice(0, 60), req.body?.mapUrl ?? null, Number(req.body?.mapWidth) || 1400, Number(req.body?.mapHeight) || 1000);
-  res.json(scene);
-  broadcastSceneList(campaignId);
-});
-// ----- characters (REST create; live edits go through the socket) -----
+// Scenes, character deletion and sounds are changed over the socket only, where the caller's role is known.
+// ----- characters (REST create; live edits and deletion go through the socket) -----
 app.post('/api/campaigns/:id/characters', (req, res) => {
   const campaignId = Number(req.params.id);
   const data: CharacterData = normalizeCharacter(req.body?.data ?? {});
@@ -133,24 +133,6 @@ app.post('/api/campaigns/:id/characters', (req, res) => {
   const rec = game.getCharacter(Number(info.lastInsertRowid));
   res.json(rec);
   broadcastCharacters(campaignId);
-});
-app.delete('/api/campaigns/:id/characters/:cid', (req, res) => {
-  db.prepare('DELETE FROM characters WHERE id = ? AND campaign_id = ?').run(Number(req.params.cid), Number(req.params.id));
-  res.json({ ok: true });
-  broadcastCharacters(Number(req.params.id));
-});
-
-// ----- sounds -----
-app.post('/api/campaigns/:id/sounds', (req, res) => {
-  const { name, url } = req.body ?? {};
-  if (!url) return res.status(400).json({ error: 'url required' });
-  const info = db.prepare('INSERT INTO sounds (campaign_id, name, url) VALUES (?, ?, ?)')
-    .run(Number(req.params.id), String(name ?? 'Track').slice(0, 60), String(url));
-  res.json({ id: Number(info.lastInsertRowid), campaignId: Number(req.params.id), name, url });
-});
-app.delete('/api/campaigns/:id/sounds/:sid', (req, res) => {
-  db.prepare('DELETE FROM sounds WHERE id = ? AND campaign_id = ?').run(Number(req.params.sid), Number(req.params.id));
-  res.json({ ok: true });
 });
 
 // ----- static client (production build) -----
@@ -180,6 +162,18 @@ function broadcastCharacters(campaignId: number) {
   io.to(`campaign:${campaignId}`).emit('characters:list', list);
 }
 
+function broadcastSounds(campaignId: number) {
+  io.to(`campaign:${campaignId}`).emit('sounds:list', listSounds(campaignId));
+}
+const listSounds = (campaignId: number) =>
+  db.prepare('SELECT id, campaign_id AS campaignId, name, url FROM sounds WHERE campaign_id = ? ORDER BY id').all(campaignId) as SoundAsset[];
+
+/** Who receives changes to a scene: the GM always, players only while it is the active scene. */
+function sceneViewers(campaignId: number, sceneId: number): Session[] {
+  const activeId = campaignSummary(campaignId)?.activeSceneId ?? null;
+  return campaignSessions(campaignId).filter(s => s.role === 'gm' || sceneId === activeId);
+}
+
 /** Send a scene to everyone in the campaign, filtered by their role. */
 function broadcastScene(campaignId: number, sceneId: number) {
   const scene = game.getScene(sceneId);
@@ -195,6 +189,30 @@ function broadcastSceneList(campaignId: number) {
   const byRole = { gm: game.listScenesFor(campaignId, 'gm'), player: game.listScenesFor(campaignId, 'player') };
   for (const s of campaignSessions(campaignId)) {
     s.socket.emit('scene:list', { activeSceneId: active, scenes: byRole[s.role] });
+  }
+}
+
+/** A player may see a token unless it is hidden or on the secret layer (the same rule as game.viewFor). */
+const playerSees = (t: Token) => !t.hidden && t.layer !== 'secret';
+
+/**
+ * Sends one token's change instead of the whole scene. `before` is the token as it was (null when new), `after`
+ * as it is now (null when removed). Each viewer gets the token while they may see it, a removal when it just
+ * left their view (hidden, moved to the secret layer, or deleted), and nothing when they never saw it.
+ * `before` in the payload is the id of the next token this viewer has, so a token coming into view lands at the
+ * same place in the draw order as in a fresh scene.
+ */
+function broadcastToken(campaignId: number, scene: Scene, before: Token | null, after: Token | null) {
+  const sceneId = scene.id;
+  for (const s of sceneViewers(campaignId, sceneId)) {
+    const sees = (t: Token | null): t is Token => !!t && (s.role === 'gm' || playerSees(t));
+    if (sees(after)) {
+      const i = scene.tokens.findIndex(t => t.id === after.id);
+      const next = i < 0 ? undefined : scene.tokens.slice(i + 1).find(t => sees(t));
+      s.socket.emit('token:updated', { sceneId, token: after, before: next?.id ?? null });
+    } else if (sees(before)) {
+      s.socket.emit('token:removed', { sceneId, id: before.id });
+    }
   }
 }
 
@@ -214,25 +232,109 @@ function postChat(campaignId: number, entry: Parameters<typeof game.addChat>[1])
   }
 }
 
-const updateScene = (sceneId: number, fn: (s: Scene) => void): Scene | null => {
+/** Loads, changes and saves a scene of the given campaign; a scene of another campaign (or none) gives null. */
+const updateScene = (campaignId: number, sceneId: number, fn: (s: Scene) => void): Scene | null => {
   const scene = game.getScene(sceneId);
-  if (!scene) return null;
+  if (!scene || scene.campaignId !== campaignId) return null;
   fn(scene);
   game.saveScene(scene);
   return scene;
 };
 
+// ----- payload checks: socket payloads come straight from clients, so shape them before they are stored or re-broadcast -----
+type Payload = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Ack = (r: { ok: boolean; error?: string } & Payload) => void;
+const isObj = (v: unknown): v is Payload => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+/** Coordinates are map pixels: whole numbers are exact enough and keep stored fog and drawings small. */
+const intPoints = (v: unknown): number[] | null =>
+  Array.isArray(v) && v.length % 2 === 0 && v.every(isFiniteNum) ? v.map(n => Math.round(n)) : null;
+
+function cleanFogOp(op: unknown): FogOp | null {
+  if (!isObj(op) || (op.kind !== 'reveal' && op.kind !== 'hide') || !isObj(op.shape)) return null;
+  const sh = op.shape;
+  if (sh.type === 'circle') {
+    if (![sh.x, sh.y, sh.r].every(isFiniteNum)) return null;
+    return { kind: op.kind, shape: { type: 'circle', x: Math.round(sh.x), y: Math.round(sh.y), r: Math.round(sh.r) } };
+  }
+  const points = intPoints(sh.points);
+  if (!points || points.length < 2) return null;
+  if (sh.type === 'poly') return points.length >= 6 ? { kind: op.kind, shape: { type: 'poly', points } } : null;
+  if (sh.type === 'stroke' && isFiniteNum(sh.r)) return { kind: op.kind, shape: { type: 'stroke', points, r: Math.round(sh.r) } };
+  return null;
+}
+
+const DRAWING_CAP = 400;
+const DRAWING_KINDS = new Set<Drawing['kind']>(['freehand', 'ping', 'ruler', 'cone', 'circle', 'cube', 'line']);
+function cleanDrawing(d: unknown): Drawing | null {
+  if (!isObj(d) || !DRAWING_KINDS.has(d.kind)) return null;
+  const points = intPoints(d.points);
+  if (!points || points.length < 2) return null;
+  return {
+    id: typeof d.id === 'string' ? d.id.slice(0, 40) : '',
+    kind: d.kind, points,
+    color: typeof d.color === 'string' ? d.color : '',
+    gmOnly: d.gmOnly === true,
+    author: '',
+    ...(isFiniteNum(d.size) && { size: d.size }),
+    ...(isFiniteNum(d.width) && { width: d.width }),
+    ...(isFiniteNum(d.angle) && { angle: d.angle }),
+  };
+}
+
+/** A token from a client, or null when it lacks a position. Fields the canvas iterates are coerced to their types. */
+function cleanToken(t: unknown): Token | null {
+  if (!isObj(t) || !isFiniteNum(t.x) || !isFiniteNum(t.y)) return null;
+  return game.clampToken({
+    ...t,
+    id: typeof t.id === 'string' ? t.id : '',
+    name: String(t.name ?? '').slice(0, 60),
+    hp: isFiniteNum(t.hp) ? t.hp : null,
+    maxHp: isFiniteNum(t.maxHp) ? t.maxHp : null,
+    conditions: Array.isArray(t.conditions) ? t.conditions.map(String) : [],
+  } as Token);
+}
+
 io.on('connection', (socket) => {
   const sess: Session = { socket, campaignId: null, role: 'player', name: 'Guest', characterId: null };
   sessions.set(socket.id, sess);
 
-  socket.on('session:join', (p, ack) => {
+  const fail = (message: string) => socket.emit('error:msg', { message });
+  /** Report a refusal through the ack when the client asked for one, else as a toast. */
+  const refuse = (ack: Ack | undefined, message: string) => (ack ? ack({ ok: false, error: message }) : fail(message));
+  const withCampaign = (fn: (campaignId: number) => void, ack?: Ack) => {
+    if (sess.campaignId === null) return refuse(ack, 'Join a campaign first.');
+    fn(sess.campaignId);
+  };
+  /** Registers a handler that cannot take the server down: socket.io runs handlers outside any try, so one
+   *  malformed payload or database error would otherwise end the process for every table. A payload that is
+   *  not an object arrives as {}. */
+  const on = (event: string, fn: (p: Payload, ack?: Ack) => void) => {
+    socket.on(event, (...args: unknown[]) => {
+      const last = args[args.length - 1];
+      const ack = typeof last === 'function' ? (last as Ack) : undefined;
+      try {
+        fn(isObj(args[0]) ? args[0] : {}, ack);
+      } catch (e) {
+        console.error(`[socket] ${event} failed:`, e);
+        refuse(ack, 'Server error — action not applied.');
+      }
+    });
+  };
+
+  /** Takes this socket out of its campaign room and tells the rest of that table it left. */
+  const leaveCampaign = () => {
+    const old = sess.campaignId;
+    if (old === null) return;
+    socket.leave(`campaign:${old}`);
+    sess.campaignId = null; // before the presence broadcast, so the list no longer includes this socket
+    broadcastPresence(old);
+  };
+
+  on('session:join', (p, ack) => {
     const campaignId = Number(p.campaignId);
     if (!campaignSummary(campaignId)) return ack?.({ ok: false, error: 'Campaign not found.' });
-    if (sess.campaignId !== null) {
-      socket.leave(`campaign:${sess.campaignId}`);
-      broadcastPresence(sess.campaignId);
-    }
+    leaveCampaign();
     sess.campaignId = campaignId;
     sess.role = p.role === 'gm' ? 'gm' : 'player';
     sess.name = String(p.name ?? 'Guest').trim().slice(0, 40) || 'Guest';
@@ -241,16 +343,18 @@ io.on('connection', (socket) => {
 
     const campaign = campaignSummary(campaignId)!;
     const activeId = campaign.activeSceneId;
-    const scene = sess.role === 'gm' ? null : (activeId ? game.getScene(activeId) : null);
+    // A GM rejoining after a reconnect asks for the scene they had on screen; otherwise everyone starts on the live scene.
+    const wanted = sess.role === 'gm' && p.viewSceneId != null ? game.getScene(Number(p.viewSceneId)) : null;
+    const shown = wanted?.campaignId === campaignId ? wanted : (activeId ? game.getScene(activeId) : null);
     const snapshot: Snapshot = {
       role: sess.role,
       campaign,
       scenes: game.listScenesFor(campaignId, sess.role),
-      scene: scene ? game.viewFor(scene, sess.role, sess.characterId) : (activeId ? viewOrNull(activeId, sess) : null),
+      scene: shown ? game.viewFor(shown, sess.role, sess.characterId) : null,
       characters: game.getCharacters(campaignId),
       combat: game.getCombat(campaignId),
       chat: game.chatRows(campaignId),
-      sounds: db.prepare('SELECT id, campaign_id AS campaignId, name, url FROM sounds WHERE campaign_id = ?').all(campaignId) as SoundAsset[],
+      sounds: listSounds(campaignId),
       presence: presence(campaignId),
       me: { name: sess.name, characterId: sess.characterId },
     };
@@ -258,17 +362,13 @@ io.on('connection', (socket) => {
     ack?.({ ok: true, snapshot });
   });
 
+  on('session:leave', () => leaveCampaign());
+
   socket.on('disconnect', () => {
     const cid = sess.campaignId;
     sessions.delete(socket.id);
     if (cid !== null) broadcastPresence(cid);
   });
-
-  const withCampaign = (fn: (campaignId: number) => void) => {
-    if (sess.campaignId === null) return socket.emit('error:msg', { message: 'Join a campaign first.' });
-    fn(sess.campaignId);
-  };
-  const fail = (message: string) => socket.emit('error:msg', { message });
 
   function viewOrNull(sceneId: number, s: Session): Scene | null {
     const scene = game.getScene(sceneId);
@@ -276,55 +376,70 @@ io.on('connection', (socket) => {
   }
 
   // ----- dice and chat -----
-  socket.on('roll:post', (p) => withCampaign((cid) => {
+  on('roll:post', (p) => withCampaign((cid) => {
     const expr = String(p.expression ?? '').trim();
     if (!isValidExpression(expr)) return fail(`Invalid dice: ${expr}`);
     const mode: RollMode = p.mode === 'advantage' || p.mode === 'disadvantage' ? p.mode : 'normal';
     const r = roll(expr, { mode });
     postChat(cid, {
-      author: sess.name, role: sess.role, kind: 'roll', label: p.label?.slice(0, 60) ?? '',
+      author: sess.name, role: sess.role, kind: 'roll', label: String(p.label ?? '').slice(0, 60),
       expression: expr, total: r.total, detail: describe(r), natural: r.natural,
       crit: r.crit, fumble: r.fumble,
       visibility: p.whisper ? 'gm' : 'public',
     });
   }));
 
-  socket.on('chat:send', (p) => withCampaign((cid) => {
+  on('chat:send', (p) => withCampaign((cid) => {
     const text = String(p.text ?? '').trim().slice(0, 500);
     if (!text) return;
     postChat(cid, { author: sess.name, role: sess.role, kind: 'message', text, visibility: p.whisper ? 'gm' : 'public' });
   }));
 
   // ----- scenes (GM) -----
-  socket.on('scene:view', (p) => withCampaign((cid) => {
+  on('scene:view', (p) => withCampaign((cid) => {
     const id = Number(p.sceneId);
     const active = campaignSummary(cid)?.activeSceneId ?? null;
     if (sess.role !== 'gm' && id !== active) return;
     const scene = game.getScene(id);
-    socket.emit('scene:state', scene ? game.viewFor(scene, sess.role, sess.characterId) : null);
+    // Another campaign's scene answers like a missing one.
+    socket.emit('scene:state', scene && scene.campaignId === cid ? game.viewFor(scene, sess.role, sess.characterId) : null);
   }));
-  socket.on('scene:activate', (p) => withCampaign((cid) => {
+  on('scene:activate', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can change the scene.');
-    db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(Number(p.sceneId), cid);
+    const scene = game.getScene(Number(p.sceneId));
+    if (!scene || scene.campaignId !== cid) return fail('That scene no longer exists.');
+    db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(scene.id, cid);
     for (const s of campaignSessions(cid)) {
       if (s.role === 'gm') continue;
-      const scene = game.getScene(Number(p.sceneId));
-      s.socket.emit('scene:state', scene ? game.viewFor(scene, s.role, s.characterId) : null);
+      s.socket.emit('scene:state', game.viewFor(scene, s.role, s.characterId));
     }
     broadcastSceneList(cid);
   }));
 
-  socket.on('scene:delete', (p) => withCampaign((cid) => {
+  on('scene:create', (p, ack) => withCampaign((cid) => {
+    if (!gmOnly(sess)) return refuse(ack, 'Only the GM can create scenes.');
+    const scene = game.createScene(cid, String(p.name ?? '').trim().slice(0, 60) || 'New Scene', null);
+    ack?.({ ok: true, scene });
+    broadcastSceneList(cid);
+  }, ack));
+
+  on('scene:delete', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can delete scenes.');
     const id = Number(p.sceneId);
-    // Tokens, fog and drawings live in the scene row, so one DELETE removes them all.
+    // Tokens, fog and drawings live in the scene row, so one DELETE removes them all. The combat tracker is a
+    // separate row: its entries for the scene's tokens go in the same transaction.
     const removed = db.transaction(() => {
+      const scene = game.getScene(id);
       if (db.prepare('DELETE FROM scenes WHERE id = ? AND campaign_id = ?').run(id, cid).changes === 0) return null;
       const wasActive = campaignSummary(cid)?.activeSceneId === id;
       if (wasActive) db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(game.listScenes(cid)[0]?.id ?? null, cid);
-      return { wasActive };
+      const combat = game.getCombat(cid);
+      const next = game.dropCombatants(combat, game.tokensOnlyIn(scene, cid));
+      if (next !== combat) game.saveCombat(cid, next);
+      return { wasActive, combatChanged: next !== combat };
     })();
     if (!removed) return;
+    if (removed.combatChanged) broadcastCombat(cid);
     // List first so a GM whose screen is cleared below falls back to the new active scene.
     broadcastSceneList(cid);
     const active = campaignSummary(cid)?.activeSceneId ?? null;
@@ -334,40 +449,56 @@ io.on('connection', (socket) => {
     }
   }));
 
-  socket.on('scene:update', (p) => withCampaign((cid) => {
+  on('scene:update', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can edit the map.');
-    const scene = updateScene(Number(p.sceneId), (s) => {
+    if (!isObj(p.patch)) return;
+    const patch = p.patch;
+    const applied: (keyof Scene)[] = [];
+    const scene = updateScene(cid, Number(p.sceneId), (s) => {
       const allowed = ['name', 'mapUrl', 'mapWidth', 'mapHeight', 'gridPx', 'offsetX', 'offsetY', 'ftPerCell', 'gridType', 'gridColor', 'gridOpacity', 'layers'] as const;
-      for (const k of allowed) if (k in (p.patch ?? {})) {
+      for (const k of allowed) if (k in patch) {
         // The grid colour picker offers palette values only (all #rrggbb); stored legacy values are left alone.
-        if (k === 'gridColor' && !isDrawColor((p.patch as any)[k])) continue;
-        (s as any)[k] = (p.patch as any)[k];
+        if (k === 'gridColor' && !isDrawColor(patch[k])) continue;
+        (s as any)[k] = patch[k];
+        applied.push(k);
       }
     });
-    if (scene) { broadcastScene(cid, scene.id); broadcastSceneList(cid); }
+    if (!scene || !applied.length) return;
+    // Only the changed fields travel (grid sliders send many updates); tokens, fog and drawings are untouched.
+    const changed = Object.fromEntries(applied.map(k => [k, scene[k]])) as Partial<Scene>;
+    for (const s of sceneViewers(cid, scene.id)) {
+      // Players never see the secret layer, as in game.viewFor.
+      const forRole = s.role === 'gm' || !changed.layers ? changed : { ...changed, layers: { ...changed.layers, secret: false } };
+      s.socket.emit('scene:updated', { sceneId: scene.id, patch: forRole });
+    }
+    // The list carries only id, name and map: grid tweaks (sliders send many) need not resend it.
+    if ('name' in patch || 'mapUrl' in patch) broadcastSceneList(cid);
   }));
 
   // ----- tokens -----
-  socket.on('token:upsert', (p) => withCampaign((cid) => {
+  on('token:upsert', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can place tokens.');
-    const scene = updateScene(Number(p.sceneId), (s) => {
-      const t = game.clampToken({ ...p.token }) as Token;
+    const t = cleanToken(p.token);
+    if (!t) return;
+    let before = null as Token | null;
+    const scene = updateScene(cid, Number(p.sceneId), (s) => {
       t.id = t.id || game.newTokenId();
       const i = s.tokens.findIndex(x => x.id === t.id);
-      if (i >= 0) s.tokens[i] = t; else s.tokens.push(t);
+      if (i >= 0) { before = s.tokens[i]; s.tokens[i] = t; } else s.tokens.push(t);
     });
-    if (scene) broadcastScene(cid, scene.id);
+    if (scene) broadcastToken(cid, scene, before, t);
   }));
 
-  socket.on('token:move', (p) => withCampaign((cid) => {
+  on('token:move', (p) => withCampaign((cid) => {
     const sceneId = Number(p.sceneId);
+    if (!isFiniteNum(p.x) || !isFiniteNum(p.y)) return;
     const scene = game.getScene(sceneId);
-    if (!scene) return;
+    if (!scene || scene.campaignId !== cid) return;
     const t = scene.tokens.find(x => x.id === p.id);
     if (!t) return;
     const ownsIt = t.kind === 'pc' && sess.characterId !== null && t.refId === String(sess.characterId);
     if (!gmOnly(sess) && !ownsIt) return fail('You can only move your own character.');
-    t.x = Math.round(Number(p.x)); t.y = Math.round(Number(p.y));
+    t.x = Math.round(p.x); t.y = Math.round(p.y);
     game.saveScene(scene);
     const activeId = campaignSummary(cid)?.activeSceneId ?? null;
     for (const s of campaignSessions(cid)) {
@@ -376,19 +507,33 @@ io.on('connection', (socket) => {
     }
   }));
 
-  socket.on('token:remove', (p) => withCampaign((cid) => {
+  on('token:remove', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can remove tokens.');
-    const scene = updateScene(Number(p.sceneId), (s) => { s.tokens = s.tokens.filter(t => t.id !== p.id); });
-    if (scene) broadcastScene(cid, scene.id);
+    let before = null as Token | null;
+    const scene = updateScene(cid, Number(p.sceneId), (s) => {
+      before = s.tokens.find(t => t.id === p.id) ?? null;
+      s.tokens = s.tokens.filter(t => t.id !== p.id);
+    });
+    if (scene && before) broadcastToken(cid, scene, before, null);
   }));
 
-  socket.on('token:patch', (p) => withCampaign((cid) => {
+  on('token:patch', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can edit tokens.');
-    const scene = updateScene(Number(p.sceneId), (s) => {
+    if (!isObj(p.patch)) return;
+    const patch = { ...p.patch } as Partial<Token>;
+    delete (patch as any).id;
+    // Fields the canvas does arithmetic on or iterates must keep their types.
+    if (('x' in patch && !isFiniteNum(patch.x)) || ('y' in patch && !isFiniteNum(patch.y))) return;
+    if ('hp' in patch && patch.hp !== null && !isFiniteNum(patch.hp)) return;
+    if ('maxHp' in patch && patch.maxHp !== null && !isFiniteNum(patch.maxHp)) return;
+    if ('conditions' in patch && !Array.isArray(patch.conditions)) return;
+    let before = null as Token | null;
+    let after = null as Token | null;
+    const scene = updateScene(cid, Number(p.sceneId), (s) => {
       const t = s.tokens.find(x => x.id === p.id);
       if (!t) return;
-      const patch = { ...p.patch } as Partial<Token>;
-      delete (patch as any).id;
+      before = { ...t };
+      after = t;
       Object.assign(t, patch);
       game.clampToken(t);
       if (t.hp !== null && t.maxHp !== null) t.hp = Math.max(0, Math.min(t.hp, t.maxHp + 999));
@@ -398,24 +543,28 @@ io.on('connection', (socket) => {
         if (rec && t.hp !== null) {
           rec.data.hpCurrent = t.hp;
           game.saveCharacter(rec.id, rec.data);
-          io.to(`campaign:${cid}`).emit('character:state', rec);
+          // The fresh record: open sheets adopt server data only when updatedAt changes.
+          io.to(`campaign:${cid}`).emit('character:state', game.getCharacter(rec.id)!);
         }
       }
     });
-    if (scene) broadcastScene(cid, scene.id);
+    if (scene && after) broadcastToken(cid, scene, before, after);
   }));
 
   // ----- fog, drawings -----
-  socket.on('fog:op', (p) => withCampaign((cid) => {
+  on('fog:op', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can edit fog.');
-    const op = p.op as FogOp;
-    const scene = updateScene(Number(p.sceneId), (s) => { s.fog.push(op); });
-    if (scene) broadcastScene(cid, scene.id);
+    const op = cleanFogOp(p.op);
+    if (!op) return;
+    const sceneId = Number(p.sceneId);
+    const scene = updateScene(cid, sceneId, (s) => { s.fog.push(op); });
+    // Only the new op travels: resending the whole scene for every brush stroke grows with the session.
+    if (scene) for (const s of sceneViewers(cid, sceneId)) s.socket.emit('fog:added', { sceneId, op });
   }));
 
-  socket.on('fog:reset', (p) => withCampaign((cid) => {
+  on('fog:reset', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can edit fog.');
-    const scene = updateScene(Number(p.sceneId), (s) => {
+    const scene = updateScene(cid, Number(p.sceneId), (s) => {
       // Full fog is the default; "reveal all" is a single reveal of the map bounds.
       s.fog = p.revealAll
         ? [{ kind: 'reveal', shape: { type: 'poly', points: [0, 0, s.mapWidth, 0, s.mapWidth, s.mapHeight, 0, s.mapHeight] } }]
@@ -424,10 +573,11 @@ io.on('connection', (socket) => {
     if (scene) broadcastScene(cid, scene.id);
   }));
 
-  socket.on('drawing:add', (p) => withCampaign((cid) => {
-    const d = p.drawing as Drawing;
+  on('drawing:add', (p) => withCampaign((cid) => {
+    const d = cleanDrawing(p.drawing);
+    if (!d) return;
     // Colour is painted on every client's canvas: refuse anything but #rrggbb; an old client that sends none gets the pre-picker colour.
-    if (d.color === undefined || d.color === null || d.color === '') d.color = legacyDrawColor(gmOnly(sess));
+    if (d.color === '') d.color = legacyDrawColor(gmOnly(sess));
     else if (!isDrawColor(d.color)) return;
     if (d.kind === 'ping') {
       // Pings are a moment, not a fixture: broadcast to the scene's viewers and do not store.
@@ -438,19 +588,24 @@ io.on('connection', (socket) => {
       }
       return;
     }
-    const scene = updateScene(Number(p.sceneId), (s) => {
+    const sceneId = Number(p.sceneId);
+    const scene = updateScene(cid, sceneId, (s) => {
       d.id = d.id || game.newTokenId();
       d.author = sess.name;
       if (!gmOnly(sess)) d.gmOnly = false;
       s.drawings.push(d);
-      if (s.drawings.length > 400) s.drawings = s.drawings.slice(-400);
+      if (s.drawings.length > DRAWING_CAP) s.drawings = s.drawings.slice(-DRAWING_CAP);
     });
-    if (scene) broadcastScene(cid, scene.id);
+    if (!scene) return;
+    // Only the new drawing travels; clients apply the same cap.
+    for (const s of sceneViewers(cid, sceneId)) {
+      if (d.gmOnly && s.role !== 'gm') continue;
+      s.socket.emit('drawing:added', { sceneId, drawing: d });
+    }
   }));
 
-  socket.on('drawing:clear', (p) => withCampaign((cid) => {
-    if (game.getScene(Number(p.sceneId))?.campaignId !== cid) return;
-    const scene = updateScene(Number(p.sceneId), (s) => {
+  on('drawing:clear', (p) => withCampaign((cid) => {
+    const scene = updateScene(cid, Number(p.sceneId), (s) => {
       s.drawings = p.onlyMine
         ? s.drawings.filter(d => d.author !== sess.name)
         : (gmOnly(sess) ? [] : s.drawings.filter(d => d.author !== sess.name));
@@ -458,7 +613,7 @@ io.on('connection', (socket) => {
     if (scene) broadcastScene(cid, scene.id);
   }));
 
-  socket.on('drawing:remove', (p) => withCampaign((cid) => {
+  on('drawing:remove', (p) => withCampaign((cid) => {
     const id = String(p.id ?? '');
     if (!id) return;
     const current = game.getScene(Number(p.sceneId));
@@ -467,13 +622,13 @@ io.on('connection', (socket) => {
     if (!target) return;
     // Names are self-chosen, so a matching author alone must not let a player erase GM-only drawings.
     if (!gmOnly(sess) && (target.author !== sess.name || target.gmOnly)) return fail('You can only erase your own drawings.');
-    const scene = updateScene(current.id, (s) => { s.drawings = s.drawings.filter(d => d.id !== id); });
+    const scene = updateScene(cid, current.id, (s) => { s.drawings = s.drawings.filter(d => d.id !== id); });
     if (scene) broadcastScene(cid, scene.id);
   }));
 
   // Same rule as drawing:remove: the GM moves any drawing, a player only their own non-GM-only ones. No grid snap:
   // drawings and templates are placed freely, unlike tokens.
-  socket.on('drawing:move', (p) => withCampaign((cid) => {
+  on('drawing:move', (p) => withCampaign((cid) => {
     const sceneId = Number(p.sceneId);
     const scene = game.getScene(sceneId);
     if (!scene || scene.campaignId !== cid) return;
@@ -493,10 +648,11 @@ io.on('connection', (socket) => {
   }));
 
   // ----- combat -----
-  socket.on('combat:set', (p) => withCampaign((cid) => {
+  on('combat:set', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM runs combat.');
     const prev = game.getCombat(cid);
-    const entries = (p.entries ?? []).map((e: CombatEntry) => ({ tokenId: String(e.tokenId), name: String(e.name).slice(0, 60), initiative: Number(e.initiative) || 0 }));
+    if (!Array.isArray(p.entries)) return;
+    const entries = p.entries.filter(isObj).map((e) => ({ tokenId: String(e.tokenId), name: String(e.name).slice(0, 60), initiative: Number(e.initiative) || 0 }));
     const next: Combat = {
       active: entries.length > 0 || prev.active,
       round: prev.round || (entries.length ? 1 : 0),
@@ -508,11 +664,11 @@ io.on('connection', (socket) => {
   }));
 
   // Server rolls initiative (d20 + bonus) so the table can't forge it. Each roll is posted to the log.
-  socket.on('combat:add', (p) => withCampaign((cid) => {
+  on('combat:add', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM runs combat.');
     const c = game.getCombat(cid);
     const byId = new Map(c.entries.map(e => [e.tokenId, e]));
-    for (const e of p.entries ?? []) {
+    for (const e of Array.isArray(p.entries) ? p.entries.filter(isObj) : []) {
       const bonus = Math.max(-10, Math.min(20, Math.trunc(Number(e.bonus)) || 0));
       const r = roll('1d20', { mode: 'normal' });
       const total = r.total + bonus;
@@ -525,7 +681,7 @@ io.on('connection', (socket) => {
     broadcastCombat(cid);
   }));
 
-  socket.on('combat:next', () => withCampaign((cid) => {
+  on('combat:next', () => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM advances turns.');
     const c = game.getCombat(cid);
     if (!c.entries.length) return;
@@ -537,34 +693,67 @@ io.on('connection', (socket) => {
     broadcastCombat(cid);
   }));
 
-  socket.on('combat:end', () => withCampaign((cid) => {
+  on('combat:end', () => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM ends combat.');
     game.saveCombat(cid, { active: false, round: 0, turn: 0, entries: [] });
     broadcastCombat(cid);
   }));
 
   // ----- characters -----
-  socket.on('character:save', (p) => withCampaign((cid) => {
+  on('character:save', (p) => withCampaign((cid) => {
     const rec = game.getCharacter(Number(p.characterId));
     if (!rec || rec.campaignId !== cid) return fail('Character not found.');
     const owns = sess.role === 'gm' || rec.owner === sess.name;
     if (!owns) return fail('You can only edit your own character.');
+    if (!isObj(p.data)) return;
     const data: CharacterData = normalizeCharacter(p.data);
     const derived = deriveCharacter(data, refs);
     data.hpCurrent = Math.max(0, Math.min(data.hpCurrent, derived.maxHp));
-    game.saveCharacter(rec.id, data);
-    const next = game.getCharacter(rec.id)!;
+    // One transaction: a sheet the token sync cannot handle is not left half-saved.
+    const { next, changed } = db.transaction(() => {
+      game.saveCharacter(rec.id, data);
+      const saved = game.getCharacter(rec.id)!;
+      return { next: saved, changed: game.syncCharacterTokens(saved, refs) };
+    })();
     io.to(`campaign:${cid}`).emit('character:state', next);
-    for (const sceneId of game.syncCharacterTokens(next, refs)) broadcastScene(cid, sceneId);
+    for (const sceneId of changed) broadcastScene(cid, sceneId);
   }));
 
+  // The GM deletes any character, a player only their own. Their tokens stay on the map.
+  on('character:delete', (p, ack) => withCampaign((cid) => {
+    const rec = game.getCharacter(Number(p.characterId));
+    if (!rec || rec.campaignId !== cid) return refuse(ack, 'Character not found.');
+    if (sess.role !== 'gm' && rec.owner !== sess.name) return refuse(ack, 'You can only delete your own character.');
+    db.prepare('DELETE FROM characters WHERE id = ?').run(rec.id);
+    ack?.({ ok: true });
+    broadcastCharacters(cid);
+  }, ack));
+
   // ----- sound -----
-  socket.on('sound:cue', (p) => withCampaign((cid) => {
+  on('sound:cue', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM controls the soundboard.');
     const sound = db.prepare('SELECT id, campaign_id AS campaignId, name, url FROM sounds WHERE id = ? AND campaign_id = ?')
       .get(Number(p.soundId), cid) as SoundAsset | undefined;
     io.to(`campaign:${cid}`).emit('sound:cue', { action: p.action, sound, volume: p.volume });
   }));
+
+  on('sound:add', (p, ack) => withCampaign((cid) => {
+    if (!gmOnly(sess)) return refuse(ack, 'Only the GM manages the soundboard.');
+    // Every client plays this URL, so only files uploaded to this server are accepted.
+    const url = typeof p.url === 'string' ? p.url : '';
+    if (!/^\/uploads\/[\w.-]+$/.test(url)) return refuse(ack, 'Upload the audio file first.');
+    const name = String(p.name ?? '').trim().slice(0, 60) || 'Track';
+    const info = db.prepare('INSERT INTO sounds (campaign_id, name, url) VALUES (?, ?, ?)').run(cid, name, url);
+    ack?.({ ok: true, sound: { id: Number(info.lastInsertRowid), campaignId: cid, name, url } });
+    broadcastSounds(cid);
+  }, ack));
+
+  on('sound:delete', (p, ack) => withCampaign((cid) => {
+    if (!gmOnly(sess)) return refuse(ack, 'Only the GM manages the soundboard.');
+    db.prepare('DELETE FROM sounds WHERE id = ? AND campaign_id = ?').run(Number(p.soundId), cid);
+    ack?.({ ok: true });
+    broadcastSounds(cid);
+  }, ack));
 });
 
 const PORT_LISTEN = PORT;

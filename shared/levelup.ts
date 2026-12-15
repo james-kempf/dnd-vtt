@@ -93,24 +93,28 @@ export function featAllowed(f: FeatDef, c: CharacterData, refs: RefData): boolea
 }
 
 /**
- * Spells learned through a grant outside the class's spells known (Mystic Arcanum, Additional Magical
- * Secrets): the level-up swap may not replace them. Grant pick keys match those built in planLevel.
+ * Spells learned through grants, by how they count. `outside`: outside the class's spells known (Mystic Arcanum,
+ * Additional Magical Secrets), which the level-up swap may not replace. `asKnown`: part of spells known (Magical
+ * Secrets), which count as class spells, so the swap may replace them even when they come from another class's
+ * list. Grant pick keys match those built in planLevel.
  */
-function grantedOutsideKnown(c: CharacterData, cls: ClassDef, refs: RefData): Set<string> {
+function grantedSpells(c: CharacterData, cls: ClassDef, refs: RefData): { outside: Set<string>; asKnown: Set<string> } {
   const grants = new Map<string, SpellGrant>();
   for (const f of [...(cls.progression ?? []), ...(cls.subclasses ?? []).flatMap(s => s.features)]) {
     (f.grants ?? []).forEach((g, i) => grants.set(`${f.id}:${i}`, g));
     const group = f.choice && refs.options.find(g => g.id === f.choice!.group);
     for (const o of group ? group.options : []) (o.grants ?? []).forEach((g, i) => grants.set(`${f.id}:${o.id}:${i}`, g));
   }
-  const out = new Set<string>();
+  const outside = new Set<string>();
+  const asKnown = new Set<string>();
   for (const rec of c.levels ?? []) {
     for (const [key, ids] of Object.entries(rec.spells ?? {})) {
       const g = grants.get(key);
-      if (g && !g.countsAsKnown && !g.fromKnown) ids.forEach(id => out.add(id));
+      if (!g || g.fromKnown) continue;
+      ids.forEach(id => (g.countsAsKnown ? asKnown : outside).add(id));
     }
   }
-  return out;
+  return { outside, asKnown };
 }
 
 /** Score points an ASI can still add: up to +2 per ability, never above 20. */
@@ -206,9 +210,10 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
     addPick(key, g.label, g.count, list.filter(fits));
   }
 
-  const granted = sc?.swap && level >= 2 ? grantedOutsideKnown(c, cls, refs) : new Set<string>();
+  const granted = sc?.swap && level >= 2 ? grantedSpells(c, cls, refs) : { outside: new Set<string>(), asKnown: new Set<string>() };
   const swap = sc?.swap && level >= 2 ? {
-    from: classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel && c.spellsKnown.includes(s.id) && !granted.has(s.id)).sort(byName),
+    from: refs.spells.filter(s => s.level >= 1 && s.level <= maxSpellLevel && c.spellsKnown.includes(s.id) && !granted.outside.has(s.id)
+      && (s.classes.includes(cls.id) || granted.asKnown.has(s.id))).sort(byName),
     to: classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel && !knownNow.has(s.id)).sort(byName),
   } : null;
 

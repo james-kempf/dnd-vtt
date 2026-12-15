@@ -13,6 +13,7 @@ export default function Shell() {
   const campaign = useStore(s => s.campaign);
   const identity = useStore(s => s.identity);
   const connected = useStore(s => s.connected);
+  const joined = useStore(s => s.joined);
   const presence = useStore(s => s.presence);
   const toast = useStore(s => s.toast);
   const dockTab = useStore(s => s.dockTab);
@@ -54,10 +55,11 @@ export default function Shell() {
               <span className="font-display text-sm text-parch truncate min-w-0 flex-1" title={identity?.role === 'gm' ? 'Game Master' : identity?.name}>
                 {campaign?.name ?? '…'}
               </span>
-              <span role="status" title={connected ? 'Live' : 'Reconnecting…'}
-                className={`shrink-0 inline-flex items-center text-xs ${connected ? 'text-ally' : 'text-enemy'}`}>
-                {connected ? <Wifi size={14} /> : <WifiOff size={14} />}
-                <span className="sr-only">{connected ? 'Live' : 'Reconnecting'}</span>
+              {/* Live only once the server has this tab back in the campaign, not merely when the socket is up. */}
+              <span role="status" title={connected && joined ? 'Live' : connected ? 'Connected, rejoining the table…' : 'Reconnecting…'}
+                className={`shrink-0 inline-flex items-center text-xs ${connected && joined ? 'text-ally' : 'text-enemy'}`}>
+                {connected && joined ? <Wifi size={14} /> : <WifiOff size={14} />}
+                <span className="sr-only">{connected && joined ? 'Live' : connected ? 'Rejoining the table' : 'Reconnecting'}</span>
               </span>
               <div className="flex -space-x-1.5 shrink-0" aria-label="Players connected">
                 {presence.slice(0, 4).map((p, i) => (

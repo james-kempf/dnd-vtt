@@ -53,10 +53,11 @@ export default function Table() {
     try { localStorage.setItem(drawColorKey(identity.name), c); } catch { /* not remembered; still used this session */ }
   };
 
-  // GMs see the active scene by default; players receive it automatically.
+  // GMs see the active scene by default; players receive it automatically. Not while another scene is being opened.
+  const pendingSceneId = useStore(s => s.pendingSceneId);
   useEffect(() => {
-    if (gm && activeSceneId && !scene) live.viewScene(activeSceneId);
-  }, [gm, activeSceneId, scene]);
+    if (gm && activeSceneId && !scene && pendingSceneId === null) live.viewScene(activeSceneId);
+  }, [gm, activeSceneId, scene, pendingSceneId]);
 
   useEffect(() => {
     if (!campaignId) return;

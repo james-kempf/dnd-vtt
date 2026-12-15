@@ -129,7 +129,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const background = refs.backgrounds.find(b => b.id === draft.background);
   const subclassName = findSubclass(cls, draft.subclass)?.name;
   const roll = (expression: string, label: string, mm: Mode = mode) => live.roll({ expression, label, mode: mm });
-  const check = (ab: Ability, label?: string) => roll(`1d20${fmtMod(d.mods[ab])}`, label ?? `${ABILITY_NAMES[ab]} check`);
+  const check = (ab: Ability, label?: string) => roll(`1d20${fmtMod(d.checks[ab])}`, label ?? `${ABILITY_NAMES[ab]} check`);
   const save = (ab: Ability) => roll(`1d20${fmtMod(d.saves[ab].value)}`, `${ABILITY_NAMES[ab]} save`);
   const skill = (sid: string) => {
     const s = SKILLS.find(x => x.id === sid)!;
@@ -348,7 +348,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   };
 
   const abilityTile = (a: Ability) => (
-    <StatTile key={a} onClick={() => check(a)} ariaLabel={`${ABILITY_NAMES[a]} check ${fmtMod(d.mods[a])}`}
+    <StatTile key={a} onClick={() => check(a)} ariaLabel={`${ABILITY_NAMES[a]} check ${fmtMod(d.checks[a])}`}
       top={<TileLabel>{a.toUpperCase()}</TileLabel>}
       value={<TileValue>{fmtMod(d.mods[a])}</TileValue>}
       badge={<ScoreBadge value={d.scores[a]} />} />
@@ -736,7 +736,7 @@ function UsesMarker({ name, uses: u, onChange }: { name: string; uses: FeatureUs
       {u.kind === 'dc' && (
         <>
           <NumberStepper size="sm" label={`${name} uses since a rest`} value={u.used} min={0} max={u.max} onChange={onChange} />
-          <Chip tone="gold" numeric>DC {(u.dc?.base ?? 10) + (u.dc?.step ?? 5) * u.used}</Chip>
+          <Chip tone="gold" numeric role="status" aria-label={`${name} save DC ${(u.dc?.base ?? 10) + (u.dc?.step ?? 5) * u.used}`}>DC {(u.dc?.base ?? 10) + (u.dc?.step ?? 5) * u.used}</Chip>
         </>
       )}
     </FeatureUsage>

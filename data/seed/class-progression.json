@@ -2311,7 +2311,11 @@
     "id": "warlock-eldritch-master-20",
     "level": 20,
     "name": "Eldritch Master",
-    "description": "Spend 1 minute entreating your patron to regain all expended Pact Magic slots. Once per long rest."
+    "description": "Spend 1 minute entreating your patron to regain all expended Pact Magic slots. Once per long rest.",
+    "uses": {
+     "max": 1,
+     "recharge": "long"
+    }
    },
    {
     "id": "warlock-ability-score-improvement-4",
@@ -2488,7 +2492,11 @@
       "fromKnown": true,
       "label": "Signature Spells"
      }
-    ]
+    ],
+    "uses": {
+     "max": 2,
+     "recharge": "short"
+    }
    },
    {
     "id": "wizard-ability-score-improvement-4",

@@ -82,6 +82,30 @@ export function saveCombat(campaignId: number, c: Combat): void {
     .run(campaignId, JSON.stringify(c));
 }
 
+/** Ids of a scene's tokens that no other scene of the campaign holds (the scene itself may already be deleted). */
+export function tokensOnlyIn(scene: Scene | null, campaignId: number): Set<string> {
+  const ids = new Set((scene?.tokens ?? []).map(t => t.id));
+  const rows = db.prepare('SELECT data FROM scenes WHERE campaign_id = ? AND id != ?').all(campaignId, scene?.id ?? 0) as { data: string }[];
+  for (const r of rows) for (const t of json<Scene>(r.data).tokens) ids.delete(t.id);
+  return ids;
+}
+
+/**
+ * Combat without the entries of the given tokens; the same object when none of them is in it. The current turn
+ * stays with the same combatant; if that one is removed it passes to the next remaining entry, wrapping to the
+ * top of the order (and the next round) as combat:next does.
+ */
+export function dropCombatants(c: Combat, tokenIds: Set<string>): Combat {
+  const entries = c.entries.filter(e => !tokenIds.has(e.tokenId));
+  if (entries.length === c.entries.length) return c;
+  const current = c.entries[c.turn];
+  // Entries before the current one that remain: the current entry's new index, or the next remaining one's.
+  let turn = c.entries.slice(0, c.turn).filter(e => !tokenIds.has(e.tokenId)).length;
+  let round = c.round;
+  if (current && tokenIds.has(current.tokenId) && turn >= entries.length && entries.length) { turn = 0; round += 1; }
+  return { ...c, round, turn: entries.length ? Math.min(turn, entries.length - 1) : 0, entries };
+}
+
 /** Highest initiative first; ties keep insertion order (SRD suggests DEX tie-break, we keep it simple). */
 export function sortEntries(entries: CombatEntry[]): CombatEntry[] {
   return [...entries].sort((a, b) => b.initiative - a.initiative);
@@ -120,11 +144,11 @@ export function syncCharacterTokens(rec: CharacterRecord, refs: RefData): number
     let dirty = false;
     for (const t of scene.tokens) {
       if (t.kind !== 'pc' || t.refId !== String(rec.id)) continue;
-      t.name = rec.data.name || t.name;
-      t.hp = rec.data.hpCurrent;
-      t.maxHp = derived.maxHp;
-      t.portrait = rec.data.portrait;
-      t.conditions = [...rec.data.conditions];
+      const next = { name: rec.data.name || t.name, hp: rec.data.hpCurrent, maxHp: derived.maxHp, portrait: rec.data.portrait, conditions: [...rec.data.conditions] };
+      // Most sheet edits (notes, spells, inventory) leave the token as it was: then the scene is not resent.
+      if (next.name === t.name && next.hp === t.hp && next.maxHp === t.maxHp && next.portrait === t.portrait
+        && next.conditions.join('\u0000') === (t.conditions ?? []).join('\u0000')) continue;
+      Object.assign(t, next);
       dirty = true;
     }
     if (dirty) {

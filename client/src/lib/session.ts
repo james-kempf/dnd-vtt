@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from './store';
 import { bindSocket, joinCampaign, socket } from './socket';
 import { api } from './api';
+import { bus } from './bus';
 
 export function useSession(cid: number) {
   const identity = useStore(s => s.identity);
@@ -10,6 +11,8 @@ export function useSession(cid: number) {
   const setRefs = useStore(s => s.setRefs);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
+  // Joined by a later retry (the server was down when the page loaded and the socket rejoined on reconnect).
+  const joinedHere = useStore(s => s.joined && s.joinedCampaignId === cid);
 
   useEffect(() => {
     if (!refs) api.refs().then(setRefs).catch(() => undefined);
@@ -28,6 +31,13 @@ export function useSession(cid: number) {
     });
     return () => { alive = false; };
   }, [cid, identity?.name, identity?.role, identity?.characterId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (joinedHere) setState('ready'); }, [joinedHere]);
+
+  useEffect(() => bus.on('campaign:deleted', () => {
+    setError('This campaign was deleted.');
+    setState('error');
+  }), []);
 
   return { identity, state, error };
 }

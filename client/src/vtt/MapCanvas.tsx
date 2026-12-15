@@ -617,9 +617,11 @@ function TokenNode(props: {
   const barColor = hpRatio === null ? '#5a5245' : hpRatio > 0.5 ? '#5fb486' : hpRatio > 0.25 ? '#d1ad63' : '#d35a52';
   const initials = t.name.trim().slice(0, 2).toUpperCase() || '?';
 
+  // Dimming is per part, not on the whole group: Konva applies a group's opacity to each shape in turn, so the
+  // hidden token's dashed ring would show through its condition badges. Badge fills are drawn opaque instead.
   return (
     <Group
-      x={t.x} y={t.y} opacity={dim}
+      x={t.x} y={t.y}
       draggable={canDrag}
       // Stop the press from bubbling to the draggable Stage, which would otherwise pan the map with the token.
       onMouseDown={(e) => { if (canDrag) e.cancelBubble = true; }}
@@ -632,38 +634,43 @@ function TokenNode(props: {
       onMouseEnter={(e) => { const s = e.target.getStage(); if (s && canDrag) s.container().style.cursor = 'grab'; }}
       onMouseLeave={(e) => { const s = e.target.getStage(); if (s) s.container().style.cursor = ''; }}
     >
-      {isTurn && <Circle x={px / 2} y={px / 2} radius={px / 2 + px * TOKEN.turnGap} stroke="#f0d48a" strokeWidth={px * TOKEN.turnW} shadowColor="#f0d48a" shadowBlur={px * TOKEN.turnBlur} />}
-      {selected && <Circle x={px / 2} y={px / 2} radius={px / 2 + px * TOKEN.selGap} stroke="#ffffff" strokeWidth={px * TOKEN.selW} dash={TOKEN.selDash.map(d => d * px)} />}
-      <Circle x={px / 2} y={px / 2} radius={px / 2} fill="#0b0a08" />
-      {img ? (
-        <Group clipFunc={(ctx) => { ctx.beginPath(); ctx.arc(px / 2, px / 2, r, 0, Math.PI * 2, false); ctx.closePath(); }}>
-          <KImage image={img} x={0} y={0} width={px} height={px} />
-        </Group>
-      ) : (
-        <>
-          <Circle x={px / 2} y={px / 2} radius={r} fill={t.faction === 'enemy' ? '#4a1f1c' : t.faction === 'ally' ? '#1f3a2c' : '#33291b'} />
-          <Text x={0} y={px / 2 - px / 6} width={px} align="center" text={initials} fontSize={px / 3} fontStyle="bold" fill="#eadcb9" fontFamily="Cinzel, Georgia, serif" />
-        </>
-      )}
-      <Circle x={px / 2} y={px / 2} radius={r} stroke={ring} strokeWidth={ringW} dash={t.hidden || t.layer === 'secret' ? TOKEN.hiddenDash.map(d => d * px) : undefined} />
-      {hpRatio !== null && (
-        <>
-          <Rect x={px * TOKEN.barInset} y={barY} width={barW} height={barH} cornerRadius={barH / 2} fill="#120f0c" stroke="#000" strokeWidth={px * TOKEN.barStroke} />
-          <Rect x={px * TOKEN.barInset} y={barY} width={Math.max(0, barW * hpRatio)} height={barH} cornerRadius={barH / 2} fill={barColor} />
-        </>
-      )}
+      <Group opacity={dim}>
+        {isTurn && <Circle x={px / 2} y={px / 2} radius={px / 2 + px * TOKEN.turnGap} stroke="#f0d48a" strokeWidth={px * TOKEN.turnW} shadowColor="#f0d48a" shadowBlur={px * TOKEN.turnBlur} />}
+        {selected && <Circle x={px / 2} y={px / 2} radius={px / 2 + px * TOKEN.selGap} stroke="#ffffff" strokeWidth={px * TOKEN.selW} dash={TOKEN.selDash.map(d => d * px)} />}
+        <Circle x={px / 2} y={px / 2} radius={px / 2} fill="#0b0a08" />
+        {img ? (
+          <Group clipFunc={(ctx) => { ctx.beginPath(); ctx.arc(px / 2, px / 2, r, 0, Math.PI * 2, false); ctx.closePath(); }}>
+            <KImage image={img} x={0} y={0} width={px} height={px} />
+          </Group>
+        ) : (
+          <>
+            <Circle x={px / 2} y={px / 2} radius={r} fill={t.faction === 'enemy' ? '#4a1f1c' : t.faction === 'ally' ? '#1f3a2c' : '#33291b'} />
+            <Text x={0} y={px / 2 - px / 6} width={px} align="center" text={initials} fontSize={px / 3} fontStyle="bold" fill="#eadcb9" fontFamily="Cinzel, Georgia, serif" />
+          </>
+        )}
+        <Circle x={px / 2} y={px / 2} radius={r} stroke={ring} strokeWidth={ringW} dash={t.hidden || t.layer === 'secret' ? TOKEN.hiddenDash.map(d => d * px) : undefined} />
+        {hpRatio !== null && (
+          <>
+            <Rect x={px * TOKEN.barInset} y={barY} width={barW} height={barH} cornerRadius={barH / 2} fill="#120f0c" stroke="#000" strokeWidth={px * TOKEN.barStroke} />
+            <Rect x={px * TOKEN.barInset} y={barY} width={Math.max(0, barW * hpRatio)} height={barH} cornerRadius={barH / 2} fill={barColor} />
+          </>
+        )}
+      </Group>
       {t.conditions.slice(0, 4).map((c, i) => {
         const short = c.slice(0, 3).toUpperCase();
         const a = (TOKEN.badgeAngles[i] * Math.PI) / 180;
         return (
           <Group key={c} x={px / 2 + badgeArcR * Math.cos(a)} y={px / 2 - badgeArcR * Math.sin(a)}>
-            <Rect x={-badgeW / 2} y={-badgeH / 2} width={badgeW} height={badgeH} cornerRadius={badgeH / 2} fill="#1a1510" stroke="#d1ad63" strokeWidth={px * TOKEN.badgeStroke} />
-            <Text x={-badgeW / 2} y={-badgeH / 2} width={badgeW} height={badgeH} align="center" verticalAlign="middle" wrap="none" text={short} fontSize={px * TOKEN.badgeFont} fill="#f3e6c8" fontStyle="bold" />
+            <Rect x={-badgeW / 2} y={-badgeH / 2} width={badgeW} height={badgeH} cornerRadius={badgeH / 2} fill="#1a1510" />
+            <Group opacity={dim}>
+              <Rect x={-badgeW / 2} y={-badgeH / 2} width={badgeW} height={badgeH} cornerRadius={badgeH / 2} stroke="#d1ad63" strokeWidth={px * TOKEN.badgeStroke} />
+              <Text x={-badgeW / 2} y={-badgeH / 2} width={badgeW} height={badgeH} align="center" verticalAlign="middle" wrap="none" text={short} fontSize={px * TOKEN.badgeFont} fill="#f3e6c8" fontStyle="bold" />
+            </Group>
           </Group>
         );
       })}
       {(gm || t.kind !== 'monster') && (
-        <Text x={-px * TOKEN.nameOverhang} y={px + px * TOKEN.nameGap} width={px * (1 + 2 * TOKEN.nameOverhang)} align="center" text={t.name} fontSize={px * TOKEN.nameFont} fill="#f3e6c8" shadowColor="#000" shadowBlur={px * TOKEN.nameBlur} listening={false} />
+        <Text x={-px * TOKEN.nameOverhang} y={px + px * TOKEN.nameGap} width={px * (1 + 2 * TOKEN.nameOverhang)} align="center" text={t.name} fontSize={px * TOKEN.nameFont} fill="#f3e6c8" shadowColor="#000" shadowBlur={px * TOKEN.nameBlur} listening={false} opacity={dim} />
       )}
     </Group>
   );

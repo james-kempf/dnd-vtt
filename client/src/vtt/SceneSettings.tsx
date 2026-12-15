@@ -1,5 +1,5 @@
 // GM settings for one scene: battlemap upload (with automatic grid detection), grid size/offset/colour, feet per cell, calibration.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Crosshair, ImagePlus, Trash2 } from 'lucide-react';
 import type { Scene } from '../../../shared/types';
 import { api, imageSize } from '../lib/api';
@@ -15,6 +15,7 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
   const showToast = useStore(s => s.showToast);
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<Scene>) => live.updateScene(scene.id, patch as never);
+  const slide = useSliderPatch(scene, set);
 
   const onMap = async (file: File) => {
     setBusy(true);
@@ -64,8 +65,8 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
           <p className="text-xs text-muted leading-relaxed">Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</p>
         </div>
         <div className="space-y-4">
-          <Field label={`Cell size · ${scene.gridPx}px`}>
-            <input type="range" min={20} max={200} value={scene.gridPx} onChange={e => set({ gridPx: Number(e.target.value) })} className="accent-[var(--color-gold)]" aria-label="Cell size" />
+          <Field label={`Cell size · ${slide.value('gridPx')}px`}>
+            <input type="range" min={20} max={200} value={slide.value('gridPx')} onChange={e => slide.change({ gridPx: Number(e.target.value) })} className="accent-[var(--color-gold)]" aria-label="Cell size" />
           </Field>
           <Grid columns={2} gap="md">
             <Field label="Offset X" group>
@@ -80,8 +81,8 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
             <Field label="Grid colour" group>
               <ColorPicker label="Grid colour" options={DRAW_COLORS} value={scene.gridColor} onChange={v => set({ gridColor: v })} />
             </Field>
-            <Field label={`Grid opacity · ${Math.round(scene.gridOpacity * 100)}%`}>
-              <input type="range" min={0} max={1} step={0.05} value={scene.gridOpacity} onChange={e => set({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" aria-label="Grid opacity" />
+            <Field label={`Grid opacity · ${Math.round(slide.value('gridOpacity') * 100)}%`}>
+              <input type="range" min={0} max={1} step={0.05} value={slide.value('gridOpacity')} onChange={e => slide.change({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" aria-label="Grid opacity" />
             </Field>
           </Grid>
           <div className="pt-4 border-t border-line-soft">
@@ -92,4 +93,47 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
       </div>
     </Dialog>
   );
+}
+
+type SliderKey = 'gridPx' | 'gridOpacity';
+
+/** Range inputs fire on every pixel of a drag. The thumb follows the pointer at once, while the scene (which every
+ *  client re-renders) gets at most one update per 150 ms, always ending on the last value. A local value is dropped
+ *  once the scene catches up with it, so later changes from elsewhere (map upload, calibration) show through. */
+function useSliderPatch(scene: Scene, send: (patch: Partial<Scene>) => void) {
+  const [local, setLocal] = useState<Partial<Pick<Scene, SliderKey>>>({});
+  const queued = useRef<Partial<Scene>>({});
+  const timer = useRef<number | undefined>(undefined);
+  const sendRef = useRef(send);
+  sendRef.current = send;
+
+  const flush = () => {
+    timer.current = undefined;
+    const patch = queued.current;
+    queued.current = {};
+    if (Object.keys(patch).length) sendRef.current(patch);
+  };
+  // Closing the dialog mid-throttle still sends the last value.
+  useEffect(() => () => { if (timer.current !== undefined) { window.clearTimeout(timer.current); flush(); } }, []);
+  useEffect(() => {
+    setLocal(l => {
+      const next = { ...l };
+      for (const k of Object.keys(next) as SliderKey[]) if (next[k] === scene[k]) delete next[k];
+      return Object.keys(next).length === Object.keys(l).length ? l : next;
+    });
+  }, [scene.gridPx, scene.gridOpacity]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return {
+    value: (k: SliderKey) => local[k] ?? scene[k],
+    change: (patch: Partial<Pick<Scene, SliderKey>>) => {
+      // A value equal to the scene's gets no echo that would clear it, so it must not become a local override.
+      setLocal(l => {
+        const next = { ...l, ...patch };
+        for (const k of Object.keys(patch) as SliderKey[]) if (patch[k] === scene[k]) delete next[k];
+        return next;
+      });
+      Object.assign(queued.current, patch);
+      if (timer.current === undefined) timer.current = window.setTimeout(flush, 150);
+    },
+  };
 }

@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AppWindow, Heart, Plus, PanelRight, ScrollText, Shield, Trash2, GripVertical, Map as MapIcon } from 'lucide-react';
 import { popOutSheet } from '../lib/windows';
 import { useStore } from '../lib/store';
-import { api } from '../lib/api';
 import { live } from '../lib/socket';
 import { Avatar, Button, Card, Chip, EmptyState, Grid, Heading, Icon, Label, LinkButton, ListItem, Page, PageHeader, Row, Column, Text } from '../ui';
 import { deriveCharacter } from '../../../shared/character';
@@ -74,8 +73,12 @@ export default function Characters() {
                   {(gm || mine) && (
                     <Button variant="ghost" size="sm" aria-label={`Delete ${rec.data.name}`} onClick={async () => {
                       if (!confirm(`Delete ${rec.data.name || 'this character'}? Their tokens stay on the map.`)) return;
-                      await api.deleteCharacter(cid, rec.id);
-                      setCharacters(characters.filter(c => c.id !== rec.id));
+                      try {
+                        await live.deleteCharacter(rec.id);
+                        setCharacters(characters.filter(c => c.id !== rec.id));
+                      } catch (e) {
+                        showToast((e as Error).message, 'error');
+                      }
                     }}><Trash2 size={14} /></Button>
                   )}
                 </Row>

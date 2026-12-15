@@ -208,6 +208,8 @@ export interface Derived {
   mods: Record<Ability, number>;
   prof: number;
   saves: Record<Ability, { value: number; proficient: boolean }>;
+  /** Plain ability check bonus (no skill): the modifier plus Jack of All Trades or Remarkable Athlete. */
+  checks: Record<Ability, number>;
   skills: Record<string, { value: number; proficient: boolean; expertise: boolean; ability: Ability }>;
   ac: number;
   acSource: string;
@@ -353,11 +355,16 @@ export interface Snapshot {
 }
 
 export interface ClientToServer {
-  'session:join': (p: { campaignId: number; role: Role; name: string; characterId?: number | null }, ack?: (r: { ok: boolean; error?: string; snapshot?: Snapshot }) => void) => void;
+  /** viewSceneId: a GM rejoining after a reconnect gets that scene in the snapshot (if it is still in the campaign) instead of the live one. */
+  'session:join': (p: { campaignId: number; role: Role; name: string; characterId?: number | null; viewSceneId?: number | null }, ack?: (r: { ok: boolean; error?: string; snapshot?: Snapshot }) => void) => void;
+  /** Leaves the campaign room (back to the lobby): no more presence, broadcasts or sound cues. */
+  'session:leave': () => void;
   'roll:post': (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean }) => void;
   'chat:send': (p: { text: string; whisper?: boolean }) => void;
   'scene:activate': (p: { sceneId: number }) => void;
   'scene:view': (p: { sceneId: number }) => void;
+  /** GM only. Creates an empty scene; the ack carries it. */
+  'scene:create': (p: { name: string }, ack: (r: { ok: boolean; error?: string; scene?: Scene }) => void) => void;
   /** GM only. Removes the scene with its tokens, fog and drawings; if it was live, the first remaining scene goes live. */
   'scene:delete': (p: { sceneId: number }) => void;
   'scene:update': (p: { sceneId: number; patch: Partial<Omit<Scene, 'id' | 'campaignId' | 'fog' | 'tokens' | 'drawings'>> }) => void;
@@ -377,7 +384,12 @@ export interface ClientToServer {
   'combat:next': () => void;
   'combat:end': () => void;
   'character:save': (p: { characterId: number; data: CharacterData }) => void;
+  /** The GM deletes any character, a player only their own. */
+  'character:delete': (p: { characterId: number }, ack: (r: { ok: boolean; error?: string }) => void) => void;
   'sound:cue': (p: { action: 'play' | 'stop' | 'stopAll'; soundId?: number; volume?: number }) => void;
+  /** GM only. url must be an /uploads/ path from POST /api/upload. */
+  'sound:add': (p: { name: string; url: string }, ack: (r: { ok: boolean; error?: string; sound?: SoundAsset }) => void) => void;
+  'sound:delete': (p: { soundId: number }, ack: (r: { ok: boolean; error?: string }) => void) => void;
 }
 
 export interface ServerToClient {
@@ -386,7 +398,21 @@ export interface ServerToClient {
   'scene:list': (p: { activeSceneId: number | null; scenes: SceneSummary[] }) => void;
   'scene:deleted': (p: { sceneId: number }) => void;
   'token:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
+  /** A token added, changed, or come into this viewer's view (sent instead of the whole scene). `before` is the id
+   *  of the token it is drawn under (null: on top); an existing token keeps its place. */
+  'token:updated': (p: { sceneId: number; token: Token; before: string | null }) => void;
+  /** A token removed, or gone out of this viewer's view (hidden or moved to the secret layer). */
+  'token:removed': (p: { sceneId: number; id: string }) => void;
+  /** Scene fields changed by scene:update (map, grid, layers, name); tokens, fog and drawings are not included. */
+  'scene:updated': (p: { sceneId: number; patch: Partial<Omit<Scene, 'id' | 'campaignId' | 'fog' | 'tokens' | 'drawings'>> }) => void;
   'drawing:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
+  /** One fog op appended to a scene (sent instead of the whole scene). */
+  'fog:added': (p: { sceneId: number; op: FogOp }) => void;
+  /** One drawing appended to a scene; the scene keeps the newest 400. */
+  'drawing:added': (p: { sceneId: number; drawing: Drawing }) => void;
+  'sounds:list': (s: SoundAsset[]) => void;
+  /** The campaign was deleted from the lobby; the server has already taken this socket out of it. */
+  'campaign:deleted': (p: { campaignId: number }) => void;
   'combat:state': (c: Combat) => void;
   'character:state': (c: CharacterRecord) => void;
   'characters:list': (c: CharacterRecord[]) => void;

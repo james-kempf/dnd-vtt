@@ -1,7 +1,7 @@
 // The single live connection. Same origin as the page (Vite proxies in dev, Express in prod),
 // so it works from any device on the LAN with no configuration.
 import { io, type Socket } from 'socket.io-client';
-import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, Role } from '../../../shared/types';
+import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, Role, Scene, Snapshot, SoundAsset } from '../../../shared/types';
 import { useStore } from './store';
 import { bus } from './bus';
 import { playTrack, stopTrack, stopAll, playDiceClatter } from './audio';
@@ -9,17 +9,63 @@ import { playTrack, stopTrack, stopAll, playDiceClatter } from './audio';
 export const socket: Socket = io({ autoConnect: false, transports: ['websocket', 'polling'] });
 
 type Emit = <K extends keyof ClientToServer>(event: K, ...args: Parameters<ClientToServer[K]>) => void;
-const emit: Emit = (event, ...args) => { socket.emit(event as string, ...(args as unknown[])); };
+
+// socket.io-client would buffer offline emits and flush them on reconnect *before* the rejoin, so the server
+// (a fresh session, not in any campaign yet) would refuse every one. Instead actions wait here while this tab
+// is not joined, and go out right after the rejoin succeeds.
+let joined = false;
+/** The campaign this tab means to be in: reconnects (and a server that was down at page load) rejoin it. */
+let wantCampaignId: number | null = null;
+let joining: Promise<JoinResult> | null = null;
+let warnedOffline = false;
+const held: { event: string; args: unknown[] }[] = [];
+const HELD_MAX = 200;
+
+const emit: Emit = (event, ...args) => {
+  if (joined && socket.connected) { socket.emit(event as string, ...(args as unknown[])); return; }
+  if (wantCampaignId === null) return;
+  // Each sheet save carries the whole sheet, so only the newest one per character needs to go.
+  if (event === 'character:save') {
+    const id = (args[0] as { characterId: number }).characterId;
+    const i = held.findIndex(h => h.event === event && (h.args[0] as { characterId: number }).characterId === id);
+    if (i >= 0) held.splice(i, 1);
+  }
+  held.push({ event, args });
+  if (held.length > HELD_MAX) held.shift();
+  if (!warnedOffline) {
+    warnedOffline = true;
+    useStore.getState().showToast('Connection lost. Your changes will be sent when it is back.', 'error');
+  }
+};
+
+function flushHeld() {
+  warnedOffline = false;
+  for (const h of held.splice(0)) socket.emit(h.event, ...h.args);
+}
+
+/** An action whose result the caller waits for (create, delete). Refused at once while not joined. */
+function request<T extends object>(event: string, payload: unknown): Promise<T> {
+  if (!joined || !socket.connected) return Promise.reject(new Error('Not connected to the table. Try again when the connection is back.'));
+  return new Promise((resolve, reject) => {
+    socket.timeout(8000).emit(event, payload, (err: unknown, res?: { ok: boolean; error?: string } & T) => {
+      if (err || !res) return reject(new Error('The server did not answer. Try again.'));
+      if (!res.ok) return reject(new Error(res.error ?? 'The server refused that.'));
+      resolve(res);
+    });
+  });
+}
 
 export const live = {
   roll: (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean }) => emit('roll:post', p),
   chat: (text: string, whisper = false) => emit('chat:send', { text, whisper }),
+  /** GM: put a scene on screen. The current one stays until the requested one arrives (see the scene:state handler). */
   viewScene: (sceneId: number) => {
-    // Clear first so the response (even for the same scene id) is accepted by the handler below.
-    useStore.getState().setScene(null);
-    socket.emit('scene:view', { sceneId });
+    useStore.getState().setPendingScene(sceneId);
+    // While not joined the rejoin asks for it instead (session:join carries viewSceneId).
+    if (joined && socket.connected) socket.emit('scene:view', { sceneId });
   },
   activateScene: (sceneId: number) => emit('scene:activate', { sceneId }),
+  createScene: (name: string) => request<{ scene: Scene }>('scene:create', { name }).then(r => r.scene),
   deleteScene: (sceneId: number) => emit('scene:delete', { sceneId }),
   updateScene: (sceneId: number, patch: Parameters<ClientToServer['scene:update']>[0]['patch']) => emit('scene:update', { sceneId, patch }),
   upsertToken: (sceneId: number, token: Token) => emit('token:upsert', { sceneId, token }),
@@ -37,22 +83,66 @@ export const live = {
   nextTurn: () => emit('combat:next'),
   endCombat: () => emit('combat:end'),
   saveCharacter: (characterId: number, data: CharacterData) => emit('character:save', { characterId, data }),
+  deleteCharacter: (characterId: number) => request<object>('character:delete', { characterId }),
   soundCue: (p: { action: 'play' | 'stop' | 'stopAll'; soundId?: number; volume?: number }) => emit('sound:cue', p),
+  addSound: (name: string, url: string) => request<{ sound: SoundAsset }>('sound:add', { name, url }).then(r => r.sound),
+  deleteSound: (soundId: number) => request<object>('sound:delete', { soundId }),
 };
 
+type JoinResult = { ok: boolean; error?: string };
+const LEFT = 'Left the campaign.';
+
 /** Join (or rejoin after a reconnect) the campaign with the current identity. */
-export function joinCampaign(campaignId: number): Promise<{ ok: boolean; error?: string }> {
-  const { identity } = useStore.getState();
+export function joinCampaign(campaignId: number): Promise<JoinResult> {
+  const st = useStore.getState();
+  const { identity } = st;
   if (!identity) return Promise.resolve({ ok: false, error: 'Choose a name first.' });
-  return new Promise((resolve) => {
+  if (wantCampaignId !== campaignId) {
+    held.length = 0; // actions held for another campaign must not land in this one
+    stopAll(); // the previous campaign's looping tracks would never get their stop cue once its room is left
+  }
+  wantCampaignId = campaignId;
+  joined = false;
+  // Rejoining the same campaign: a GM keeps the scene they had on screen (or were opening).
+  const viewSceneId = identity.role === 'gm' && st.joinedCampaignId === campaignId ? (st.pendingSceneId ?? st.scene?.id ?? null) : null;
+  const attempt = new Promise<JoinResult>((resolve) => {
     socket.timeout(5000).emit('session:join', {
-      campaignId, role: identity.role as Role, name: identity.name, characterId: identity.characterId,
-    }, (err: unknown, res: { ok: boolean; error?: string; snapshot?: import('../../../shared/types').Snapshot }) => {
-      if (err || !res) return resolve({ ok: false, error: 'Cannot reach the VTT server. If you started it with npm run dev, check that terminal: a port already in use (3001) stops the server while the page still loads.' });
-      if (res.ok && res.snapshot) useStore.getState().applySnapshot(res.snapshot, campaignId);
+      campaignId, role: identity.role as Role, name: identity.name, characterId: identity.characterId, viewSceneId,
+    }, (err: unknown, res: { ok: boolean; error?: string; snapshot?: Snapshot }) => {
+      // Left (or moved on) while this was in flight: the later session:leave/join wins on the server too.
+      if (wantCampaignId !== campaignId) return resolve({ ok: false, error: LEFT });
+      if (err || !res) {
+        useStore.getState().setJoined(false);
+        return resolve({ ok: false, error: 'Cannot reach the VTT server. If you started it with npm run dev, check that terminal: a port already in use (3001) stops the server while the page still loads.' });
+      }
+      if (res.ok && res.snapshot) {
+        useStore.getState().applySnapshot(res.snapshot, campaignId);
+        joined = true;
+        useStore.getState().setJoined(true);
+        flushHeld();
+      } else {
+        // The server refused (campaign gone): stop retrying on every reconnect.
+        wantCampaignId = null;
+        held.length = 0;
+        useStore.getState().setJoined(false);
+      }
       resolve(res);
     });
   });
+  joining = attempt;
+  void attempt.then(() => { if (joining === attempt) joining = null; });
+  return attempt;
+}
+
+/** Back to the lobby: leave the campaign room and forget it, so a reconnect does not rejoin it. */
+export function leaveCampaign(): void {
+  wantCampaignId = null;
+  joined = false;
+  held.length = 0;
+  warnedOffline = false;
+  stopAll(); // outside the room the GM's stop cue can no longer arrive, so looping tracks would never end
+  if (socket.connected) socket.emit('session:leave');
+  useStore.getState().clearJoin();
 }
 
 let bound = false;
@@ -63,25 +153,53 @@ export function bindSocket(): void {
 
   socket.on('connect', () => {
     st().setConnected(true);
-    const cid = st().joinedCampaignId;
-    if (cid !== null) void joinCampaign(cid);
+    // A join still in flight was buffered by socket.io and has just been sent; do not send a second one.
+    const cid = wantCampaignId;
+    if (cid === null || joining) return;
+    void joinCampaign(cid).then(r => {
+      if (!r.ok && r.error !== LEFT) st().showToast(`Could not rejoin the table: ${r.error ?? 'unknown error'}`, 'error');
+    });
   });
-  socket.on('disconnect', () => st().setConnected(false));
+  socket.on('disconnect', () => {
+    joined = false;
+    st().setConnected(false);
+    st().setJoined(false);
+  });
   socket.on('chat:entry', (e: ChatEntry) => {
     st().addChat(e);
     if (e.kind === 'roll') playDiceClatter(Math.min(6, Math.max(2, (e.expression ?? '').split('d').length)));
   });
-  socket.on('scene:state', (s) => {
-    // A player only ever receives the active scene. A GM receives updates for the scene
-    // on screen; a broadcast about any other scene is ignored here.
-    const cur = st().scene;
-    if (st().identity?.role === 'player' || !cur || !s || cur.id === s.id) st().setScene(s);
+  socket.on('scene:state', (s: Scene | null) => {
+    // A player only ever receives the active scene.
+    const { identity, scene: cur, pendingSceneId: pending } = st();
+    if (identity?.role !== 'gm') return st().setScene(s);
+    // A GM receives updates for every scene they might have on screen. While a scene:view is pending, only its
+    // answer (null if that scene is gone) switches the screen: a broadcast about the live scene in that window must not.
+    if (pending !== null) {
+      if (s === null || s.id === pending) useStore.setState({ scene: s, pendingSceneId: null });
+      else if (cur?.id === s.id) st().setScene(s);
+      return;
+    }
+    if (!cur || !s || cur.id === s.id) st().setScene(s);
   });
   socket.on('scene:list', (p) => st().setSceneList(p.activeSceneId, p.scenes));
   // Drop a scene that no longer exists; the Table then opens the active scene, if any.
-  socket.on('scene:deleted', (p) => { if (st().scene?.id === p.sceneId) st().setScene(null); });
+  socket.on('scene:deleted', (p) => {
+    if (st().scene?.id === p.sceneId) st().setScene(null);
+    if (st().pendingSceneId === p.sceneId) st().setPendingScene(null);
+  });
   socket.on('token:moved', (p) => st().moveToken(p.sceneId, p.id, p.x, p.y));
+  socket.on('token:updated', (p) => st().putToken(p.sceneId, p.token, p.before));
+  socket.on('token:removed', (p) => st().dropToken(p.sceneId, p.id));
+  socket.on('scene:updated', (p) => st().patchScene(p.sceneId, p.patch));
   socket.on('drawing:moved', (p) => st().moveDrawing(p.sceneId, p.id, p.x, p.y));
+  socket.on('fog:added', (p) => st().addFog(p.sceneId, p.op));
+  socket.on('drawing:added', (p) => st().addDrawing(p.sceneId, p.drawing));
+  socket.on('sounds:list', (s) => st().setSounds(s));
+  socket.on('campaign:deleted', () => {
+    leaveCampaign();
+    bus.emit('campaign:deleted');
+  });
   socket.on('combat:state', (c) => st().setCombat(c));
   socket.on('character:state', (c) => st().upsertCharacter(c));
   socket.on('characters:list', (c) => st().setCharacters(c));
