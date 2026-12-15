@@ -38,6 +38,7 @@ interface State {
   setScene: (s: Scene | null) => void;
   setSceneList: (activeSceneId: number | null, scenes: SceneSummary[]) => void;
   moveToken: (sceneId: number, id: string, x: number, y: number) => void;
+  moveDrawing: (sceneId: number, id: string, x: number, y: number) => void;
   setCharacters: (c: CharacterRecord[]) => void;
   upsertCharacter: (c: CharacterRecord) => void;
   setCombat: (c: Combat) => void;
@@ -93,6 +94,16 @@ export const useStore = create<State>()(
         const sc = get().scene;
         if (!sc || sc.id !== sceneId) return;
         set({ scene: { ...sc, tokens: sc.tokens.map(t => (t.id === id ? { ...t, x, y } : t)) } });
+      },
+      // Same translation as the server's drawing:move: the anchor lands on x,y and the other points follow.
+      moveDrawing: (sceneId, id, x, y) => {
+        const sc = get().scene;
+        if (!sc || sc.id !== sceneId) return;
+        set({ scene: { ...sc, drawings: sc.drawings.map(d => {
+          if (d.id !== id || d.points.length < 2) return d;
+          const dx = x - d.points[0], dy = y - d.points[1];
+          return { ...d, points: d.points.map((v, i) => v + (i % 2 ? dy : dx)) };
+        }) } });
       },
       setCharacters: (characters) => set({ characters }),
       upsertCharacter: (c) => set(st => {

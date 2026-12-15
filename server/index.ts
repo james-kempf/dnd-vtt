@@ -461,6 +461,27 @@ io.on('connection', (socket) => {
     if (scene) broadcastScene(cid, scene.id);
   }));
 
+  // Same rule as drawing:remove: the GM moves any drawing, a player only their own non-GM-only ones. No grid snap:
+  // drawings and templates are placed freely, unlike tokens.
+  socket.on('drawing:move', (p) => withCampaign((cid) => {
+    const sceneId = Number(p.sceneId);
+    const scene = game.getScene(sceneId);
+    if (!scene || scene.campaignId !== cid) return;
+    const d = scene.drawings.find(x => x.id === String(p.id ?? ''));
+    if (!d || d.points.length < 2) return;
+    if (!gmOnly(sess) && (d.author !== sess.name || d.gmOnly)) return fail('You can only move your own drawings.');
+    const x = Math.round(Number(p.x)), y = Math.round(Number(p.y));
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const dx = x - d.points[0], dy = y - d.points[1];
+    d.points = d.points.map((v, i) => v + (i % 2 ? dy : dx));
+    game.saveScene(scene);
+    const activeId = campaignSummary(cid)?.activeSceneId ?? null;
+    for (const s of campaignSessions(cid)) {
+      if (s.role !== 'gm' && (sceneId !== activeId || d.gmOnly)) continue;
+      s.socket.emit('drawing:moved', { sceneId, id: d.id, x, y });
+    }
+  }));
+
   // ----- combat -----
   socket.on('combat:set', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM runs combat.');

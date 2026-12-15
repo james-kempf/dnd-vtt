@@ -72,11 +72,18 @@ export default function Table() {
       const map: Record<string, Tool> = { v: 'select', r: 'ruler', p: 'ping', d: 'draw', c: 'cone', o: 'circle', q: 'cube', l: 'line', e: 'erase', b: 'fog-brush' };
       const t = map[e.key.toLowerCase()];
       if (t && (gm || !FOG_TOOLS.includes(t))) setTool(t);
-      if (e.key === 'Delete' && gm && selected.length && scene) selected.forEach(id => live.removeToken(scene.id, id));
+      if (e.key === 'Delete' && selected.length && scene) {
+        // Tokens are GM-only to delete; drawings follow drawing:remove (GM, or the author of a non-GM-only drawing).
+        for (const id of selected) {
+          const d = scene.drawings.find(x => x.id === id);
+          if (d) { if (gm || (d.author === identity.name && !d.gmOnly)) live.removeDrawing(scene.id, id); }
+          else if (gm) live.removeToken(scene.id, id);
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [gm, selected, scene]);
+  }, [gm, selected, scene, identity.name]);
 
   const selectedTokens = useMemo(() => (scene?.tokens ?? []).filter(t => selected.includes(t.id)), [scene, selected]);
   const turnId = combat.active ? combat.entries[combat.turn]?.tokenId ?? null : null;

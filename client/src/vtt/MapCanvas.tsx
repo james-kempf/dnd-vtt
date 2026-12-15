@@ -257,6 +257,25 @@ export default function MapCanvas(props: Props) {
     live.moveToken(scene.id, t.id, snapped.x, snapped.y);
   };
 
+  // ---- drawing drag -----------------------------------------------------------------
+  // Same rule as the server: the GM moves any drawing, a player only their own non-GM-only ones.
+  const canMoveDrawing = (d: Drawing) => gm || (d.author === me.name && !d.gmOnly);
+  // The node's x,y is the drawing's anchor (points[0], points[1]); drawings are placed freely, so no grid snap on drop.
+  const dragDrawingTo = (d: Drawing, node: Konva.Node, final = false) => {
+    const now = performance.now();
+    if (!final && now - lastMove.current < 60) return;
+    lastMove.current = now;
+    live.moveDrawing(scene.id, d.id, Math.round(node.x()), Math.round(node.y()));
+  };
+
+  // Click-to-select, shared by tokens and drawings: shift-click toggles for the GM, a plain click selects just this one.
+  const clickSelect = (id: string, evt: Konva.KonvaEventObject<MouseEvent>) => {
+    if (tool !== 'select') return;
+    if (gm && 'button' in evt.evt && evt.evt.button === 2) return;
+    if (gm && 'shiftKey' in evt.evt && evt.evt.shiftKey) onSelect(selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id]);
+    else onSelect([id]);
+  };
+
   // ---- render helpers ---------------------------------------------------------------
   const visibleTokens = useMemo(() => {
     return scene.tokens
@@ -332,9 +351,28 @@ export default function MapCanvas(props: Props) {
         </Layer>
 
         {/* 3. Drawings (under tokens) */}
-        {/* Hit-testable only while erasing, so drawings never swallow clicks meant for other tools. */}
-        <Layer listening={tool === 'erase'}>
-          {drawings.map(d => <DrawingNode key={d.id} d={d} />)}
+        {/* Hit-testable only while erasing or selecting, so drawings never swallow clicks meant for other tools. */}
+        <Layer listening={tool === 'erase' || tool === 'select'}>
+          {drawings.map(d => {
+            const canDrag = tool === 'select' && canMoveDrawing(d);
+            const ax = d.points[0] ?? 0, ay = d.points[1] ?? 0;
+            return (
+              // x/y and offset both sit on the anchor, so shapes keep their absolute points and a drag moves x/y like a token.
+              <Group key={d.id} x={ax} y={ay} offsetX={ax} offsetY={ay}
+                draggable={canDrag}
+                // Stop the press from bubbling to the draggable Stage, which would otherwise pan the map with the drawing.
+                onMouseDown={(e) => { if (canDrag) e.cancelBubble = true; }}
+                onTouchStart={(e) => { if (canDrag) e.cancelBubble = true; }}
+                onDragMove={e => dragDrawingTo(d, e.target)}
+                onDragEnd={e => dragDrawingTo(d, e.target, true)}
+                onClick={e => clickSelect(d.id, e)}
+                onMouseEnter={(e) => { const s = e.target.getStage(); if (s && canDrag) s.container().style.cursor = 'grab'; }}
+                onMouseLeave={(e) => { const s = e.target.getStage(); if (s) s.container().style.cursor = ''; }}
+              >
+                <DrawingNode d={d} selected={selected.includes(d.id)} />
+              </Group>
+            );
+          })}
         </Layer>
 
         {/* 4. Tokens */}
@@ -348,12 +386,7 @@ export default function MapCanvas(props: Props) {
               canDrag={tool === 'select' && (gm || (t.kind === 'pc' && me.characterId !== null && t.refId === String(me.characterId)))}
               selected={selected.includes(t.id)}
               isTurn={turnTokenId === t.id}
-              onClick={(evt) => {
-                if (tool !== 'select') return;
-                if (gm && 'button' in evt.evt && evt.evt.button === 2) return;
-                if (gm && 'shiftKey' in evt.evt && evt.evt.shiftKey) onSelect(selected.includes(t.id) ? selected.filter(x => x !== t.id) : [...selected, t.id]);
-                else onSelect([t.id]);
-              }}
+              onClick={(evt) => clickSelect(t.id, evt)}
               // Double-click opens directly; only the right-click path is gated by right-drag pan detection.
               onMenu={(x, y, direct) => { if (!gm) return; const open = () => onTokenMenu(t.id, x, y); if (direct) open(); else requestMenu(open); }}
               onDrag={n => dragTo(t, n)}
@@ -442,26 +475,36 @@ function FogOpNode({ op }: { op: FogOp }) {
   );
 }
 
-function DrawingNode({ d }: { d: Drawing }) {
+/** A drawing; when selected, the same outline is traced again in the white dashed stroke that marks a selected token. */
+function DrawingNode({ d, selected }: { d: Drawing; selected: boolean }) {
+  const shape = drawingShape(d, false);
+  if (!shape || !selected) return shape;
+  return <>{shape}{drawingShape(d, true)}</>;
+}
+
+function drawingShape(d: Drawing, outline: boolean) {
   const col = d.color;
-  const op = 0.9;
+  // The outline pass is not hit-testable and carries no id/name, so erase and select still find the drawing itself.
+  const look = outline
+    ? { stroke: '#ffffff', strokeWidth: d.kind === 'freehand' ? 1.5 : 2, dash: [4, 3], listening: false }
+    : { id: d.id, name: 'drawing', stroke: col, strokeWidth: d.kind === 'freehand' ? 3 : 2 };
+  const fill = outline ? undefined : `${col}22`;
   switch (d.kind) {
     case 'freehand':
-      return <Line id={d.id} name="drawing" points={d.points} stroke={col} strokeWidth={3} hitStrokeWidth={16} lineCap="round" lineJoin="round" tension={0.4} opacity={op} />;
+      return <Line {...look} points={d.points} hitStrokeWidth={16} lineCap="round" lineJoin="round" tension={0.4} opacity={0.9} />;
     case 'circle':
-      return <Circle id={d.id} name="drawing" x={d.points[0]} y={d.points[1]} radius={d.size ?? 0} stroke={col} strokeWidth={2} fill={`${col}22`} />;
+      return <Circle {...look} x={d.points[0]} y={d.points[1]} radius={d.size ?? 0} fill={fill} />;
     case 'cube':
-      return <Rect id={d.id} name="drawing" x={d.points[0]} y={d.points[1]} width={d.size ?? 0} height={d.size ?? 0} stroke={col} strokeWidth={2} fill={`${col}22`} />;
+      return <Rect {...look} x={d.points[0]} y={d.points[1]} width={d.size ?? 0} height={d.size ?? 0} fill={fill} />;
     case 'line': {
       const w = d.width ?? 10;
-      return <Rect id={d.id} name="drawing" x={d.points[0]} y={d.points[1]} width={d.size ?? 0} height={w} rotation={((d.angle ?? 0) * 180) / Math.PI} offsetY={w / 2}
-        stroke={col} strokeWidth={2} fill={`${col}22`} />;
+      return <Rect {...look} x={d.points[0]} y={d.points[1]} width={d.size ?? 0} height={w} rotation={((d.angle ?? 0) * 180) / Math.PI} offsetY={w / 2} fill={fill} />;
     }
     case 'cone': {
       const a = d.angle ?? 0, L = d.size ?? 0, h = Math.atan(0.5); // ~26.6° half-angle, 53° cone
       const ox = d.points[0], oy = d.points[1];
       const pts = [ox, oy, ox + L * Math.cos(a - h), oy + L * Math.sin(a - h), ox + L * Math.cos(a + h), oy + L * Math.sin(a + h)];
-      return <Line id={d.id} name="drawing" points={pts} closed stroke={col} strokeWidth={2} fill={`${col}22`} />;
+      return <Line {...look} points={pts} closed fill={fill} />;
     }
     default:
       return null;

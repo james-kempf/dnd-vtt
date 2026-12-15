@@ -247,6 +247,8 @@ export interface ClientToServer {
   'drawing:add': (p: { sceneId: number; drawing: Drawing }) => void;
   'drawing:clear': (p: { sceneId: number; onlyMine?: boolean }) => void;
   'drawing:remove': (p: { sceneId: number; id: string }) => void;
+  /** Moves a drawing so its anchor (points[0], points[1]) lands on x,y; every other point shifts with it. */
+  'drawing:move': (p: { sceneId: number; id: string; x: number; y: number }) => void;
   'combat:set': (p: { entries: CombatEntry[] }) => void;
   'combat:add': (p: { entries: { tokenId: string; name: string; bonus: number }[] }) => void;
   'combat:next': () => void;
@@ -260,6 +262,7 @@ export interface ServerToClient {
   'scene:state': (s: Scene | null) => void;
   'scene:list': (p: { activeSceneId: number | null; scenes: SceneSummary[] }) => void;
   'token:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
+  'drawing:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
   'combat:state': (c: Combat) => void;
   'character:state': (c: CharacterRecord) => void;
   'characters:list': (c: CharacterRecord[]) => void;

@@ -30,6 +30,7 @@ export const live = {
   addDrawing: (sceneId: number, drawing: Drawing) => emit('drawing:add', { sceneId, drawing }),
   clearDrawings: (sceneId: number, onlyMine = false) => emit('drawing:clear', { sceneId, onlyMine }),
   removeDrawing: (sceneId: number, id: string) => emit('drawing:remove', { sceneId, id }),
+  moveDrawing: (sceneId: number, id: string, x: number, y: number) => emit('drawing:move', { sceneId, id, x, y }),
   setCombat: (entries: CombatEntry[]) => emit('combat:set', { entries }),
   addToCombat: (entries: { tokenId: string; name: string; bonus: number }[]) => emit('combat:add', { entries }),
   nextTurn: () => emit('combat:next'),
@@ -77,6 +78,7 @@ export function bindSocket(): void {
   });
   socket.on('scene:list', (p) => st().setSceneList(p.activeSceneId, p.scenes));
   socket.on('token:moved', (p) => st().moveToken(p.sceneId, p.id, p.x, p.y));
+  socket.on('drawing:moved', (p) => st().moveDrawing(p.sceneId, p.id, p.x, p.y));
   socket.on('combat:state', (c) => st().setCombat(c));
   socket.on('character:state', (c) => st().upsertCharacter(c));
   socket.on('characters:list', (c) => st().setCharacters(c));
