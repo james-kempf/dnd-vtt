@@ -56,6 +56,25 @@ function cubeRect(scene: Scene, a: P, b: P): { x: number; y: number; side: numbe
   return { x: dx < 0 ? a.x - side : a.x, y: dy < 0 ? a.y - side : a.y, side };
 }
 const RING: Record<Token['faction'], string> = { ally: '#5fb486', enemy: '#d35a52', neutral: '#d1ad63' };
+/**
+ * Token decorations as fractions of the token diameter D (= size × gridPx), so a token looks the same
+ * at any grid size, map resolution and token size; zoom is already uniform via the Stage transform.
+ */
+const TOKEN = {
+  ringW: 0.05,                                   // faction ring stroke; outer edge sits flush with the token edge
+  hiddenDash: [0.09, 0.06],                      // hidden/secret ring dash
+  selGap: 0.03, selW: 0.03, selDash: [0.06, 0.045],
+  turnGap: 0.09, turnW: 0.06, turnBlur: 0.23,
+  // HP bar: x 0.25–0.75D, y 0.79–0.88D; rounded end + stroke reach ≈0.445D from centre, inside the faction ring.
+  barInset: 0.25, barH: 0.09, barBottom: 0.12, barStroke: 0.015,
+  // Condition badges: pills centred on an arc at 0.49D (on the faction ring), drawn over the rings so they can be
+  // large enough to read. Slots fill counter-clockwise from the right (32°), so 1–2 badges stay top-right and
+  // leave the top-centre clear. Every pill stays above the initials' text box (bottom ≤ -0.177D < -D/6);
+  // neighbours clear each other by ≥0.03D vertically (32°/68°) or ≥0.04D horizontally (68°/112°).
+  // Width fits the widest 3-letter bold caps ("CON"/"GRA" ≈ 2.22em = 0.26D) without wrapping.
+  badgeArcR: 0.49, badgeAngles: [32, 68, 112, 148] /* degrees */, badgeW: 0.31, badgeH: 0.15, badgeFont: 0.115, badgeStroke: 0.015,
+  nameFont: 0.15, nameGap: 0.14 /* turnGap + turnW/2 + 0.02: label clears the turn ring */, nameOverhang: 0.5, nameBlur: 0.04,
+} as const;
 
 export default function MapCanvas(props: Props) {
   const { scene, gm, me, tool, fogMode, selected, onSelect, turnTokenId, onTokenMenu, onCalibrated, onZoomChange, onDropToken } = props;
@@ -583,7 +602,14 @@ function TokenNode(props: {
     if (p) props.onMenu(p.x, p.y, direct);
   };
   const px = t.size * scene.gridPx;
-  const r = px / 2 - 3;
+  const ringW = px * TOKEN.ringW;
+  const r = px / 2 - ringW / 2;
+  const barW = px * (1 - 2 * TOKEN.barInset);
+  const barH = px * TOKEN.barH;
+  const barY = px - px * TOKEN.barBottom - barH;
+  const badgeW = px * TOKEN.badgeW;
+  const badgeH = px * TOKEN.badgeH;
+  const badgeArcR = px * TOKEN.badgeArcR;
   const [img] = useImage(t.portrait ?? '');
   const ring = t.layer === 'secret' ? '#4e9a94' : RING[t.faction];
   const hpRatio = t.hp !== null && t.maxHp ? Math.max(0, Math.min(1, t.hp / t.maxHp)) : null;
@@ -606,9 +632,9 @@ function TokenNode(props: {
       onMouseEnter={(e) => { const s = e.target.getStage(); if (s && canDrag) s.container().style.cursor = 'grab'; }}
       onMouseLeave={(e) => { const s = e.target.getStage(); if (s) s.container().style.cursor = ''; }}
     >
-      {isTurn && <Circle x={px / 2} y={px / 2} radius={px / 2 + 6} stroke="#f0d48a" strokeWidth={4} shadowColor="#f0d48a" shadowBlur={16} />}
-      {selected && <Circle x={px / 2} y={px / 2} radius={px / 2 + 2} stroke="#ffffff" strokeWidth={2} dash={[4, 3]} />}
-      <Circle x={px / 2} y={px / 2} radius={px / 2 - 1} fill="#0b0a08" />
+      {isTurn && <Circle x={px / 2} y={px / 2} radius={px / 2 + px * TOKEN.turnGap} stroke="#f0d48a" strokeWidth={px * TOKEN.turnW} shadowColor="#f0d48a" shadowBlur={px * TOKEN.turnBlur} />}
+      {selected && <Circle x={px / 2} y={px / 2} radius={px / 2 + px * TOKEN.selGap} stroke="#ffffff" strokeWidth={px * TOKEN.selW} dash={TOKEN.selDash.map(d => d * px)} />}
+      <Circle x={px / 2} y={px / 2} radius={px / 2} fill="#0b0a08" />
       {img ? (
         <Group clipFunc={(ctx) => { ctx.beginPath(); ctx.arc(px / 2, px / 2, r, 0, Math.PI * 2, false); ctx.closePath(); }}>
           <KImage image={img} x={0} y={0} width={px} height={px} />
@@ -619,24 +645,25 @@ function TokenNode(props: {
           <Text x={0} y={px / 2 - px / 6} width={px} align="center" text={initials} fontSize={px / 3} fontStyle="bold" fill="#eadcb9" fontFamily="Cinzel, Georgia, serif" />
         </>
       )}
-      <Circle x={px / 2} y={px / 2} radius={r} stroke={ring} strokeWidth={3} dash={t.hidden || t.layer === 'secret' ? [6, 4] : undefined} />
+      <Circle x={px / 2} y={px / 2} radius={r} stroke={ring} strokeWidth={ringW} dash={t.hidden || t.layer === 'secret' ? TOKEN.hiddenDash.map(d => d * px) : undefined} />
       {hpRatio !== null && (
         <>
-          <Rect x={6} y={px - 9} width={px - 12} height={6} cornerRadius={3} fill="#120f0c" stroke="#000" strokeWidth={1} />
-          <Rect x={6} y={px - 9} width={Math.max(0, (px - 12) * hpRatio)} height={6} cornerRadius={3} fill={barColor} />
+          <Rect x={px * TOKEN.barInset} y={barY} width={barW} height={barH} cornerRadius={barH / 2} fill="#120f0c" stroke="#000" strokeWidth={px * TOKEN.barStroke} />
+          <Rect x={px * TOKEN.barInset} y={barY} width={Math.max(0, barW * hpRatio)} height={barH} cornerRadius={barH / 2} fill={barColor} />
         </>
       )}
       {t.conditions.slice(0, 4).map((c, i) => {
         const short = c.slice(0, 3).toUpperCase();
+        const a = (TOKEN.badgeAngles[i] * Math.PI) / 180;
         return (
-          <Group key={c} x={px - 9 - i * 22} y={9}>
-            <Circle radius={9} fill="#1a1510" stroke="#d1ad63" strokeWidth={1} />
-            <Text x={-11} y={-4} width={22} align="center" text={short} fontSize={6.5} fill="#f3e6c8" fontStyle="bold" />
+          <Group key={c} x={px / 2 + badgeArcR * Math.cos(a)} y={px / 2 - badgeArcR * Math.sin(a)}>
+            <Rect x={-badgeW / 2} y={-badgeH / 2} width={badgeW} height={badgeH} cornerRadius={badgeH / 2} fill="#1a1510" stroke="#d1ad63" strokeWidth={px * TOKEN.badgeStroke} />
+            <Text x={-badgeW / 2} y={-badgeH / 2} width={badgeW} height={badgeH} align="center" verticalAlign="middle" wrap="none" text={short} fontSize={px * TOKEN.badgeFont} fill="#f3e6c8" fontStyle="bold" />
           </Group>
         );
       })}
       {(gm || t.kind !== 'monster') && (
-        <Text x={-20} y={px + 4} width={px + 40} align="center" text={t.name} fontSize={Math.max(10, scene.gridPx / 7)} fill="#f3e6c8" shadowColor="#000" shadowBlur={3} listening={false} />
+        <Text x={-px * TOKEN.nameOverhang} y={px + px * TOKEN.nameGap} width={px * (1 + 2 * TOKEN.nameOverhang)} align="center" text={t.name} fontSize={px * TOKEN.nameFont} fill="#f3e6c8" shadowColor="#000" shadowBlur={px * TOKEN.nameBlur} listening={false} />
       )}
     </Group>
   );
