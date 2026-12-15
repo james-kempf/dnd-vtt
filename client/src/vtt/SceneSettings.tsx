@@ -1,10 +1,11 @@
-// GM settings for one scene: battlemap upload, grid size/offset/colour, feet per cell, calibration.
+// GM settings for one scene: battlemap upload (with automatic grid detection), grid size/offset/colour, feet per cell, calibration.
 import { useState } from 'react';
 import { Crosshair, ImagePlus, Trash2 } from 'lucide-react';
 import type { Scene } from '../../../shared/types';
 import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
+import { detectMapGrid } from './gridDetect';
 import { Button, Dialog, Field, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker } from '../ui';
 import { DRAW_COLORS } from '../../../shared/drawColors';
 
@@ -20,8 +21,14 @@ export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }
     try {
       const { url } = await api.upload(file);
       const { w, h } = await imageSize(url);
-      set({ mapUrl: url, mapWidth: w, mapHeight: h });
-      showToast(`Battlemap set (${w}×${h}).`);
+      // The detector models square cells only, so hex scenes keep their grid. No confident grid (or a
+      // failed analysis) leaves the current size and offset alone.
+      // The Grid type control is disabled while busy, so scene.gridType is still the type this upload began with.
+      const grid = scene.gridType === 'square' ? await detectMapGrid(url).catch(() => null) : null;
+      set({ mapUrl: url, mapWidth: w, mapHeight: h, ...(grid && { gridPx: grid.gridPx, offsetX: grid.offsetX, offsetY: grid.offsetY }) });
+      showToast(grid ? `Battlemap set (${w}×${h}). Grid detected: ${grid.gridPx}px cells.`
+        : scene.gridType === 'square' ? `Battlemap set (${w}×${h}). No grid found; set the cell size by hand.`
+        : `Battlemap set (${w}×${h}).`);
     } catch (e) {
       showToast((e as Error).message, 'error');
     } finally {
@@ -46,7 +53,7 @@ export default function SceneSettings({ scene, onClose, onCalibrate, onDeleted }
           </Card>
           <Grid columns={2} gap="md">
             <Field label="Grid type">
-              <Dropdown<'square' | 'hex'> value={scene.gridType} onChange={gridType => set({ gridType })}
+              <Dropdown<'square' | 'hex'> value={scene.gridType} onChange={gridType => set({ gridType })} disabled={busy}
                 options={[{ value: 'square', label: 'Square' }, { value: 'hex', label: 'Hex (flat-top)' }]} />
             </Field>
             <Field label="Feet per cell">
