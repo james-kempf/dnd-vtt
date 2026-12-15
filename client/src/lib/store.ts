@@ -16,6 +16,8 @@ export type DockTab = 'log' | 'dice' | 'sound' | 'sheet';
 interface State {
   identity: Identity | null;
   refs: RefData | null;
+  /** The campaign whose homebrew `refs` includes (reference data differs per campaign). */
+  refsCampaignId: number | null;
   connected: boolean;
   /** True from a successful join until the next disconnect or leave: actions sent meanwhile are held, not lost. */
   joined: boolean;
@@ -34,7 +36,7 @@ interface State {
   toast: { id: number; text: string; tone: 'info' | 'error' } | null;
 
   setIdentity: (i: Identity | null) => void;
-  setRefs: (r: RefData) => void;
+  setRefs: (r: RefData, campaignId: number) => void;
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;
   applySnapshot: (s: Snapshot, campaignId: number) => void;
@@ -69,6 +71,7 @@ export const useStore = create<State>()(
     (set, get) => ({
       identity: null,
       refs: null,
+      refsCampaignId: null,
       connected: false,
       joined: false,
       joinedCampaignId: null,
@@ -86,7 +89,7 @@ export const useStore = create<State>()(
       toast: null,
 
       setIdentity: (identity) => set({ identity }),
-      setRefs: (refs) => set({ refs }),
+      setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
       setConnected: (connected) => set({ connected }),
       setJoined: (joined) => set({ joined }),
       applySnapshot: (s, campaignId) => set({

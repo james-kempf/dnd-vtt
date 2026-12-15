@@ -37,6 +37,20 @@ CREATE TABLE IF NOT EXISTS monsters (
   campaign_id INTEGER REFERENCES campaigns(id) ON DELETE CASCADE,
   data TEXT NOT NULL
 );
+-- Homebrew content of a campaign (shared/content.ts): spells, feats, races, backgrounds, classes, subclasses, class
+-- options, conditions and items in their reference shape. Ids start with hb-, so they never meet an SRD id; the seed
+-- reload leaves them alone.
+-- Custom monsters stay in the monsters table.
+CREATE TABLE IF NOT EXISTS homebrew (
+  id TEXT PRIMARY KEY,
+  campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  name TEXT NOT NULL,
+  data TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS homebrew_campaign ON homebrew (campaign_id, type);
 CREATE TABLE IF NOT EXISTS characters (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,

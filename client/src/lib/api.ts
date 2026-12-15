@@ -1,6 +1,11 @@
 // Thin fetch helpers for the REST half of the server (reference data, campaigns, uploads). Changes that need
 // the caller's role (scenes, deleting characters, sounds) go through the socket instead: see live in socket.ts.
-import type { CampaignSummary, CharacterRecord, MonsterDef, RefData, SceneSummary, SoundAsset } from '../../../shared/types';
+import type { CampaignSummary, CharacterRecord, ContentEntry, ContentType, MonsterDef, RefData, SceneSummary, SoundAsset } from '../../../shared/types';
+
+/** A refused request. `fields` holds the server's per-field messages when it validated a form (path -> message). */
+export class ApiError extends Error {
+  constructor(message: string, public status: number, public fields: Record<string, string> = {}) { super(message); }
+}
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -9,12 +14,16 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Request failed (${res.status})`);
+  if (!res.ok) {
+    const d = data as { error?: string; errors?: Record<string, string> };
+    throw new ApiError(d.error ?? `Request failed (${res.status})`, res.status, d.errors);
+  }
   return data as T;
 }
 
 export const api = {
-  refs: () => req<RefData>('GET', '/api/ref'),
+  /** SRD reference data with the campaign's homebrew merged in. */
+  refs: (campaignId: number) => req<RefData>('GET', `/api/ref?campaignId=${campaignId}`),
   campaigns: () => req<CampaignSummary[]>('GET', '/api/campaigns'),
   createCampaign: (name: string) => req<CampaignSummary>('POST', '/api/campaigns', { name }),
   deleteCampaign: (id: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${id}`),
@@ -30,6 +39,11 @@ export const api = {
   },
   createMonster: (campaignId: number, m: unknown) => req<MonsterDef>('POST', `/api/campaigns/${campaignId}/monsters`, m),
   deleteMonster: (campaignId: number, mid: string) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/monsters/${mid}`),
+  /** The campaign's homebrew entries and custom monsters. */
+  content: (campaignId: number) => req<ContentEntry[]>('GET', `/api/campaigns/${campaignId}/content`),
+  createContent: (campaignId: number, type: ContentType, data: unknown) => req<ContentEntry>('POST', `/api/campaigns/${campaignId}/content`, { type, data }),
+  updateContent: (campaignId: number, id: string, data: unknown) => req<ContentEntry>('PUT', `/api/campaigns/${campaignId}/content/${encodeURIComponent(id)}`, { data }),
+  deleteContent: (campaignId: number, id: string) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${campaignId}/content/${encodeURIComponent(id)}`),
   derive: (cid: number) => req<import('../../../shared/types').Derived>('GET', `/api/derive/${cid}`),
   upload: async (file: File): Promise<{ url: string; kind: string }> => {
     const fd = new FormData();

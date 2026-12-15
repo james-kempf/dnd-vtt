@@ -1,13 +1,14 @@
-// SRD bestiary + custom monster creator. Cards drag onto the map; stat blocks roll on click.
+// SRD bestiary plus the campaign's custom monsters (created and edited on the Homebrew page). Cards drag onto the
+// map; stat blocks roll on click.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AlertTriangle, Plus, SearchX, Skull, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, SearchX, Skull } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
 import { live } from '../lib/socket';
-import { ABILITIES, type Ability } from '../../../shared/rules';
-import type { MonsterAction, MonsterDef } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Field, Grid, Heading, ImageUpload, Input, ListItem, NumberStepper, Page, PageHeader, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
+import { bus } from '../lib/bus';
+import type { MonsterDef } from '../../../shared/types';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
 import { useWiderThan } from '../lib/useWiderThan';
@@ -33,7 +34,6 @@ export default function Bestiary() {
   const [type, setType] = useState('');
   const [list, setList] = useState<Monster[]>([]);
   const [sel, setSel] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
@@ -58,6 +58,8 @@ export default function Bestiary() {
     }
   };
   useEffect(() => { const t = setTimeout(() => void reload(), 180); return () => clearTimeout(t); }, [q, cr, type, cid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A custom monster created, edited or deleted anywhere at the table.
+  useEffect(() => bus.on('content:changed', (p: { type: string }) => { if (p.type === 'monster') void reload(); }), [q, cr, type, cid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Standard CRs plus any other value a custom monster uses, in numeric order.
   const crs = useMemo(() => {
@@ -98,7 +100,7 @@ export default function Bestiary() {
   return (
     <Page width="xl">
       <PageHeader kicker="SRD compendium" title="Bestiary" actions={
-        <Button variant="gold" onClick={() => setCreating(true)}><Plus size={15} /> Custom monster</Button>
+        <LinkButton variant="gold" to="../homebrew?type=monster&new=1"><Plus size={15} /> Custom monster</LinkButton>
       } />
 
       {/* The container the layout follows: the page's own width, not the window's (the rail and dock take part of it). */}
@@ -147,7 +149,7 @@ export default function Bestiary() {
                             {/* The name wraps rather than truncating; the chip sits beside it so it never gets cut. */}
                             <Row as="span" gap="sm" align="start" justify="space-between">
                               <Text as="span" block tone="parch" leading="snug">{m.name}</Text>
-                              {m.campaignId ? <Chip tone="gold" className="shrink-0">custom</Chip> : null}
+                              {m.campaignId ? <Chip tone="gold" className="shrink-0">homebrew</Chip> : null}
                             </Row>
                             <Text as="span" block size="xs" tone="muted" capitalize>{m.size} {m.type.split(' (')[0]}</Text>
                             <Text as="span" block size="tiny" tone="faint" numeric>AC {m.ac} · {m.hp} HP</Text>
@@ -168,88 +170,6 @@ export default function Bestiary() {
       {!wide && sheetOpen && statBlock && (
         <Dialog title="Stat block" onClose={() => setSheetOpen(false)}>{statBlock}</Dialog>
       )}
-
-      {creating && <MonsterCreator cid={cid} onClose={() => setCreating(false)} onSaved={(m) => { setCreating(false); pick(m.id); void reload(); }} />}
     </Page>
-  );
-}
-
-const blankMonster = (): MonsterDef => ({
-  id: '', name: '', size: 'Medium', type: 'beast', alignment: 'unaligned', cr: '1', ac: 12, acNote: '',
-  hp: 20, hpFormula: '4d8+4', speed: '30 ft.', abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-  senses: 'passive Perception 10', languages: '—', traits: [], actions: [{ name: 'Attack', kind: 'attack', attackBonus: 4, reach: '5 ft.', damage: '1d6+2', damageType: 'slashing', desc: '' }],
-  portrait: null,
-});
-
-function MonsterCreator({ cid, onClose, onSaved }: { cid: number; onClose: () => void; onSaved: (m: MonsterDef) => void }) {
-  const [m, setM] = useState<MonsterDef>(blankMonster);
-  const [err, setErr] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const showToast = useStore(s => s.showToast);
-  const set = (p: Partial<MonsterDef>) => setM(x => ({ ...x, ...p }));
-  const setAction = (i: number, p: Partial<MonsterAction>) => set({ actions: m.actions.map((a, j) => (j === i ? { ...a, ...p } : a)) });
-
-  const save = async () => {
-    if (!m.name.trim()) return setErr('Give the monster a name.');
-    try {
-      const saved = await api.createMonster(cid, { ...m, name: m.name.trim(), actions: m.actions.map(a => ({ ...a, desc: a.desc || (a.kind === 'attack' ? `Melee or ranged: +${a.attackBonus ?? 0} to hit. Hit: ${a.damage ?? ''} ${a.damageType ?? ''}.` : '') })) });
-      onSaved(saved);
-      showToast(`${saved.name} added to the bestiary.`);
-    } catch (e) { setErr((e as Error).message); }
-  };
-
-  return (
-    <Dialog title="Create a custom monster" onClose={onClose} size="wide">
-      <Grid columns={{ xs: 1, md: 3 }} gap="md">
-        <Field label="Name"><Input value={m.name} onChange={e => set({ name: e.target.value })} maxLength={60} /></Field>
-        <Field label="Size"><Dropdown value={m.size} onChange={size => set({ size })} options={['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].map(s => ({ value: s, label: s }))} /></Field>
-        <Field label="Type"><Input value={m.type} onChange={e => set({ type: e.target.value })} maxLength={60} /></Field>
-        <Field label="Challenge rating"><Input value={m.cr} onChange={e => set({ cr: e.target.value })} maxLength={6} /></Field>
-        <Field label="Armor class"><Input type="number" numeric value={m.ac} onChange={e => set({ ac: Number(e.target.value) || 0 })} /></Field>
-        <Field label="Hit points"><Input type="number" numeric value={m.hp} onChange={e => set({ hp: Math.max(1, Number(e.target.value) || 1) })} /></Field>
-        <Field label="HP formula"><Input value={m.hpFormula} onChange={e => set({ hpFormula: e.target.value })} /></Field>
-        <Field label="Speed"><Input value={m.speed} onChange={e => set({ speed: e.target.value })} /></Field>
-        <Field label="Token art" group>
-          <ImageUpload url={m.portrait ?? null} size="sm" disabled={false} busy={uploading} label={uploading ? 'Uploading…' : 'Upload'}
-            onFile={async file => {
-              setUploading(true);
-              try { const { url } = await api.upload(file); set({ portrait: url }); } catch (e) { setErr((e as Error).message); } finally { setUploading(false); }
-            }} />
-        </Field>
-      </Grid>
-      <Box mt="4">
-      <Grid columns={6} gap="sm">
-        {ABILITIES.map(a => (
-          <Field key={a} label={a.toUpperCase()} group>
-            <NumberStepper label={a} size="sm" value={m.abilities[a as Ability]} min={1} max={30} onChange={n => set({ abilities: { ...m.abilities, [a]: n } })} />
-          </Field>
-        ))}
-      </Grid>
-      </Box>
-      <Box mt="5" column gap="2">
-        <Row justify="space-between" align="center"><Heading level={3} size="base">Actions</Heading>
-          <Button size="sm" onClick={() => set({ actions: [...m.actions, { name: 'New action', kind: 'attack', attackBonus: 3, damage: '1d6+1', damageType: 'slashing', desc: '' }] })}><Plus size={13} /> Add</Button>
-        </Row>
-        {m.actions.map((a, i) => (
-          <Card key={i} tone="inset" pad="3">
-            <Grid columns={{ xs: 2, md: 6 }} gap="sm" align="end">
-              <Field label="Name"><Input value={a.name} onChange={e => setAction(i, { name: e.target.value })} maxLength={60} /></Field>
-              <Field label="Kind"><Dropdown value={a.kind} onChange={kind => setAction(i, { kind })} options={[{ value: 'attack', label: 'Attack' }, { value: 'other', label: 'Other' }]} /></Field>
-              <Field label="To hit"><Input type="number" numeric value={a.attackBonus ?? 0} onChange={e => setAction(i, { attackBonus: Number(e.target.value) || 0 })} /></Field>
-              <Field label="Damage"><Input numeric value={a.damage ?? ''} onChange={e => setAction(i, { damage: e.target.value })} placeholder="2d6+3" /></Field>
-              <Field label="Type"><Input value={a.damageType ?? ''} onChange={e => setAction(i, { damageType: e.target.value })} /></Field>
-              <Button variant="ghost" size="sm" selfEnd aria-label={`Remove action ${a.name}`} onClick={() => set({ actions: m.actions.filter((_, j) => j !== i) })}><Trash2 size={14} /></Button>
-            </Grid>
-          </Card>
-        ))}
-      </Box>
-      {err && <Box mt="3"><Text size="sm" tone="enemy" role="alert">{err}</Text></Box>}
-      <Box mt="5">
-        <Row justify="end" gap="sm" align="stretch">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="gold" onClick={save}>Save monster</Button>
-        </Row>
-      </Box>
-    </Dialog>
   );
 }

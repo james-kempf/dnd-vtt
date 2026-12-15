@@ -5,6 +5,7 @@ import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, Fo
 import { useStore } from './store';
 import { bus } from './bus';
 import { playTrack, stopTrack, stopAll, playDiceClatter } from './audio';
+import { api } from './api';
 
 export const socket: Socket = io({ autoConnect: false, transports: ['websocket', 'polling'] });
 
@@ -204,6 +205,13 @@ export function bindSocket(): void {
   socket.on('character:state', (c) => st().upsertCharacter(c));
   socket.on('characters:list', (c) => st().setCharacters(c));
   socket.on('presence', (p) => st().setPresence(p));
+  // Homebrew changed at this table: reload the merged reference data, and let open lists (homebrew, bestiary) refresh.
+  socket.on('content:changed', (p) => {
+    const cid = wantCampaignId;
+    if (cid === null) return;
+    api.refs(cid).then(r => { if (wantCampaignId === cid) st().setRefs(r, cid); }).catch(() => undefined);
+    bus.emit('content:changed', p);
+  });
   socket.on('ping:show', (p) => bus.emit('ping', p));
   socket.on('error:msg', (p) => st().showToast(p.message, 'error'));
   socket.on('sound:cue', (p) => {

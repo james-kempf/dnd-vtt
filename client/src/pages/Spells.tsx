@@ -1,5 +1,7 @@
-// SRD spell compendium: filter by class, level and name; the chosen spell's full text sits beside the list.
+// Spell compendium (SRD plus the campaign's homebrew): filter by class, level and name; the chosen spell's full
+// text sits beside the list.
 import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { AlertTriangle, SearchX, Sparkles } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
@@ -17,6 +19,8 @@ const levelLabel = (n: number) => (n === 0 ? 'Cantrip' : `Level ${n}`);
 const typeLine = (s: SpellDef) => (s.level === 0 ? `${s.school} cantrip` : `${ordinal(s.level)}-level ${s.school.toLowerCase()}`);
 
 export default function Spells() {
+  const { campaignId } = useParams();
+  const cid = Number(campaignId);
   const refs = useStore(s => s.refs);
   const setRefs = useStore(s => s.setRefs);
   const [q, setQ] = useState('');
@@ -32,7 +36,7 @@ export default function Spells() {
   // The session loads the reference data; this only reports a failure and offers a retry.
   const load = async () => {
     setRetrying(true);
-    try { setRefs(await api.refs()); setError(false); } catch { setError(true); } finally { setRetrying(false); }
+    try { setRefs(await api.refs(cid), cid); setError(false); } catch { setError(true); } finally { setRetrying(false); }
   };
   useEffect(() => { if (!refs) void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -60,7 +64,7 @@ export default function Spells() {
 
   return (
     <Page width="xl">
-      <PageHeader kicker="SRD compendium" title="Spells" />
+      <PageHeader kicker="Compendium" title="Spells" />
 
       <div ref={pageRef} className="@container">
         <TwoColumn ratio="listContainer">
@@ -103,7 +107,10 @@ export default function Spells() {
                           <Row as="span" gap="md" align="center">
                             <Avatar as="span" size="md" tone="line" initial={s.level === 0 ? 'C' : String(s.level)} />
                             <Column as="span" grow gap="none">
-                              <Text as="span" block tone="parch" leading="snug">{s.name}</Text>
+                              <Row as="span" gap="sm" align="start" justify="space-between">
+                                <Text as="span" block tone="parch" leading="snug">{s.name}</Text>
+                                {s.source === 'homebrew' && <Chip tone="gold" className="shrink-0">homebrew</Chip>}
+                              </Row>
                               <Text as="span" block size="xs" tone="muted">{typeLine(s)}</Text>
                               {(s.ritual || s.concentration) && (
                                 <Text as="span" block size="tiny" tone="faint">{[s.concentration && 'Concentration', s.ritual && 'Ritual'].filter(Boolean).join(' · ')}</Text>
@@ -145,8 +152,9 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
       <Column gap="xs">
         <Heading level={2} size="xl" font="display">{s.name}</Heading>
         <Text size="sm" tone="muted" leading="snug">{typeLine(s)}</Text>
-        {(s.ritual || s.concentration) && (
+        {(s.ritual || s.concentration || s.source === 'homebrew') && (
           <Row gap="sm" wrap>
+            {s.source === 'homebrew' && <Chip tone="gold">Homebrew</Chip>}
             {s.concentration && <Chip tone="gold">Concentration</Chip>}
             {s.ritual && <Chip tone="gold">Ritual</Chip>}
           </Row>

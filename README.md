@@ -1,7 +1,7 @@
 # Grimoire — a local D&D 5e virtual tabletop
 
 A browser-based tabletop for D&D 5e (SRD). It runs entirely on your machine: no cloud services, no accounts,
-no external requests. Campaigns, characters, custom monsters and map state live in one SQLite file
+no external requests. Campaigns, characters, homebrew content, custom monsters and map state live in one SQLite file
 (`data/vtt.db`). Anyone on your network can join from a browser.
 
 - **Character creator**: six steps (concept, abilities, proficiencies, equipment, spells, review) with a live
@@ -15,7 +15,16 @@ no external requests. Campaigns, characters, custom monsters and map state live 
 - **Secret layer and hidden tokens**: filtered on the server, so players never receive them.
 - **Initiative**: the server rolls it (so the table cannot forge it), sorts it, highlights the active token, and counts rounds.
 - **Bestiary**: searchable SRD monsters (filter by name, CR, type). Parchment stat blocks with clickable attack
-  and damage rolls. A creator for custom monsters with token art.
+  and damage rolls. Custom monsters with token art are made on the Homebrew page.
+- **Homebrew**: create, edit and delete a campaign's own spells, feats, races, backgrounds, classes (features by
+  level, limited uses, spellcasting tables, option choices), subclasses, class options (a new group such as a homebrew
+  fighting style list, or options added to an existing group such as new invocations), conditions, weapons, armor,
+  gear and monsters, with forms built from one schema per type (`shared/content.ts`). SRD entries are read-only but
+  can be duplicated as a starting point. Homebrew shows up at once for everyone at the table in the Spells tab, the
+  builder, Level Up, the sheet, the token conditions and the bestiary; the Spells tab, the bestiary and the Homebrew
+  page mark it "homebrew". Content in use cannot be deleted: a character's class, subclass, race or background, a
+  condition active on a sheet or token, or an option group a character chose from or other homebrew names. A subclass
+  in use cannot move to another class, and an option group in use cannot change its group or drop a chosen option.
 - **Dice and log**: `1d20+5`, `2d6+3`, `4d6kh3`, advantage and disadvantage, critical and fumble highlights,
   blind rolls and whispers to the GM. Rolls resolve on the server.
 - **Soundboard** (GM): upload tracks; they play for every connected player, with loop and stop.
@@ -43,7 +52,7 @@ npm run dev
 Open <http://localhost:5173>.
 
 On first start, the server creates `data/vtt.db` and loads the SRD data from `data/seed/*.json`. When those files
-change, the next start reloads them (reference data and SRD monsters only; campaigns, characters and custom monsters are kept).
+change, the next start reloads them (reference data and SRD monsters only; campaigns, characters, homebrew and custom monsters are kept).
 
 ## Hosting it on your LAN
 
@@ -90,17 +99,23 @@ To keep it running in the background, use your OS's service manager or `pm2`.
 | `data/seed/*.json` | SRD reference data (classes, races, backgrounds, spells, equipment, conditions, monsters). Class levels, subclasses and features are in `class-progression.json`, class options (Fighting Style, invocations, ...) in `class-options.json`, feats in `feats.json`. |
 | `uploads/` | Battlemaps, portraits, token art, audio. |
 
-Reload the SRD data (keeps campaigns and custom monsters): `npm run seed`.
+Reload the SRD data (keeps campaigns, homebrew and custom monsters): `npm run seed`.
+
+Homebrew is stored per campaign in the `homebrew` table (ids start with `hb-`; custom monsters stay in `monsters`
+with `custom-` ids) and is merged into `GET /api/ref?campaignId=…`. Every SRD seed entry passes the same validator:
+`npx tsx tools/content-check.ts` checks that, and that homebrew classes, subclasses, class options, spells, feats,
+races and backgrounds work through the builder, Level Up and the sheet.
 
 ## Project layout
 
 ```
-shared/        Pure rules used by both sides: dice, ability and spell math, character derivation, protocol types
+shared/        Pure rules used by both sides: dice, ability and spell math, character derivation, protocol types,
+               content schemas and validation (content.ts)
 server/        Express + Socket.io (index.ts), SQLite (db.ts), seeding, state rules and per-role filtering (game.ts)
 data/seed/     SRD JSON
 client/src/    React + Vite app
   lib/         Zustand store, socket client, REST helpers, audio
-  pages/       Lobby, campaign shell, Table, Characters, Builder, Sheet, Bestiary
+  pages/       Lobby, campaign shell, Table, Characters, Builder, Sheet, Bestiary, Spells, Homebrew
   vtt/         Konva battlemap, grid geometry, token menu, initiative, scene settings
 ```
 

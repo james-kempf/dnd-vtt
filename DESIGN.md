@@ -53,7 +53,7 @@ The drawing palette is the only set of colours for drawings and templates. The c
   window's. Put `@container` on its wrapper, then use `TwoColumn ratio="listContainer"` (splits at 880px of the
   container, `TWO_COLUMN_SPLIT_PX`), `TwoColumnPane` for its second region (side by side it sticks 16px from the top,
   is capped to the window height and scrolls on its own), and `SearchBar responsive="container"` (field beside the
-  two selects from 448px, `@md`). The bestiary and spells pages use all three; below the split their detail (stat block, spell) opens in a `Dialog`.
+  two selects from 448px, `@md`). The bestiary, spells and homebrew pages use all three; below the split their detail (stat block, spell, homebrew editor) opens in a `Dialog`.
 - Gap: one gap token, `gap-3` (12px), between stacked cards and as the column gutter at 1200px+. No other off-grid gaps between cards.
 - Flex layout (`ui/Flex.tsx`, modelled on the salt-ds layouts): `Row` (FlexLayout: `gap`, `align`, `justify`, `wrap`) and `Column` (StackLayout: `gap`, `align`, `justify`). Either takes the FlexItem props `grow` and `basis` when it sits inside another flex container. Like salt FlexItem, an item defaults to grow 0, shrink 1, basis auto: it starts from its content size, so most items need no `basis`. `grow` (`true` or a ratio 1–4) adds a share of the leftover space (`<Column grow={2}>` takes twice the leftover of `<Column grow>` siblings) and lets the item shrink below its content (`min-w-0 min-h-0`) so it truncates or scrolls. `basis` is an optional override taking any CSS flex-basis value (a number is px), set inline: `basis={0}` for equal shares regardless of content, or a length as the wrap threshold in a `wrap` Row. Every prop is one plain value at every window size (no responsive objects). Fixed column tracks (the sheet's 280 | 280 | 616) are a grid, not a row: use `Grid` with `tracks` (any `grid-template-columns` value, e.g. `repeat(auto-fit, minmax(…))` so it wraps to fewer columns).
 
@@ -87,6 +87,20 @@ The drawing palette is the only set of colours for drawings and templates. The c
   and `aria-controls`) and, beside it rather than inside it, the usage marker. Markers: `Checkbox` pips (ticked = spent),
   a sm `NumberStepper` for pools (value = left, then `/ max`), or a stepper plus a gold DC chip; a `label` caption gives the
   recharge (Short rest / Long rest). Markers stay visible when the row is collapsed; using one never toggles the row.
+- Schema form (`components/ContentForm.tsx`, used by the Homebrew page): generated from `shared/content.ts`, one control
+  per field kind. Short fields (text, number, Dropdown) sit two to a row from 448px of the form's `@container`; long text,
+  chip sets, lists and groups take the whole row. Required captions end in ` *`. Multiselect is a row of sm `Chip`
+  toggles (`aria-pressed`, `selected` tone when on); free-form lists are removable chips over an input and Add button.
+  Optional groups (area of effect, limited uses, spellcasting) are switched on with a `Checkbox` beside their caption and
+  sit in an `inset` card. Repeatable sub-records (features, traits, actions) are `inset` cards with a disclosure title
+  (`Level 3 · Name`), move up, move down and remove; long lists start folded, new items and items with errors open
+  (read-only lists start all open, as their toggles are disabled).
+  Per-level tables are 20 compact number boxes captioned 1–20. Errors: shown after the first save attempt, then live;
+  the message replaces the field's hint in `enemy` text, the control gets `aria-invalid`, an item with an error gets a
+  `wax-deep` border and "needs fixing", and the save bar counts the fields to fix. Read-only (SRD) entries render the
+  same form in a disabled `fieldset` with a "Duplicate as homebrew" action. Leaving a form with unsaved edits (another
+  entry, type or source, a rail link, the lobby, browser Back, closing the tab) asks first. Save is the one gold button (`Saving…`
+  while busy); Delete is a ghost `ConfirmButton`.
 - Section headings: sheet panels put the title in `CardFooter` (the card's last child, centred).
   Exceptions: the combat card labels its sub-sections at their top (compact blocks), the tabbed box's tab bar is its title, and the HP card's `Hit points` caption sits under its readout (compact stat block). None of them has a `CardFooter`.
 - Focus: 2px gold outline, or gold-deep border plus a soft ring on inputs. Inside the parchment stat block the outline is

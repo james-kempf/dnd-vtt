@@ -1,6 +1,9 @@
 import type { Ability } from './rules';
 
 // ---------- Reference (seed) data ----------
+/** Where a reference entry comes from. Seed entries leave `source` out (read as 'srd'); entries a table created
+ *  (shared/content.ts) carry 'homebrew' once merged into RefData, so the UI can badge them. */
+export type ContentSource = 'srd' | 'homebrew';
 /** Spells a feature or option lets you pick. Without `anyClass` the pool is the class list; without `level`
  *  it is every level you have slots for (or cantrips when `cantrip`). `fromKnown` picks among spells already
  *  known (Spell Mastery) instead of learning new ones; `countsAsKnown` takes the picks out of the class's
@@ -43,7 +46,7 @@ export interface FeatureDef {
   /** Armor proficiencies the feature adds. */
   armor?: string[];
 }
-export interface SubclassDef { id: string; name: string; description: string; features: FeatureDef[] }
+export interface SubclassDef { id: string; name: string; description: string; features: FeatureDef[]; source?: ContentSource }
 export interface ClassSpellcasting {
   /** known: a fixed list that can swap one spell per level; prepared: picks daily from the whole list;
    *  spellbook: the wizard adds two spells to the book each level. */
@@ -61,6 +64,7 @@ export interface ClassDef {
   subclassLevel?: number; subclassLabel?: string; asiLevels?: number[];
   spellcasting?: ClassSpellcasting | null;
   progression?: FeatureDef[]; subclasses?: SubclassDef[];
+  source?: ContentSource;
 }
 export interface OptionDef {
   id: string; name: string; description: string;
@@ -69,35 +73,41 @@ export interface OptionDef {
   /** Skill proficiencies the option adds. */
   skills?: string[];
   damageType?: string;
+  source?: ContentSource;
 }
-export interface OptionGroupDef { id: string; name: string; options: OptionDef[] }
-export interface FeatDef { id: string; name: string; description: string; prereq?: { ability: Ability; min: number } }
+export interface OptionGroupDef { id: string; name: string; options: OptionDef[]; source?: ContentSource }
+export interface FeatDef { id: string; name: string; description: string; prereq?: { ability: Ability; min: number }; source?: ContentSource }
 export interface RaceDef {
   id: string; name: string; asi: Partial<Record<Ability, number>>; speed: number;
   size: string; darkvision: number; languages: string[]; traits: string[];
   /** The traits described for the sheet (level is the character level the trait needs). */
   features?: FeatureDef[];
+  source?: ContentSource;
 }
 export interface BackgroundDef {
   id: string; name: string; skills: string[]; tools: string[]; languages: number; feature: string;
   featureDescription?: string;
+  source?: ContentSource;
 }
-export interface ConditionDef { id: string; name: string; short: string; description: string }
+export interface ConditionDef { id: string; name: string; short: string; description: string; source?: ContentSource }
 export interface SpellDef {
   id: string; name: string; level: number; school: string; castingTime: string; range: string;
   components: string; duration: string; concentration: boolean; ritual: boolean; classes: string[];
   description: string; damage?: string; damageType?: string; healing?: string;
   save?: Ability; attack?: boolean; aoe?: { shape: 'cone' | 'circle' | 'cube' | 'line'; size: number; width?: number };
+  source?: ContentSource;
 }
 export interface WeaponDef {
   id: string; name: string; cost: string; damage: string; damageType: string; weight: number;
   properties: string[]; category: string;
+  source?: ContentSource;
 }
 export interface ArmorDef {
   id: string; name: string; type: 'light' | 'medium' | 'heavy' | 'shield'; cost: string;
   ac: number; dexCap: number | null; strReq: number; stealthDisadv: boolean; weight: number;
+  source?: ContentSource;
 }
-export interface GearDef { id: string; name: string; cost: string; weight: number }
+export interface GearDef { id: string; name: string; cost: string; weight: number; source?: ContentSource }
 export interface EquipmentRef { weapons: WeaponDef[]; armor: ArmorDef[]; gear: GearDef[] }
 
 export interface MonsterAction {
@@ -119,6 +129,25 @@ export interface RefData {
   classes: ClassDef[]; races: RaceDef[]; backgrounds: BackgroundDef[];
   conditions: ConditionDef[]; spells: SpellDef[]; equipment: EquipmentRef;
   options: OptionGroupDef[]; feats: FeatDef[];
+}
+
+// ---------- Content (SRD and homebrew), see shared/content.ts ----------
+export type ContentType = 'spell' | 'feat' | 'race' | 'background' | 'class' | 'subclass' | 'option' | 'condition' | 'weapon' | 'armor' | 'gear' | 'monster';
+/** A homebrew subclass names the class it belongs to; merged into RefData it sits in that class's `subclasses`. */
+export type HomebrewSubclass = SubclassDef & { classId: string };
+/** A homebrew class option group. With `group` its options join that existing group (homebrew invocations);
+ *  without it the entry is a new group that a class feature's choice can name. */
+export type HomebrewOptionGroup = OptionGroupDef & { group?: string };
+/** The reference shape each content type stores: exactly what the existing consumers read. */
+export interface ContentDataMap {
+  spell: SpellDef; feat: FeatDef; race: RaceDef; background: BackgroundDef; class: ClassDef; subclass: HomebrewSubclass;
+  option: HomebrewOptionGroup; condition: ConditionDef;
+  weapon: WeaponDef; armor: ArmorDef; gear: GearDef; monster: MonsterDef;
+}
+/** The common envelope of one piece of content. `data` holds the reference shape (its `id` and `name` match). */
+export interface ContentEntry<T extends ContentType = ContentType> {
+  id: string; type: T; name: string; source: ContentSource; data: ContentDataMap[T];
+  campaignId: number | null; createdAt: number | null; updatedAt: number | null;
 }
 
 // ---------- Characters ----------
@@ -417,6 +446,8 @@ export interface ServerToClient {
   'character:state': (c: CharacterRecord) => void;
   'characters:list': (c: CharacterRecord[]) => void;
   'sound:cue': (p: { action: 'play' | 'stop' | 'stopAll'; sound?: SoundAsset; volume?: number }) => void;
+  /** Homebrew content of this campaign was created, changed or deleted: refetch /api/ref (and monster lists). */
+  'content:changed': (p: { type: ContentType; id: string }) => void;
   'presence': (p: { name: string; role: Role }[]) => void;
   'ping:show': (p: { sceneId: number; drawing: Drawing }) => void;
   'error:msg': (p: { message: string }) => void;

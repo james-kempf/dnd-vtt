@@ -8,6 +8,7 @@ import useImage from 'use-image';
 import type { Drawing, FogOp, Scene, Token } from '../../../shared/types';
 import { legacyDrawColor } from '../../../shared/drawColors';
 import { live } from '../lib/socket';
+import { useStore } from '../lib/store';
 import { bus } from '../lib/bus';
 import { distanceFeet, feetToPx, hexGeom, hexPoints, snapTopLeft } from './geometry';
 
@@ -596,6 +597,7 @@ function TokenNode(props: {
   onDragEnd: (n: Konva.Node) => void;
 }) {
   const { token: t, scene, gm, canDrag, selected, isTurn } = props;
+  const conditions = useStore(st => st.refs?.conditions);
   const openMenu = (e: Konva.KonvaEventObject<MouseEvent>, direct = false) => {
     if (!gm) return;
     const p = e.target.getStage()?.getPointerPosition();
@@ -656,8 +658,8 @@ function TokenNode(props: {
           </>
         )}
       </Group>
-      {t.conditions.slice(0, 4).map((c, i) => {
-        const short = c.slice(0, 3).toUpperCase();
+      {/* Only known conditions get a badge: an unknown id (a homebrew condition since deleted) has no label. */}
+      {t.conditions.flatMap(c => conditions?.find(x => x.id === c) ?? []).slice(0, 4).map(({ id: c, short }, i) => {
         const a = (TOKEN.badgeAngles[i] * Math.PI) / 180;
         return (
           <Group key={c} x={px / 2 + badgeArcR * Math.cos(a)} y={px / 2 - badgeArcR * Math.sin(a)}>

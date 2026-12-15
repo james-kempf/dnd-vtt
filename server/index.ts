@@ -9,13 +9,14 @@ import multer from 'multer';
 import { Server, type Socket } from 'socket.io';
 import { db, json, ROOT, UPLOAD_DIR } from './db';
 import { seedReference } from './seed';
-import { loadRefs } from './refs';
+import { campaignRefs, forgetCampaignRefs, getHomebrew, listCustomMonsters, listHomebrew, loadRefs } from './refs';
 import * as game from './game';
 import { roll, describe, isValidExpression, type RollMode } from '../shared/dice';
 import { deriveCharacter, normalizeCharacter } from '../shared/character';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
+import { CONTENT_SCHEMAS, isContentType, newHomebrewId, validateContent } from '../shared/content';
 import type {
-  CampaignSummary, CharacterData, Combat, Drawing, FogOp, MonsterDef, Role,
+  CampaignSummary, CharacterData, ClassDef, Combat, ContentEntry, ContentType, Drawing, FogOp, HomebrewOptionGroup, HomebrewSubclass, MonsterDef, Role,
   Scene, SoundAsset, Snapshot, Token,
 } from '../shared/types';
 
@@ -26,7 +27,9 @@ const io = new Server(server, { maxHttpBufferSize: 5e6, cors: { origin: true } }
 
 // First-run: populate reference tables from data/seed/*.json.
 seedReference(false);
-let refs = loadRefs();
+const refs = loadRefs();
+/** The reference data a campaign plays with: the SRD plus its homebrew. */
+const refsOf = (campaignId: number | null) => campaignRefs(refs, campaignId);
 
 app.use(express.json({ limit: '5mb' }));
 
@@ -46,11 +49,15 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 });
 
 // ----- reference + monsters -----
-app.get('/api/ref', (_req, res) => res.json(refs));
+// With ?campaignId, that campaign's homebrew is merged in (marked source: 'homebrew').
+app.get('/api/ref', (req, res) => {
+  const cid = Number(req.query.campaignId) || null;
+  res.json(refsOf(cid && campaignSummary(cid) ? cid : null));
+});
 app.get('/api/derive/:id', (req, res) => {
   const rec = game.getCharacter(Number(req.params.id));
   if (!rec) return res.status(404).json({ error: 'Not found' });
-  res.json(deriveCharacter(rec.data, refs));
+  res.json(deriveCharacter(rec.data, refsOf(rec.campaignId)));
 });
 app.get('/api/monsters', (req, res) => {
   const campaignId = req.query.campaignId ? Number(req.query.campaignId) : null;
@@ -69,14 +76,170 @@ app.get('/api/monsters', (req, res) => {
 });
 app.post('/api/campaigns/:id/monsters', (req, res) => {
   const campaignId = Number(req.params.id);
-  const m = { ...(req.body as MonsterDef) };
-  const id = `custom-${crypto.randomUUID().slice(0, 8)}`;
-  m.id = id; m.campaignId = campaignId;
-  db.prepare('INSERT INTO monsters (id, campaign_id, data) VALUES (?, ?, ?)').run(id, campaignId, JSON.stringify(m));
-  res.json(m);
+  if (!campaignSummary(campaignId)) return res.status(404).json({ error: 'Campaign not found' });
+  const r = writeContent(campaignId, 'monster', null, req.body);
+  if ('errors' in r) return res.status(400).json({ error: 'Some fields need fixing.', errors: r.errors });
+  res.json(r.entry.data);
 });
 app.delete('/api/campaigns/:id/monsters/:mid', (req, res) => {
-  db.prepare('DELETE FROM monsters WHERE id = ? AND campaign_id = ?').run(req.params.mid, Number(req.params.id));
+  const campaignId = Number(req.params.id);
+  const info = db.prepare('DELETE FROM monsters WHERE id = ? AND campaign_id = ?').run(req.params.mid, campaignId);
+  if (info.changes) contentChanged(campaignId, 'monster', req.params.mid);
+  res.json({ ok: true });
+});
+
+// ----- homebrew content (shared/content.ts) -----
+// Open to everyone at the table, like custom monsters: identity is self-declared, so a role check would not
+// protect anything. Every write is validated with the shared schema; ids are assigned here.
+type Written = { entry: ContentEntry } | { errors: Record<string, string> };
+
+/** Validates and stores one entry (new when `id` is null). Monsters go to the monsters table. */
+function writeContent(campaignId: number, type: ContentType, id: string | null, data: unknown): Written {
+  const entryId = id ?? (type === 'monster' ? `custom-${crypto.randomUUID().slice(0, 8)}` : newHomebrewId());
+  const r = validateContent(type, data, { id: entryId, refs: refsOf(campaignId) });
+  if (!r.ok) return { errors: r.errors };
+  const now = Date.now();
+  if (type === 'monster') {
+    const m = { ...(r.value as MonsterDef), campaignId };
+    db.prepare(`INSERT INTO monsters (id, campaign_id, data) VALUES (?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET data = excluded.data`).run(entryId, campaignId, JSON.stringify(m));
+  } else {
+    // A homebrew class takes its subclasses from subclass entries; a copied seed list would be dead weight.
+    const value: Record<string, unknown> = { ...r.value };
+    if (type === 'class') delete value.subclasses;
+    db.prepare(`INSERT INTO homebrew (id, campaign_id, type, name, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET name = excluded.name, data = excluded.data, updated_at = excluded.updated_at`)
+      .run(entryId, campaignId, type, value.name, JSON.stringify(value), now, now);
+  }
+  contentChanged(campaignId, type, entryId);
+  const entry = type === 'monster'
+    ? listCustomMonsters(campaignId).find(e => e.id === entryId)!
+    : getHomebrew(campaignId, entryId)!;
+  return { entry };
+}
+
+/** Drops the campaign's merged refs and tells its table to refetch them. */
+function contentChanged(campaignId: number, type: ContentType, id: string) {
+  forgetCampaignRefs(campaignId);
+  io.to(`campaign:${campaignId}`).emit('content:changed', { type, id });
+}
+
+/** Who uses an entry: characters, and (for an option group) other homebrew entries. Deleting it would leave them without it. */
+interface InUse { characters: string[]; entries: string[] }
+
+/** Option ids a character has chosen at any level (Fighting Style, invocations). */
+const chosenOptions = (d: CharacterData) => new Set((d.levels ?? []).flatMap(l => Object.values(l.options ?? {}).flat()));
+
+function contentInUse(campaignId: number, e: ContentEntry): InUse {
+  const chars = game.getCharacters(campaignId);
+  const names = (cs: typeof chars) => cs.map(c => c.data.name || 'Unnamed');
+  if (e.type === 'option') {
+    // A character's chosen options, a homebrew feature's choice naming this group, or entries joining it.
+    const ids = new Set((e.data as HomebrewOptionGroup).options.map(o => o.id));
+    const entries = listHomebrew(campaignId).filter(x => x.id !== e.id && (
+      x.type === 'option' ? (x.data as HomebrewOptionGroup).group === e.id
+        : x.type === 'class' || x.type === 'subclass'
+          ? ((x.type === 'class' ? (x.data as ClassDef).progression : (x.data as HomebrewSubclass).features) ?? []).some(f => f.choice?.group === e.id)
+          : false
+    )).map(x => `${x.name} (${CONTENT_SCHEMAS[x.type].label.toLowerCase()})`);
+    return { characters: names(chars.filter(c => [...chosenOptions(c.data)].some(id => ids.has(id)))), entries };
+  }
+  if (e.type === 'condition') {
+    // Active on a sheet or on a token: neither could take it off once the condition is gone.
+    const characters = names(chars.filter(c => c.data.conditions?.includes(e.id)));
+    const rows = db.prepare('SELECT data FROM scenes WHERE campaign_id = ?').all(campaignId) as { data: string }[];
+    const tokens = rows.flatMap(r => {
+      const sc = json<Scene>(r.data);
+      return sc.tokens.filter(t => t.conditions?.includes(e.id) && !(t.kind === 'pc' && characters.includes(t.name))).map(t => `${t.name} (token in ${sc.name})`);
+    });
+    return { characters, entries: [...new Set(tokens)] };
+  }
+  const field = ({ class: 'className', race: 'race', background: 'background', subclass: 'subclass' } as Partial<Record<ContentType, keyof CharacterData>>)[e.type];
+  if (!field) return { characters: [], entries: [] };
+  return { characters: names(chars.filter(c => c.data[field] === e.id)), entries: [] };
+}
+
+/** "Aria, Bo use this race. Change those characters first." `null` when nothing uses it. */
+function inUseError(u: InUse, label: string, tail = ''): string | null {
+  const all = [...u.characters, ...u.entries];
+  if (!all.length) return null;
+  const one = all.length === 1;
+  const what = u.entries.length ? (one ? 'it' : 'them') : one ? 'that character' : 'those characters';
+  return `${all.join(', ')} ${one ? 'uses' : 'use'} this ${label}. Change ${what} first${tail}.`;
+}
+
+/** The campaign's entry with this id, homebrew or custom monster. */
+const findContent = (campaignId: number, id: string): ContentEntry | null =>
+  getHomebrew(campaignId, id) ?? listCustomMonsters(campaignId).find(m => m.id === id) ?? null;
+
+app.get('/api/campaigns/:id/content', (req, res) => {
+  const campaignId = Number(req.params.id);
+  if (!campaignSummary(campaignId)) return res.status(404).json({ error: 'Campaign not found' });
+  res.json([...listHomebrew(campaignId), ...listCustomMonsters(campaignId)]);
+});
+app.post('/api/campaigns/:id/content', (req, res) => {
+  const campaignId = Number(req.params.id);
+  if (!campaignSummary(campaignId)) return res.status(404).json({ error: 'Campaign not found' });
+  const type = req.body?.type;
+  if (!isContentType(type)) return res.status(400).json({ error: 'Unknown content type.' });
+  const r = writeContent(campaignId, type, null, req.body?.data);
+  if ('errors' in r) return res.status(400).json({ error: 'Some fields need fixing.', errors: r.errors });
+  res.json(r.entry);
+});
+app.put('/api/campaigns/:id/content/:eid', (req, res) => {
+  const campaignId = Number(req.params.id);
+  const existing = findContent(campaignId, req.params.eid);
+  if (!existing) return res.status(404).json({ error: 'That entry no longer exists.' });
+  // A character's subclass must belong to its class: moving a subclass in use to another class would drop its
+  // features from their sheets (the same rule as deleting it).
+  if (existing.type === 'subclass' && req.body?.data?.classId !== (existing.data as HomebrewSubclass).classId) {
+    const error = inUseError(contentInUse(campaignId, existing), 'subclass', ', or keep its class');
+    if (error) return res.status(409).json({ error });
+  }
+  if (existing.type === 'option') {
+    // Moving the options to another group (or making a group a joiner) takes them from where they are used.
+    const old = existing.data as HomebrewOptionGroup;
+    const group: unknown = req.body?.data?.group;
+    if ((typeof group === 'string' && group ? group : undefined) !== (old.group || undefined)) {
+      const error = inUseError(contentInUse(campaignId, existing), 'class option group', ', or keep its group');
+      if (error) return res.status(409).json({ error });
+    }
+    // Removing an option a character chose would leave the raw id on their sheet.
+    const kept = new Set((Array.isArray(req.body?.data?.options) ? req.body.data.options as unknown[] : [])
+      .map(o => (o && typeof o === 'object' ? (o as { id?: unknown }).id : undefined)).filter((id): id is string => typeof id === 'string'));
+    const chars = game.getCharacters(campaignId).map(c => ({ name: c.data.name || 'Unnamed', chosen: chosenOptions(c.data) }));
+    const lost = old.options.filter(o => !kept.has(o.id) && chars.some(c => c.chosen.has(o.id)));
+    const users = chars.filter(c => lost.some(o => c.chosen.has(o.id))).map(c => c.name);
+    if (users.length) {
+      const one = users.length === 1;
+      return res.status(409).json({ error: `${users.join(', ')} ${one ? 'has' : 'have'} chosen ${lost.map(o => o.name).join(', ')}. Change ${one ? 'that character' : 'those characters'} first, or keep ${lost.length === 1 ? 'that option' : 'those options'}.` });
+    }
+    // A homebrew feature whose choice lists a removed option would offer fewer at Level Up and fail its next save.
+    const removed = old.options.filter(o => !kept.has(o.id));
+    const entries = listHomebrew(campaignId).filter(x => x.type === 'class' || x.type === 'subclass')
+      .filter(x => ((x.type === 'class' ? (x.data as ClassDef).progression : (x.data as HomebrewSubclass).features) ?? [])
+        .some(f => f.choice?.options?.some(id => removed.some(o => o.id === id))))
+      .map(x => `${x.name} (${CONTENT_SCHEMAS[x.type].label.toLowerCase()})`);
+    const error = inUseError({ characters: [], entries }, 'class option group', `, or keep ${removed.map(o => o.name).join(', ')}`);
+    if (error) return res.status(409).json({ error });
+  }
+  const r = writeContent(campaignId, existing.type, existing.id, req.body?.data);
+  if ('errors' in r) return res.status(400).json({ error: 'Some fields need fixing.', errors: r.errors });
+  res.json(r.entry);
+});
+app.delete('/api/campaigns/:id/content/:eid', (req, res) => {
+  const campaignId = Number(req.params.id);
+  const e = findContent(campaignId, req.params.eid);
+  if (!e) return res.json({ ok: true });
+  const error = inUseError(contentInUse(campaignId, e), CONTENT_SCHEMAS[e.type].label.toLowerCase());
+  if (error) return res.status(409).json({ error });
+  if (e.type === 'class') {
+    const subs = listHomebrew(campaignId).filter(s => s.type === 'subclass' && (s.data as { classId: string }).classId === e.id);
+    if (subs.length) return res.status(409).json({ error: `Delete its subclasses first: ${subs.map(s => s.name).join(', ')}.` });
+  }
+  if (e.type === 'monster') db.prepare('DELETE FROM monsters WHERE id = ? AND campaign_id = ?').run(e.id, campaignId);
+  else db.prepare('DELETE FROM homebrew WHERE id = ? AND campaign_id = ?').run(e.id, campaignId);
+  contentChanged(campaignId, e.type, e.id);
   res.json({ ok: true });
 });
 
@@ -101,6 +264,7 @@ app.post('/api/campaigns', (req, res) => {
 app.delete('/api/campaigns/:id', (req, res) => {
   const id = Number(req.params.id);
   db.prepare('DELETE FROM campaigns WHERE id = ?').run(id);
+  forgetCampaignRefs(id);
   // Anyone still at that table is sent out: their session no longer points at a campaign, so later
   // actions get "Join a campaign first." instead of writing rows for a campaign that is gone.
   for (const s of campaignSessions(id)) s.campaignId = null;
@@ -126,7 +290,7 @@ app.get('/api/campaigns/:id', (req, res) => {
 app.post('/api/campaigns/:id/characters', (req, res) => {
   const campaignId = Number(req.params.id);
   const data: CharacterData = normalizeCharacter(req.body?.data ?? {});
-  const derived = deriveCharacter(data, refs);
+  const derived = deriveCharacter(data, refsOf(campaignId));
   data.hpCurrent = derived.maxHp;
   const info = db.prepare('INSERT INTO characters (campaign_id, owner, updated_at, data) VALUES (?, ?, ?, ?)')
     .run(campaignId, String(req.body?.owner ?? 'Unknown'), Date.now(), JSON.stringify(data));
@@ -707,13 +871,13 @@ io.on('connection', (socket) => {
     if (!owns) return fail('You can only edit your own character.');
     if (!isObj(p.data)) return;
     const data: CharacterData = normalizeCharacter(p.data);
-    const derived = deriveCharacter(data, refs);
+    const derived = deriveCharacter(data, refsOf(cid));
     data.hpCurrent = Math.max(0, Math.min(data.hpCurrent, derived.maxHp));
     // One transaction: a sheet the token sync cannot handle is not left half-saved.
     const { next, changed } = db.transaction(() => {
       game.saveCharacter(rec.id, data);
       const saved = game.getCharacter(rec.id)!;
-      return { next: saved, changed: game.syncCharacterTokens(saved, refs) };
+      return { next: saved, changed: game.syncCharacterTokens(saved, refsOf(cid)) };
     })();
     io.to(`campaign:${cid}`).emit('character:state', next);
     for (const sceneId of changed) broadcastScene(cid, sceneId);
