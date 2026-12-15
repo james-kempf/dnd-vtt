@@ -53,20 +53,36 @@ export function Section({ delay = false, stack = false, children, ...rest }: { d
 }
 
 // Two regions side by side from the lg breakpoint, stacked below it.
+// `listContainer` splits at 880px of the nearest `@container` instead of the window, so a page beside the rail and
+// dock follows its own width. The consumer sets `@container` on an ancestor; use `TwoColumnPane` for its second region.
+export const TWO_COLUMN_SPLIT_PX = 880;
 const TWO_COLUMN = {
   list: 'grid gap-6 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]',
   intro: 'grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]',
+  listContainer: 'grid gap-6 items-start @[880px]:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]',
 } as const;
 
 export function TwoColumn({ ratio, children }: { ratio: keyof typeof TWO_COLUMN; children: ReactNode }) {
   return <div className={TWO_COLUMN[ratio]}>{children}</div>;
 }
 
-// A search field beside two selects: the field takes the free width, the selects keep their own.
-const SEARCH_BAR = 'grid gap-2 sm:grid-cols-[1fr_auto_auto]';
+// Second region of a `listContainer` TwoColumn. Once the columns sit side by side it sticks 16px below the top of the
+// scroll area and is capped to the window height, scrolling on its own, so a pane taller than the window stays reachable.
+const TWO_COLUMN_PANE = 'min-w-0 @[880px]:sticky @[880px]:top-4 @[880px]:max-h-[calc(100dvh-2rem)] @[880px]:overflow-y-auto @[880px]:overscroll-contain';
 
-export function SearchBar({ children }: { children: ReactNode }) {
-  return <div className={SEARCH_BAR}>{children}</div>;
+export function TwoColumnPane({ 'aria-label': label, children }: { 'aria-label': string; children: ReactNode }) {
+  return <section className={TWO_COLUMN_PANE} aria-label={label}>{children}</section>;
+}
+
+// A search field beside two selects: the field takes the free width, the selects keep their own.
+// `viewport` splits at the sm window width; `container` at 448px (`@md`) of the nearest `@container`.
+const SEARCH_BAR = {
+  viewport: 'grid gap-2 sm:grid-cols-[1fr_auto_auto]',
+  container: 'grid gap-2 @md:grid-cols-[1fr_auto_auto]',
+} as const;
+
+export function SearchBar({ responsive = 'viewport', children }: { responsive?: keyof typeof SEARCH_BAR; children: ReactNode }) {
+  return <div className={SEARCH_BAR[responsive]}>{children}</div>;
 }
 
 const DIVIDER = { vertical: 'w-px h-6 bg-line mx-1' } as const;

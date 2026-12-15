@@ -303,12 +303,20 @@
 /* Parchment stat block (classic 5e look) */
 .statblock {
   background: var(--color-stat-paper) radial-gradient(circle at 20% 10%, var(--color-stat-paper-hi), transparent 60%);
-  color: var(--color-stat-ink); border: 1px solid var(--color-stat-rule); border-radius: 6px; font-family: "Iowan Old Style", Georgia, serif;
+  color: var(--color-stat-ink); border: 1px solid var(--color-stat-rule); border-radius: var(--radius-soft); font-family: "Iowan Old Style", Georgia, serif;
   box-shadow: inset 0 0 40px rgba(120,80,30,0.15), 0 14px 40px -20px rgba(0,0,0,.8);
 }
 .statblock h2, .statblock h3 { font-family: "Cinzel", serif; color: var(--color-stat-red); }
 .statblock .sb-rule { height: 2px; background: linear-gradient(90deg,var(--color-stat-red),var(--color-stat-brass) 60%,transparent); margin: 6px 0; }
 .statblock .sb-tag { color: var(--color-stat-red); font-weight: 700; font-style: normal; margin-right: 4px; }
+/* Gold focus is lost on parchment: rings inside the block use the stat-block red. */
+.statblock :focus-visible { outline-color: var(--color-stat-red); }
+/* A roll link: dotted-underline dice expression that rolls into the log. */
+.statblock .sb-roll {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 600;
+  text-decoration: underline dotted; text-underline-offset: 2px; border-radius: 0.25rem; cursor: pointer;
+}
+.statblock .sb-roll:hover { color: var(--color-stat-red); }
 
 @keyframes die-roll { 0% { transform: rotateX(0) rotateY(0) scale(.6); opacity:0 } 15% { opacity:1 } 100% { transform: rotateX(720deg) rotateY(540deg) scale(1); } }
 @keyframes ping { 0% { transform: scale(.3); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }

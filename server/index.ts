@@ -62,7 +62,9 @@ app.get('/api/monsters', (req, res) => {
   const list = rows.map(r => ({ ...json<MonsterDef>(r.data), id: r.id, campaignId: r.campaign_id }))
     .filter(m => !q || m.name.toLowerCase().includes(q))
     .filter(m => !cr || m.cr === cr)
-    .filter(m => !type || m.type.toLowerCase().startsWith(type));
+    .filter(m => !type || m.type.toLowerCase().startsWith(type))
+    // By name (ties keep id order): custom ids are random and some seed ids differ from their names.
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
   res.json(list);
 });
 app.post('/api/campaigns/:id/monsters', (req, res) => {

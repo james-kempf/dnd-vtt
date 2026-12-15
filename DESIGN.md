@@ -40,6 +40,8 @@ The drawing palette is the only set of colours for drawings and templates. The c
 ## Type
 - Display (Cinzel 600/700): headings, buttons, labels.
 - Body (Inter Variable): everything else. Numbers use `stat-num` (tabular).
+- Stat-block serif ("Iowan Old Style", Georgia): body text inside the parchment stat block (`.statblock`) only, for the
+  printed-page look; its headings stay Cinzel. Nowhere else.
 
 ## Space and shape
 - 4px grid. Radius scale: 0.25rem (chips, small buttons), 0.35rem (inputs, buttons), 0.4rem (panels).
@@ -47,6 +49,11 @@ The drawing palette is the only set of colours for drawings and templates. The c
   Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They keep one fixed width (`w-[85px]`, off the 4px grid so three tiles and two 12px gaps fit the 280px track) and `py-2.5`.
 - Fixed height exception: the 95px stat-tile height (`StatTile`, the quick-info row, the combat strip and the HP card) is off the 4px grid by design. It is set in `StatTile.tsx` and `CARD_SIZE` in `ui/CharacterSheet.tsx`.
 - Skill row height exception: `SkillRow` is `h-[25.7px]` (off the 4px grid), kept to match the prior skill list. It is set in `ui/CharacterSheet.tsx`.
+- Container-sized layout (`ui/Layout.tsx`): a page that sits beside the rail and dock follows its own width, not the
+  window's. Put `@container` on its wrapper, then use `TwoColumn ratio="listContainer"` (splits at 880px of the
+  container, `TWO_COLUMN_SPLIT_PX`), `TwoColumnPane` for its second region (side by side it sticks 16px from the top,
+  is capped to the window height and scrolls on its own), and `SearchBar responsive="container"` (field beside the
+  two selects from 448px, `@md`). The bestiary uses all three; below the split its stat block opens in a `Dialog`.
 - Gap: one gap token, `gap-3` (12px), between stacked cards and as the column gutter at 1200px+. No other off-grid gaps between cards.
 - Flex layout (`ui/Flex.tsx`, modelled on the salt-ds layouts): `Row` (FlexLayout: `gap`, `align`, `justify`, `wrap`) and `Column` (StackLayout: `gap`, `align`, `justify`). Either takes the FlexItem props `grow` and `basis` when it sits inside another flex container. Like salt FlexItem, an item defaults to grow 0, shrink 1, basis auto: it starts from its content size, so most items need no `basis`. `grow` (`true` or a ratio 1–4) adds a share of the leftover space (`<Column grow={2}>` takes twice the leftover of `<Column grow>` siblings) and lets the item shrink below its content (`min-w-0 min-h-0`) so it truncates or scrolls. `basis` is an optional override taking any CSS flex-basis value (a number is px), set inline: `basis={0}` for equal shares regardless of content, or a length as the wrap threshold in a `wrap` Row. Every prop is one plain value at every window size (no responsive objects). Fixed column tracks (the sheet's 280 | 280 | 616) are a grid, not a row: use `Grid` with `tracks` (any `grid-template-columns` value, e.g. `repeat(auto-fit, minmax(…))` so it wraps to fewer columns).
 
@@ -82,4 +89,9 @@ The drawing palette is the only set of colours for drawings and templates. The c
   recharge (Short rest / Long rest). Markers stay visible when the row is collapsed; using one never toggles the row.
 - Section headings: sheet panels put the title in `CardFooter` (the card's last child, centred).
   Exceptions: the combat card labels its sub-sections at their top (compact blocks), the tabbed box's tab bar is its title, and the HP card's `Hit points` caption sits under its readout (compact stat block). None of them has a `CardFooter`.
-- Focus: 2px gold outline, or gold-deep border plus a soft ring on inputs.
+- Focus: 2px gold outline, or gold-deep border plus a soft ring on inputs. Inside the parchment stat block the outline is
+  `stat-red`, because gold does not show on parchment.
+- Stat block (`components/StatBlock.tsx`, `.statblock` in `index.css`): parchment ground, `stat-rule` border, radius
+  0.4rem (`--radius-soft`). One text size for traits, actions, reactions and legendary actions; the type line is
+  `text-sm` in `stat-ink/75`. Sections in order: traits, Actions, Reactions, Legendary Actions. Rolls are `.sb-roll`
+  links (dice icon, bold `text-sm`, dotted underline, `stat-red` on hover) on their own line under the action text.

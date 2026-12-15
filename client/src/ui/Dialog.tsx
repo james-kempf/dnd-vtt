@@ -18,8 +18,8 @@ export type DialogSize = keyof typeof DIALOG.size;
 
 /**
  * Modal dialog. A press on the backdrop or Escape closes it. On mount, focus moves to the first
- * focusable control in the frame (or the frame itself); on unmount, focus returns to the element that
- * had it before. Tab is not trapped.
+ * focusable control in the frame (or the frame itself) without scrolling, so the header stays in view;
+ * on unmount, focus returns to the element that had it before. Tab is not trapped.
  */
 export function Dialog({ title, onClose, size = 'md', children }: {
   title: string; onClose: () => void; size?: DialogSize; children: ReactNode;
@@ -31,7 +31,8 @@ export function Dialog({ title, onClose, size = 'md', children }: {
     const frame = frameRef.current;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const body = frame?.querySelector<HTMLElement>('[data-dialog-body]');
-    (body?.querySelector<HTMLElement>(FOCUSABLE) ?? frame?.querySelector<HTMLElement>(FOCUSABLE) ?? frame)?.focus();
+    // preventScroll: focusing a control below the header would scroll the title and Close button out of view.
+    (body?.querySelector<HTMLElement>(FOCUSABLE) ?? frame?.querySelector<HTMLElement>(FOCUSABLE) ?? frame)?.focus({ preventScroll: true });
     return () => previous?.focus();
   }, []);
 

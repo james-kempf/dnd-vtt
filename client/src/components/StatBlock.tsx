@@ -1,70 +1,175 @@
 // Classic parchment stat block. Attack bonuses and damage expressions are buttons that roll.
+import type { ReactNode } from 'react';
 import { Dices, Sparkles, Trash2 } from 'lucide-react';
-import type { MonsterDef } from '../../../shared/types';
+import type { MonsterAction, MonsterDef } from '../../../shared/types';
 import { ABILITIES, abilityMod, fmtMod } from '../../../shared/rules';
-import { Button, Grid, Row } from '../ui';
+import { Button, ConfirmButton, Grid, Row } from '../ui';
+
+type Named = { name: string; desc: string };
+
+const HEADING = 'text-xl mt-3 border-b border-stat-red/40 pb-1';
+
+// The seed keeps reactions and legendary actions in the trait and action lists, marked by name:
+// a trait "Legendary Actions" (the introduction), actions "Legendary: …" (the options) and traits "Reaction: …".
+const LEGENDARY_INTRO = 'Legendary Actions';
+const LEGENDARY_PREFIX = 'Legendary: ';
+const REACTION_PREFIX = 'Reaction: ';
+
+function sections(m: MonsterDef) {
+  const strip = <T extends Named>(e: T, prefix: string): T => ({ ...e, name: e.name.slice(prefix.length) });
+  return {
+    traits: m.traits.filter(t => t.name !== LEGENDARY_INTRO && !t.name.startsWith(REACTION_PREFIX)),
+    actions: m.actions.filter(a => !a.name.startsWith(LEGENDARY_PREFIX)),
+    reactions: m.traits.filter(t => t.name.startsWith(REACTION_PREFIX)).map(t => strip(t, REACTION_PREFIX)),
+    legendaryIntro: m.traits.find(t => t.name === LEGENDARY_INTRO)?.desc ?? '',
+    legendary: m.actions.filter(a => a.name.startsWith(LEGENDARY_PREFIX)).map(a => strip(a, LEGENDARY_PREFIX)),
+  };
+}
+
+// XP by challenge rating (SRD). A CR outside the table (a custom monster's free text) shows no XP or proficiency.
+const XP: Record<string, number> = {
+  '0': 10, '1/8': 25, '1/4': 50, '1/2': 100, '1': 200, '2': 450, '3': 700, '4': 1100, '5': 1800, '6': 2300, '7': 2900,
+  '8': 3900, '9': 5000, '10': 5900, '11': 7200, '12': 8400, '13': 10000, '14': 11500, '15': 13000, '16': 15000,
+  '17': 18000, '18': 20000, '19': 22000, '20': 25000, '21': 33000, '22': 41000, '23': 50000, '24': 62000,
+  '25': 75000, '26': 90000, '27': 105000, '28': 120000, '29': 135000, '30': 155000,
+};
+
+function challenge(cr: string): { xp: number; pb: number } | null {
+  const key = cr.trim();
+  if (!(key in XP)) return null;
+  const n = key.includes('/') ? 0 : Number(key);
+  return { xp: XP[key], pb: Math.max(2, 2 + Math.floor((n - 1) / 4)) };
+}
+
+// Spell lists come as lines: "* 1st level (4 slots): …" for prepared spells, "At will: …", "3/day each: …" or
+// "Cantrips (at will): …" for others. Without the "* ", a line counts when its short label names a level, at will or /day.
+const SPELL_LINE = /^(?:\* |(?=[^:]{0,40}(?:level|at will|\/day)[^:]{0,40}: ))/i;
+const LEAD = /^\*\*(.+?)\*\*\s*(.*)$/;
+
+/** Splits lines into runs, in source order: each run of consecutive spell lines becomes one list. */
+function runs(lines: string[]) {
+  const out: { spells: boolean; lines: string[] }[] = [];
+  for (const l of lines) {
+    const spells = SPELL_LINE.test(l);
+    const last = out[out.length - 1];
+    if (spells && last?.spells) last.lines.push(l);
+    else out.push({ spells, lines: [l] });
+  }
+  return out;
+}
+
+/** A trait or action: its name runs into the first paragraph; later lines become paragraphs or spell lists. */
+function Entry({ name, desc, children }: Named & { children?: ReactNode }) {
+  const [first = '', ...rest] = desc.split('\n').map(l => l.trim()).filter(Boolean);
+  return (
+    <div className="space-y-1">
+      <p><span className="sb-tag italic">{name}.</span> {first}</p>
+      {runs(rest).map((run, i) => run.spells ? (
+        <ul key={i} className="pl-3 space-y-0.5">
+          {run.lines.map(l => {
+            const line = l.replace(/^\* /, '');
+            const at = line.indexOf(': ');
+            return <li key={line}>{at > 0 ? <><span className="italic">{line.slice(0, at)}:</span> {line.slice(at + 2)}</> : line}</li>;
+          })}
+        </ul>
+      ) : run.lines.map(l => {
+        const lead = LEAD.exec(l);
+        return <p key={`${i}-${l}`}>{lead ? <><span className="sb-tag italic">{lead[1]}</span> {lead[2]}</> : l}</p>;
+      }))}
+      {children}
+    </div>
+  );
+}
+
+function Rolls({ m, a, onRoll }: { m: MonsterDef; a: MonsterAction; onRoll: (expr: string, label: string) => void }) {
+  if (a.kind !== 'attack' || (a.attackBonus === undefined && !a.damage)) return null;
+  return (
+    <Row wrap gap="md">
+      {a.attackBonus !== undefined && (
+        <button type="button" className="sb-roll" onClick={() => onRoll(`1d20${a.attackBonus! >= 0 ? '+' : ''}${a.attackBonus}`, `${m.name} — ${a.name} (to hit)`)}
+          aria-label={`Roll ${a.name} to hit, ${fmtMod(a.attackBonus)}`}>
+          <Dices size={12} aria-hidden /> {fmtMod(a.attackBonus)} to hit
+        </button>
+      )}
+      {a.damage && (
+        // Labelled by the action, not one damage type: many attacks add a second type (bite piercing plus fire).
+        <button type="button" className="sb-roll" onClick={() => onRoll(a.damage!, `${m.name} — ${a.name} damage`)}
+          aria-label={`Roll ${a.name} damage, ${a.damage}`}>
+          <Dices size={12} aria-hidden /> {a.damage} damage
+        </button>
+      )}
+    </Row>
+  );
+}
+
+const blank = (s?: string) => !s?.trim();
 
 export default function StatBlock({ m, onRoll, onPlace, onDelete }: {
   m: MonsterDef; onRoll: (expr: string, label: string) => void; onPlace?: () => void; onDelete?: () => void;
 }) {
+  const s = sections(m);
+  const cr = challenge(m.cr);
+  const properties: [string, string | undefined][] = [
+    ['Damage Vulnerabilities', m.damageVulnerabilities], ['Damage Resistances', m.damageResistances],
+    ['Damage Immunities', m.damageImmunities], ['Condition Immunities', m.conditionImmunities],
+  ];
+  // Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top.
   return (
-    <article className="statblock p-5 md:p-6 space-y-2 enter" aria-label={`${m.name} stat block`}>
+    <article tabIndex={0} className="statblock @container p-5 md:p-6 space-y-2 enter" aria-label={`${m.name} stat block`}>
       <Row align="start" gap="md">
         <div className="flex-1 min-w-0">
           <h2 className="text-2xl leading-tight">{m.name}</h2>
-          <p className="italic text-[13px] text-[#5a3b26]">{m.size} {m.type}, {m.alignment}</p>
+          <p className="italic text-sm text-stat-ink/75">{m.size} {m.type}, {m.alignment}</p>
         </div>
-        {m.portrait && <img src={m.portrait} alt="" className="h-16 w-16 rounded-lg object-cover border border-stat-rule" />}
+        {m.portrait && <img src={m.portrait} alt="" className="h-16 w-16 rounded-[var(--radius-soft)] object-cover border border-stat-rule" />}
       </Row>
       <div className="sb-rule" />
       <p><span className="sb-tag">Armor Class</span> {m.ac}{m.acNote ? ` (${m.acNote})` : ''}</p>
       <p><span className="sb-tag">Hit Points</span> {m.hp} ({m.hpFormula})</p>
       <p><span className="sb-tag">Speed</span> {m.speed}</p>
       <div className="sb-rule" />
-      <Grid columns={6} gap="none" className="text-center text-sm">
+      {/* Three across in a narrow block (a dialog on a phone) so "14 (+2)" never breaks; six across from 384px. */}
+      <Grid columns={{ xs: 3, '@sm': 6 }} gap="none" rowGap="sm" className="text-center text-sm">
         {ABILITIES.map(a => (
           <div key={a}>
             <p className="font-semibold uppercase text-stat-red text-xs">{a}</p>
-            <p>{m.abilities[a]} ({fmtMod(abilityMod(m.abilities[a]))})</p>
+            <p className="whitespace-nowrap">{m.abilities[a]} ({fmtMod(abilityMod(m.abilities[a]))})</p>
           </div>
         ))}
       </Grid>
       <div className="sb-rule" />
-      {m.damageVulnerabilities && <p><span className="sb-tag">Damage Vulnerabilities</span> {m.damageVulnerabilities}</p>}
-      {m.damageResistances && <p><span className="sb-tag">Damage Resistances</span> {m.damageResistances}</p>}
-      {m.damageImmunities && <p><span className="sb-tag">Damage Immunities</span> {m.damageImmunities}</p>}
-      {m.conditionImmunities && <p><span className="sb-tag">Condition Immunities</span> {m.conditionImmunities}</p>}
+      {properties.filter(([, v]) => !blank(v)).map(([k, v]) => <p key={k}><span className="sb-tag">{k}</span> {v}</p>)}
       <p><span className="sb-tag">Senses</span> {m.senses}</p>
       <p><span className="sb-tag">Languages</span> {m.languages}</p>
-      <p><span className="sb-tag">Challenge</span> {m.cr}</p>
-      {m.traits.length > 0 && <div className="sb-rule" />}
-      {m.traits.map(t => <p key={t.name}><span className="sb-tag italic">{t.name}.</span> {t.desc}</p>)}
-      {m.actions.length > 0 && (
-        <>
-          <h3 className="text-xl mt-3 border-b border-stat-red/40 pb-1">Actions</h3>
-          {m.actions.map(a => (
-            <div key={a.name} className="text-sm">
-              <p><span className="sb-tag italic">{a.name}.</span>{' '}
-                {a.kind === 'attack' && a.attackBonus !== undefined && (
-                  <button className="font-semibold underline decoration-dotted underline-offset-2 hover:text-stat-red mr-1" onClick={() => onRoll(`1d20${a.attackBonus! >= 0 ? '+' : ''}${a.attackBonus}`, `${m.name} — ${a.name} (to hit)`)} aria-label={`${a.name} to hit ${fmtMod(a.attackBonus)}`}>
-                    <Dices size={11} className="inline -mt-0.5" /> {fmtMod(a.attackBonus)} to hit
-                  </button>
-                )}
-                {a.kind === 'attack' && a.damage && (
-                  <button className="font-semibold underline decoration-dotted underline-offset-2 hover:text-stat-red" onClick={() => onRoll(a.damage!, `${m.name} — ${a.name} (${a.damageType ?? 'damage'})`)} aria-label={`${a.name} damage ${a.damage}`}>
-                    {a.damage} {a.damageType}
-                  </button>
-                )}
-                <span className="text-stat-ink/85"> {a.desc}</span>
-              </p>
-            </div>
-          ))}
-        </>
+      <p><span className="sb-tag">Challenge</span> {m.cr}{cr && ` (${cr.xp.toLocaleString('en-US')} XP)`}</p>
+      {cr && <p><span className="sb-tag">Proficiency Bonus</span> {fmtMod(cr.pb)}</p>}
+      {s.traits.length > 0 && <div className="sb-rule" />}
+      {s.traits.map(t => <Entry key={t.name} {...t} />)}
+      {s.actions.length > 0 && (
+        <section className="space-y-2">
+          <h3 className={HEADING}>Actions</h3>
+          {s.actions.map(a => <Entry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></Entry>)}
+        </section>
       )}
-      <Row wrap align="stretch" className="pt-3 text-xs">
-        {onPlace && <Button size="sm" onClick={onPlace}><Sparkles size={12} /> Place on map</Button>}
-        {onDelete && <Button variant="danger" size="sm" onClick={onDelete}><Trash2 size={12} /> Delete custom monster</Button>}
-      </Row>
+      {s.reactions.length > 0 && (
+        <section className="space-y-2">
+          <h3 className={HEADING}>Reactions</h3>
+          {s.reactions.map(r => <Entry key={r.name} {...r} />)}
+        </section>
+      )}
+      {(s.legendary.length > 0 || s.legendaryIntro) && (
+        <section className="space-y-2">
+          <h3 className={HEADING}>Legendary Actions</h3>
+          {s.legendaryIntro && <p>{s.legendaryIntro}</p>}
+          {s.legendary.map(a => <Entry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></Entry>)}
+        </section>
+      )}
+      {(onPlace || onDelete) && (
+        <Row wrap align="stretch" className="pt-3">
+          {onPlace && <Button size="sm" onClick={onPlace}><Sparkles size={12} /> Place on map</Button>}
+          {onDelete && <ConfirmButton variant="danger" size="sm" label={`Delete ${m.name}`} idle={<><Trash2 size={12} /> Delete custom monster</>} armed="Delete?" onConfirm={onDelete} />}
+        </Row>
+      )}
     </article>
   );
 }
