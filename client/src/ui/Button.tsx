@@ -18,7 +18,7 @@ const BUTTON = {
     'sm-tight': 'btn-sm px-1',
     // Square icon-only buttons. Pair with variant="ghost" for toolbars.
     icon: 'h-9 w-9 p-0',
-    'icon-sm': 'h-6 w-6 p-0',
+    'icon-sm': 'h-7 w-7 p-0',
   },
   block: 'w-full',
   // Toolbar tool that is currently active.
