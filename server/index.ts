@@ -11,12 +11,12 @@ import { db, json, ROOT, UPLOAD_DIR } from './db';
 import { seedReference } from './seed';
 import { campaignRefs, forgetCampaignRefs, getHomebrew, listCustomMonsters, listHomebrew, loadRefs } from './refs';
 import * as game from './game';
-import { roll, describe, isValidExpression, type RollMode } from '../shared/dice';
+import { roll, describe, isValidExpression, type RollMode, type RollResult } from '../shared/dice';
 import { deriveCharacter, normalizeCharacter } from '../shared/character';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import { CONTENT_SCHEMAS, isContentType, newHomebrewId, validateContent } from '../shared/content';
 import type {
-  CampaignSummary, CharacterData, ClassDef, Combat, ContentEntry, ContentType, Drawing, FogOp, HomebrewOptionGroup, HomebrewSubclass, MonsterDef, Role,
+  CampaignSummary, CharacterData, ChatEntry, ClassDef, Combat, ContentEntry, ContentType, Drawing, FogOp, HomebrewOptionGroup, HomebrewSubclass, MonsterDef, Role,
   Scene, SoundAsset, Snapshot, Token,
 } from '../shared/types';
 
@@ -388,6 +388,11 @@ function gmOnly(s: Session | undefined): boolean {
   return !!s && s.role === 'gm' && s.campaignId !== null;
 }
 
+/** The dice of a roll as sent to clients, so the 3D dice can land on the server's values. */
+function diceOf(r: RollResult): ChatEntry['dice'] {
+  return r.groups.map(g => ({ sides: g.sides, rolls: g.rolls, kept: g.kept }));
+}
+
 function postChat(campaignId: number, entry: Parameters<typeof game.addChat>[1]) {
   const saved = game.addChat(campaignId, entry);
   for (const s of campaignSessions(campaignId)) {
@@ -548,7 +553,7 @@ io.on('connection', (socket) => {
     postChat(cid, {
       author: sess.name, role: sess.role, kind: 'roll', label: String(p.label ?? '').slice(0, 60),
       expression: expr, total: r.total, detail: describe(r), natural: r.natural,
-      crit: r.crit, fumble: r.fumble,
+      crit: r.crit, fumble: r.fumble, dice: diceOf(r),
       visibility: p.whisper ? 'gm' : 'public',
     });
   }));
@@ -837,7 +842,7 @@ io.on('connection', (socket) => {
       const r = roll('1d20', { mode: 'normal' });
       const total = r.total + bonus;
       byId.set(String(e.tokenId), { tokenId: String(e.tokenId), name: String(e.name).slice(0, 60), initiative: total });
-      postChat(cid, { author: sess.name, role: 'gm', kind: 'roll', label: `Initiative: ${e.name}`, expression: bonus ? `1d20${bonus >= 0 ? '+' : ''}${bonus}` : '1d20', total, detail: describe(r) + (bonus ? ` ${bonus >= 0 ? '+' : ''}${bonus}` : ''), natural: r.natural, crit: r.crit, fumble: r.fumble, visibility: 'public' });
+      postChat(cid, { author: sess.name, role: 'gm', kind: 'roll', label: `Initiative: ${e.name}`, expression: bonus ? `1d20${bonus >= 0 ? '+' : ''}${bonus}` : '1d20', total, detail: describe(r) + (bonus ? ` ${bonus >= 0 ? '+' : ''}${bonus}` : ''), natural: r.natural, crit: r.crit, fumble: r.fumble, dice: diceOf(r), visibility: 'public' });
     }
     const entries = game.sortEntries([...byId.values()]);
     const next: Combat = { active: true, round: c.round || 1, turn: 0, entries };

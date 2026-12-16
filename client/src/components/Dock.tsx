@@ -5,9 +5,10 @@ import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { Button, buttonClass, Checkbox, Chip, Field, Input, Card, Segmented, Tab, TabList, Row } from '../ui';
+import { Button, buttonClass, Checkbox, Chip, Dropdown, Field, Input, Card, Segmented, Tab, TabList, Row } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
+import { DICE_THEMES, type DiceThemeId } from '../dice3d/themes';
 
 export default function Dock() {
   const identity = useStore(s => s.identity);
@@ -103,12 +104,15 @@ function LogItem({ e, mine }: { e: ChatEntry; mine: boolean }) {
 }
 
 const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'];
+const THEME_OPTIONS = (Object.keys(DICE_THEMES) as DiceThemeId[]).map(id => ({ value: id, label: DICE_THEMES[id].label }));
 
 function DicePane() {
   const [expr, setExpr] = useState('1d20');
   const [label, setLabel] = useState('');
   const [mode, setMode] = useState<'normal' | 'advantage' | 'disadvantage'>('normal');
   const [whisper, setWhisper] = useState(false);
+  const diceTheme = useStore(s => s.diceTheme);
+  const setDiceTheme = useStore(s => s.setDiceTheme);
   const roll = () => {
     const e = expr.trim();
     if (!e) return;
@@ -145,6 +149,9 @@ function DicePane() {
       ]} />
       <Checkbox label="Blind roll (GM only)" checked={whisper} onChange={e => setWhisper(e.target.checked)} />
       <Button variant="gold" onClick={roll} disabled={!expr.trim()}><Dices size={16} /> Roll</Button>
+      <Field label="Dice theme" hint="Only changes the dice on your screen." className="border-t border-line-soft pt-3">
+        <Dropdown width="full" value={diceTheme} onChange={setDiceTheme} options={THEME_OPTIONS} />
+      </Field>
     </div>
   );
 }

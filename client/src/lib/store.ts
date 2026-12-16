@@ -1,10 +1,11 @@
 // Client state. The server is the source of truth: every field here is either a snapshot
-// from `session:join` or a broadcast. Identity is the only thing persisted locally.
+// from `session:join` or a broadcast. Only identity and the dice theme (a per-viewer display choice) persist locally.
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
   CampaignSummary, ChatEntry, Combat, CharacterRecord, Drawing, FogOp, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot, Token,
 } from '../../../shared/types';
+import { DEFAULT_DICE_THEME, isDiceTheme, type DiceThemeId } from '../dice3d/themes';
 
 /** The server keeps a scene's newest 400 drawings; appended drawings are capped the same way here. */
 const DRAWING_CAP = 400;
@@ -34,8 +35,10 @@ interface State {
   presence: { name: string; role: Role }[];
   lastRoll: ChatEntry | null;    // drives the dice overlay
   toast: { id: number; text: string; tone: 'info' | 'error' } | null;
+  diceTheme: DiceThemeId;
 
   setIdentity: (i: Identity | null) => void;
+  setDiceTheme: (t: DiceThemeId) => void;
   setRefs: (r: RefData, campaignId: number) => void;
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;
@@ -87,8 +90,10 @@ export const useStore = create<State>()(
       presence: [],
       lastRoll: null,
       toast: null,
+      diceTheme: DEFAULT_DICE_THEME,
 
       setIdentity: (identity) => set({ identity }),
+      setDiceTheme: (diceTheme) => set({ diceTheme }),
       setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
       setConnected: (connected) => set({ connected }),
       setJoined: (joined) => set({ joined }),
@@ -176,7 +181,12 @@ export const useStore = create<State>()(
     }),
     {
       name: 'grimoire.identity',
-      partialize: (s) => ({ identity: s.identity }),
+      partialize: (s) => ({ identity: s.identity, diceTheme: s.diceTheme }),
+      // a theme id saved by another build that no longer exists falls back to the default
+      merge: (saved, current) => {
+        const p = (saved ?? {}) as Partial<State>;
+        return { ...current, ...p, diceTheme: isDiceTheme(p.diceTheme) ? p.diceTheme : current.diceTheme };
+      },
     },
   ),
 );

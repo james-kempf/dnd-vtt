@@ -295,6 +295,8 @@ export interface ChatEntry {
   natural?: number;
   crit?: boolean;
   fumble?: boolean;
+  /** Roll entries: every die rolled, per notation group (kept = the values that count after kh/kl, adv/dis). */
+  dice?: { sides: number; rolls: number[]; kept: number[] }[];
   /** 'public' or 'gm' (whisper / blind roll: only GMs receive it). */
   visibility: 'public' | 'gm';
   text?: string;

@@ -1,0 +1,149 @@
+{
+    "setName": "Basic-Black",
+    "resources": {
+        "models": {
+            "d4": "models/d4.gltf",
+            "d6": "models/d6.gltf",
+            "d8": "models/d8.gltf",
+            "d10": "models/d10.gltf",
+            "d12": "models/d12.gltf",
+            "d20": "models/d20.gltf",
+            "d100": "models/d10.gltf"
+        },
+        "textures": {
+            "noise_map": "images/noise-map.png",
+            "scratched_normalmap": "images/scratched_normal.png",
+            "d4_numbers": "images/d4_numbers-gs.png",
+            "d6_numbers": "images/d6_numbers-gs.png",
+            "d8_numbers": "images/d8_numbers-gs.png",
+            "d12_numbers": "images/d12_numbers-gs.png",
+            "d20_numbers": "images/d20_numbers-gs.png",
+            "d10_numbers": "images/d10_numbers-gs.png",
+            "d100_numbers": "images/d100_numbers-gs.png"
+        },
+        "sounds": {
+            "collision1": "sounds/collision1.wav",
+            "collision2": "sounds/collision2.wav",
+            "collision3": "sounds/collision3.wav"
+        }
+    },
+    "d4": {
+        "modelFile": "d4",
+        "materials": {
+            "default": {
+                "properties": {
+                    "albedoColor": "#020202",
+                    "numberColor": "#980000",
+                    "numberHighlightColor": "#ff5d3a",
+                    "metallic": 0.75,
+                    "roughness": 0.25,
+                    "numberTexture": "d4_numbers",
+                    "bumpTexture": "scratched_normalmap",
+                    "dissolveTexture": "noise_map"
+                }
+            }
+        }
+    },
+    "d6": {
+        "modelFile": "d6",
+        "materials": {
+            "default": {
+                "properties": {
+                    "albedoColor": "#020202",
+                    "numberColor": "#980000",
+                    "numberHighlightColor": "#ff5d3a",
+                    "metallic": 0.75,
+                    "roughness": 0.25,
+                    "numberTexture": "d6_numbers",
+                    "bumpTexture": "scratched_normalmap",
+                    "dissolveTexture": "noise_map"
+                }
+            }
+        }
+    },
+    "d8": {
+        "modelFile": "d8",
+        "materials": {
+            "default": {
+                "properties": {
+                    "albedoColor": "#020202",
+                    "numberColor": "#980000",
+                    "numberHighlightColor": "#ff5d3a",
+                    "metallic": 0.75,
+                    "roughness": 0.25,
+                    "numberTexture": "d8_numbers",
+                    "bumpTexture": "scratched_normalmap",
+                    "dissolveTexture": "noise_map"
+                }
+            }
+        }
+    },
+    "d10": {
+        "modelFile": "d10",
+        "materials": {
+            "default": {
+                "properties": {
+                    "albedoColor": "#020202",
+                    "numberColor": "#980000",
+                    "numberHighlightColor": "#ff5d3a",
+                    "metallic": 0.75,
+                    "roughness": 0.25,
+                    "numberTexture": "d10_numbers",
+                    "bumpTexture": "scratched_normalmap",
+                    "dissolveTexture": "noise_map"
+                }
+            }
+        }
+    },
+    "d12": {
+        "modelFile": "d12",
+        "materials": {
+            "default": {
+                "properties": {
+                    "albedoColor": "#020202",
+                    "numberColor": "#980000",
+                    "numberHighlightColor": "#ff5d3a",
+                    "metallic": 0.75,
+                    "roughness": 0.25,
+                    "numberTexture": "d12_numbers",
+                    "bumpTexture": "scratched_normalmap",
+                    "dissolveTexture": "noise_map"
+                }
+            }
+        }
+    },
+    "d20": {
+        "modelFile": "d20",
+        "materials": {
+            "default": {
+                "properties": {
+                    "albedoColor": "#020202",
+                    "numberColor": "#980000",
+                    "numberHighlightColor": "#ff5d3a",
+                    "metallic": 0.75,
+                    "roughness": 0.25,
+                    "numberTexture": "d20_numbers",
+                    "bumpTexture": "scratched_normalmap",
+                    "dissolveTexture": "noise_map"
+                }
+            }
+        }
+    },
+    "d100": {
+        "modelFile": "d100",
+        "materials": {
+            "default": {
+                "properties": {
+                    "albedoColor": "#020202",
+                    "numberColor": "#980000",
+                    "numberHighlightColor": "#ff5d3a",
+                    "metallic": 0.75,
+                    "roughness": 0.25,
+                    "numberTexture": "d100_numbers",
+                    "bumpTexture": "scratched_normalmap",
+                    "dissolveTexture": "noise_map"
+                }
+            }
+        }
+    }
+}

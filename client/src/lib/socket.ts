@@ -4,7 +4,7 @@ import { io, type Socket } from 'socket.io-client';
 import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, Role, Scene, Snapshot, SoundAsset } from '../../../shared/types';
 import { useStore } from './store';
 import { bus } from './bus';
-import { playTrack, stopTrack, stopAll, playDiceClatter } from './audio';
+import { playTrack, stopTrack, stopAll } from './audio';
 import { api } from './api';
 
 export const socket: Socket = io({ autoConnect: false, transports: ['websocket', 'polling'] });
@@ -166,10 +166,8 @@ export function bindSocket(): void {
     st().setConnected(false);
     st().setJoined(false);
   });
-  socket.on('chat:entry', (e: ChatEntry) => {
-    st().addChat(e);
-    if (e.kind === 'roll') playDiceClatter(Math.min(6, Math.max(2, (e.expression ?? '').split('d').length)));
-  });
+  // a roll entry becomes lastRoll; DiceOverlay throws the dice and plays their sound
+  socket.on('chat:entry', (e: ChatEntry) => st().addChat(e));
   socket.on('scene:state', (s: Scene | null) => {
     // A player only ever receives the active scene.
     const { identity, scene: cur, pendingSceneId: pending } = st();
