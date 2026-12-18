@@ -69,6 +69,7 @@ export const ScrollText = adapt(L.ScrollText, 'ScrollText');
 export const Search = adapt(L.Search, 'Search');
 export const SearchX = adapt(L.SearchX, 'SearchX');
 export const Send = adapt(L.Send, 'Send');
+export const Settings = adapt(L.Settings, 'Settings');
 export const Settings2 = adapt(L.Settings2, 'Settings2');
 export const Shield = adapt(L.Shield, 'Shield');
 export const Skull = adapt(L.Skull, 'Skull');

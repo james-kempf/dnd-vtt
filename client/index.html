@@ -7,6 +7,14 @@
     <meta name="theme-color" content="#0a0705" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Grimoire · Tabletop</title>
+    <script>
+      // App theme before first paint, from the persisted store (lib/store.ts, lib/appTheme.ts); no flash of the default.
+      try {
+        var t = JSON.parse(localStorage.getItem('grimoire.identity') || 'null');
+        t = t && t.state && t.state.appTheme;
+        if (typeof t === 'string' && /^[a-z]+$/.test(t) && t !== 'candlelit') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

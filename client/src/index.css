@@ -75,6 +75,194 @@
   --color-draw-soot: #2b1a10;
 }
 
+/* App themes (Settings > App theme). Colour only: each overrides the chrome colour tokens above and nothing else.
+   The default (Candlelit) has no override block. Draw and stat-block colours are content, so they stay fixed.
+   Generated and contrast-checked against WCAG AA: 4.5:1 for text on its surfaces, 3:1 for borders and focus rings. */
+:root[data-theme="moonlit"] {
+  --color-ink: #05080d;
+  --color-ink-top: #0e1420;
+  --color-well: #070a10;
+  --color-panel: #111823;
+  --color-panel-2: #18212f;
+  --color-panel-2-top: #1d2838;
+  --color-panel-3: #223044;
+  --color-chip: #0b1018;
+  --color-line: #52709a;
+  --color-line-soft: #26344a;
+  --color-parch: #e3e9f2;
+  --color-muted: #98aac2;
+  --color-gold: #a9c6ec;
+  --color-gold-deep: #5b7ea8;
+  --color-ember: #c25a6a;
+  --color-wax-deep: #3a2440;
+  --color-ally: #7fc0a0;
+  --color-enemy: #e57f86;
+  --color-leather: #1a2433;
+  --color-leather-hi: #263347;
+  --color-leather-lit: #2e3e56;
+  --color-leather-lo: #1f2a3b;
+  --color-leather-press: #0f151f;
+  --color-leather-edge: #4f6889;
+  --color-bevel: #020305;
+  --color-gold-leaf-hi: #d4e4f8;
+  --color-gold-leaf: #8fb0d8;
+  --color-gold-leaf-lo: #5f82ad;
+  --color-gold-shade: #1c2a3d;
+  --color-gold-ink: #08111d;
+  --color-gold-hover-hi: #e2edfb;
+  --color-gold-hover: #a2c0e4;
+  --color-gold-hover-lo: #6d90bb;
+  --color-gold-hover-rim: #e6f0fc;
+  --color-wax: #3d1a26;
+  --color-wax-lo: #2a1019;
+  --color-wax-edge: #6e3346;
+  --color-wax-rim: #b0596f;
+  --color-wax-text: #f0b6c3;
+  --color-wax-text-hi: #ffd3dd;
+  --color-wax-lit: #4c2030;
+  --color-wax-deeper: #2f121c;
+  --color-wax-press: #1d0a10;
+  --color-ally-line: #2a5a52;
+}
+:root[data-theme="elderwood"] {
+  --color-ink: #050906;
+  --color-ink-top: #0e1a10;
+  --color-well: #070c08;
+  --color-panel: #111a12;
+  --color-panel-2: #182419;
+  --color-panel-2-top: #1e2c1f;
+  --color-panel-3: #243525;
+  --color-chip: #0b120c;
+  --color-line: #50703f;
+  --color-line-soft: #2a3d27;
+  --color-parch: #e8ecd6;
+  --color-muted: #a6b38d;
+  --color-gold: #d9c063;
+  --color-gold-deep: #8a7a34;
+  --color-ember: #c86a3a;
+  --color-wax-deep: #4a2e1a;
+  --color-ally: #8cc36a;
+  --color-enemy: #e8775f;
+  --color-leather: #1c2a1c;
+  --color-leather-hi: #2a3d29;
+  --color-leather-lit: #344a32;
+  --color-leather-lo: #223322;
+  --color-leather-press: #101a10;
+  --color-leather-edge: #557245;
+  --color-bevel: #020402;
+  --color-gold-leaf-hi: #ecdc8f;
+  --color-gold-leaf: #b59f3e;
+  --color-gold-leaf-lo: #95832f;
+  --color-gold-shade: #2e2a0c;
+  --color-gold-ink: #131204;
+  --color-gold-hover-hi: #f3e49e;
+  --color-gold-hover: #c6af4c;
+  --color-gold-hover-lo: #96832f;
+  --color-gold-hover-rim: #f4e6a6;
+  --color-wax: #4a2216;
+  --color-wax-lo: #321509;
+  --color-wax-edge: #7a4030;
+  --color-wax-rim: #b8664c;
+  --color-wax-text: #f2b8a2;
+  --color-wax-text-hi: #ffd4c2;
+  --color-wax-lit: #5c2a1b;
+  --color-wax-deeper: #3d1a10;
+  --color-wax-press: #26100a;
+  --color-ally-line: #2e5a36;
+}
+:root[data-theme="arcane"] {
+  --color-ink: #08050e;
+  --color-ink-top: #150d22;
+  --color-well: #0a0612;
+  --color-panel: #170f24;
+  --color-panel-2: #20152f;
+  --color-panel-2-top: #271a39;
+  --color-panel-3: #2e2042;
+  --color-chip: #100a1a;
+  --color-line: #7458a6;
+  --color-line-soft: #362850;
+  --color-parch: #ece3f7;
+  --color-muted: #b2a2cc;
+  --color-gold: #d6a8f0;
+  --color-gold-deep: #8a5cb0;
+  --color-ember: #e0648a;
+  --color-wax-deep: #4a1f3a;
+  --color-ally: #7fc9a8;
+  --color-enemy: #f07f90;
+  --color-leather: #22172f;
+  --color-leather-hi: #312245;
+  --color-leather-lit: #3b2a52;
+  --color-leather-lo: #281b38;
+  --color-leather-press: #140c1e;
+  --color-leather-edge: #7c60a6;
+  --color-bevel: #030106;
+  --color-gold-leaf-hi: #ead2fa;
+  --color-gold-leaf: #b585d8;
+  --color-gold-leaf-lo: #9468b8;
+  --color-gold-shade: #2c1640;
+  --color-gold-ink: #14061f;
+  --color-gold-hover-hi: #f2dffc;
+  --color-gold-hover: #c497e2;
+  --color-gold-hover-lo: #9468b8;
+  --color-gold-hover-rim: #f4e4fd;
+  --color-wax: #4a1a33;
+  --color-wax-lo: #320f22;
+  --color-wax-edge: #7c3358;
+  --color-wax-rim: #c05a88;
+  --color-wax-text: #f6b4d0;
+  --color-wax-text-hi: #ffd2e5;
+  --color-wax-lit: #5a2040;
+  --color-wax-deeper: #3a1228;
+  --color-wax-press: #230a18;
+  --color-ally-line: #2c5a50;
+}
+:root[data-theme="ashen"] {
+  --color-ink: #070707;
+  --color-ink-top: #141414;
+  --color-well: #090909;
+  --color-panel: #151515;
+  --color-panel-2: #1d1d1d;
+  --color-panel-2-top: #232323;
+  --color-panel-3: #2a2a2a;
+  --color-chip: #0e0e0e;
+  --color-line: #6d6964;
+  --color-line-soft: #34322f;
+  --color-parch: #ece6da;
+  --color-muted: #aaa398;
+  --color-gold: #d8d2c4;
+  --color-gold-deep: #7d776c;
+  --color-ember: #d0503a;
+  --color-wax-deep: #4a1c18;
+  --color-ally: #8fbf7a;
+  --color-enemy: #ea6f60;
+  --color-leather: #1e1e1e;
+  --color-leather-hi: #2c2b2a;
+  --color-leather-lit: #363533;
+  --color-leather-lo: #242322;
+  --color-leather-press: #111111;
+  --color-leather-edge: #6d6964;
+  --color-bevel: #020202;
+  --color-gold-leaf-hi: #f0ebe0;
+  --color-gold-leaf: #bdb5a5;
+  --color-gold-leaf-lo: #8d8678;
+  --color-gold-shade: #2b2924;
+  --color-gold-ink: #141311;
+  --color-gold-hover-hi: #f6f2ea;
+  --color-gold-hover: #cdc6b7;
+  --color-gold-hover-lo: #9d9688;
+  --color-gold-hover-rim: #f8f4ec;
+  --color-wax: #4a1a16;
+  --color-wax-lo: #32100d;
+  --color-wax-edge: #7c342c;
+  --color-wax-rim: #bc5a4c;
+  --color-wax-text: #f4b4a8;
+  --color-wax-text-hi: #ffd2c8;
+  --color-wax-lit: #5c2019;
+  --color-wax-deeper: #3d140f;
+  --color-wax-press: #260b08;
+  --color-ally-line: #2e5240;
+}
+
 @layer base {
   html, body, #root { height: 100%; }
   body {
@@ -83,14 +271,14 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     background-image:
-      radial-gradient(ellipse 900px 480px at 50% -18%, rgba(227,185,95,0.13), transparent 62%),
-      radial-gradient(ellipse 800px 420px at 50% 120%, rgba(192,70,47,0.09), transparent 62%),
+      radial-gradient(ellipse 900px 480px at 50% -18%, color-mix(in srgb, var(--color-gold) 13%, transparent), transparent 62%),
+      radial-gradient(ellipse 800px 420px at 50% 120%, color-mix(in srgb, var(--color-ember) 9%, transparent), transparent 62%),
       linear-gradient(180deg, var(--color-ink-top) 0%, var(--color-ink) 100%);
     background-attachment: fixed;
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0.03em; }
   :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
-  ::selection { background: rgba(227,185,95,0.32); }
+  ::selection { background: color-mix(in srgb, var(--color-gold) 32%, transparent); }
 }
 
 @layer components {
@@ -120,7 +308,7 @@
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.55);
     transition: border-color .15s, box-shadow .15s;
   }
-  .input:focus { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px rgba(227,185,95,0.18); }
+  .input:focus { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px color-mix(in srgb, var(--color-gold) 18%, transparent); }
 
   /* Buttons are stamped, not floated: a bevelled face that darkens or brightens and sinks when pressed.
      They never translate or scale, so nothing shifts under the pointer. */
@@ -130,7 +318,7 @@
     padding: 0.45rem 0.9rem; border-radius: 0.35rem; font-family: var(--font-display);
     font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
     border: 1px solid var(--color-leather-edge); background: linear-gradient(180deg, var(--color-leather-hi), var(--color-leather)); color: var(--color-parch);
-    box-shadow: inset 0 1px 0 rgba(255,230,180,0.10), inset 0 0 0 1px rgba(0,0,0,0.25), 0 2px 0 var(--color-bevel);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gold-hover-rim) 10%, transparent), inset 0 0 0 1px rgba(0,0,0,0.25), 0 2px 0 var(--color-bevel);
     transition: background-color .15s, border-color .15s, color .15s, box-shadow .12s;
     white-space: nowrap; cursor: pointer;
   }
@@ -149,8 +337,8 @@
   .btn-gold {
     background: linear-gradient(180deg, var(--color-gold-leaf-hi), var(--color-gold-leaf) 58%, var(--color-gold-leaf-lo));
     color: var(--color-gold-ink);
-    text-shadow: 0 1px 0 rgba(255,244,210,0.35);
-    box-shadow: inset 0 1px 0 rgba(255,250,225,0.55), inset 0 -1px 0 rgba(80,45,5,0.45), 0 2px 0 var(--color-gold-shade);
+    text-shadow: 0 1px 0 color-mix(in srgb, var(--color-gold-hover-rim) 35%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gold-hover-rim) 55%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-gold-shade) 45%, transparent), 0 2px 0 var(--color-gold-shade);
   }
   .btn-gold:hover:not(:disabled) {
     background: linear-gradient(180deg, var(--color-gold-hover-hi), var(--color-gold-hover) 58%, var(--color-gold-hover-lo));
@@ -158,15 +346,15 @@
   }
   .btn-gold:active:not(:disabled) {
     background: linear-gradient(180deg, var(--color-gold-leaf), var(--color-gold-hover-lo));
-    box-shadow: inset 0 2px 5px rgba(60,35,5,0.6);
+    box-shadow: inset 0 2px 5px color-mix(in srgb, var(--color-gold-shade) 60%, transparent);
   }
 
   .btn-ghost {
     background: transparent; border-color: transparent; color: var(--color-muted);
     box-shadow: none;
   }
-  .btn-ghost:hover:not(:disabled) { color: var(--color-gold); background: rgba(227,185,95,0.08); border-color: transparent; }
-  .btn-ghost:active:not(:disabled) { background: rgba(227,185,95,0.14); box-shadow: none; }
+  .btn-ghost:hover:not(:disabled) { color: var(--color-gold); background: color-mix(in srgb, var(--color-gold) 8%, transparent); border-color: transparent; }
+  .btn-ghost:active:not(:disabled) { background: color-mix(in srgb, var(--color-gold) 14%, transparent); box-shadow: none; }
 
   /* Crimson wax: for destructive actions. */
   .btn-danger {
@@ -184,7 +372,7 @@
     flex-shrink: 0;
     display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 0.25rem;
     font-size: 0.7rem; border: 1px solid var(--color-line-soft); color: var(--color-parch); background: var(--color-chip);
-    box-shadow: inset 0 0 0 1px rgba(157,115,48,0.12);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-deep) 12%, transparent);
   }
   .stat-num { font-variant-numeric: tabular-nums; }
 
@@ -199,7 +387,7 @@
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.55);
     transition: border-color .15s, box-shadow .15s;
   }
-  .stepper:focus-within { border-color: var(--color-gold-deep); box-shadow: 0 0 0 3px rgba(227,185,95,0.18); }
+  .stepper:focus-within { border-color: var(--color-gold-deep); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 18%, transparent); }
   .stepper .step-btn {
     background: linear-gradient(180deg, var(--color-leather-hi), var(--color-leather)); color: var(--color-parch);
     font-family: var(--font-display); font-weight: 600; font-size: 1rem; line-height: 1;
@@ -220,7 +408,7 @@
   .card-hover { transition: border-color .2s, background-color .2s, box-shadow .2s; }
   .card-hover:hover {
     border-color: var(--color-gold-deep);
-    box-shadow: inset 0 0 0 3px var(--color-panel), inset 0 0 0 4px rgba(227,185,95,0.55), 0 14px 32px -20px rgba(0,0,0,0.9);
+    box-shadow: inset 0 0 0 3px var(--color-panel), inset 0 0 0 4px color-mix(in srgb, var(--color-gold) 55%, transparent), 0 14px 32px -20px rgba(0,0,0,0.9);
   }
 
   /* Dropdown: an input-well trigger with a chevron, and a raised panel list. The chosen option carries a
@@ -228,7 +416,7 @@
   .dropdown {
     display: inline-flex; align-items: center; gap: 0.5rem; text-align: left; cursor: pointer;
   }
-  .dropdown:focus-visible { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px rgba(227,185,95,0.18); }
+  .dropdown:focus-visible { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px color-mix(in srgb, var(--color-gold) 18%, transparent); }
   .dropdown[aria-expanded=true] { border-color: var(--color-gold-deep); }
   .dropdown:hover:not(:disabled) .dropdown-chevron { color: var(--color-gold); }
   .dropdown:disabled { opacity: .45; cursor: not-allowed; }
@@ -240,7 +428,7 @@
     position: fixed; z-index: 70; overflow-y: auto; padding: 0.25rem; margin: 0; list-style: none;
     background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
     border: 1px solid var(--color-line); border-radius: 0.35rem;
-    box-shadow: inset 0 0 0 1px rgba(157,115,48,0.12), 0 14px 32px -12px rgba(0,0,0,0.9);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-deep) 12%, transparent), 0 14px 32px -12px rgba(0,0,0,0.9);
     font-size: 0.875rem; color: var(--color-parch);
   }
   .dropdown-option {
@@ -257,7 +445,7 @@
   .swatch {
     display: inline-grid; place-content: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; padding: 0;
     border-radius: 9999px; border: 1px solid rgba(0,0,0,0.55); cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255,250,225,0.35), inset 0 -1px 2px rgba(0,0,0,0.35);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gold-hover-rim) 35%, transparent), inset 0 -1px 2px rgba(0,0,0,0.35);
     transition: box-shadow .12s;
   }
   .swatch-sm { width: 1.1rem; height: 1.1rem; cursor: inherit; }
@@ -268,7 +456,7 @@
     position: fixed; z-index: 70; padding: 0.6rem 0.7rem 0.7rem;
     background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
     border: 1px solid var(--color-line); border-radius: 0.35rem;
-    box-shadow: inset 0 0 0 1px rgba(157,115,48,0.12), 0 14px 32px -12px rgba(0,0,0,0.9);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-deep) 12%, transparent), 0 14px 32px -12px rgba(0,0,0,0.9);
     color: var(--color-parch);
   }
   .color-grid { display: grid; grid-template-columns: repeat(5, 1.5rem); gap: 0.6rem; padding: 0.25rem; }
@@ -289,7 +477,7 @@
   .check-box:hover:not(:disabled) { border-color: var(--color-gold-deep); }
   .check-box:is(:checked, :indeterminate) {
     background: linear-gradient(180deg, var(--color-gold-leaf-hi), var(--color-gold-leaf) 58%, var(--color-gold-leaf-lo));
-    box-shadow: inset 0 1px 0 rgba(255,250,225,0.55);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gold-hover-rim) 55%, transparent);
   }
   .check-box:checked { --check-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>"); }
   .check-box:indeterminate { --check-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'><line x1='5' y1='12' x2='19' y2='12'/></svg>"); }
@@ -306,7 +494,7 @@
 .statblock {
   background: var(--color-stat-paper) radial-gradient(circle at 20% 10%, var(--color-stat-paper-hi), transparent 60%);
   color: var(--color-stat-ink); border: 1px solid var(--color-stat-rule); border-radius: var(--radius-soft); font-family: "Iowan Old Style", Georgia, serif;
-  box-shadow: inset 0 0 40px rgba(120,80,30,0.15), 0 14px 40px -20px rgba(0,0,0,.8);
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--color-gold-deep) 15%, transparent), 0 14px 40px -20px rgba(0,0,0,.8);
 }
 .statblock h2, .statblock h3 { font-family: "Cinzel", serif; color: var(--color-stat-red); }
 .statblock .sb-rule { height: 2px; background: linear-gradient(90deg,var(--color-stat-red),var(--color-stat-brass) 60%,transparent); margin: 6px 0; }
@@ -389,6 +577,9 @@
 /* Floating dice tray (DiceMenu): a gilt ring at the bottom left of the workspace, opening a panel above it.
    It sits above the map overlays (z-20) and below the roll overlay (z-40), clear of the canvas HUD line. */
 .dice-dock { position: absolute; left: 0.75rem; bottom: 2rem; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+/* The settings ring sits one ring-width plus a gap to the right of the dice ring; it reuses the ring and panel styles.
+   Only one of the two panels is open at a time (useFloatingMenu), so they never overlap. */
+.dice-dock.settings-dock { left: calc(0.75rem + 3.5rem + 0.6rem); }
 .dice-fab {
   display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 9999px; cursor: pointer;
   color: var(--color-gold); border: 2px solid transparent;

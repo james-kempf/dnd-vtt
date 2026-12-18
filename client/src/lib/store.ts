@@ -7,6 +7,7 @@ import type {
 } from '../../../shared/types';
 import { CHAT_CAP } from '../../../shared/types';
 import { DEFAULT_DICE_THEME, isDiceTheme, type DiceThemeId } from '../dice3d/themes';
+import { DEFAULT_APP_THEME, applyAppTheme, isAppTheme, type AppThemeId } from './appTheme';
 
 /** The server keeps a scene's newest 400 drawings; appended drawings are capped the same way here. */
 const DRAWING_CAP = 400;
@@ -37,11 +38,13 @@ interface State {
   lastRoll: ChatEntry | null;    // drives the dice overlay
   toast: { id: number; text: string; tone: 'info' | 'error' } | null;
   diceTheme: DiceThemeId;
+  appTheme: AppThemeId;
   /** Which bottom-left floating menu is open; only one at a time so their panels never overlap. */
   floatMenu: 'dice' | 'settings' | null;
 
   setIdentity: (i: Identity | null) => void;
   setDiceTheme: (t: DiceThemeId) => void;
+  setAppTheme: (t: AppThemeId) => void;
   setFloatMenu: (m: 'dice' | 'settings' | null) => void;
   setRefs: (r: RefData, campaignId: number) => void;
   setConnected: (c: boolean) => void;
@@ -96,10 +99,12 @@ export const useStore = create<State>()(
       lastRoll: null,
       toast: null,
       diceTheme: DEFAULT_DICE_THEME,
+      appTheme: DEFAULT_APP_THEME,
       floatMenu: null,
 
       setIdentity: (identity) => set({ identity }),
       setDiceTheme: (diceTheme) => set({ diceTheme }),
+      setAppTheme: (appTheme) => set({ appTheme }),
       setFloatMenu: (floatMenu) => set({ floatMenu }),
       setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
       setConnected: (connected) => set({ connected }),
@@ -189,12 +194,20 @@ export const useStore = create<State>()(
     }),
     {
       name: 'grimoire.identity',
-      partialize: (s) => ({ identity: s.identity, diceTheme: s.diceTheme }),
+      partialize: (s) => ({ identity: s.identity, diceTheme: s.diceTheme, appTheme: s.appTheme }),
       // a theme id saved by another build that no longer exists falls back to the default
       merge: (saved, current) => {
         const p = (saved ?? {}) as Partial<State>;
-        return { ...current, ...p, diceTheme: isDiceTheme(p.diceTheme) ? p.diceTheme : current.diceTheme };
+        return {
+          ...current, ...p,
+          diceTheme: isDiceTheme(p.diceTheme) ? p.diceTheme : current.diceTheme,
+          appTheme: isAppTheme(p.appTheme) ? p.appTheme : current.appTheme,
+        };
       },
     },
   ),
 );
+
+// Keep <html data-theme> in step with the stored choice (index.html set it before first paint).
+applyAppTheme(useStore.getState().appTheme);
+useStore.subscribe(s => applyAppTheme(s.appTheme));

@@ -9,6 +9,7 @@ import Dock from './Dock';
 import { Box, Button, Column, Row, Text, Toast } from '../ui';
 import DiceOverlay from './DiceOverlay';
 import DiceMenu from './DiceMenu';
+import SettingsMenu from './SettingsMenu';
 import RulesetControl from './RulesetControl';
 export default function Shell() {
   const campaign = useStore(s => s.campaign);
@@ -52,6 +53,7 @@ export default function Shell() {
           <Outlet />
         </Box>
         <DiceMenu />
+        <SettingsMenu />
       </Box>
 
       <Box as="aside" column minHeight0 className={`${width} shrink-0 border-l border-line-soft bg-ink transition-[width] duration-200`} aria-label="Log, sound and sheet">
