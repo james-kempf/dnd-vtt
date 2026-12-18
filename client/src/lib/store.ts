@@ -13,7 +13,7 @@ const DRAWING_CAP = 400;
 
 export interface Identity { name: string; role: Role; characterId: number | null }
 
-export type DockTab = 'log' | 'dice' | 'sound' | 'sheet';
+export type DockTab = 'log' | 'sound' | 'sheet';
 
 interface State {
   identity: Identity | null;
@@ -37,9 +37,12 @@ interface State {
   lastRoll: ChatEntry | null;    // drives the dice overlay
   toast: { id: number; text: string; tone: 'info' | 'error' } | null;
   diceTheme: DiceThemeId;
+  /** Which bottom-left floating menu is open; only one at a time so their panels never overlap. */
+  floatMenu: 'dice' | 'settings' | null;
 
   setIdentity: (i: Identity | null) => void;
   setDiceTheme: (t: DiceThemeId) => void;
+  setFloatMenu: (m: 'dice' | 'settings' | null) => void;
   setRefs: (r: RefData, campaignId: number) => void;
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;
@@ -93,9 +96,11 @@ export const useStore = create<State>()(
       lastRoll: null,
       toast: null,
       diceTheme: DEFAULT_DICE_THEME,
+      floatMenu: null,
 
       setIdentity: (identity) => set({ identity }),
       setDiceTheme: (diceTheme) => set({ diceTheme }),
+      setFloatMenu: (floatMenu) => set({ floatMenu }),
       setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
       setConnected: (connected) => set({ connected }),
       setJoined: (joined) => set({ joined }),

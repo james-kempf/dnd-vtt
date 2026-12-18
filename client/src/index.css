@@ -385,3 +385,44 @@
   0% { box-shadow: inset 0 0 0 4px var(--color-well), inset 0 0 0 5px var(--plaque-ink), inset 0 0 0 6px var(--color-gold-shade), inset 0 0 28px rgba(0,0,0,0.75), 0 0 0 1px var(--color-bevel), 0 0 70px 6px var(--plaque-glow), 0 22px 60px -20px rgba(0,0,0,0.95); }
 }
 @media (prefers-reduced-motion: reduce) { .roll-plaque { animation: none; } }
+
+/* Floating dice tray (DiceMenu): a gilt ring at the bottom left of the workspace, opening a panel above it.
+   It sits above the map overlays (z-20) and below the roll overlay (z-40), clear of the canvas HUD line. */
+.dice-dock { position: absolute; left: 0.75rem; bottom: 2rem; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+.dice-fab {
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 9999px; cursor: pointer;
+  color: var(--color-gold); border: 2px solid transparent;
+  background:
+    radial-gradient(circle at 50% 35%, var(--color-panel-2-top), var(--color-well) 75%) padding-box,
+    linear-gradient(160deg, var(--color-gold-leaf-hi), var(--color-gold-leaf) 45%, var(--color-gold-leaf-lo)) border-box;
+  box-shadow: inset 0 0 0 3px var(--color-well), inset 0 0 0 4px color-mix(in srgb, var(--color-gold-deep) 55%, transparent),
+    0 0 0 1px var(--color-bevel), 0 10px 24px -10px rgba(0,0,0,0.9);
+  transition: color .15s, box-shadow .15s;
+}
+.dice-fab:hover, .dice-fab[aria-expanded="true"] {
+  color: var(--color-gold-leaf-hi);
+  box-shadow: inset 0 0 0 3px var(--color-well), inset 0 0 0 4px var(--color-gold-deep),
+    0 0 0 1px var(--color-bevel), 0 0 18px -4px color-mix(in srgb, var(--color-gold) 45%, transparent), 0 10px 24px -10px rgba(0,0,0,0.9);
+}
+.dice-fab:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+.dice-menu {
+  order: -1; /* above the ring, though it comes first in the DOM */
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem;
+  width: min(20rem, calc(100vw - 6rem)); max-height: calc(100vh - 8rem); overflow: auto;
+  transform-origin: bottom left; animation: dice-menu-in .16s cubic-bezier(.2,.7,.2,1) both;
+  box-shadow: inset 0 0 0 3px var(--color-panel), inset 0 0 0 4px color-mix(in srgb, var(--color-gold-deep) 32%, transparent), 0 18px 40px -12px rgba(0,0,0,0.95);
+}
+@keyframes dice-menu-in { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+.die-btn {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.4rem 0.2rem 0.3rem;
+  border-radius: 0.35rem; border: 1px solid var(--color-line-soft); background: var(--color-well); color: var(--color-gold-deep);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.55); cursor: pointer; transition: color .15s, border-color .15s, background-color .15s;
+}
+.die-btn:hover { color: var(--color-gold); border-color: var(--color-gold-deep); background: var(--color-panel-2); }
+.die-btn:active { background: var(--color-leather-press); }
+.die-btn:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 1px; }
+.die-cell:not([data-empty]) .die-btn { color: var(--color-gold); border-color: var(--color-gold-deep); }
+.die-name { font-family: var(--font-display); font-size: 0.65rem; letter-spacing: 0.08em; color: var(--color-muted); }
+.die-count { font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1; color: var(--color-parch); }
+.die-cell[data-empty] .die-count { color: var(--color-muted); opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .dice-menu { animation: none; } .dice-fab, .die-btn { transition: none; } }

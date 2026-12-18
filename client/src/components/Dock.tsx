@@ -1,6 +1,6 @@
-// Right-hand dock: the shared log (rolls + chat), a dice tray, and (GM) the soundboard.
+// Right-hand dock: the shared log (rolls + chat) and (GM) the soundboard. Dice live in the floating DiceMenu.
 import { useEffect, useRef, useState } from 'react';
-import { Dices, MessageSquare, Music, ScrollText, Send, Trash2, Upload, Square, Play, Volume2 } from '../ui/icons';
+import { MessageSquare, Music, ScrollText, Send, Trash2, Upload, Square, Play, Volume2 } from '../ui/icons';
 import type { IconComponent } from '../ui/icons';
 import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
@@ -9,7 +9,6 @@ import { api } from '../lib/api';
 import { Box, Button, buttonClass, Checkbox, Chip, Input, Card, List, Tab, TabList, Row, Text } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
-import { DICE_THEMES, type DiceThemeId } from '../dice3d/themes';
 
 export default function Dock() {
   const identity = useStore(s => s.identity);
@@ -19,7 +18,6 @@ export default function Dock() {
   const dockSheetId = useStore(s => s.dockSheetId);
   const tabs: { id: DockTab; label: string; icon: IconComponent }[] = [
     { id: 'log', label: 'Log', icon: MessageSquare },
-    { id: 'dice', label: 'Dice', icon: Dices },
     ...(dockSheetId ? [{ id: 'sheet' as DockTab, label: 'Sheet', icon: ScrollText }] : []),
     ...(isGm ? [{ id: 'sound' as DockTab, label: 'Sound', icon: Music }] : []),
   ];
@@ -33,7 +31,6 @@ export default function Dock() {
         ))}
       </TabList>
       {tab === 'log' && <LogPane />}
-      {tab === 'dice' && <DicePane />}
       {tab === 'sound' && isGm && <SoundPane />}
       {tab === 'sheet' && dockSheetId && (
         <Box grow scroll="both" pad="sm"><Sheet charId={dockSheetId} variant="dock" /></Box>
@@ -102,59 +99,6 @@ function LogItem({ e, mine }: { e: ChatEntry; mine: boolean }) {
       </Row>
       {(e.crit || e.fumble) && <Text size="tiny" mt="xs" uppercase className={`tracking-widest ${e.crit ? 'text-gold' : 'text-wax-text'}`}>{e.crit ? 'Critical' : 'Fumble'}</Text>}
     </Card>
-  );
-}
-
-const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'];
-const THEME_OPTIONS = (Object.keys(DICE_THEMES) as DiceThemeId[]).map(id => ({ value: id, label: DICE_THEMES[id].label }));
-
-function DicePane() {
-  const [expr, setExpr] = useState('1d20');
-  const [label, setLabel] = useState('');
-  const [mode, setMode] = useState<'normal' | 'advantage' | 'disadvantage'>('normal');
-  const [whisper, setWhisper] = useState(false);
-  const diceTheme = useStore(s => s.diceTheme);
-  const setDiceTheme = useStore(s => s.setDiceTheme);
-  const roll = () => {
-    const e = expr.trim();
-    if (!e) return;
-    live.roll({ expression: e, label: label.trim(), mode, whisper });
-  };
-  const addDie = (d: string) => {
-    // Pressing a die adds one of that die to the expression (a "1d20" becomes "2d20" after two presses).
-    setExpr(prev => {
-      const cur = prev.trim();
-      const sameDie = cur.match(new RegExp(`^(\\d*)${d}$`));
-      if (sameDie) return `${Number(sameDie[1] || 1) + 1}${d}`;
-      if (!cur || cur === '0') return `1${d}`;
-      return `${cur}+1${d}`;
-    });
-  };
-  return (
-    <div className="p-3 flex flex-col gap-3 overflow-auto">
-      <div className="grid grid-cols-4 gap-1.5">
-        {DICE.map(d => (
-          <Button key={d} size="sm" className="justify-center font-display" onClick={() => addDie(d)} aria-label={`Add a ${d}`}>{d}</Button>
-        ))}
-        <Button size="sm" className="text-muted" onClick={() => setExpr('')} aria-label="Clear dice">clear</Button>
-      </div>
-      <Field label="Expression">
-        <Input numeric value={expr} onChange={e => setExpr(e.target.value)} onKeyDown={e => e.key === 'Enter' && roll()} placeholder="2d6+3, 4d6kh3, 1d20+5" aria-label="Dice expression" />
-      </Field>
-      <Field label="Label">
-        <Input value={label} onChange={e => setLabel(e.target.value)} placeholder="Stealth check" aria-label="Roll label" maxLength={60} />
-      </Field>
-      <Segmented label="Roll mode" value={mode} onChange={setMode} options={[
-        { value: 'normal', label: 'Normal' },
-        { value: 'advantage', label: 'Advantage' },
-        { value: 'disadvantage', label: 'Disadvantage' },
-      ]} />
-      <Checkbox label="Blind roll (GM only)" checked={whisper} onChange={e => setWhisper(e.target.checked)} />
-      <Button variant="gold" onClick={roll} disabled={!expr.trim()}><Dices size={16} /> Roll</Button>
-      <Field label="Dice theme" hint="Only changes the dice on your screen." className="border-t border-line-soft pt-3">
-        <Dropdown width="full" value={diceTheme} onChange={setDiceTheme} options={THEME_OPTIONS} />
-      </Field>
-    </div>
   );
 }
 
