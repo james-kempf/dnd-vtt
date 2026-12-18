@@ -12,8 +12,8 @@ export default function Campaign() {
   if (state === 'loading') return <Centered height="full" tone="muted">Sitting down at the table…</Centered>;
   if (state === 'error') {
     return (
-      <Centered height="full" pad="6" center>
-        <Card pad="6" measure="md">
+      <Centered height="full" pad="xl" center>
+        <Card measure="md">
           <Column gap="md" align="start">
             <Text tone="parch">{error}</Text>
             <LinkButton href="/">Back to the lobby</LinkButton>

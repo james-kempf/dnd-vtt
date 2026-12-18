@@ -17,7 +17,7 @@ export default function RulesetControl() {
   const [busy, setBusy] = useState(false);
   if (!ruleset) return null;
 
-  if (!isGm) return <Chip tone="gold" className="shrink-0" title="This campaign's ruleset (set by the GM)">{RULESET_LABEL[ruleset]}</Chip>;
+  if (!isGm) return <Chip tone="gold" title="This campaign's ruleset (set by the GM)">{RULESET_LABEL[ruleset]}</Chip>;
 
   const apply = async () => {
     setBusy(true);
@@ -50,7 +50,7 @@ export default function RulesetControl() {
             </Text>
             <Row justify="end" gap="sm">
               <Button onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
-              <Button variant="gold" onClick={apply} disabled={busy || next === ruleset}>
+              <Button variant="primary" onClick={apply} disabled={busy || next === ruleset}>
                 {busy ? 'Switching…' : next === ruleset ? `Using ${RULESET_LABEL[next]}` : `Switch to ${RULESET_LABEL[next]}`}
               </Button>
             </Row>

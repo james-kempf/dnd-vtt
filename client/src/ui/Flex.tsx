@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { cx } from './cx';
+import { SPACE, type Space } from './space';
 
 // Row and Column follow the salt-ds layouts (saltdesignsystem.com/salt/components/layouts):
 // - Row is FlexLayout (direction row): gap, align, justify, wrap.
@@ -10,22 +11,19 @@ import { cx } from './cx';
 // Every prop takes one plain value that applies at every window size; there are no per-breakpoint values.
 // Anything else (margins, a height cap) goes in `className`.
 
-// Gap scale: 4px grid. `md` is the documented 12px gap token (DESIGN.md Space and shape).
-type Gap = 'none' | '0.5' | 'xs' | '1.5' | 'sm' | 'md' | 'lg';
-type Align = 'start' | 'center' | 'end' | 'baseline' | 'stretch';
-type Justify = 'start' | 'center' | 'end' | 'space-between' | 'space-around' | 'space-evenly';
+type Align = 'start' | 'center' | 'end' | 'stretch';
+type Justify = 'start' | 'center' | 'end' | 'space-between' | 'space-around';
 /** Flex grow ratio. `true` is 1. Bounded so each value maps to a literal class that Tailwind generates. */
-export type Grow = boolean | 1 | 2 | 3 | 4;
+export type Grow = boolean | 1 | 2;
 
-const GAP: Record<Gap, string> = { none: 'gap-0', xs: 'gap-1', '0.5': 'gap-0.5', '1.5': 'gap-1.5', sm: 'gap-2', md: 'gap-3', lg: 'gap-4' };
-const ALIGN: Record<Align, string> = { start: 'items-start', center: 'items-center', end: 'items-end', baseline: 'items-baseline', stretch: 'items-stretch' };
+const ALIGN: Record<Align, string> = { start: 'items-start', center: 'items-center', end: 'items-end', stretch: 'items-stretch' };
 const JUSTIFY: Record<Justify, string> = {
   start: 'justify-start', center: 'justify-center', end: 'justify-end',
-  'space-between': 'justify-between', 'space-around': 'justify-around', 'space-evenly': 'justify-evenly',
+  'space-between': 'justify-between', 'space-around': 'justify-around',
 };
 // Only flex-grow is set, so the item keeps the browser defaults shrink 1 and basis auto (salt FlexItem's defaults).
 // Literal classes so Tailwind generates each one.
-const GROW = { 1: 'grow', 2: 'grow-2', 3: 'grow-3', 4: 'grow-4' } as const;
+const GROW = { 1: 'grow', 2: 'grow-2' } as const;
 
 export type FlexTag = 'div' | 'span' | 'section' | 'ul' | 'ol' | 'nav' | 'header' | 'footer' | 'form' | 'fieldset';
 
@@ -50,7 +48,7 @@ interface FlexItemProps {
 
 interface LayoutProps extends HTMLAttributes<HTMLElement>, FlexItemProps {
   /** Space between items. Default `sm` (8px). */
-  gap?: Gap;
+  gap?: Space;
   /** Main-axis distribution (`justify-*`). Default `start`. */
   justify?: Justify;
 }
@@ -85,10 +83,10 @@ function itemStyle(basis: FlexItemProps['basis'], style: CSSProperties | undefin
 
 /** Horizontal flex layout (salt FlexLayout). Items centre vertically by default. */
 export function Row({ as: Tag = 'div', gap = 'sm', align = 'center', justify = 'start', wrap = false, grow, basis, className, style, ...rest }: RowProps) {
-  return <Tag className={cx('flex', GAP[gap], ALIGN[align], JUSTIFY[justify], wrap && 'flex-wrap', itemClasses(grow), className)} style={itemStyle(basis, style)} {...rest} />;
+  return <Tag className={cx('flex', SPACE.gap[gap], ALIGN[align], JUSTIFY[justify], wrap && 'flex-wrap', itemClasses(grow), className)} style={itemStyle(basis, style)} {...rest} />;
 }
 
 /** Vertical stack (salt StackLayout). Items stretch across the column by default. */
 export function Column({ as: Tag = 'div', gap = 'sm', align = 'stretch', justify = 'start', grow, basis, className, style, ...rest }: ColumnProps) {
-  return <Tag className={cx('flex flex-col', GAP[gap], ALIGN[align], JUSTIFY[justify], itemClasses(grow), className)} style={itemStyle(basis, style)} {...rest} />;
+  return <Tag className={cx('flex flex-col', SPACE.gap[gap], ALIGN[align], JUSTIFY[justify], itemClasses(grow), className)} style={itemStyle(basis, style)} {...rest} />;
 }

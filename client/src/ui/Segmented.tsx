@@ -1,4 +1,5 @@
 import { cx } from './cx';
+import type { Size } from './size';
 import { rovingKeyDown } from './roving';
 
 // A joined radio group: one option is on at a time. Used for roll modes and mutually exclusive choices.
@@ -24,7 +25,7 @@ export interface SegmentedOption<T extends string> { value: T; label: string }
 /** Roving tabindex: only the chosen option is in the tab order; arrow keys and Home/End move and choose. */
 export function Segmented<T extends string>({ options, value, onChange, label, size = 'md', className }: {
   options: readonly SegmentedOption<T>[]; value: T; onChange: (v: T) => void; label: string;
-  size?: keyof typeof SEGMENTED.item; className?: string;
+  size?: Extract<Size, keyof typeof SEGMENTED.item>; className?: string;
 }) {
   return (
     <div className={cx(SEGMENTED.base, COLUMNS[options.length] ?? COLUMNS_FALLBACK, className)} role="radiogroup" aria-label={label}

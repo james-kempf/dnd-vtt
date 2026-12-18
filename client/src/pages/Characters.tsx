@@ -37,11 +37,11 @@ export default function Characters() {
   return (
     <Page>
       <PageHeader title="Characters" actions={
-        <Button variant="gold" onClick={() => navigate(`/c/${cid}/characters/new`)}><Plus size={15} /> New character</Button>
+        <Button variant="primary" onClick={() => navigate(`/c/${cid}/characters/new`)}><Plus size="md" /> New character</Button>
       } />
       <PageBody>
         {characters.length === 0 && (
-          <EmptyState icon={<ScrollText size={28} />} title="No characters yet">Build the first one with the step-by-step creator.</EmptyState>
+          <EmptyState icon={<ScrollText size="lg" />} title="No characters yet">Build the first one with the step-by-step creator.</EmptyState>
         )}
         <Grid as="ul" columns={{ xs: 1, sm: 2, xl: 3 }} gap="lg">
           {characters.map(rec => {
@@ -50,28 +50,28 @@ export default function Characters() {
             const drop = characterDrop(rec, refs);
             return (
               <ListItem key={rec.id}>
-                <Card as="article" interactive pad="4" height="full" column gap="3" enter
+                <Card as="article" interactive height="full" column gap="md" enter
                   draggable={gm}
                   onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drop)); e.dataTransfer.effectAllowed = 'copy'; }}>
                   <Row align="start" gap="md">
-                    <Avatar size="lg" tone="gold" src={rec.data.portrait} initial={(rec.data.name || '?')[0]} />
+                    <Avatar as="div" size="lg" tone="gold" src={rec.data.portrait} initial={(rec.data.name || '?')[0]} />
                     <Column grow gap="none">
-                      <Heading level={2} size="lg" font="display" truncate>{rec.data.name || 'Unnamed'}</Heading>
+                      <Heading level={2} size="lg" truncate>{rec.data.name || 'Unnamed'}</Heading>
                       <Text size="xs" tone="muted" truncate capitalize>{rec.data.race} {rec.data.className} · level {rec.data.level}</Text>
-                      <Text size="xs" tone="muted" mt="0.5">Played by {rec.owner}</Text>
+                      <Text size="xs" tone="muted" mt="xs">Played by {rec.owner}</Text>
                     </Column>
-                    {gm && <Icon icon={GripVertical} size={16} tone="muted" shrink aria-label="Drag onto the map" />}
+                    {gm && <Icon icon={GripVertical} size="md" tone="muted" shrink aria-label="Drag onto the map" />}
                   </Row>
                   <Grid columns={3} gap="sm">
-                    <Stat label="HP" value={`${rec.data.hpCurrent}${d ? ` / ${d.maxHp}` : ''}`} icon={<Heart size={12} />} />
-                    <Stat label="AC" value={d ? `${d.ac}` : '–'} icon={<Shield size={12} />} />
+                    <Stat label="HP" value={`${rec.data.hpCurrent}${d ? ` / ${d.maxHp}` : ''}`} icon={<Heart size="sm" />} />
+                    <Stat label="AC" value={d ? `${d.ac}` : '–'} icon={<Shield size="sm" />} />
                     <Stat label="Init" value={d ? (d.initiative >= 0 ? `+${d.initiative}` : `${d.initiative}`) : '–'} />
                   </Grid>
                   <Row wrap align="stretch" className="mt-auto">
-                    <LinkButton size="sm" fill to={`/c/${cid}/characters/${rec.id}`}><ScrollText size={14} /> {mine ? 'Open sheet' : 'View sheet'}</LinkButton>
-                    <Button size="sm" aria-label={`Open ${rec.data.name || 'character'} to the side`} title="Open to the side" onClick={() => openSheetInDock(rec.id)}><PanelRight size={14} /></Button>
-                    <Button size="sm" aria-label={`Pop out ${rec.data.name || 'character'}'s sheet`} title="Pop out" onClick={() => popOutSheet(cid, rec.id)}><AppWindow size={14} /></Button>
-                    {gm && <Button size="sm" onClick={() => placeOnMap(rec)}><MapIcon size={14} /> Place</Button>}
+                    <LinkButton size="sm" grow to={`/c/${cid}/characters/${rec.id}`}><ScrollText size="sm" /> {mine ? 'Open sheet' : 'View sheet'}</LinkButton>
+                    <Button size="sm" aria-label={`Open ${rec.data.name || 'character'} to the side`} title="Open to the side" onClick={() => openSheetInDock(rec.id)}><PanelRight size="sm" /></Button>
+                    <Button size="sm" aria-label={`Pop out ${rec.data.name || 'character'}'s sheet`} title="Pop out" onClick={() => popOutSheet(cid, rec.id)}><AppWindow size="sm" /></Button>
+                    {gm && <Button size="sm" onClick={() => placeOnMap(rec)}><MapIcon size="sm" /> Place</Button>}
                     {(gm || mine) && (
                       <Button variant="ghost" size="sm" aria-label={`Delete ${rec.data.name}`} onClick={async () => {
                         if (!confirm(`Delete ${rec.data.name || 'this character'}? Their tokens stay on the map.`)) return;
@@ -81,7 +81,7 @@ export default function Characters() {
                         } catch (e) {
                           showToast((e as Error).message, 'error');
                         }
-                      }}><Trash2 size={14} /></Button>
+                      }}><Trash2 size="sm" /></Button>
                     )}
                   </Row>
                   {gm && <Chip tone="muted">drag to the map</Chip>}
@@ -97,8 +97,8 @@ export default function Characters() {
 
 function Stat({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
   return (
-    <Card tone="inset" padY="2" textCenter>
-      <Row justify="center" gap="xs">{icon}<Label>{label}</Label></Row>
+    <Card surface="inset" textCenter>
+      <Row justify="center" gap="xs">{icon}<Label as="span">{label}</Label></Row>
       <Text size="lg" tone="parch" font="display" numeric>{value}</Text>
     </Card>
   );

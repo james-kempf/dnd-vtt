@@ -1,4 +1,5 @@
 import { cx } from './cx';
+import type { Size } from './size';
 
 // One joined control: − | value | +. Sizes set the box height, the button width and the value width.
 const STEPPER = {
@@ -10,9 +11,9 @@ const STEPPER = {
   value: 'stat-num text-center',
 } as const;
 
-export type StepperSize = keyof typeof STEPPER.size;
+export type StepperSize = Extract<Size, keyof typeof STEPPER.size>;
 
-export function NumberStepper({ value, onChange, min = 0, max = 999, label, size = 'md' }: {
+export function NumberStepper({ value, onChange, min = 0, max = 999, label, size = 'sm' }: {
   value: number; onChange: (n: number) => void; min?: number; max?: number; label: string; size?: StepperSize;
 }) {
   const clamp = (n: number) => Math.max(min, Math.min(max, n));

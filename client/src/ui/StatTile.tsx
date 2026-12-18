@@ -10,7 +10,7 @@ const STAT_TILE = {
   base: 'panel relative flex flex-col items-center w-[85px] shrink-0 h-[95px] px-1 py-2.5',
   captioned: 'justify-between',
   interactive: 'card-hover',
-  pressed: 'border-gold',
+  selected: 'border-gold',
 } as const;
 
 export interface StatTileProps {
@@ -19,12 +19,12 @@ export interface StatTileProps {
   bottom?: ReactNode;
   badge?: ReactNode;
   onClick?: () => void;
-  pressed?: boolean;
-  ariaLabel?: string;
+  selected?: boolean;
+  'aria-label'?: string;
   className?: string;
 }
 
-export function StatTile({ top, value, bottom, badge, onClick, pressed, ariaLabel, className }: StatTileProps) {
+export function StatTile({ top, value, bottom, badge, onClick, selected, 'aria-label': label, className }: StatTileProps) {
   const body = (
     <>
       {top}
@@ -35,12 +35,12 @@ export function StatTile({ top, value, bottom, badge, onClick, pressed, ariaLabe
   );
   const tone = cx(
     bottom ? STAT_TILE.captioned : undefined,
-    pressed && STAT_TILE.pressed,
+    selected && STAT_TILE.selected,
     className,
   );
   if (!onClick) return <div className={cx(STAT_TILE.base, tone)}>{body}</div>;
   return (
-    <button type="button" onClick={onClick} aria-pressed={pressed} aria-label={ariaLabel}
+    <button type="button" onClick={onClick} aria-pressed={selected} aria-label={label}
       className={cx(STAT_TILE.base, STAT_TILE.interactive, tone)}>{body}</button>
   );
 }

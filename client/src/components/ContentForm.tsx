@@ -2,13 +2,13 @@
 // editors for lists (features, traits, actions, spell picks), a uses editor, and inline errors keyed by field path.
 // The value is the raw form state; validateContent turns it into the stored shape.
 import { useId, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ChevronRight, Plus, Trash2, X } from '../ui/icons';
+import { ArrowDown, ArrowUp, Plus, Trash2, X } from '../ui/icons';
 import { api } from '../lib/api';
 import { blankRecord, blankUses, fieldOptions, isWide, type FieldDef } from '../../../shared/content';
 import { ABILITIES } from '../../../shared/rules';
 import type { RefData } from '../../../shared/types';
 import {
-  Box, Button, Card, Checkbox, Chip, Column, Dropdown, Field, FieldAndAction, Grid, GridItem, ImageUpload, Input, Label,
+  Box, Button, Card, Checkbox, Chip, Column, Disclosure, Dropdown, Field, FieldAndAction, Grid, GridItem, ImageUpload, Input, Label,
   Row, Segmented, Text, Textarea,
 } from '../ui';
 
@@ -64,8 +64,8 @@ function Grouped({ f, error, children, action }: { f: FieldDef; error?: string; 
   const captionId = useId();
   return (
     <Column as="fieldset" gap="sm" aria-labelledby={captionId} className="min-w-0">
-      <Row justify="space-between" align="center" gap="sm">
-        <Label id={captionId}>{f.required ? `${f.label} *` : f.label}</Label>
+      <Row justify="space-between" gap="sm">
+        <Label as="span" id={captionId}>{f.required ? `${f.label} *` : f.label}</Label>
         {action}
       </Row>
       {f.help && <Text size="xs" tone="muted">{f.help}</Text>}
@@ -131,7 +131,7 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
             {[...list, ...missing].map(o => {
               const on = chosen.includes(o.value);
               return (
-                <Chip key={o.value} as="button" type="button" size="sm" interactive tone={on ? 'selected' : 'plain'} aria-pressed={on} onClick={() => toggle(o.value)}>
+                <Chip key={o.value} as="button" type="button" size="sm" selected={on} aria-pressed={on} onClick={() => toggle(o.value)}>
                   {o.label}
                 </Chip>
               );
@@ -161,7 +161,7 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
             onChange={e => onChange(e.target.checked ? blankRecord(f.fields ?? []) : f.nullable ? null : undefined)} />
         )}>
           {present && (
-            <Card tone="inset" pad="3">
+            <Card surface="inset">
               <SchemaFields fields={f.fields ?? []} value={value} onChange={onChange} errors={errors} path={path} refs={refs} readOnly={readOnly} />
             </Card>
           )}
@@ -203,7 +203,7 @@ function TagsInput({ f, value, onChange, error }: { f: FieldDef; value: string[]
             <Chip key={t} size="sm">
               {t}
               <button type="button" className="ml-1 text-muted hover:text-parch" aria-label={`Remove ${t}`} onClick={() => onChange(value.filter(x => x !== t))}>
-                <X size={11} aria-hidden />
+                <X size="sm" aria-hidden />
               </button>
             </Chip>
           ))}
@@ -213,7 +213,7 @@ function TagsInput({ f, value, onChange, error }: { f: FieldDef; value: string[]
         <Input id={inputId} width="full" value={text} placeholder={f.placeholder ?? 'Type, then Add (commas for several)'} aria-label={`Add to ${f.label}`}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
-        <Button size="sm" onClick={add} disabled={!text.trim()}><Plus size={13} /> Add</Button>
+        <Button size="sm" onClick={add} disabled={!text.trim()}><Plus size="sm" /> Add</Button>
       </FieldAndAction>
     </Grouped>
   );
@@ -239,7 +239,7 @@ function LevelsInput({ f, value, onChange, errors, path }: { f: FieldDef; value:
         {cells.map((v, i) => (
           <Column key={i} gap="none" align="center">
             <Text as="span" size="tiny" tone="muted" numeric aria-hidden>{i + 1}</Text>
-            <Input type="number" numeric align="center" scale="compact" width="full" min={f.min} max={f.max}
+            <Input type="number" numeric align="center" size="sm" width="full" min={f.min} max={f.max}
               value={typeof v === 'number' || typeof v === 'string' ? v : ''} aria-label={`${f.label}, level ${i + 1}`}
               placeholder={f.nullItems ? '∞' : undefined} onChange={e => set(i, e.target.value)} />
           </Column>
@@ -296,18 +296,16 @@ function ListEditor({ f, value, onChange, errors, path, refs, readOnly }: {
           const bodyId = `${listId}-${i}`;
           return (
             <li key={i}>
-              <Card tone="inset" pad="3" column gap="3" className={bad ? 'border-wax-deep' : undefined}>
-                <Row gap="xs" align="center">
-                  <button type="button" className="flex flex-1 min-w-0 items-center gap-1.5 text-left text-sm text-parch hover:text-gold"
-                    aria-expanded={expanded} aria-controls={bodyId}
+              <Card surface="inset" column gap="md" className={bad ? 'border-wax-deep' : undefined}>
+                <Row gap="xs">
+                  <Disclosure variant="item" open={expanded} controls={bodyId}
                     onClick={() => setOpen(o => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); return n; })}>
-                    <ChevronRight size={14} aria-hidden className={expanded ? 'rotate-90 text-gold transition-transform' : 'text-muted transition-transform'} />
-                    <span className="truncate">{itemTitle(item, noun)}</span>
+                    <Text as="span" truncate>{itemTitle(item, noun)}</Text>
                     {bad && <Text as="span" size="xs" tone="enemy">needs fixing</Text>}
-                  </button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Move ${itemTitle(item, noun)} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={13} /></Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Move ${itemTitle(item, noun)} down`} disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown size={13} /></Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Remove ${itemTitle(item, noun)}`} onClick={() => remove(i)}><Trash2 size={13} /></Button>
+                  </Disclosure>
+                  <Button variant="ghost" size="sm" icon aria-label={`Move ${itemTitle(item, noun)} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon aria-label={`Move ${itemTitle(item, noun)} down`} disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon aria-label={`Remove ${itemTitle(item, noun)}`} onClick={() => remove(i)}><Trash2 size="sm" /></Button>
                 </Row>
                 {expanded && (
                   <div id={bodyId}>
@@ -321,7 +319,7 @@ function ListEditor({ f, value, onChange, errors, path, refs, readOnly }: {
         })}
       </Column>
       <Box>
-        <Button size="sm" onClick={add} disabled={atMax}><Plus size={13} /> Add {noun}</Button>
+        <Button size="sm" onClick={add} disabled={atMax}><Plus size="sm" /> Add {noun}</Button>
       </Box>
     </Grouped>
   );
@@ -350,15 +348,15 @@ function UsesEditor({ value, onChange, errors, path }: { value: Rec; onChange: (
   );
   const dc = isRec(value.dc) ? value.dc : {};
   return (
-    <Card tone="inset" pad="3" column gap="3">
+    <Card surface="inset" column gap="md">
       <Grid columns={{ xs: 1, '@md': 2 }} gap="md" align="start">
         <Column gap="xs">
-          <Label>Number of uses</Label>
+          <Label as="span">Number of uses</Label>
           <Segmented label="Number of uses" size="sm" value={mode} onChange={setMode}
             options={[{ value: 'fixed', label: 'Fixed' }, { value: 'table', label: 'By level' }, { value: 'formula', label: 'Formula' }]} />
         </Column>
         <Column gap="xs">
-          <Label>Recharge</Label>
+          <Label as="span">Recharge</Label>
           <Segmented label="Recharge" size="sm" value={value.recharge === 'short' ? 'short' : 'long'} onChange={r => set({ recharge: r })}
             options={[{ value: 'short', label: 'Short rest' }, { value: 'long', label: 'Long rest' }]} />
         </Column>
@@ -409,7 +407,7 @@ function ImageField({ f, value, onChange, error }: { f: FieldDef; value: string 
   return (
     <Grouped f={f} error={uploadError || error}>
       <Row gap="md" align="end">
-        <ImageUpload url={value} size="sm" disabled={false} busy={busy} label={busy ? 'Uploading…' : value ? 'Replace' : 'Upload'}
+        <ImageUpload src={value} size="sm" disabled={false} busy={busy} label={busy ? 'Uploading…' : value ? 'Replace' : 'Upload'}
           onFile={async file => {
             setBusy(true); setUploadError('');
             try { onChange((await api.upload(file)).url); } catch (e) { setUploadError((e as Error).message); } finally { setBusy(false); }

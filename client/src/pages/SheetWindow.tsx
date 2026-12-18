@@ -10,7 +10,7 @@ export default function SheetWindow() {
 
   if (!identity) return <Navigate to="/" replace />;
   if (state === 'loading') return <Centered height="screen" tone="muted">Opening sheet…</Centered>;
-  if (state === 'error') return <Centered height="screen" pad="6" tone="parch">{error}</Centered>;
+  if (state === 'error') return <Centered height="screen" pad="xl" tone="parch">{error}</Centered>;
   return (
     <Box height="screen" pad="window">
       <Sheet charId={Number(charId)} variant="window" />

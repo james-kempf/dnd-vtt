@@ -4,7 +4,7 @@ import { Trash2, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import type { Faction, Token } from '../../../shared/types';
-import { Button, Chip, Field, Input, Card, Checkbox, Dropdown, Grid, Row } from '../ui';
+import { Box, Button, Chip, Field, Input, Card, Checkbox, Divider, Dropdown, Grid, Label, Row, Text } from '../ui';
 
 const SIZES: { v: 1 | 2 | 3; label: string }[] = [{ v: 1, label: 'Medium 1×1' }, { v: 2, label: 'Large 2×2' }, { v: 3, label: 'Huge 3×3' }];
 const FACTIONS: { v: Faction; label: string }[] = [{ v: 'ally', label: 'Ally' }, { v: 'enemy', label: 'Enemy' }, { v: 'neutral', label: 'Neutral' }];
@@ -40,42 +40,42 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
 
   return (
     <Card role="dialog" aria-label={`${token.name} token`}
-      className="absolute z-30 w-[280px] shadow-2xl p-3 enter text-sm" style={{ left: Math.max(8, left), top }}
+      enter className="absolute z-30 w-[280px] shadow-2xl text-sm" style={{ left: Math.max(8, left), top }}
       onMouseDown={e => e.stopPropagation()}>
       <Row className="mb-3">
-        <span className="font-display text-parch truncate flex-1">{token.name}</span>
-        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close token menu"><X size={14} /></Button>
+        <Text as="span" font="display" tone="parch" truncate className="flex-1">{token.name}</Text>
+        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close token menu"><X size="sm" /></Button>
       </Row>
 
       {token.hp !== null && (
-        <div className="mb-3">
+        <Box mb="md">
           <div className="flex items-baseline justify-between mb-1">
-            <span className="label">Hit points</span>
-            <span className="stat-num text-parch"><b className="font-display text-lg">{token.hp}</b><span className="text-muted"> / {max}</span></span>
+            <Label as="span">Hit points</Label>
+            <Text as="span" numeric tone="parch"><b className="font-display text-lg">{token.hp}</b><Text as="span" tone="muted"> / {max}</Text></Text>
           </div>
           <div className="flex gap-1.5">
-            <Input ref={amountRef} type="number" min={0} numeric className="w-20" placeholder="amount" aria-label="Amount" />
-            <Button variant="danger" size="sm" className="flex-1" onClick={() => change(-1)}>Damage</Button>
-            <Button size="sm" className="flex-1" onClick={() => change(1)}>Heal</Button>
+            <Input ref={amountRef} type="number" min={0} numeric width="20" placeholder="amount" aria-label="Amount" />
+            <Button variant="danger" size="sm" grow onClick={() => change(-1)}>Damage</Button>
+            <Button size="sm" grow onClick={() => change(1)}>Heal</Button>
           </div>
           {token.kind === 'monster' && (
             <label className="flex items-center gap-2 mt-2 text-xs text-muted">Max
-              <Input type="number" numeric className="w-20" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} aria-label="Maximum hit points" />
+              <Input type="number" numeric width="20" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} aria-label="Maximum hit points" />
             </label>
           )}
-        </div>
+        </Box>
       )}
 
-      <p className="label mb-1.5">Conditions</p>
-      <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Conditions">
+      <Label className="mb-1.5">Conditions</Label>
+      <Row wrap gap="xs" align="stretch" className="mb-3" role="group" aria-label="Conditions">
         {conditions.map(c => {
           const on = token.conditions.includes(c.id);
           return (
-            <Chip key={c.id} as="button" tone={on ? 'selected' : 'plain'} interactive={!on} aria-pressed={on} title={c.description} onClick={() => toggleCond(c.id)}
+            <Chip key={c.id} as="button" selected={on} aria-pressed={on} title={c.description} onClick={() => toggleCond(c.id)}
               className="transition-colors">{c.name}</Chip>
           );
         })}
-      </div>
+      </Row>
 
       <Grid columns={2} gap="sm" className="mb-3">
         <Field label="Size">
@@ -91,9 +91,11 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
         <Checkbox label="Secret layer" checked={token.layer === 'secret'} onChange={e => patch({ layer: e.target.checked ? 'secret' : 'token' })} />
       </Row>
 
-      <div className="mt-3 pt-3 border-t border-line-soft flex justify-end">
-        <Button variant="danger" size="sm" onClick={() => { live.removeToken(sceneId, token.id); onClose(); }}><Trash2 size={13} /> Remove</Button>
-      </div>
+      <Divider orientation="horizontal" pad="md" className="mt-3">
+        <Row gap="none" align="stretch" justify="end">
+          <Button variant="danger" size="sm" onClick={() => { live.removeToken(sceneId, token.id); onClose(); }}><Trash2 size="sm" /> Remove</Button>
+        </Row>
+      </Divider>
     </Card>
   );
 }

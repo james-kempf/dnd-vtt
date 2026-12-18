@@ -13,7 +13,7 @@ export function ConfirmButton({ label, idle, armed, onConfirm, ...style }: Butto
     return <Button {...style} aria-label={label} onClick={() => setOn(true)}>{idle}</Button>;
   }
   return (
-    <Button variant="danger" size={style.size} block={style.block} className={style.className} autoFocus aria-label={label && `Confirm: ${label}`}
+    <Button variant="danger" size={style.size} icon={style.icon} block={style.block} className={style.className} autoFocus aria-label={label && `Confirm: ${label}`}
       onClick={() => { setOn(false); onConfirm(); }}
       onBlur={() => setOn(false)}
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setOn(false); } }}>{armed}</Button>

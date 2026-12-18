@@ -1,14 +1,19 @@
 // Classic parchment stat block. Attack bonuses and damage expressions are buttons that roll.
 import type { ReactNode } from 'react';
-import { Dices, MapPin, Trash2 } from '../ui/icons';
+import { Dices, Trash2 } from '../ui/icons';
 import type { MonsterAction, MonsterDef } from '../../../shared/types';
 import { ABILITIES, abilityMod, fmtMod } from '../../../shared/rules';
 import { bookAbbr, findSource } from '../../../shared/sources';
-import { Button, ConfirmButton, Grid, Row } from '../ui';
+import { Box, ConfirmButton, Grid, Heading, KeyValueList, Row, Text, type KeyValue } from '../ui';
 
 type Named = { name: string; desc: string };
 
-const HEADING = 'text-xl mt-3 border-b border-stat-red/40 pb-1';
+// Section heading: Cinzel and stat-block red come from `.statblock h3`, so no library tone or font is set.
+const HEADING_RULE = 'border-b border-stat-red/40 pb-1';
+
+function SectionHeading({ children }: { children: ReactNode }) {
+  return <Heading level={3} size="xl" mt="md" tone="default" font="body" className={HEADING_RULE}>{children}</Heading>;
+}
 
 // The seed keeps reactions and legendary actions in the trait and action lists, marked by name:
 // a trait "Legendary Actions" (the introduction), actions "Legendary: …" (the options) and traits "Reaction: …".
@@ -91,14 +96,14 @@ function Rolls({ m, a, onRoll }: { m: MonsterDef; a: MonsterAction; onRoll: (exp
       {a.attackBonus !== undefined && (
         <button type="button" className="sb-roll" onClick={() => onRoll(`1d20${a.attackBonus! >= 0 ? '+' : ''}${a.attackBonus}`, `${m.name} — ${a.name} (to hit)`)}
           aria-label={`Roll ${a.name} to hit, ${fmtMod(a.attackBonus)}`}>
-          <Dices size={12} aria-hidden /> {fmtMod(a.attackBonus)} to hit
+          <Dices size="sm" aria-hidden /> {fmtMod(a.attackBonus)} to hit
         </button>
       )}
       {a.damage && (
         // Labelled by the action, not one damage type: many attacks add a second type (bite piercing plus fire).
         <button type="button" className="sb-roll" onClick={() => onRoll(a.damage!, `${m.name} — ${a.name} damage`)}
           aria-label={`Roll ${a.name} damage, ${a.damage}`}>
-          <Dices size={12} aria-hidden /> {a.damage} damage
+          <Dices size="sm" aria-hidden /> {a.damage} damage
         </button>
       )}
     </Row>
@@ -107,73 +112,75 @@ function Rolls({ m, a, onRoll }: { m: MonsterDef; a: MonsterAction; onRoll: (exp
 
 const blank = (s?: string) => !s?.trim();
 
-export default function StatBlock({ m, onRoll, onPlace, onDelete }: {
-  m: MonsterDef; onRoll: (expr: string, label: string) => void; onPlace?: () => void; onDelete?: () => void;
+export default function StatBlock({ m, onRoll, onDelete }: {
+  m: MonsterDef; onRoll: (expr: string, label: string) => void; onDelete?: () => void;
 }) {
   const s = sections(m);
   const cr = challenge(m.cr);
+  const vitals: KeyValue[] = [
+    ['Armor Class', `${m.ac}${m.acNote ? ` (${m.acNote})` : ''}`], ['Hit Points', `${m.hp} (${m.hpFormula})`], ['Speed', m.speed],
+  ];
   const properties: [string, string | undefined][] = [
     ['Damage Vulnerabilities', m.damageVulnerabilities], ['Damage Resistances', m.damageResistances],
     ['Damage Immunities', m.damageImmunities], ['Condition Immunities', m.conditionImmunities],
   ];
+  const details: KeyValue[] = [
+    ...properties.filter((p): p is [string, string] => !blank(p[1])),
+    ['Senses', m.senses], ['Languages', m.languages],
+    ['Challenge', `${m.cr}${cr ? ` (${cr.xp.toLocaleString('en-US')} XP)` : ''}`],
+    ...(cr ? [['Proficiency Bonus', fmtMod(cr.pb)] as const] : []),
+  ];
   // Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top.
   return (
-    <article tabIndex={0} className="statblock @container p-5 md:p-6 space-y-2 enter" aria-label={`${m.name} stat block`}>
+    <Box as="article" container enter tabIndex={0} className="statblock p-5 md:p-6 space-y-2" aria-label={`${m.name} stat block`}>
       <Row align="start" gap="md">
-        <div className="flex-1 min-w-0">
-          <h2 className="text-2xl leading-tight">{m.name}</h2>
-          <p className="italic text-sm text-stat-ink/75">{m.size} {m.type}, {m.alignment}</p>
-          {m.book && <p className="text-xs text-stat-ink/75">Source: {findSource(m.book)?.name ?? m.book} ({bookAbbr(m.book)})</p>}
-        </div>
+        <Box minWidth0 className="flex-1">
+          <Heading level={2} size="2xl" leading="tight" tone="default" font="body">{m.name}</Heading>
+          <Text size="sm" className="italic text-stat-ink/75">{m.size} {m.type}, {m.alignment}</Text>
+          {m.book && <Text size="xs" className="text-stat-ink/75">Source: {findSource(m.book)?.name ?? m.book} ({bookAbbr(m.book)})</Text>}
+        </Box>
         {m.portrait && <img src={m.portrait} alt="" className="h-16 w-16 rounded-[var(--radius-soft)] object-cover border border-stat-rule" />}
       </Row>
       <div className="sb-rule" />
-      <p><span className="sb-tag">Armor Class</span> {m.ac}{m.acNote ? ` (${m.acNote})` : ''}</p>
-      <p><span className="sb-tag">Hit Points</span> {m.hp} ({m.hpFormula})</p>
-      <p><span className="sb-tag">Speed</span> {m.speed}</p>
+      <KeyValueList variant="runIn" items={vitals} />
       <div className="sb-rule" />
       {/* Three across in a narrow block (a dialog on a phone) so "14 (+2)" never breaks; six across from 384px. */}
       <Grid columns={{ xs: 3, '@sm': 6 }} gap="none" rowGap="sm" className="text-center text-sm">
         {ABILITIES.map(a => (
           <div key={a}>
-            <p className="font-semibold uppercase text-stat-red text-xs">{a}</p>
-            <p className="whitespace-nowrap">{m.abilities[a]} ({fmtMod(abilityMod(m.abilities[a]))})</p>
+            <Text size="xs" uppercase className="font-semibold text-stat-red">{a}</Text>
+            <Text nowrap>{m.abilities[a]} ({fmtMod(abilityMod(m.abilities[a]))})</Text>
           </div>
         ))}
       </Grid>
       <div className="sb-rule" />
-      {properties.filter(([, v]) => !blank(v)).map(([k, v]) => <p key={k}><span className="sb-tag">{k}</span> {v}</p>)}
-      <p><span className="sb-tag">Senses</span> {m.senses}</p>
-      <p><span className="sb-tag">Languages</span> {m.languages}</p>
-      <p><span className="sb-tag">Challenge</span> {m.cr}{cr && ` (${cr.xp.toLocaleString('en-US')} XP)`}</p>
-      {cr && <p><span className="sb-tag">Proficiency Bonus</span> {fmtMod(cr.pb)}</p>}
+      <KeyValueList variant="runIn" items={details} />
       {s.traits.length > 0 && <div className="sb-rule" />}
       {s.traits.map(t => <Entry key={t.name} {...t} />)}
       {s.actions.length > 0 && (
         <section className="space-y-2">
-          <h3 className={HEADING}>Actions</h3>
+          <SectionHeading>Actions</SectionHeading>
           {s.actions.map(a => <Entry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></Entry>)}
         </section>
       )}
       {s.reactions.length > 0 && (
         <section className="space-y-2">
-          <h3 className={HEADING}>Reactions</h3>
+          <SectionHeading>Reactions</SectionHeading>
           {s.reactions.map(r => <Entry key={r.name} {...r} />)}
         </section>
       )}
       {(s.legendary.length > 0 || s.legendaryIntro) && (
         <section className="space-y-2">
-          <h3 className={HEADING}>Legendary Actions</h3>
+          <SectionHeading>Legendary Actions</SectionHeading>
           {s.legendaryIntro && <p>{s.legendaryIntro}</p>}
           {s.legendary.map(a => <Entry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></Entry>)}
         </section>
       )}
-      {(onPlace || onDelete) && (
+      {onDelete && (
         <Row wrap align="stretch" className="pt-3">
-          {onPlace && <Button size="sm" onClick={onPlace}><MapPin size={12} /> Place on map</Button>}
-          {onDelete && <ConfirmButton variant="danger" size="sm" label={`Delete ${m.name}`} idle={<><Trash2 size={12} /> Delete custom monster</>} armed="Delete?" onConfirm={onDelete} />}
+          {onDelete && <ConfirmButton variant="danger" size="sm" label={`Delete ${m.name}`} idle={<><Trash2 size="sm" /> Delete custom monster</>} armed="Delete?" onConfirm={onDelete} />}
         </Row>
       )}
-    </article>
+    </Box>
   );
 }

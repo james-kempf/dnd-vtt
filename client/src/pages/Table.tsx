@@ -95,8 +95,8 @@ export default function Table() {
 
   if (!scene) {
     return (
-      <Box pad="8">
-        <EmptyState icon={<MapIcon size={30} />} title={gm ? 'No scene is on screen' : 'Waiting for the GM to open a scene'}>
+      <Box pad="2xl">
+        <EmptyState icon={<MapIcon size="lg" />} title={gm ? 'No scene is on screen' : 'Waiting for the GM to open a scene'}>
           {gm && scenes.length === 0 ? 'Create a scene from the bar below.' : gm ? 'Pick a scene from the bar below.' : 'The table will appear here as soon as a map is shown.'}
         </EmptyState>
         {gm && <SceneBar />}
@@ -128,14 +128,14 @@ export default function Table() {
   };
 
   const Tb = ({ t, label, icon: Icon }: { t: Tool; label: string; icon: IconComponent }) => (
-    <Button variant="ghost" size="icon" key={t} onClick={() => setTool(t)} aria-pressed={tool === t} aria-label={label} title={label} pressed={tool === t}>
-      <Icon size={17} />
+    <Button variant="ghost" icon key={t} onClick={() => setTool(t)} aria-pressed={tool === t} aria-label={label} title={label} selected={tool === t}>
+      <Icon size="md" />
     </Button>
   );
 
   return (
     <Box height="full" column minHeight0>
-      <Box fill relative>
+      <Box grow relative>
         <MapCanvas
           scene={scene}
           gm={gm}
@@ -168,7 +168,7 @@ export default function Table() {
               <Floating role="group" aria-label="Layers">
                 <Row wrap justify="center" gap="xs">
                   {(['map', 'grid', 'secret', 'tokens', 'fog'] as const).map(l => (
-                    <Chip key={l} as="button" tone={scene.layers[l] ? 'gold' : 'muted'} interactive={!scene.layers[l]} aria-pressed={scene.layers[l]} capitalize
+                    <Chip key={l} as="button" tone={scene.layers[l] ? 'gold' : 'muted'} aria-pressed={scene.layers[l]} className="capitalize"
                       onClick={() => live.updateScene(scene.id, { layers: { ...scene.layers, [l]: !scene.layers[l] } })}>{l}</Chip>
                   ))}
                 </Row>
@@ -194,16 +194,16 @@ export default function Table() {
                     <Tb t="fog-rect" label="Fog rectangle" icon={BoxSelect} />
                     <Tb t="fog-circle" label="Fog circle" icon={CircleDashed} />
                     <Tb t="fog-poly" label="Fog polygon (double-click to close)" icon={Pentagon} />
-                    <Button variant="ghost" size="icon" onClick={() => setFogMode(m => (m === 'reveal' ? 'hide' : 'reveal'))}
+                    <Button variant="ghost" icon onClick={() => setFogMode(m => (m === 'reveal' ? 'hide' : 'reveal'))}
                       aria-label={`Fog mode: ${fogMode === 'reveal' ? 'reveal' : 'hide again'}`} title={fogMode === 'reveal' ? 'Painting reveals the map' : 'Painting covers the map again'}>
-                      {fogMode === 'reveal' ? <Eye size={17} /> : <EyeOff size={17} />}
+                      {fogMode === 'reveal' ? <Eye size="md" /> : <EyeOff size="md" />}
                     </Button>
-                    <Button variant="ghost" size="icon" aria-label="Reveal the whole map" title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sun size={16} /></Button>
-                    <Button variant="ghost" size="icon" aria-label="Cover the whole map" title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size={16} /></Button>
+                    <Button variant="ghost" icon aria-label="Reveal the whole map" title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sun size="md" /></Button>
+                    <Button variant="ghost" icon aria-label="Cover the whole map" title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size="md" /></Button>
                     <Divider />
-                    <Button variant="ghost" size="icon" aria-label="Clear all drawings" title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size={16} /></Button>
-                    <Button variant="ghost" size="icon" aria-label="Scene settings" title="Scene settings" onClick={() => setSettings(true)}><Settings2 size={16} /></Button>
-                    <Button variant="ghost" size="icon" aria-label="Layers" aria-pressed={layersOpen} title="Layers" onClick={() => setLayersOpen(o => !o)}><Layers size={16} /></Button>
+                    <Button variant="ghost" icon aria-label="Clear all drawings" title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size="md" /></Button>
+                    <Button variant="ghost" icon aria-label="Scene settings" title="Scene settings" onClick={() => setSettings(true)}><Settings2 size="md" /></Button>
+                    <Button variant="ghost" icon aria-label="Layers" aria-pressed={layersOpen} title="Layers" onClick={() => setLayersOpen(o => !o)}><Layers size="md" /></Button>
                   </>
                 )}
               </Row>
@@ -234,17 +234,17 @@ function SceneBar({ floating = false }: { floating?: boolean }) {
   const controls = (
     <>
     {scene && scene.id !== activeSceneId && (
-        <Button variant="gold" size="sm" onClick={() => live.activateScene(scene.id)} title="Show this scene to players">Show to players</Button>
+        <Button variant="primary" size="sm" onClick={() => live.activateScene(scene.id)} title="Show this scene to players">Show to players</Button>
       )}
-      <Dropdown width="44" scale="compact" value={scene?.id} disabled={scenes.length === 0} placeholder={scenes.length ? 'Choose a scene' : 'No scenes yet'}
+      <Dropdown width="44" size="sm" value={scene?.id} disabled={scenes.length === 0} placeholder={scenes.length ? 'Choose a scene' : 'No scenes yet'}
         onChange={id => live.viewScene(id)} aria-label="Scene on screen"
         options={scenes.map(s => ({ value: s.id, label: `${s.name}${s.id === activeSceneId ? ' · live' : ''}` }))} />
       <Row as="form" gap="xs" align="stretch" onSubmit={e => { e.preventDefault(); void create(); }}>
-        <Input width="32" scale="compact" placeholder="New scene" value={name} onChange={e => setName(e.target.value)} aria-label="New scene name" maxLength={60} />
-        <Button size="sm" type="submit" disabled={!name.trim() || busy} aria-label="Add scene"><Plus size={14} /></Button>
+        <Input width="32" size="sm" placeholder="New scene" value={name} onChange={e => setName(e.target.value)} aria-label="New scene name" maxLength={60} />
+        <Button size="sm" type="submit" disabled={!name.trim() || busy} aria-label="Add scene"><Plus size="sm" /></Button>
       </Row>
     </>
   );
-  if (floating) return <Floating role="group" aria-label="Scenes"><Row gap="1.5" align="center">{controls}</Row></Floating>;
+  if (floating) return <Floating role="group" aria-label="Scenes"><Row gap="xs">{controls}</Row></Floating>;
   return <Toolbar variant="strip" role="group" aria-label="Scenes">{controls}</Toolbar>;
 }

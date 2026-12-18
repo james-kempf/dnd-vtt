@@ -6,7 +6,7 @@ import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { Button, buttonClass, Checkbox, Chip, Dropdown, Field, Input, Card, Segmented, Tab, TabList, Row } from '../ui';
+import { Box, Button, buttonClass, Checkbox, Chip, Input, Card, List, Tab, TabList, Row, Text } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
 import { DICE_THEMES, type DiceThemeId } from '../dice3d/themes';
@@ -24,11 +24,11 @@ export default function Dock() {
     ...(isGm ? [{ id: 'sound' as DockTab, label: 'Sound', icon: Music }] : []),
   ];
   return (
-    <div className="flex flex-col min-h-0 flex-1">
+    <Box column grow>
       <TabList variant="filled">
         {tabs.map(t => (
           <Tab key={t.id} selected={tab === t.id} onSelect={() => setTab(t.id)}>
-            <t.icon size={15} /> {t.label}
+            <t.icon size="md" /> {t.label}
           </Tab>
         ))}
       </TabList>
@@ -36,9 +36,9 @@ export default function Dock() {
       {tab === 'dice' && <DicePane />}
       {tab === 'sound' && isGm && <SoundPane />}
       {tab === 'sheet' && dockSheetId && (
-        <div className="flex-1 min-h-0 overflow-auto p-2"><Sheet charId={dockSheetId} variant="dock" /></div>
+        <Box grow scroll="both" pad="sm"><Sheet charId={dockSheetId} variant="dock" /></Box>
       )}
-    </div>
+    </Box>
   );
 }
 
@@ -58,48 +58,49 @@ function LogPane() {
   };
 
   return (
-    <div className="flex flex-col min-h-0 flex-1">
-      <div className="flex-1 overflow-auto p-3 space-y-2" aria-live="polite" aria-label="Log">
-        {chat.length === 0 && <p className="text-sm text-muted text-center mt-8">The table is quiet. Roll something.</p>}
+    <Box column grow>
+      {/* Box grow adds min-h-0, a no-op on a scroll container (its automatic minimum size is already 0). */}
+      <Box grow scroll="both" pad="md" className="space-y-2" aria-live="polite" aria-label="Log">
+        {chat.length === 0 && <Text size="sm" tone="muted" center mt="2xl">The table is quiet. Roll something.</Text>}
         {chat.map((e) => <LogItem key={e.id} e={e} mine={e.author === identity?.name} />)}
         <div ref={endRef} />
-      </div>
-      <form className="p-2 border-t border-line-soft flex flex-col gap-2" onSubmit={(ev) => { ev.preventDefault(); send(); }}>
+      </Box>
+      <Box as="form" pad="sm" column gap="sm" className="border-t border-line-soft" onSubmit={(ev) => { ev.preventDefault(); send(); }}>
         <Row gap="sm" align="stretch">
-          <Input className="flex-1" placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} aria-label="Message" maxLength={500} />
-          <Button variant="gold" size="sm" type="submit" aria-label="Send message"><Send size={15} /></Button>
+          <Input grow placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} aria-label="Message" maxLength={500} />
+          <Button variant="primary" size="sm" type="submit" aria-label="Send message"><Send size="md" /></Button>
         </Row>
         <Checkbox checked={whisper} onChange={e => setWhisper(e.target.checked)}
           label={identity?.role === 'gm' ? 'Whisper to GM only (shared with you)' : 'Private to the GM'} />
-      </form>
-    </div>
+      </Box>
+    </Box>
   );
 }
 
 function LogItem({ e, mine }: { e: ChatEntry; mine: boolean }) {
   if (e.kind === 'message') {
     return (
-      <div className="text-sm enter">
+      <Text as="div" size="sm" className="enter">
         <span className="text-gold-deep font-semibold">{e.author}</span>
         {e.visibility === 'gm' && <span className="ml-1"><Chip tone="muted">private</Chip></span>}
-        <p className="text-parch/90 break-words">{e.text}</p>
-      </div>
+        <Text tone="soft" className="break-words">{e.text}</Text>
+      </Text>
     );
   }
   const tone = e.crit ? 'border-gold text-gold' : e.fumble ? 'border-wax-deep text-wax-text' : 'border-line text-parch';
   return (
-    <Card tone="inset" className={`p-2.5 enter border-l-2 ${e.crit ? 'border-l-gold' : e.fumble ? 'border-l-enemy' : 'border-l-line'}`}>
-      <div className="flex items-center gap-2 text-xs text-muted">
-        <span className={mine ? 'text-gold' : 'text-parch'}>{e.author}</span>
-        {e.label && <span className="truncate">· {e.label}</span>}
+    <Card surface="inset" className={`p-2.5 enter border-l-2 ${e.crit ? 'border-l-gold' : e.fumble ? 'border-l-enemy' : 'border-l-line'}`}>
+      <Row className="text-xs text-muted">
+        <Text as="span" tone={mine ? 'gold' : 'parch'}>{e.author}</Text>
+        {e.label && <Text as="span" truncate>· {e.label}</Text>}
         {e.visibility === 'gm' && <Chip tone="muted">GM only</Chip>}
-        <span className="ml-auto stat-num">{e.expression}</span>
-      </div>
-      <Row align="end" gap="md" className="mt-1">
-        <span className={`font-display text-2xl stat-num leading-none ${tone}`}>{e.total}</span>
-        <span className="text-[11px] text-muted leading-snug break-all">{e.detail}</span>
+        <Text as="span" numeric className="ml-auto">{e.expression}</Text>
       </Row>
-      {(e.crit || e.fumble) && <p className={`text-[11px] mt-1 uppercase tracking-widest ${e.crit ? 'text-gold' : 'text-wax-text'}`}>{e.crit ? 'Critical' : 'Fumble'}</p>}
+      <Row align="end" gap="md" className="mt-1">
+        <Text as="span" font="display" size="2xl" numeric leading="none" className={tone}>{e.total}</Text>
+        <Text as="span" size="tiny" tone="muted" leading="snug" className="break-all">{e.detail}</Text>
+      </Row>
+      {(e.crit || e.fumble) && <Text size="tiny" mt="xs" uppercase className={`tracking-widest ${e.crit ? 'text-gold' : 'text-wax-text'}`}>{e.crit ? 'Critical' : 'Fumble'}</Text>}
     </Card>
   );
 }
@@ -185,33 +186,33 @@ function SoundPane() {
   };
 
   return (
-    <div className="p-3 flex flex-col gap-3 overflow-auto min-h-0">
-      <p className="text-xs text-muted leading-relaxed">Tracks play for every connected player. Loops run until stopped.</p>
+    <Box pad="md" column gap="md" scroll="both" minHeight0>
+      <Text size="xs" tone="muted" leading="relaxed">Tracks play for every connected player. Loops run until stopped.</Text>
       <label className="flex items-center gap-2 text-xs text-muted">
-        <Volume2 size={14} />
+        <Volume2 size="sm" />
         <input type="range" min={0} max={1} step={0.05} value={volume} onChange={e => setVolume(Number(e.target.value))} className="flex-1 accent-[var(--color-gold)]" aria-label="Track volume" />
       </label>
-      <ul className="space-y-2">
+      <List gap="sm">
         {sounds.map(s => (
-          <Card as="li" key={s.id} tone="inset" className="p-2 flex items-center gap-2">
-            <span className="flex-1 truncate text-sm">{s.name}</span>
+          <Card as="li" key={s.id} surface="inset" gap="sm" className="flex items-center">
+            <Text as="span" truncate size="sm" className="flex-1">{s.name}</Text>
             <Button size="sm" onClick={() => cue(s.id, !playing[s.id])} aria-label={`${playing[s.id] ? 'Stop' : 'Play'} ${s.name}`}>
-              {playing[s.id] ? <Square size={13} /> : <Play size={13} />}
+              {playing[s.id] ? <Square size="sm" /> : <Play size="sm" />}
             </Button>
             <Button variant="ghost" size="sm" aria-label={`Delete ${s.name}`} onClick={() => live.deleteSound(s.id).catch(err => showToast((err as Error).message, 'error'))}>
-              <Trash2 size={13} />
+              <Trash2 size="sm" />
             </Button>
           </Card>
         ))}
-      </ul>
-      <div className="flex gap-2">
-        <label className={buttonClass({ className: `flex-1 cursor-pointer ${busy ? 'opacity-50' : ''}` })}>
-          <Upload size={15} /> {busy ? 'Uploading…' : 'Add track'}
+      </List>
+      <Row align="stretch">
+        <label className={buttonClass({ grow: true, className: `cursor-pointer ${busy ? 'opacity-50' : ''}` })}>
+          <Upload size="md" /> {busy ? 'Uploading…' : 'Add track'}
           <input type="file" accept="audio/*" className="sr-only" disabled={busy}
             onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
         </label>
         <Button variant="danger" onClick={() => { live.soundCue({ action: 'stopAll' }); setPlaying({}); stopAll(); }}>Stop all</Button>
-      </div>
-    </div>
+      </Row>
+    </Box>
   );
 }

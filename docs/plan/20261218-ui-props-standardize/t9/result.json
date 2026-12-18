@@ -1,0 +1,53 @@
+{
+  "task": "T9",
+  "status": "failed",
+  "verdict": "fail",
+  "method": "Pre-plan baseline = git HEAD client+shared + scratchpad/baseline.diff (T1's pre-edit snapshot), served by vite :5180 against the same API; new = existing dev server :5173. Playwright chromium 1440x900, 26 page states; computed-style + attribute DOM diff, pixel diff, hover probe (computed style before/after hover).",
+  "console_errors": 0,
+  "network_failures": 0,
+  "regressions": [
+    {
+      "id": "R1",
+      "kind": "a11y",
+      "where": "client/src/pages/Table.tsx:131 (Tb tool buttons, 13 buttons)",
+      "observed": "aria-pressed={tool === t} became aria-selected={tool === t}. Pre-plan emitted aria-pressed=true/false; now aria-selected, which is not a valid state on role=button. Toggle state no longer exposed to assistive tech. Violates T2 AC 'emit the same aria-pressed as before'.",
+      "evidence": "DOM attr diff table:142-169; t9/table-base-new-diff.png"
+    },
+    {
+      "id": "R2",
+      "kind": "visual, unlisted",
+      "where": "client/src/vtt/Initiative.tsx:46-49 header Row (Chip shrink-0 default from T1 + Swords icon)",
+      "observed": "'Round N' chip no longer wraps (61x40 -> 63x24, header 57px -> 45px). The flex row now squeezes the Swords icon to 11px wide instead of the 16px md size (it was 14px wide before). The icon visibly shrinks. Not in the allowed-diff list.",
+      "evidence": "t9/initiative-header-base-over-new.png; t9/table-base-new-diff.png"
+    }
+  ],
+  "allowed_diffs_observed": [
+    "Lobby.tsx:68 mt 20->16px; Builder.tsx:400 mt 20->16px",
+    "Characters.tsx:61 mt 2->4px",
+    "Builder.tsx:213 gap 20->16px; LevelUp.tsx:66 gap 20->16px",
+    "Sheet.tsx:401 gap 2->4px; Sheet.tsx:422 gap 6->4px; Table.tsx:248 gap 6->4px; Builder.tsx:310/324 gap 6->4px",
+    "Spells/Bestiary/Homebrew catalogue grid gap 10->8px",
+    "Spells.tsx:128 / Bestiary.tsx:167 muted/80 -> parch/90 (one site per list row)",
+    "Icon px: 12/13->14, 15/17/18/20->16 across Dock, Shell nav, Initiative, Sheet, Scenes, Bestiary, Lobby (all observed changes match the map)",
+    "Shell back button 40->36px",
+    "Sheet Row pb-2 bug fix (+8px, shifts sheet content down)",
+    "Scenes heading text-lg display + truncate",
+    "Builder.tsx:183 step chips gain hover when unselected",
+    "ContentForm.tsx:134 selected chips (Sorcerer/Wizard/Artificer) lose hover",
+    "Lobby pick Cards / SpellDisclosure gain type=button (no visual change)",
+    "Homebrew footer extra wrapper div (positions identical)",
+    "Chip shrink-0 default (only visible effect is R2)",
+    "Row/Column now emit justify-start/items-stretch/gap-0 and Box grow adds min-h-0 (all on flex or scroll containers; no visual change)"
+  ],
+  "selection_states": "Catalogue Card selected (Spells/Bestiary/Homebrew), Chips, Tabs, Builder/LevelUp step chips: classes and computed colours match pre-plan exactly; selected vs unselected visibly distinct.",
+  "hover": "No hover differences except the allowed ones. card-hover cards: 445/445 respond (Lobby, Characters, SceneSettings label included). Selected chips: 0/9 hover. Unselected button chips: 30 respond. 73 default-tone chips carry hover:text-parch but already render text-parch, so hover does nothing visible. Same as pre-plan, so this is not a regression.",
+  "not_exercised": [
+    "CharacterSheet death-save button (needs 0 HP)",
+    "TokenMenu (canvas right-click)",
+    "LevelUp archetype/feature choice cards (LevelUp.tsx:156/367)",
+    "Builder steps after Proficiencies (needs choices)",
+    "Sheet.tsx:589 / CharacterSheet.tsx:219 / Table.tsx:171 gold-on toggles in the on state (not toggled, to avoid changing data)",
+    "Death-save / HitPointsCard input in edit state"
+  ],
+  "test_data": "None created. Used existing campaign 1 (characters 1,2; scenes 4-8). Browser identity 'T9 Tester' (GM) in localStorage, and transient presence only. Builder draft name 'T9 Probe' typed but never saved."
+}

@@ -63,55 +63,55 @@ export default function Lobby() {
         <PageBody>
           <TwoColumn ratio="intro">
             <Section>
-              <Label as="p" mb="3">Local tabletop · D&amp;D 5e SRD</Label>
-              <Heading level={1} size="hero" font="display" leading="title">Grimoire</Heading>
-              <Text tone="muted" leading="relaxed" measure mt="5">
+              <Label mb="md">Local tabletop · D&amp;D 5e SRD</Label>
+              <Heading level={1} size="hero" leading="title">Grimoire</Heading>
+              <Text tone="muted" leading="relaxed" mt="lg" className="max-w-md">
                 A virtual tabletop that lives on your machine. Build characters, run the map, roll in the open or in secret.
                 Everything persists in a single local file, and anyone on your network can join from a browser.
               </Text>
-              <Card pad="5" mt="8">
+              <Card mt="2xl">
                 <Field label="Your name">
-                  <Input scale="base" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} aria-label="Your name" />
+                  <Input size="lg" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} aria-label="Your name" />
                 </Field>
               </Card>
             </Section>
 
-            <Section stack delay>
-              <Toolbar align="between">
-                <Heading level={2} size="xl">Campaigns</Heading>
+            <Section stack="xl" delay>
+              <Toolbar justify="between">
+                <Heading level={2} size="xl" font="body">Campaigns</Heading>
                 <Text as="span" size="xs" tone="muted">{campaigns.length} saved</Text>
               </Toolbar>
               {loading && <Text tone="muted" size="sm">Loading…</Text>}
               {!loading && campaigns.length === 0 && (
-                <EmptyState icon={<Swords size={28} />} title="No campaigns yet">Create one below, then sit down at the table.</EmptyState>
+                <EmptyState icon={<Swords size="lg" />} title="No campaigns yet">Create one below, then sit down at the table.</EmptyState>
               )}
-              <List gap="3">
+              <List gap="md">
                 {campaigns.map(c => (
                   <ListItem key={c.id}>
-                    <Card interactive pad="4">
+                    <Card interactive>
                       <Row wrap gap="md">
                         {/* An explicit 10rem basis, not the name's content width: the buttons wrap below the name only when 10rem does not fit beside them. */}
                         <Column grow basis="10rem" gap="none">
                           <Text size="lg" tone="parch" font="display">{c.name}</Text>
-                          <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()} <Chip spaced tone="gold">{RULESET_LABEL[c.ruleset]}</Chip></Text>
+                          <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()} <Chip tone="gold" className="ml-2">{RULESET_LABEL[c.ruleset]}</Chip></Text>
                         </Column>
-                        <Button variant="gold" size="sm" onClick={() => joinAsGm(c)}><Crown size={14} /> Run as GM</Button>
-                        <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size={14} /> Play</Button>
+                        <Button variant="primary" size="sm" onClick={() => joinAsGm(c)}><Crown size="sm" /> Run as GM</Button>
+                        <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size="sm" /> Play</Button>
                         <Button variant="ghost" size="sm" aria-label={`Delete ${c.name}`} onClick={async () => {
                           if (!confirm(`Delete "${c.name}" and everything in it? This cannot be undone.`)) return;
                           await api.deleteCampaign(c.id); setCampaigns(cs => cs.filter(x => x.id !== c.id));
-                        }}><Trash2 size={14} /></Button>
+                        }}><Trash2 size="sm" /></Button>
                       </Row>
                     </Card>
                   </ListItem>
                 ))}
               </List>
-              <Card as="form" pad="4" onSubmit={(e) => { e.preventDefault(); void create(); }}>
+              <Card as="form" onSubmit={(e) => { e.preventDefault(); void create(); }}>
                 <Row gap="sm" align="stretch">
-                  <Input width="fill" value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
+                  <Input grow value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
                   <Dropdown value={newRuleset} onChange={setNewRuleset} aria-label="Ruleset for the new campaign"
                     options={[{ value: '2024' as Ruleset, label: RULESET_LABEL['2024'] }, { value: '2014' as Ruleset, label: RULESET_LABEL['2014'] }]} />
-                  <Button variant="gold" type="submit" disabled={!newName.trim()}><Plus size={15} /> Create</Button>
+                  <Button variant="primary" type="submit" disabled={!newName.trim()}><Plus size="md" /> Create</Button>
                 </Row>
               </Card>
             </Section>
@@ -123,12 +123,12 @@ export default function Lobby() {
         <Dialog title={`Sit down at ${pick.campaign.name}`} onClose={() => setPick(null)}>
           <Column gap="lg">
             <Text tone="muted" size="sm">Choose the character you play, or sit as an observer.</Text>
-            <List gap="2">
+            <List gap="sm">
               {pick.characters.map(ch => (
                 <ListItem key={ch.id}>
-                  <Card as="button" tone="inset" interactive block pad="3" textLeft onClick={() => choose(pick.campaign, ch.id)}>
-                    <Row gap="md" align="center" as="span">
-                      <Avatar as="span" size="sm" tone="plain" initial={(ch.data.name || '?').slice(0, 1)} />
+                  <Card as="button" surface="inset" onClick={() => choose(pick.campaign, ch.id)}>
+                    <Row gap="md" as="span">
+                      <Avatar size="sm" tone="plain" initial={(ch.data.name || '?').slice(0, 1)} />
                       <Column grow as="span" gap="none">
                         <Text as="span" tone="parch" block>{ch.data.name || 'Unnamed'}</Text>
                         <Text as="span" size="xs" tone="muted">Level {ch.data.level} · played by {ch.owner}</Text>
@@ -140,8 +140,8 @@ export default function Lobby() {
             </List>
             <Row wrap align="stretch">
               <Button onClick={() => choose(pick.campaign, null)}>Observe only</Button>
-              <Button variant="gold" onClick={() => { setPick(null); const c = pick.campaign; setIdentity({ name: name.trim(), role: 'player', characterId: null }); navigate(`/c/${c.id}/characters/new`); }}>
-                <Plus size={14} /> Create a character
+              <Button variant="primary" onClick={() => { setPick(null); const c = pick.campaign; setIdentity({ name: name.trim(), role: 'player', characterId: null }); navigate(`/c/${c.id}/characters/new`); }}>
+                <Plus size="sm" /> Create a character
               </Button>
             </Row>
           </Column>

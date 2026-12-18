@@ -2,7 +2,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from './icons';
 import { cx } from './cx';
-import { INPUT_SCALE, INPUT_WIDTH, type InputWidth } from './Input';
+import type { Size } from './size';
+import { INPUT_GROW, INPUT_SIZE, INPUT_WIDTH, type InputWidth } from './Input';
 
 // `input`, `dropdown*` are the token classes in index.css. The list is portalled to <body> with fixed
 // position, so a scrolling or overflow-hidden parent cannot clip it.
@@ -31,7 +32,10 @@ export interface DropdownProps<T extends string | number> {
   placeholder?: string;
   disabled?: boolean;
   width?: InputWidth;
-  scale?: 'default' | 'compact';
+  /** Takes the remaining space in a flex row, as on Input. */
+  grow?: boolean;
+  /** Text size and padding, as on Input. Default `md`. */
+  size?: Extract<Size, 'sm' | 'md'>;
   /** Set by Field so its label names the trigger. */
   id?: string;
   'aria-label'?: string;
@@ -46,8 +50,8 @@ export interface DropdownProps<T extends string | number> {
  * A press outside closes it.
  */
 export function Dropdown<T extends string | number>({
-  options, value, onChange, placeholder = 'Choose…', disabled = false, width, scale = 'default', id, className,
-  'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy,
+  options, value, onChange, placeholder = 'Choose…', disabled = false, width, grow = false, size = 'md', id, className,
+  'aria-label': triggerLabel, 'aria-describedby': ariaDescribedBy,
 }: DropdownProps<T>) {
   const listId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -55,7 +59,7 @@ export function Dropdown<T extends string | number>({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [pos, setPos] = useState<CSSProperties>({});
-  const [listName, setListName] = useState<string | undefined>(ariaLabel);
+  const [listName, setListName] = useState<string | undefined>(triggerLabel);
   const typed = useRef({ text: '', at: 0 });
 
   const selectedIndex = options.findIndex(o => o.value === value);
@@ -74,7 +78,7 @@ export function Dropdown<T extends string | number>({
   const show = (index: number) => {
     if (disabled) return;
     // The list takes the trigger's name: its aria-label, or the text of the <label> (e.g. from Field) tied to it.
-    setListName(ariaLabel ?? triggerRef.current?.labels?.[0]?.textContent ?? undefined);
+    setListName(triggerLabel ?? triggerRef.current?.labels?.[0]?.textContent ?? undefined);
     setActive(index);
     setOpen(true);
   };
@@ -182,8 +186,8 @@ export function Dropdown<T extends string | number>({
       <button ref={triggerRef} id={id} type="button" role="combobox" disabled={disabled}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
         aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
-        aria-label={ariaLabel} aria-describedby={ariaDescribedBy}
-        className={cx(DROPDOWN.trigger, INPUT_SCALE[scale], width && INPUT_WIDTH[width], className)}
+        aria-label={triggerLabel} aria-describedby={ariaDescribedBy}
+        className={cx(DROPDOWN.trigger, INPUT_SIZE[size], width && INPUT_WIDTH[width], grow && INPUT_GROW, className)}
         onClick={() => (open ? close() : show(selectedIndex >= 0 ? selectedIndex : first()))}
         onKeyDown={onKeyDown}
         // Space activates a button on key up; the key down already handled it.
@@ -194,7 +198,7 @@ export function Dropdown<T extends string | number>({
           <span aria-hidden className={DROPDOWN.sizerItem}>{placeholder}</span>
           <span className={cx(DROPDOWN.sizerItem, 'visible', !selected && DROPDOWN.placeholder)}>{selected?.label ?? placeholder}</span>
         </span>
-        <ChevronDown size={14} className={DROPDOWN.chevron} aria-hidden />
+        <ChevronDown size="sm" className={DROPDOWN.chevron} aria-hidden />
       </button>
       {open && createPortal(
         <ul ref={listRef} id={listId} role="listbox" tabIndex={-1} aria-label={listName} className={DROPDOWN.list} style={pos}
@@ -204,7 +208,7 @@ export function Dropdown<T extends string | number>({
             <li key={i} id={optionId(i)} role="option" aria-selected={i === selectedIndex} aria-disabled={o.disabled || undefined}
               data-active={i === active || undefined} className={DROPDOWN.option}
               onMouseMove={() => { if (enabled(i) && i !== active) setActive(i); }} onClick={() => choose(i)}>
-              <Check size={13} className={DROPDOWN.check} aria-hidden />
+              <Check size="sm" className={DROPDOWN.check} aria-hidden />
               {o.label}
             </li>
           ))}

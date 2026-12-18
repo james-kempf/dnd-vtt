@@ -12,7 +12,7 @@ import { ordinal } from '../../../shared/rules';
 import { classSpells, spellListId } from '../../../shared/character';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ClassDef, SpellDef } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, Heading, ListItem, Page, PageHeader, PageBody, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, Heading, KeyValueList, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, Text, TWO_COLUMN_SPLIT_PX } from '../ui';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary).
 const CARD_TRACKS = 'repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr))';
@@ -76,20 +76,17 @@ export default function Spells() {
       <PageHeader title="Spells" />
 
       <PageBody ref={pageRef}>
-        <TwoColumn ratio="listContainer">
-          <Box as="section" container column gap="4" minWidth0 aria-label="Spell list">
-            <SearchBar responsive="container">
-              <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label="Search spells"
-                onKeyDown={e => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} />
-              <Dropdown value={cls} onChange={setCls} aria-label="Class"
-                options={[{ value: '', label: 'Any class' }, ...casters.map(c => ({ value: c.id, label: c.name }))]} />
-              <Dropdown value={level} onChange={setLevel} aria-label="Spell level"
-                options={[{ value: '', label: 'Any level' }, ...LEVELS.map(n => ({ value: String(n), label: levelLabel(n) }))]} />
-              <Dropdown value={book} onChange={setBook} aria-label="Source"
-                options={bookOptions} />
-            </SearchBar>
+        <Catalogue aria-label="Spell list" paneLabel="Spell details" pane={wide && detail} search={<>
+            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label="Search spells" onClear={() => setQ('')} />
+            <Dropdown value={cls} onChange={setCls} aria-label="Class"
+              options={[{ value: '', label: 'Any class' }, ...casters.map(c => ({ value: c.id, label: c.name }))]} />
+            <Dropdown value={level} onChange={setLevel} aria-label="Spell level"
+              options={[{ value: '', label: 'Any level' }, ...LEVELS.map(n => ({ value: String(n), label: levelLabel(n) }))]} />
+            <Dropdown value={book} onChange={setBook} aria-label="Source"
+              options={bookOptions} />
+          </>}>
             {!refs && error ? (
-              <EmptyState icon={<AlertTriangle size={28} />} title="Couldn't load the spells">
+              <EmptyState icon={<AlertTriangle size="lg" />} title="Couldn't load the spells">
                 <Column gap="md" align="center">
                   <span>Check that the server is running, then try again.</span>
                   <Button onClick={() => void load()} disabled={retrying}>{retrying ? 'Retrying…' : 'Retry'}</Button>
@@ -99,33 +96,33 @@ export default function Spells() {
               <Text size="sm" tone="muted" role="status">Loading the spells…</Text>
             ) : list.length === 0 ? (
               filtered ? (
-                <EmptyState icon={<SearchX size={28} />} title={q.trim() ? `No spells match “${q.trim()}”` : 'No spells match these filters'}>
+                <EmptyState icon={<SearchX size="lg" />} title={q.trim() ? `No spells match “${q.trim()}”` : 'No spells match these filters'}>
                   <Button onClick={clearFilters}>Clear filters</Button>
                 </EmptyState>
               ) : (
-                <EmptyState icon={<ScrollText size={28} />} title="No spells yet">The reference data has no spells.</EmptyState>
+                <EmptyState icon={<ScrollText size="lg" />} title="No spells yet">The reference data has no spells.</EmptyState>
               )
             ) : (
               <>
                 <Text size="xs" tone="muted" role="status">{list.length} {list.length === 1 ? 'spell' : 'spells'}</Text>
-                <Grid as="ul" tracks={CARD_TRACKS} gap="2.5">
+                <Grid as="ul" tracks={CARD_TRACKS} gap="sm">
                   {list.map(s => {
                     const active = selected?.id === s.id;
                     return (
                       <ListItem key={s.id}>
-                        <Card as="button" type="button" interactive block pad="3.5" textLeft tone={active ? 'raisedSelected' : 'raised'}
+                        <Card as="button" selected={active}
                           onClick={() => pick(s.id)} aria-pressed={active}>
-                          <Row as="span" gap="md" align="center">
-                            <Avatar as="span" size="md" tone="line" initial={s.level === 0 ? 'C' : String(s.level)} />
+                          <Row as="span" gap="md">
+                            <Avatar initial={s.level === 0 ? 'C' : String(s.level)} />
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
                                 <Text as="span" block tone="parch" leading="snug">{s.name}</Text>
-                                {s.source === 'homebrew' ? <Chip tone="gold" className="shrink-0">homebrew</Chip>
-                                  : s.book ? <Chip tone="muted" className="shrink-0">{bookAbbr(s.book)}</Chip> : null}
+                                {s.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
+                                  : s.book ? <Chip tone="muted">{bookAbbr(s.book)}</Chip> : null}
                               </Row>
                               <Text as="span" block size="xs" tone="muted">{typeLine(s)}</Text>
                               {(s.ritual || s.concentration) && (
-                                <Text as="span" block size="tiny" tone="faint">{[s.concentration && 'Concentration', s.ritual && 'Ritual'].filter(Boolean).join(' · ')}</Text>
+                                <Text as="span" block size="tiny" tone="soft">{[s.concentration && 'Concentration', s.ritual && 'Ritual'].filter(Boolean).join(' · ')}</Text>
                               )}
                             </Column>
                           </Row>
@@ -136,10 +133,7 @@ export default function Spells() {
                 </Grid>
               </>
             )}
-          </Box>
-
-          {wide && detail && <TwoColumnPane aria-label="Spell details">{detail}</TwoColumnPane>}
-        </TwoColumn>
+        </Catalogue>
       </PageBody>
 
       {!wide && sheetOpen && detail && (
@@ -161,9 +155,9 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
   // The seed has no separate higher-level text; scaling is written into the description.
   const higher = (s as SpellDef & { higherLevels?: string }).higherLevels;
   return (
-    <Card as="article" pad="5" column gap="4">
+    <Card as="article" column gap="lg">
       <Column gap="xs">
-        <Heading level={2} size="xl" font="display">{s.name}</Heading>
+        <Heading level={2} size="xl">{s.name}</Heading>
         <Text size="sm" tone="muted" leading="snug">{typeLine(s)}</Text>
         {(s.ritual || s.concentration || s.source === 'homebrew') && (
           <Row gap="sm" wrap>
@@ -173,17 +167,10 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
           </Row>
         )}
       </Column>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-        {facts.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="label self-center">{k}</dt>
-            <dd className="text-parch">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <Text size="sm" tone="parch90" leading="relaxed">{s.description}</Text>
+      <KeyValueList items={facts} />
+      <Text size="sm" tone="soft" leading="relaxed">{s.description}</Text>
       {higher && (
-        <Text size="sm" tone="parch90" leading="relaxed"><Text as="span" font="display" tone="gold">At higher levels.</Text> {higher}</Text>
+        <Text size="sm" tone="soft" leading="relaxed"><Text as="span" font="display" tone="gold">At higher levels.</Text> {higher}</Text>
       )}
     </Card>
   );

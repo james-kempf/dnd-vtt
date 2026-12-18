@@ -1,41 +1,57 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from './cx';
 import { boxClass, type BoxStyle } from './Box';
+import { SPACE, type Space } from './space';
 
-// `raised` is a framed card; `inset` is a nested well inside a card; `row` and `rowSelected` are list items.
-// `raisedSelected` is a raised card lit as the active item of a list.
+// `raised` is a framed card; `inset` is a nested well inside a card; `row` is a list item;
+// `choice` is a block option inside a picker, idle with a hover edge.
 const CARD = {
   base: 'min-w-0',
-  tone: {
+  surface: {
     raised: 'panel',
-    raisedSelected: 'panel border-gold-deep bg-panel-2',
     inset: 'panel-2',
     row: 'rounded-[var(--radius-soft)] border border-transparent',
-    rowSelected: 'rounded-[var(--radius-soft)] border border-gold-deep bg-panel-3',
-    // A block option inside a picker: idle with a hover edge, or chosen with the gold edge.
     choice: 'panel-2 transition-colors hover:border-line',
-    choiceOn: 'panel-2 transition-colors border-gold-deep',
+  },
+  // The surface lit as the active item of a list or the chosen option. Replaces the surface class; inset has none.
+  selected: {
+    raised: 'panel border-gold-deep bg-panel-2',
+    row: 'rounded-[var(--radius-soft)] border border-gold-deep bg-panel-3',
+    choice: 'panel-2 transition-colors border-gold-deep',
   },
   interactive: 'card-hover',
+  // A button card fills its row and reads left to right.
+  button: 'w-full text-left',
   footer: 'mt-auto shrink-0 pt-2 text-center label text-parch',
 } as const;
 
-export type CardTone = keyof typeof CARD.tone;
+export type CardSurface = keyof typeof CARD.surface;
 
-export interface CardProps extends HTMLAttributes<HTMLElement>, BoxStyle {
-  tone?: CardTone;
-  /** Lights the frame in gold on hover. Use on clickable cards. */
+// The Box styles cards use. Add one here when a card needs it.
+type CardBoxStyle = Pick<BoxStyle, 'column' | 'gap' | 'enter' | 'height' | 'measure' | 'mt' | 'textCenter'>;
+
+export interface CardProps extends HTMLAttributes<HTMLElement>, CardBoxStyle {
+  surface?: CardSurface;
+  /** Inner padding. Default `md` (12px). */
+  pad?: Space;
+  /** Lit as the active item or chosen option. No effect on `inset`. */
+  selected?: boolean;
+  /** Lights the frame in gold on hover. Default on for `as="button"` and cards with `onClick`. */
   interactive?: boolean;
   as?: 'div' | 'section' | 'article' | 'li' | 'button' | 'label' | 'form';
-  /** Only with `as="button"`. Omitted means the browser default (submit inside a form). */
+  /** Only with `as="button"`. Default `button`. */
   type?: 'button' | 'submit' | 'reset';
+  /** Full width with left-aligned text. Default on for `as="button"`. */
+  block?: boolean;
   children: ReactNode;
 }
 
-/** A framed surface. Padding, flex column and sizing come from the Box props; the frame comes from `tone`. */
-export function Card({ tone = 'raised', interactive = false, as: Tag = 'div', className, children, pad, padX, padY, padTop, padRight, fill, block, minWidth0, centered, relative, scroll, maxHeight, measure, enter, height, mt, mb, width, column, gap, textLeft, textRight, textCenter, ...rest }: CardProps) {
+/** A framed surface. Layout and sizing props come from the Box styles in CardBoxStyle. */
+export function Card({ surface = 'raised', pad = 'md', selected = false, interactive, as: Tag = 'div', type, block = Tag === 'button', className, children, measure, enter, height, mt, column, gap, textCenter, ...rest }: CardProps) {
+  const lit = selected && surface !== 'inset' ? CARD.selected[surface] : CARD.surface[surface];
+  const hover = interactive ?? (Tag === 'button' || rest.onClick != null);
   return (
-    <Tag className={cx(CARD.base, CARD.tone[tone], interactive && CARD.interactive, boxClass({ pad, padX, padY, padTop, padRight, fill, block, minWidth0, centered, relative, scroll, maxHeight, measure, enter, height, mt, mb, width, column, gap, textLeft, textRight, textCenter }), className)} {...rest}>{children}</Tag>
+    <Tag type={Tag === 'button' ? (type ?? 'button') : type} className={cx(CARD.base, SPACE.pad[pad], lit, hover && CARD.interactive, block && CARD.button, boxClass({ measure, enter, height, mt, column, gap, textCenter }), className)} {...rest}>{children}</Tag>
   );
 }
 

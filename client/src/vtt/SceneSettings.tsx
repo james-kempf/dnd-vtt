@@ -6,7 +6,7 @@ import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
 import { detectMapGrid } from './gridDetect';
-import { Button, ConfirmButton, Dialog, Field, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker } from '../ui';
+import { Button, ConfirmButton, Dialog, Divider, Field, Icon, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker, Text } from '../ui';
 import { DRAW_COLORS } from '../../../shared/drawColors';
 
 export default function SceneSettings({ scene, onClose, onCalibrate }: {
@@ -38,18 +38,18 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
   };
 
   return (
-    <Dialog title={`Scene · ${scene.name}`} onClose={onClose} size="wide">
-      <div className="grid md:grid-cols-2 gap-6">
+    <Dialog title={`Scene · ${scene.name}`} onClose={onClose} size="lg">
+      <Grid columns={{ md: 2 }} gap="xl">
         <div className="space-y-4">
           <Field label="Scene name">
             <Input defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} aria-label="Scene name" />
           </Field>
-          <Card as="label" tone="inset" interactive className={`p-4 flex items-center gap-3 cursor-pointer ${busy ? 'opacity-60' : ''}`}>
-            <ImagePlus size={20} className="text-gold" />
-            <span className="flex-1 text-sm">
-              <span className="block text-parch">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</span>
-              <span className="text-xs text-muted">PNG, JPG or WebP. Its pixel size becomes the map's size.</span>
-            </span>
+          <Card as="label" surface="inset" interactive pad="lg" gap="md" className={`flex items-center cursor-pointer ${busy ? 'opacity-60' : ''}`}>
+            <Icon icon={ImagePlus} size="md" tone="gold" />
+            <Text as="span" size="sm" className="flex-1">
+              <Text as="span" block tone="parch">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</Text>
+              <Text as="span" size="xs" tone="muted">PNG, JPG or WebP. Its pixel size becomes the map's size.</Text>
+            </Text>
             <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) void onMap(f); e.target.value = ''; }} />
           </Card>
           <Grid columns={2} gap="md">
@@ -61,8 +61,8 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
               <Input type="number" numeric min={1} max={100} value={scene.ftPerCell} onChange={e => set({ ftPerCell: Math.max(1, Number(e.target.value) || 5) })} aria-label="Feet per cell" />
             </Field>
           </Grid>
-          <Button block onClick={() => { onClose(); onCalibrate(); }}><Crosshair size={15} /> Calibrate from a known distance</Button>
-          <p className="text-xs text-muted leading-relaxed">Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</p>
+          <Button block onClick={() => { onClose(); onCalibrate(); }}><Crosshair size="md" /> Calibrate from a known distance</Button>
+          <Text size="xs" tone="muted" leading="relaxed">Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</Text>
         </div>
         <div className="space-y-4">
           <Field label={`Cell size · ${slide.value('gridPx')}px`}>
@@ -70,10 +70,10 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
           </Field>
           <Grid columns={2} gap="md">
             <Field label="Offset X" group>
-              <NumberStepper label="Offset X" value={scene.offsetX} min={0} max={scene.gridPx} onChange={n => set({ offsetX: n })} size="sm" />
+              <NumberStepper label="Offset X" value={scene.offsetX} min={0} max={scene.gridPx} onChange={n => set({ offsetX: n })} />
             </Field>
             <Field label="Offset Y" group>
-              <NumberStepper label="Offset Y" value={scene.offsetY} min={0} max={scene.gridPx} onChange={n => set({ offsetY: n })} size="sm" />
+              <NumberStepper label="Offset Y" value={scene.offsetY} min={0} max={scene.gridPx} onChange={n => set({ offsetY: n })} />
             </Field>
           </Grid>
           <Grid columns={2} gap="md">
@@ -85,12 +85,12 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
               <input type="range" min={0} max={1} step={0.05} value={slide.value('gridOpacity')} onChange={e => slide.change({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" aria-label="Grid opacity" />
             </Field>
           </Grid>
-          <div className="pt-4 border-t border-line-soft">
-            <ConfirmButton variant="danger" size="sm" label={`Delete ${scene.name}`} idle={<><Trash2 size={13} /> Delete scene</>} armed="Delete scene?"
+          <Divider orientation="horizontal" pad="lg">
+            <ConfirmButton variant="danger" size="sm" label={`Delete ${scene.name}`} idle={<><Trash2 size="sm" /> Delete scene</>} armed="Delete scene?"
               onConfirm={() => { live.deleteScene(scene.id); onClose(); }} />
-          </div>
+          </Divider>
         </div>
-      </div>
+      </Grid>
     </Dialog>
   );
 }

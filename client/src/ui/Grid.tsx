@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { cx } from './cx';
+import { SPACE, type Space } from './space';
 
 // Responsive keys. `xs` is the unprefixed base class; `sm` to `xl` are viewport breakpoints (Tailwind defaults).
 // Container keys need an ancestor with `@container` (Tailwind v4), or their classes never match. Nothing in this
@@ -21,17 +22,12 @@ export type ResponsiveTable<T extends string | number | boolean> = Record<Respon
 
 type ColumnCount = 1 | 2 | 3 | 4 | 5 | 6 | 12;
 type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-type RowSpan = 1 | 2 | 3 | 4 | 5 | 6;
-type GapSize = 'none' | 'xs' | 'sm' | '2.5' | 'md' | 'lg';
 type Alignment = 'start' | 'center' | 'end' | 'stretch';
 
 // Every class is a literal so Tailwind's scanner generates it. Composition only joins these strings.
 const GRID: {
   base: string;
   columns: ResponsiveTable<ColumnCount>;
-  gap: Record<GapSize, string>;
-  gapX: Record<GapSize, string>;
-  gapY: Record<GapSize, string>;
   align: Record<Alignment | 'baseline', string>;
   justify: Record<Alignment, string>;
 } = {
@@ -48,18 +44,12 @@ const GRID: {
     '@xl': { 1: '@xl:grid-cols-1', 2: '@xl:grid-cols-2', 3: '@xl:grid-cols-3', 4: '@xl:grid-cols-4', 5: '@xl:grid-cols-5', 6: '@xl:grid-cols-6', 12: '@xl:grid-cols-12' },
     '@1200': { 1: '@[1200px]:grid-cols-1', 2: '@[1200px]:grid-cols-2', 3: '@[1200px]:grid-cols-3', 4: '@[1200px]:grid-cols-4', 5: '@[1200px]:grid-cols-5', 6: '@[1200px]:grid-cols-6', 12: '@[1200px]:grid-cols-12' },
   },
-  gap: { none: 'gap-0', xs: 'gap-1', sm: 'gap-2', '2.5': 'gap-2.5', md: 'gap-3', lg: 'gap-4' },
-  gapX: { none: 'gap-x-0', xs: 'gap-x-1', sm: 'gap-x-2', '2.5': 'gap-x-2.5', md: 'gap-x-3', lg: 'gap-x-4' },
-  gapY: { none: 'gap-y-0', xs: 'gap-y-1', sm: 'gap-y-2', '2.5': 'gap-y-2.5', md: 'gap-y-3', lg: 'gap-y-4' },
   align: { start: 'items-start', center: 'items-center', end: 'items-end', baseline: 'items-baseline', stretch: 'items-stretch' },
   justify: { start: 'justify-items-start', center: 'justify-items-center', end: 'justify-items-end', stretch: 'justify-items-stretch' },
 };
 
 const GRID_ITEM: {
   colSpan: ResponsiveTable<ColSpan>;
-  rowSpan: ResponsiveTable<RowSpan>;
-  justifySelf: Record<Alignment, string>;
-  alignSelf: Record<Alignment, string>;
 } = {
   colSpan: {
     xs: { 1: 'col-span-1', 2: 'col-span-2', 3: 'col-span-3', 4: 'col-span-4', 5: 'col-span-5', 6: 'col-span-6', 7: 'col-span-7', 8: 'col-span-8', 9: 'col-span-9', 10: 'col-span-10', 11: 'col-span-11', 12: 'col-span-12' },
@@ -73,20 +63,6 @@ const GRID_ITEM: {
     '@xl': { 1: '@xl:col-span-1', 2: '@xl:col-span-2', 3: '@xl:col-span-3', 4: '@xl:col-span-4', 5: '@xl:col-span-5', 6: '@xl:col-span-6', 7: '@xl:col-span-7', 8: '@xl:col-span-8', 9: '@xl:col-span-9', 10: '@xl:col-span-10', 11: '@xl:col-span-11', 12: '@xl:col-span-12' },
     '@1200': { 1: '@[1200px]:col-span-1', 2: '@[1200px]:col-span-2', 3: '@[1200px]:col-span-3', 4: '@[1200px]:col-span-4', 5: '@[1200px]:col-span-5', 6: '@[1200px]:col-span-6', 7: '@[1200px]:col-span-7', 8: '@[1200px]:col-span-8', 9: '@[1200px]:col-span-9', 10: '@[1200px]:col-span-10', 11: '@[1200px]:col-span-11', 12: '@[1200px]:col-span-12' },
   },
-  rowSpan: {
-    xs: { 1: 'row-span-1', 2: 'row-span-2', 3: 'row-span-3', 4: 'row-span-4', 5: 'row-span-5', 6: 'row-span-6' },
-    sm: { 1: 'sm:row-span-1', 2: 'sm:row-span-2', 3: 'sm:row-span-3', 4: 'sm:row-span-4', 5: 'sm:row-span-5', 6: 'sm:row-span-6' },
-    md: { 1: 'md:row-span-1', 2: 'md:row-span-2', 3: 'md:row-span-3', 4: 'md:row-span-4', 5: 'md:row-span-5', 6: 'md:row-span-6' },
-    lg: { 1: 'lg:row-span-1', 2: 'lg:row-span-2', 3: 'lg:row-span-3', 4: 'lg:row-span-4', 5: 'lg:row-span-5', 6: 'lg:row-span-6' },
-    xl: { 1: 'xl:row-span-1', 2: 'xl:row-span-2', 3: 'xl:row-span-3', 4: 'xl:row-span-4', 5: 'xl:row-span-5', 6: 'xl:row-span-6' },
-    '@sm': { 1: '@sm:row-span-1', 2: '@sm:row-span-2', 3: '@sm:row-span-3', 4: '@sm:row-span-4', 5: '@sm:row-span-5', 6: '@sm:row-span-6' },
-    '@md': { 1: '@md:row-span-1', 2: '@md:row-span-2', 3: '@md:row-span-3', 4: '@md:row-span-4', 5: '@md:row-span-5', 6: '@md:row-span-6' },
-    '@lg': { 1: '@lg:row-span-1', 2: '@lg:row-span-2', 3: '@lg:row-span-3', 4: '@lg:row-span-4', 5: '@lg:row-span-5', 6: '@lg:row-span-6' },
-    '@xl': { 1: '@xl:row-span-1', 2: '@xl:row-span-2', 3: '@xl:row-span-3', 4: '@xl:row-span-4', 5: '@xl:row-span-5', 6: '@xl:row-span-6' },
-    '@1200': { 1: '@[1200px]:row-span-1', 2: '@[1200px]:row-span-2', 3: '@[1200px]:row-span-3', 4: '@[1200px]:row-span-4', 5: '@[1200px]:row-span-5', 6: '@[1200px]:row-span-6' },
-  },
-  justifySelf: { start: 'justify-self-start', center: 'justify-self-center', end: 'justify-self-end', stretch: 'justify-self-stretch' },
-  alignSelf: { start: 'self-start', center: 'self-center', end: 'self-end', stretch: 'self-stretch' },
 };
 
 // Scalar values apply at the base (xs); an object applies each value at its key, in RESPONSIVE_KEYS order.
@@ -98,10 +74,10 @@ export function resolveResponsive<T extends string | number | boolean>(table: Re
   }));
 }
 
-// `gap` alone sets both axes. Setting `columnGap` or `rowGap` switches to per-axis classes so the axis-specific value wins.
-function gapClasses({ gap, columnGap, rowGap }: Pick<GridProps, 'gap' | 'columnGap' | 'rowGap'>): string {
-  if (columnGap === undefined && rowGap === undefined) return GRID.gap[gap ?? 'sm'];
-  return cx(GRID.gapX[columnGap ?? gap ?? 'sm'], GRID.gapY[rowGap ?? gap ?? 'sm']);
+// `gap` alone sets both axes. Setting `rowGap` switches to per-axis classes so the row value wins.
+function gapClasses({ gap, rowGap }: Pick<GridProps, 'gap' | 'rowGap'>): string {
+  if (rowGap === undefined) return SPACE.gap[gap ?? 'sm'];
+  return cx(SPACE.gapX[gap ?? 'sm'], SPACE.gapY[rowGap]);
 }
 
 export interface GridProps extends HTMLAttributes<HTMLElement> {
@@ -118,12 +94,10 @@ export interface GridProps extends HTMLAttributes<HTMLElement> {
    * that width, because variant classes come after the base class.
    */
   tracks?: string;
-  /** Gap on both axes. Default `sm` when no axis gap is set. */
-  gap?: GapSize;
-  /** Column gap only. Overrides `gap` for the horizontal axis. */
-  columnGap?: GapSize;
+  /** Gap on both axes. Default `sm`. */
+  gap?: Space;
   /** Row gap only. Overrides `gap` for the vertical axis. */
-  rowGap?: GapSize;
+  rowGap?: Space;
   /** Aligns items within their cells (`align-items`). Omitted keeps the browser default. */
   align?: Alignment | 'baseline';
   /** Aligns items horizontally within their cells (`justify-items`). Omitted keeps the browser default. */
@@ -134,10 +108,10 @@ export interface GridProps extends HTMLAttributes<HTMLElement> {
  * CSS grid container with a fixed number of equal columns. Items past the column count wrap to the next row.
  * Container keys (`@sm`, `@md`, `@lg`, `@xl`, `@1200`) respond to the nearest `@container` ancestor, which the consumer must set.
  */
-export function Grid({ as: Tag = 'div', columns = 1, tracks, gap, columnGap, rowGap, align, justify, className, style, ...rest }: GridProps) {
+export function Grid({ as: Tag = 'div', columns = 1, tracks, gap, rowGap, align, justify, className, style, ...rest }: GridProps) {
   return (
     <Tag
-      className={cx(GRID.base, tracks === undefined ? resolveResponsive(GRID.columns, columns) : 'grid-cols-(--grid-tracks)', gapClasses({ gap, columnGap, rowGap }), align && GRID.align[align], justify && GRID.justify[justify], className)}
+      className={cx(GRID.base, tracks === undefined ? resolveResponsive(GRID.columns, columns) : 'grid-cols-(--grid-tracks)', gapClasses({ gap, rowGap }), align && GRID.align[align], justify && GRID.justify[justify], className)}
       style={tracks === undefined ? style : { '--grid-tracks': tracks, ...style } as CSSProperties}
       {...rest}
     />
@@ -148,19 +122,13 @@ export interface GridItemProps extends HTMLAttributes<HTMLElement> {
   as?: 'div' | 'section' | 'li';
   /** Columns spanned (1 to 12). Object form applies per breakpoint or container width. Default 1. */
   colSpan?: Responsive<ColSpan>;
-  /** Rows spanned (1 to 6). Object form applies per breakpoint or container width. Default 1. */
-  rowSpan?: Responsive<RowSpan>;
-  /** Horizontal placement within the cell (`justify-self`). Default `stretch`. */
-  horizontalAlignment?: Alignment;
-  /** Vertical placement within the cell (`align-self`). Default `stretch`. */
-  verticalAlignment?: Alignment;
 }
 
-/** A cell in a Grid that can span several columns or rows. Container keys need an `@container` ancestor. */
-export function GridItem({ as: Tag = 'div', colSpan = 1, rowSpan = 1, horizontalAlignment = 'stretch', verticalAlignment = 'stretch', className, ...rest }: GridItemProps) {
+/** A cell in a Grid that can span several columns. Container keys need an `@container` ancestor. */
+export function GridItem({ as: Tag = 'div', colSpan = 1, className, ...rest }: GridItemProps) {
   return (
     <Tag
-      className={cx(resolveResponsive(GRID_ITEM.colSpan, colSpan), resolveResponsive(GRID_ITEM.rowSpan, rowSpan), GRID_ITEM.justifySelf[horizontalAlignment], GRID_ITEM.alignSelf[verticalAlignment], className)}
+      className={cx(resolveResponsive(GRID_ITEM.colSpan, colSpan), className)}
       {...rest}
     />
   );

@@ -6,7 +6,7 @@ import { useDeriveRefs } from '../lib/ruleset';
 import { live } from '../lib/socket';
 import { deriveCharacter } from '../../../shared/character';
 import type { Combat, Token, MonsterDef } from '../../../shared/types';
-import { Button, Chip, Input, Card } from '../ui';
+import { Box, Button, Chip, Heading, Icon, Input, Card, Row, Text } from '../ui';
 
 export default function Initiative({ gm, selectedTokens, monsters, collapsed, onToggle }: {
   gm: boolean; selectedTokens: Token[]; monsters: Map<string, MonsterDef>; collapsed: boolean; onToggle: () => void;
@@ -34,45 +34,45 @@ export default function Initiative({ gm, selectedTokens, monsters, collapsed, on
 
   if (collapsed) {
     return (
-      <Card as="button" onClick={onToggle} className="px-3 py-2 flex items-center gap-2 text-sm text-muted hover:text-parch" aria-expanded={false}>
-        <ListOrdered size={15} /> Initiative {combat.active && <span className="stat-num text-gold">R{combat.round}</span>}
+      <Card as="button" block={false} onClick={onToggle} gap="sm" className="px-3 py-2 flex items-center text-sm text-muted hover:text-parch" aria-expanded={false}>
+        <ListOrdered size="md" /> Initiative {combat.active && <Text as="span" numeric tone="gold">R{combat.round}</Text>}
       </Card>
     );
   }
 
   const currentId = combat.active ? combat.entries[combat.turn]?.tokenId : null;
   return (
-    <Card as="section" className="w-64 shadow-xl enter" aria-label="Initiative tracker">
-      <header className="flex items-center gap-2 px-3 py-2 border-b border-line-soft">
-        <Swords size={15} className="text-gold" />
-        <h2 className="font-display text-sm text-parch flex-1">Initiative</h2>
-        {combat.active && <Chip tone="gold" className="stat-num">Round {combat.round}</Chip>}
-        <Button variant="ghost" size="sm" onClick={onToggle} aria-label="Collapse initiative" aria-expanded={true}><X size={13} /></Button>
-      </header>
-      <div className="p-2">
-        {combat.entries.length === 0 && <p className="text-xs text-muted px-1 py-3">No one is in the fight. Select tokens and roll.</p>}
+    <Card as="section" enter className="w-64 shadow-xl" aria-label="Initiative tracker">
+      <Row as="header" className="px-3 py-2 border-b border-line-soft">
+        <Icon icon={Swords} size="md" tone="gold" />
+        <Heading level={2} size="sm" className="flex-1">Initiative</Heading>
+        {combat.active && <Chip tone="gold" numeric className="shrink">Round {combat.round}</Chip>}
+        <Button variant="ghost" size="sm" onClick={onToggle} aria-label="Collapse initiative" aria-expanded={true}><X size="sm" /></Button>
+      </Row>
+      <Box pad="sm">
+        {combat.entries.length === 0 && <Text size="xs" tone="muted" className="px-1 py-3">No one is in the fight. Select tokens and roll.</Text>}
         <ol className="space-y-1 max-h-72 overflow-auto">
           {combat.entries.map((e, i) => {
             const active = e.tokenId === currentId;
             const onMap = scene?.tokens.find(t => t.id === e.tokenId);
             return (
-              <Card as="li" key={e.tokenId} tone={active ? 'rowSelected' : 'row'} className="flex items-center gap-2 px-2 py-1.5 text-sm" aria-current={active ? 'step' : undefined}>
-                <span className="stat-num text-muted w-4">{i + 1}</span>
-                <span className="flex-1 truncate text-parch">{e.name}{!onMap && <span className="text-muted text-xs"> (off map)</span>}</span>
+              <Card as="li" key={e.tokenId} surface="row" selected={active} gap="sm" className="flex items-center px-2 py-1.5 text-sm" aria-current={active ? 'step' : undefined}>
+                <Text as="span" numeric tone="muted" className="w-4">{i + 1}</Text>
+                <Text as="span" truncate tone="parch" className="flex-1">{e.name}{!onMap && <Text as="span" tone="muted" size="xs"> (off map)</Text>}</Text>
                 {gm ? (
-                  <Input type="number" numeric className="w-14 px-1.5 py-0.5 text-center" value={e.initiative} aria-label={`Initiative for ${e.name}`}
+                  <Input type="number" numeric align="center" className="w-14 px-1.5 py-0.5" value={e.initiative} aria-label={`Initiative for ${e.name}`}
                     onChange={ev => live.setCombat(combat.entries.map(x => x.tokenId === e.tokenId ? { ...x, initiative: Number(ev.target.value) || 0 } : { ...x }))} />
-                ) : <span className="stat-num text-gold">{e.initiative}</span>}
-                {gm && <Button variant="ghost" size="icon-sm" aria-label={`Remove ${e.name}`} onClick={() => live.setCombat(combat.entries.filter(x => x.tokenId !== e.tokenId))}><X size={12} /></Button>}
+                ) : <Text as="span" numeric tone="gold">{e.initiative}</Text>}
+                {gm && <Button variant="ghost" size="sm" icon aria-label={`Remove ${e.name}`} onClick={() => live.setCombat(combat.entries.filter(x => x.tokenId !== e.tokenId))}><X size="sm" /></Button>}
               </Card>
             );
           })}
         </ol>
-      </div>
+      </Box>
       {gm && (
         <div className="p-2 pt-0 grid grid-cols-2 gap-1.5">
-          <Button variant="gold" size="sm" className="col-span-2" onClick={rollSelected}><Play size={13} /> {selectedTokens.length ? `Roll for ${selectedTokens.length} selected` : 'Roll for all tokens'}</Button>
-          <Button size="sm" onClick={() => live.nextTurn()} disabled={!combat.entries.length}><Flag size={13} /> Next turn</Button>
+          <Button variant="primary" size="sm" className="col-span-2" onClick={rollSelected}><Play size="sm" /> {selectedTokens.length ? `Roll for ${selectedTokens.length} selected` : 'Roll for all tokens'}</Button>
+          <Button size="sm" onClick={() => live.nextTurn()} disabled={!combat.entries.length}><Flag size="sm" /> Next turn</Button>
           <Button variant="danger" size="sm" onClick={() => live.endCombat()} disabled={!combat.active && !combat.entries.length}>End</Button>
         </div>
       )}

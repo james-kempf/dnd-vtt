@@ -5,7 +5,7 @@ import { Chip } from '../ui';
 
 export default function OutsideRulesetBadge({ ruleset, name }: { ruleset: Ruleset; name?: string }) {
   return (
-    <Chip tone="muted" spaced title={name ? `${name} is not part of the campaign's ${ruleset} rules` : undefined}>
+    <Chip tone="muted" className="ml-2" title={name ? `${name} is not part of the campaign's ${ruleset} rules` : undefined}>
       {name ? `${name}: ` : ''}Outside {ruleset} rules
     </Chip>
   );

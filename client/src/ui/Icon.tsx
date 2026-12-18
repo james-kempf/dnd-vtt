@@ -1,4 +1,4 @@
-import type { IconComponent } from './icons';
+import type { IconComponent, IconSize } from './icons';
 import { cx } from './cx';
 
 // Icon tone and placement. Icons take their colour from the text colour tokens.
@@ -9,7 +9,7 @@ const ICON = {
 
 export interface IconProps {
   icon: IconComponent;
-  size: number;
+  size: IconSize;
   tone?: keyof typeof ICON.tone;
   /** Keeps the icon its size inside a flex row. */
   shrink?: boolean;

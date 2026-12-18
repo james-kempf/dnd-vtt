@@ -1,0 +1,37 @@
+{
+  "task": "T9 recheck after T10",
+  "status": "completed",
+  "verdict": "pass",
+  "method": "Playwright chromium at 1440x900. Captured the same 11 pages and 25 flow states from the current dev server (:5173) and compared them with the previous T9 'new' captures, by pixel diff and by computed-style/attribute DOM diff. The Dock dice pane and the TokenMenu (token double-clicked on the Konva canvas) were captured on the pre-plan baseline tree (vite :5180, started for this check and then stopped) and on current, then compared.",
+  "console_errors": 0,
+  "network_failures": 0,
+  "R1": {
+    "result": "resolved",
+    "detail": "Table toolbar: 13 map tool buttons plus Layers emit aria-pressed (Select=true, the rest false). No aria-selected on any non-tab element. Identical to the pre-plan baseline."
+  },
+  "R2": {
+    "result": "resolved",
+    "detail": "Initiative header with combat active (Round 3): Round chip 59x40, wraps to two lines, flex-shrink 1 (baseline 61x40). Header 57px (baseline 57). Swords svg 15px wide (baseline 14; the 1px difference comes from the allowed 15->16 md icon size). The section is 327px high, the same as baseline.",
+    "not_tested": "2-digit round. It would need the round advanced in live campaign data, which was not changed.",
+    "evidence": "recheck-initiative-base-prev-now.png (baseline | previous T9 new | now)"
+  },
+  "no_new_diff": {
+    "dock_dice_theme_top_rule": "Compared with the baseline: the border-t wrapper is at 1113,450, 315x93, pt 12px, same border colour. Label, dropdown and hint are in the same positions. Region pixel diff 0. Evidence: recheck-dock-dice-theme-base-now.png",
+    "tokenmenu_action_row_top_rule": "TokenMenu reached (Black Bear). Compared with the baseline: the rule div is at 425,782, 254x41, mt 12 pt 12, same border. The Remove button is 88->89px wide because its Trash icon went 13->14px, which is in the allowed icon map. Region pixel diff of 140px is all in that icon. Evidence: recheck-tokenmenu-action-row-base-now.png",
+    "grow_inputs_dropdowns": "Lobby, lobby-play-dialog and builder-abilities/proficiencies/features: pixel diff 0 against the previous new captures. Sheet states show only presence-header noise. The Dock chat input (flex-grow 1) is 282->281px compared with the baseline, because the send icon went 15->16px (allowed).",
+    "cards": "No class, style or position diffs on Card sites in any of the 25 flow states or 11 pages.",
+    "icons": "Apart from the Initiative Swords icon (R2 fix), no svg size or position changes against the previous new captures. Icons render after the adapter moved to icon-packs/lucide.ts.",
+    "chip_shrink": "The shrink-0 class was removed from about 260 chip spans/buttons. Their computed flex-shrink is unchanged (0, now set by the .chip CSS), so there is no layout change.",
+    "remaining_pixel_noise": "About 683px on most pages is the presence avatar ('T9' tester) in the header. It is present in some captures and absent in others depending on concurrent test sessions, so it is not a code change."
+  },
+  "states_checked": 38,
+  "evidence": [
+    "recheck-initiative-base-prev-now.png",
+    "recheck-dock-dice-theme-base-now.png",
+    "recheck-tokenmenu-action-row-base-now.png",
+    "recheck-dock-dice-now.png",
+    "recheck-tokenmenu-now.png",
+    "recheck-table-prev-now-diff.png"
+  ],
+  "test_data": "None created or modified. TokenMenu was opened by double-click and closed without taking any action."
+}

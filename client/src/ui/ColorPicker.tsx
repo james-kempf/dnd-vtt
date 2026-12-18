@@ -117,7 +117,7 @@ export function ColorPicker({ options, value, onChange, label, disabled = false,
   return (
     <>
       <button ref={triggerRef} type="button" disabled={disabled}
-        className={buttonClass({ variant: 'ghost', size: 'icon', pressed: open, className })}
+        className={buttonClass({ variant: 'ghost', icon: true, selected: open, className })}
         aria-label={`${label}: ${currentName}`} title={`${label}: ${currentName}`}
         aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined}
         onClick={() => { if (open) { close(false); return; } setPos({ visibility: 'hidden' }); setOpen(true); }}>
