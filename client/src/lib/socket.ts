@@ -57,7 +57,8 @@ function request<T extends object>(event: string, payload: unknown): Promise<T> 
 }
 
 export const live = {
-  roll: (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean }) => emit('roll:post', p),
+  roll: (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean }) =>
+    emit('roll:post', { ...p, diceTheme: useStore.getState().diceTheme }),
   chat: (text: string, whisper = false) => emit('chat:send', { text, whisper }),
   /** GM: put a scene on screen. The current one stays until the requested one arrives (see the scene:state handler). */
   viewScene: (sceneId: number) => {

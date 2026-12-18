@@ -391,6 +391,11 @@ export type Role = 'gm' | 'player';
 /** Most chat entries kept per campaign: the server prunes older rows on insert, history loads and the client store hold at most this many. */
 export const CHAT_CAP = 200;
 
+/** Dice theme ids (the looks live in client/src/dice3d/themes.ts, which must define exactly these). */
+export const DICE_THEME_IDS = ['bronze', 'basic', 'ivory', 'dragon', 'verdigris', 'arcane'] as const;
+export type DiceThemeId = typeof DICE_THEME_IDS[number];
+export const isDiceThemeId = (v: unknown): v is DiceThemeId => typeof v === 'string' && (DICE_THEME_IDS as readonly string[]).includes(v);
+
 export interface ChatEntry {
   id: number;
   ts: number;
@@ -409,6 +414,8 @@ export interface ChatEntry {
   /** 'public' or 'gm' (whisper / blind roll: only GMs receive it). */
   visibility: 'public' | 'gm';
   text?: string;
+  /** Roll entries: the roller's dice theme, so every viewer sees their dice. Absent on old rows and server-made rolls. */
+  diceTheme?: DiceThemeId;
 }
 
 export type TokenKind = 'pc' | 'npc' | 'monster';
@@ -499,7 +506,7 @@ export interface ClientToServer {
   'session:join': (p: { campaignId: number; role: Role; name: string; characterId?: number | null; viewSceneId?: number | null }, ack?: (r: { ok: boolean; error?: string; snapshot?: Snapshot }) => void) => void;
   /** Leaves the campaign room (back to the lobby): no more presence, broadcasts or sound cues. */
   'session:leave': () => void;
-  'roll:post': (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean }) => void;
+  'roll:post': (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean; diceTheme?: string }) => void;
   'chat:send': (p: { text: string; whisper?: boolean }) => void;
   'scene:activate': (p: { sceneId: number }) => void;
   'scene:view': (p: { sceneId: number }) => void;

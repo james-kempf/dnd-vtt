@@ -3,6 +3,10 @@
 // normal map and the dissolve noise always come from that set and are recoloured, not duplicated.
 // No three.js here: the Dock imports this for the picker without pulling in the 3D chunk.
 
+import { isDiceThemeId, type DiceThemeId } from '../../../shared/types';
+
+export type { DiceThemeId };
+
 export interface DiceTheme {
   label: string;
   albedoColor: string;
@@ -69,10 +73,8 @@ export const DICE_THEMES = {
     roughness: 0.22,
     normalScale: 0.6,
   },
-} satisfies Record<string, DiceTheme>;
-
-export type DiceThemeId = keyof typeof DICE_THEMES;
+} satisfies Record<DiceThemeId, DiceTheme>;
 
 export const DEFAULT_DICE_THEME: DiceThemeId = 'bronze';
 
-export const isDiceTheme = (v: unknown): v is DiceThemeId => typeof v === 'string' && Object.hasOwn(DICE_THEMES, v);
+export const isDiceTheme = isDiceThemeId;

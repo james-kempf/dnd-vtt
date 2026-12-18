@@ -20,6 +20,7 @@ import type {
   CampaignSummary, CharacterData, ChatEntry, ClassDef, Combat, ContentEntry, ContentType, Drawing, FogOp, HomebrewOptionGroup, HomebrewSubclass, MonsterDef, Role,
   Scene, SoundAsset, Snapshot, Token,
 } from '../shared/types';
+import { isDiceThemeId } from '../shared/types';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const app = express();
@@ -563,6 +564,8 @@ io.on('connection', (socket) => {
       expression: expr, total: r.total, detail: describe(r), natural: r.natural,
       crit: r.crit, fumble: r.fumble, dice: diceOf(r),
       visibility: p.whisper ? 'gm' : 'public',
+      // Client-supplied: kept only when it names a known theme, otherwise viewers fall back to their own.
+      ...(isDiceThemeId(p.diceTheme) ? { diceTheme: p.diceTheme } : {}),
     });
   }));
 

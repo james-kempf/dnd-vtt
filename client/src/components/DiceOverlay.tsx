@@ -6,6 +6,7 @@ import { useStore } from '../lib/store';
 import { playDiceClatter } from '../lib/audio';
 import type { ChatEntry } from '../../../shared/types';
 import type { DiceStage } from '../dice3d/view';
+import { isDiceTheme } from '../dice3d/themes';
 import { Label, Text } from '../ui';
 
 interface Shown { entry: ChatEntry; mode: '3d' | 'card'; settled: boolean }
@@ -82,7 +83,7 @@ export default function DiceOverlay() {
         bodies,
         seed: last.id,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        theme: useStore.getState().diceTheme,
+        theme: isDiceTheme(last.diceTheme) ? last.diceTheme : useStore.getState().diceTheme,
         onSettle: () => { if (!cancelled) setShown(s => (s?.entry === last ? { ...s, settled: true } : s)); },
         onDone: () => { if (!cancelled) setShown(s => (s?.entry === last ? null : s)); },
       });
