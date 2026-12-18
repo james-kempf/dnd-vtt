@@ -1,0 +1,18 @@
+CHAT_CAP=200
+DELETE SQL: DELETE FROM chat WHERE campaign_id = ? AND id NOT IN (SELECT id FROM chat WHERE campaign_id = ? ORDER BY id DESC LIMIT ?)
+INDEX: CREATE INDEX IF NOT EXISTS chat_campaign ON chat (campaign_id, id);
+campaign1 rows=200 ids 81..280
+campaign2 rows=30 ids 2..60
+PASS campaign 1 pruned to CHAT_CAP
+PASS campaign 1 keeps exactly the newest CHAT_CAP ids
+PASS campaign 2 untouched (30 rows, same ids)
+PASS campaign 2 at exactly CHAT_CAP: nothing pruned
+PASS campaign 2 at CHAT_CAP+1: only the oldest row removed
+PASS campaign 1 unaffected by campaign 2 pruning
+chatRows c1: gm=200 alice=200 bob=180 whispers=20
+PASS GM sees all CHAT_CAP rows
+PASS whisper author sees own whispers
+PASS other player gets no gm entries
+PASS history ascending by id
+PASS no cross-campaign rows in history
+RESULT: ALL PASS

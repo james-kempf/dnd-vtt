@@ -383,6 +383,9 @@ export interface FeatureUses {
 // ---------- Dice / session protocol ----------
 export type Role = 'gm' | 'player';
 
+/** Most chat entries kept per campaign: the server prunes older rows on insert, history loads and the client store hold at most this many. */
+export const CHAT_CAP = 200;
+
 export interface ChatEntry {
   id: number;
   ts: number;

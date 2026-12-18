@@ -404,7 +404,7 @@ function diceOf(r: RollResult): ChatEntry['dice'] {
 function postChat(campaignId: number, entry: Parameters<typeof game.addChat>[1]) {
   const saved = game.addChat(campaignId, entry);
   for (const s of campaignSessions(campaignId)) {
-    if (saved.visibility === 'gm' && s.role !== 'gm' && s.name !== saved.author) continue;
+    if (!game.canSeeChat(saved, s.role, s.name)) continue;
     s.socket.emit('chat:entry', saved);
   }
 }
@@ -530,7 +530,7 @@ io.on('connection', (socket) => {
       scene: shown ? game.viewFor(shown, sess.role, sess.characterId) : null,
       characters: game.getCharacters(campaignId),
       combat: game.getCombat(campaignId),
-      chat: game.chatRows(campaignId),
+      chat: game.chatRows(campaignId, sess.role, sess.name),
       sounds: listSounds(campaignId),
       presence: presence(campaignId),
       me: { name: sess.name, characterId: sess.characterId },

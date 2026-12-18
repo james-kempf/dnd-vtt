@@ -5,6 +5,7 @@ import { persist } from 'zustand/middleware';
 import type {
   CampaignSummary, ChatEntry, Combat, CharacterRecord, Drawing, FogOp, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot, Token,
 } from '../../../shared/types';
+import { CHAT_CAP } from '../../../shared/types';
 import { DEFAULT_DICE_THEME, isDiceTheme, type DiceThemeId } from '../dice3d/themes';
 
 /** The server keeps a scene's newest 400 drawings; appended drawings are capped the same way here. */
@@ -107,7 +108,7 @@ export const useStore = create<State>()(
         pendingSceneId: null,
         characters: s.characters,
         combat: s.combat,
-        chat: s.chat,
+        chat: s.chat.slice(-CHAT_CAP),
         sounds: s.sounds,
         presence: s.presence,
       }),
@@ -169,7 +170,7 @@ export const useStore = create<State>()(
       }),
       setCombat: (combat) => set({ combat }),
       addChat: (e) => set(st => ({
-        chat: [...st.chat.filter(x => x.id !== e.id), e].slice(-200),
+        chat: [...st.chat.filter(x => x.id !== e.id), e].slice(-CHAT_CAP),
         lastRoll: e.kind === 'roll' ? e : st.lastRoll,
       })),
       setPresence: (presence) => set({ presence }),

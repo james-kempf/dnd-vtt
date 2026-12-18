@@ -1,0 +1,101 @@
+plan_id: 20261218-chat-message-cap
+status: pending
+tldr: |
+  Chat is stored only in SQLite (table chat, one JSON row per entry, per campaign) with no deletion;
+  history load is capped at 150 by a default arg, client store at a hard-coded 200. Add one shared
+  constant CHAT_CAP = 200 used by server pruning (in addChat, same transaction), history load and
+  the client store. Also close a whisper leak found in review: the join snapshot sends GM-only
+  entries to players. Wave 1 implements, wave 2 reviews independently.
+created_at: 2026-12-18
+created_by: gem-planner
+revision: 1
+replan_count: 0
+planner_revision_used: false
+
+decisions:
+  - Cap scope is per campaign; chat rows are keyed by campaign_id (server/db.ts:67-71) and every chat path takes a campaignId.
+  - CHAT_CAP = 200 exported from shared/types.ts next to ChatEntry (rung - reuse existing shared module both client and server already import); no env/config pattern exists beyond PORT, so a named constant is the established pattern (cf. DRAWING_CAP, server/index.ts:444).
+  - Pruning happens inside game.addChat in the same db.transaction as the insert, deleting the campaign's rows older than the newest CHAT_CAP ids. No server-side in-memory chat buffer exists, so server bounding = DB bounding.
+  - Existing over-cap data is pruned lazily, on the next message posted to that campaign; no startup sweep and no migration. Reason - smaller irreversible blast radius, no code that runs against the user's DB on boot; history loads already return at most CHAT_CAP so excess rows are invisible until pruned.
+  - Add CREATE INDEX IF NOT EXISTS chat_campaign ON chat (campaign_id, id) to the schema block (same pattern as homebrew_campaign, server/db.ts:53) so prune and history queries stay indexed; additive, idempotent, no migrate() change needed.
+  - Whisper leak fix coalesced into T1 rather than a separate task; it changes the same function (chatRows) and call site (server/index.ts:533) and is ~5 lines. T2 reviewer audits it explicitly as security scope.
+  - Visibility predicate extracted once (game.canSeeChat or equivalent) and used by both postChat (server/index.ts:406) and chatRows so live and history visibility cannot drift.
+  - Single implementer task; all edits overlap in server/game.ts, server/index.ts, shared/types.ts, client/src/lib/store.ts, so there is no parallelism to gain.
+  - No browser tester task; behaviour is server data flow plus a slice, covered by typecheck/build, an isolated SQL check, and code review.
+
+assumptions:
+  - Default cap 200 per campaign (user did not specify); counts all entry kinds (roll, message, system) and both visibilities.
+  - Because the cap counts whispers, a player's visible history may hold fewer than CHAT_CAP entries; acceptable.
+  - Pruned rows are permanently deleted; no archive is wanted.
+  - No other code reads the chat table (verified - only server/game.ts chatRows/addChat touch it; campaign delete cascades via FK).
+
+shared_context:
+  chat_flow:
+    - "Schema: server/db.ts:67-71 chat(id INTEGER PK AUTOINCREMENT, campaign_id FK ON DELETE CASCADE, data TEXT JSON). No index on campaign_id. Index precedent: server/db.ts:53."
+    - "Write: server/game.ts:66-72 addChat inserts, then UPDATEs data to embed the row id. Never deletes. Not wrapped in a transaction."
+    - "Read: server/game.ts:60-64 chatRows(campaignId, limit = 150) - newest N by id DESC, reversed to ascending. No visibility filter."
+    - "Broadcast: server/index.ts:404-410 postChat -> game.addChat, emits 'chat:entry' to campaign sessions; skips visibility 'gm' entries for non-GM sessions unless s.name === author."
+    - "Producers: roll:post server/index.ts:556-567 (kind roll, whisper -> gm), chat:send server/index.ts:569-573 (text trimmed to 500, whisper -> gm), initiative rolls server/index.ts:853 (public)."
+    - "Initial load: session join builds Snapshot with chat: game.chatRows(campaignId) at server/index.ts:533 - unfiltered, so players receive GM-only whispers of others (leak)."
+    - "Types: shared/types.ts:386-403 ChatEntry (kind roll|message|system, visibility public|gm); Snapshot.chat shared/types.ts:483; events chat:send :495, chat:entry :530."
+    - "Client: client/src/lib/socket.ts:61 live.chat emits chat:send; :172 chat:entry -> store.addChat. client/src/lib/store.ts:110 applySnapshot sets chat as received; :171-174 addChat dedupes by id, appends, slice(-200) (hard-coded), sets lastRoll for rolls."
+    - "UI: client/src/components/Dock.tsx:46-65 renders store.chat in order, autoscroll on chat.length; LogItem shows private/GM-only chips by visibility. DiceOverlay reads store.lastRoll."
+    - "Mismatch today: server history 150 vs client 200; DB unbounded."
+
+tasks:
+  - id: T1
+    title: Shared chat cap across DB, history load and client store; fix snapshot whisper leak
+    description: |
+      Rung - reuse (existing shared module, existing transaction/index patterns, existing visibility rule); new code only for the prune statement.
+      1. shared/types.ts: export const CHAT_CAP = 200 beside ChatEntry, with a one-line doc comment.
+      2. server/db.ts: add `CREATE INDEX IF NOT EXISTS chat_campaign ON chat (campaign_id, id);` to the schema block.
+      3. server/game.ts: wrap addChat insert + id update + prune in db.transaction. Prune deletes rows of that campaign with id below the CHAT_CAP-th newest id (e.g. DELETE FROM chat WHERE campaign_id = ? AND id NOT IN (SELECT id FROM chat WHERE campaign_id = ? ORDER BY id DESC LIMIT ?)). Prepare statements once at module level if the file already does so elsewhere; otherwise follow local style.
+      4. server/game.ts: export a visibility predicate (entry, role, name) => boolean mirroring server/index.ts:406; chatRows takes the viewer (role, name), defaults its limit to CHAT_CAP, filters by the predicate, keeps ascending order.
+      5. server/index.ts: postChat uses the predicate; snapshot (line ~533) calls chatRows with sess.role and sess.name.
+      6. client/src/lib/store.ts: addChat uses slice(-CHAT_CAP); applySnapshot applies the same slice to s.chat defensively.
+      7. Verify the prune SQL and visibility filter with a throwaway script in the scratchpad against an in-memory better-sqlite3 DB (insert CHAT_CAP+50 rows across 2 campaigns, confirm per-campaign count == CHAT_CAP, newest kept, other campaign untouched). Do not commit the script.
+    wave: 1
+    depends_on: []
+    agent: gem-implementer
+    status: pending
+    retries_used: 0
+    context_cluster: chat_flow
+    acceptance_criteria:
+      - CHAT_CAP is defined exactly once (shared/types.ts) and is the only chat limit literal in server/ and client/src (grep for 150 and slice(-200) in chat code returns nothing).
+      - After game.addChat, the campaign has at most CHAT_CAP chat rows; the oldest by id are removed; other campaigns' rows are unaffected; insert and prune run in one transaction.
+      - chatRows returns at most CHAT_CAP entries in ascending id order, filtered so a player never receives a visibility 'gm' entry they did not author; a GM receives all.
+      - postChat and the snapshot use the same visibility predicate.
+      - Client store chat length never exceeds CHAT_CAP via addChat or applySnapshot; dedupe-by-id and lastRoll behaviour unchanged.
+      - chat_campaign index declared with IF NOT EXISTS; no change to migrate().
+      - Isolated in-memory SQL check run and its output reported (per-campaign counts, ids kept).
+      - npm run typecheck and npm run build pass from repo root.
+      - git diff touches only shared/types.ts, server/db.ts, server/game.ts, server/index.ts, client/src/lib/store.ts, and only chat-related hunks in them.
+    handoff:
+      constraints:
+        - Do not run the server or any script against data/vtt.db; pruning is irreversible on user data. Use an in-memory DB for checks.
+        - Working tree has many unrelated uncommitted changes (UI props work, DiceOverlay redesign). Do not revert, reformat or stage them. Do not commit.
+        - Do not edit client/src/components/DiceOverlay.tsx or Dock.tsx (owned by concurrent work); no UI changes are needed.
+        - Keep ChatEntry shape and socket event signatures unchanged.
+      high_risk_signals: [irreversible, data_flow_change, shared_state, security_visibility_leak]
+
+  - id: T2
+    title: Independent review of chat cap, pruning and visibility fix
+    description: |
+      Read-only review of T1 diff against the plan and the chat_flow baseline in shared_context. Focus - prune SQL correctness and scoping per campaign, transaction boundaries, off-by-one at exactly CHAT_CAP, ordering of history, whisper visibility on both live and history paths (player author sees own whisper, other players do not, GM sees all), client slice placement, and that no unrelated working-tree changes were altered.
+    wave: 2
+    depends_on: [T1]
+    agent: gem-reviewer
+    status: pending
+    retries_used: 0
+    acceptance_criteria:
+      - Verdict (pass | needs_changes) with findings citing file:line.
+      - Prune deletes only the posting campaign's rows older than the newest CHAT_CAP, confirmed by reading the SQL and T1's in-memory check output (or re-running an equivalent in-memory check).
+      - Visibility rule identical on postChat and snapshot paths; no path sends another user's 'gm' entry to a player.
+      - Existing behaviour preserved - send, roll:post, initiative rolls, ordering, dedupe, lastRoll for DiceOverlay.
+      - npm run typecheck and npm run build re-run and pass.
+    handoff:
+      constraints:
+        - Read-only; do not edit files or run against data/vtt.db.
+      relevant_context:
+        - "Baseline flow: plan.yaml shared_context.chat_flow (pre-change file:line references)."
+      high_risk_signals: [irreversible, data_flow_change, shared_state, security_visibility_leak]

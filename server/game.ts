@@ -5,6 +5,7 @@ import type {
   Scene, SceneSummary, Token, Role, Combat, ChatEntry, CharacterRecord, CharacterData,
   RefData, CombatEntry,
 } from '../shared/types';
+import { CHAT_CAP } from '../shared/types';
 import { deriveCharacter, normalizeCharacter } from '../shared/character';
 
 export const sceneRow = (id: number) =>
@@ -57,18 +58,29 @@ export function viewFor(scene: Scene, role: Role, characterId: number | null): S
   };
 }
 
-export function chatRows(campaignId: number, limit = 150): ChatEntry[] {
+/** Whether a viewer may receive a chat entry: GMs see everything; a whisper ('gm') reaches a player only if they wrote it. */
+export function canSeeChat(entry: ChatEntry, role: Role, name: string): boolean {
+  return entry.visibility !== 'gm' || role === 'gm' || name === entry.author;
+}
+
+/** A campaign's chat history as one viewer may see it: of the newest CHAT_CAP rows, the visible ones, oldest first. */
+export function chatRows(campaignId: number, role: Role, name: string, limit = CHAT_CAP): ChatEntry[] {
   const rows = db.prepare('SELECT data FROM chat WHERE campaign_id = ? ORDER BY id DESC LIMIT ?')
     .all(campaignId, limit) as { data: string }[];
-  return rows.map(r => json<ChatEntry>(r.data)).reverse();
+  return rows.map(r => json<ChatEntry>(r.data)).filter(e => canSeeChat(e, role, name)).reverse();
 }
 
 export function addChat(campaignId: number, entry: Omit<ChatEntry, 'id' | 'ts'>): ChatEntry {
-  const full = { ...entry, id: 0, ts: Date.now() } as ChatEntry;
-  const info = db.prepare('INSERT INTO chat (campaign_id, data) VALUES (?, ?)').run(campaignId, JSON.stringify(full));
-  full.id = Number(info.lastInsertRowid);
-  db.prepare('UPDATE chat SET data = ? WHERE id = ?').run(JSON.stringify(full), full.id);
-  return full;
+  return db.transaction(() => {
+    const full = { ...entry, id: 0, ts: Date.now() } as ChatEntry;
+    const info = db.prepare('INSERT INTO chat (campaign_id, data) VALUES (?, ?)').run(campaignId, JSON.stringify(full));
+    full.id = Number(info.lastInsertRowid);
+    db.prepare('UPDATE chat SET data = ? WHERE id = ?').run(JSON.stringify(full), full.id);
+    // Keep only the campaign's newest CHAT_CAP rows; both placeholders get the same campaign so others are untouched.
+    db.prepare('DELETE FROM chat WHERE campaign_id = ? AND id NOT IN (SELECT id FROM chat WHERE campaign_id = ? ORDER BY id DESC LIMIT ?)')
+      .run(campaignId, campaignId, CHAT_CAP);
+    return full;
+  })();
 }
 
 export function getCombat(campaignId: number): Combat {
