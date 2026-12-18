@@ -248,7 +248,7 @@
         "description": "These spells are always prepared for you and do not count against your prepared spells: Burning Hands, Command, Scorching Ray, Suggestion (level 3); Fireball, Stinking Cloud (level 5); Fire Shield, Wall of Fire (level 7); Geas, Insect Plague (level 9).",
         "alwaysPrepared": [
           "burning-hands-2024",
-          "command",
+          "command-2024",
           "scorching-ray-2024",
           "suggestion-2024"
         ]

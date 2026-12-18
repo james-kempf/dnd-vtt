@@ -62,6 +62,8 @@ export interface FeatureDef {
   alwaysPrepared?: string[];
   /** Other classes' spell lists this class may also learn and prepare from once the feature is gained (2024 Magical Secrets). */
   spellLists?: string[];
+  /** Spell ids this class may also learn and prepare once the feature is gained (Evolutionist method spell lists). */
+  listSpells?: string[];
 }
 /** unarmored-defense-*: AC 10 + DEX + CON/WIS/CHA without body armor; fast-movement: +10 ft speed unless in heavy armor;
  *  unarmored-movement: +10 ft speed (rising to +30 at level 18) without armor or shield; all-saves: proficient in every save;
@@ -83,8 +85,9 @@ export interface ClassSpellcasting {
 }
 export interface ClassDef {
   id: string; name: string; hitDie: number; primary: Ability[]; saves: Ability[];
-  /** artificer: half caster rounding up, so it has slots from level 1. */
-  caster: 'full' | 'half' | 'artificer' | 'pact' | 'none'; spellAbility: Ability | null;
+  /** artificer: half caster rounding up, so it has slots from level 1. surge: Evolutionist Visceral Surge, a few slots
+   *  at one level (ceil(level/4)) that return on a short rest. */
+  caster: 'full' | 'half' | 'artificer' | 'pact' | 'surge' | 'none'; spellAbility: Ability | null;
   armor: string[]; weapons: string[]; skillChoices: number; skills: string[];
   startingEquipment: string[]; features: string[];
   // Level progression (data/seed/class-progression.json). Optional so an older seed still loads.
@@ -113,6 +116,8 @@ export interface OptionDef {
   armor?: string[];
   weapons?: string[];
   damageType?: string;
+  /** Spell ids the class may also learn and prepare once this option is chosen (Evolutionist upgrades). */
+  listSpells?: string[];
   source?: ContentSource;
   book?: BookId;
 }

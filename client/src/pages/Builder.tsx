@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Check, Plus, Minus, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
 import { bookAbbr } from '../../../shared/sources';
-import { backgroundIncrease, defaultBackgroundIncrease, emptyCharacter, deriveCharacter, findSubclass, classSpells, flexibleIncrease, type BackgroundIncrease, type FlexibleIncrease } from '../../../shared/character';
+import { backgroundIncrease, defaultBackgroundIncrease, emptyCharacter, deriveCharacter, findSubclass, classSpells, characterSpellFilter, flexibleIncrease, type BackgroundIncrease, type FlexibleIncrease } from '../../../shared/character';
 import { backgroundAsiOffered, flexibleRaceAsi, levelUpRefs, raceAsiIgnored } from '../../../shared/ruleset';
 import { TWIN_SUFFIX } from '../../../shared/sources';
 import { useDeriveRefs, useRuleset, useRulesetRefs } from '../lib/ruleset';
@@ -357,7 +357,7 @@ export default function Builder() {
         )}
 
         {step === 5 && (
-          <SpellStep draft={draft} update={update} refs={offers} cls={cls} ruleset={ruleset} />
+          <SpellStep draft={draft} update={update} refs={offers} cls={cls} ruleset={ruleset} onList={characterSpellFilter(reviewed, offers, cls)} />
         )}
 
         {step === 6 && (
@@ -466,12 +466,12 @@ function EquipmentStep({ draft, update, refs, cls }: { draft: CharacterData; upd
   );
 }
 
-function SpellStep({ draft, update, refs, cls, ruleset }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef; ruleset?: Ruleset }) {
+function SpellStep({ draft, update, refs, cls, ruleset, onList }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef; ruleset?: Ruleset; onList: (s: { id: string; classes: string[] }) => boolean }) {
   const [q, setQ] = useState('');
   if (cls.caster === 'none') {
     return <Text size="sm" tone="muted">The {cls.name.toLowerCase()} does not cast spells at level one. Nothing to choose here.</Text>;
   }
-  const list = classSpells(refs.spells, cls, undefined, ruleset)
+  const list = classSpells(refs.spells, cls, onList, ruleset)
     .filter(s => s.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
   const known = new Set(draft.spellsKnown);

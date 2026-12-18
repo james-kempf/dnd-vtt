@@ -1,0 +1,705 @@
+{
+  "id": "evolutionist",
+  "name": "Evolutionist",
+  "hitDie": 10,
+  "primary": [
+    "con"
+  ],
+  "saves": [
+    "con",
+    "cha"
+  ],
+  "caster": "surge",
+  "spellAbility": "con",
+  "armor": [
+    "light",
+    "medium",
+    "shields"
+  ],
+  "weapons": [
+    "simple",
+    "martial"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "acrobatics",
+    "athletics",
+    "intimidation",
+    "medicine",
+    "stealth",
+    "survival"
+  ],
+  "startingEquipment": [
+    "(a) scale mail, (b) studded leather or (c) any simple weapon",
+    "(a) a maul, (b) two scimitars or (c) any martial weapon",
+    "(a) two spears, (b) two daggers or (c) a set of artisan's tools",
+    "An explorer's pack and a shield",
+    "Alternatively: 4d4 x 10 gp to buy equipment (instead of class and background equipment)"
+  ],
+  "features": [
+    "Evolutionary Method",
+    "Augmentation (stage 1-5)",
+    "Metabolic Ignition (level 2)",
+    "Upgrades (level 2)",
+    "Visceral Surge (CON, level 2)"
+  ],
+  "subclassLevel": 1,
+  "subclassLabel": "Evolutionary Method",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16,
+    19
+  ],
+  "spellcasting": {
+    "style": "known",
+    "swap": true,
+    "known": [
+      0,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      9,
+      9,
+      10,
+      10,
+      11,
+      11
+    ]
+  },
+  "progression": [
+    {
+      "id": "evolutionist-evolutionary-method-1",
+      "level": 1,
+      "name": "Evolutionary Method",
+      "description": "Choose your distinct method of upgrading your body: Fleshstitching, Infusion, Innovation, Mutation, Symbiosis or Worship. It grants features at 1st level, a method spell list at 2nd level (those spells are added to the evolutionist spell list for you), and more benefits at 6th, 15th and 18th level.",
+      "subclass": true
+    },
+    {
+      "id": "evolutionist-augmentation-1",
+      "level": 1,
+      "name": "Augmentation",
+      "description": "Modify your body with one augmentation (Arm, Core, Exterior, Growth, Head or Leg); you choose another at 3rd and 10th level, never one you already have. Augmentation power uses your augmentation stage: 1 at levels 1-4, 2 at 5-8, 3 at 9-12, 4 at 13-16, 5 at 17-20. Natural weapons from augmentations and other class features: you are proficient with them and can use STR or DEX for attack and damage rolls; they deal 1d8 bludgeoning, piercing or slashing damage as appropriate; from 3rd level they count as magical for overcoming resistances and immunities.",
+      "choice": {
+        "group": "evolutionist-augmentations",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-multiclassing-1",
+      "level": 1,
+      "name": "Multiclassing",
+      "description": "Optional rule. Ability score minimum: CON 13 and STR or DEX 13 to take a level in this class or multiclass out of it. Proficiencies gained when evolutionist is not your first class: light and medium armor, shields, simple and martial weapons. Casting spells: you can cast your developed evolutionist spells with spell slots from other classes, and use Visceral Surge to cast spells you know or have prepared from other classes. Missing body parts: a character with missing body parts who becomes an evolutionist can replace them at no cost, regaining only what was lost."
+    },
+    {
+      "id": "evolutionist-metabolic-ignition-2",
+      "level": 2,
+      "name": "Metabolic Ignition",
+      "description": "As a bonus action, enter metabolic ignition and ignite one of your augmentations (only one at a time), gaining its Ignition benefit while ignited. When you first ignite and at the start of each of your turns while ignited, your current hit points drop by 2 + your proficiency bonus; this is not damage and does not affect concentration. At the start of your turn, before that loss, you can end the ignition as a bonus action. It also ends if you are incapacitated."
+    },
+    {
+      "id": "evolutionist-upgrades-2",
+      "level": 2,
+      "name": "Upgrades",
+      "description": "Gain one upgrade of your choice from the evolutionist upgrade list; most require a specific augmentation. You gain more at 3rd, 5th, 7th, 9th, 11th, 14th and 17th level (8 in total). Whenever you gain an upgrade, the spells on its list are added to the evolutionist spell list for you.",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-visceral-surge-2",
+      "level": 2,
+      "name": "Visceral Surge",
+      "description": "Cast a developed evolutionist spell without spell slots, at a level equal to your augmentation stage (e.g. 2nd-level spells at 5th level). Uses between rests: 1 at 2nd level, 2 at 5th, 3 at 13th; you regain all expended uses when you finish a short or long rest. On the sheet, your spell slots stand for your Visceral Surge uses: each slot is one use, at your augmentation stage level, and they come back on a short or long rest."
+    },
+    {
+      "id": "evolutionist-spells-developed-2",
+      "level": 2,
+      "name": "Spells Developed",
+      "description": "You develop two 1st-level spells from the evolutionist spell list, which starts empty and is filled by your Evolutionary Method and upgrades. You develop more as shown in the Spells Developed column (11 by 19th level); each must be of a level no higher than your augmentation stage. When you gain a level in this class, you can replace one evolutionist spell you know with another of a level no higher than your augmentation stage. A spell marked (self only) can only target yourself. Spellcasting ability: Constitution (spell save DC = 8 + proficiency bonus + CON modifier; spell attack modifier = proficiency bonus + CON modifier)."
+    },
+    {
+      "id": "evolutionist-augmented-casting-2",
+      "level": 2,
+      "name": "Augmented Casting",
+      "description": "You can use any modified part of your body as a spellcasting focus for your evolutionist spells, and can perform their somatic components even with weapons or a shield in one or both hands."
+    },
+    {
+      "id": "evolutionist-augmentation-3",
+      "level": 3,
+      "name": "Augmentation",
+      "description": "Choose a second augmentation you do not already have.",
+      "choice": {
+        "group": "evolutionist-augmentations",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-upgrades-3",
+      "level": 3,
+      "name": "Upgrades",
+      "description": "Gain one more upgrade (2 total).",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20).",
+      "asi": true
+    },
+    {
+      "id": "evolutionist-extra-attack-5",
+      "level": 5,
+      "name": "Extra Attack",
+      "description": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+    },
+    {
+      "id": "evolutionist-upgrades-5",
+      "level": 5,
+      "name": "Upgrades",
+      "description": "Gain one more upgrade (3 total).",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-reconstruct-7",
+      "level": 7,
+      "name": "Reconstruct",
+      "description": "Whenever you finish a long rest, you can replace any lost body parts (fingers, legs, arms, eyes and so on) with replacement parts; if the part had enhancements, you regain them too. Replaced natural parts look noticeably different from the original."
+    },
+    {
+      "id": "evolutionist-upgrades-7",
+      "level": 7,
+      "name": "Upgrades",
+      "description": "Gain one more upgrade (4 total).",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20).",
+      "asi": true
+    },
+    {
+      "id": "evolutionist-upgrades-9",
+      "level": 9,
+      "name": "Upgrades",
+      "description": "Gain one more upgrade (5 total).",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-augmentation-10",
+      "level": 10,
+      "name": "Augmentation",
+      "description": "Choose a third augmentation you do not already have.",
+      "choice": {
+        "group": "evolutionist-augmentations",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-relentless-combustion-11",
+      "level": 11,
+      "name": "Relentless Combustion",
+      "description": "When you enter metabolic ignition, you can ignite two augmentations instead of one. If you do, the hit points you lose at the start of your turn are doubled for the duration of that ignition."
+    },
+    {
+      "id": "evolutionist-upgrades-11",
+      "level": 11,
+      "name": "Upgrades",
+      "description": "Gain one more upgrade (6 total).",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20).",
+      "asi": true
+    },
+    {
+      "id": "evolutionist-immortality-14",
+      "level": 14,
+      "name": "Immortality",
+      "description": "For every 10 years that pass, your body ages only 1 year, and you are immune to being magically aged."
+    },
+    {
+      "id": "evolutionist-upgrades-14",
+      "level": 14,
+      "name": "Upgrades",
+      "description": "Gain one more upgrade (7 total).",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20).",
+      "asi": true
+    },
+    {
+      "id": "evolutionist-upgrades-17",
+      "level": 17,
+      "name": "Upgrades",
+      "description": "Gain one more upgrade (8 total).",
+      "choice": {
+        "group": "evolutionist-upgrades",
+        "count": 1
+      }
+    },
+    {
+      "id": "evolutionist-ability-score-improvement-19",
+      "level": 19,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20).",
+      "asi": true
+    },
+    {
+      "id": "evolutionist-final-form-20",
+      "level": 20,
+      "name": "Final Form",
+      "description": "Choose one of your augmentations. You permanently gain its Ignition benefits."
+    },
+    {
+      "id": "evolutionist-immortality-improvement-20",
+      "level": 20,
+      "name": "Immortality Improvement",
+      "description": "You are immortal: you no longer age."
+    }
+  ],
+  "subclasses": [
+    {
+      "id": "fleshstitching",
+      "name": "Method of Fleshstitching",
+      "description": "Vile, often insane evolutionists who stitch parts of dead creatures onto their own bodies, controlling them like their own limbs; they end up as Frankenstein-esque monstrosities hunting for more parts.",
+      "features": [
+        {
+          "id": "fleshstitching-fleshworker-1",
+          "level": 1,
+          "name": "Fleshworker",
+          "description": "You gain proficiency with leatherworker's tools and add double your proficiency bonus to checks you make with them."
+        },
+        {
+          "id": "fleshstitching-stitch-1",
+          "level": 1,
+          "name": "Stitch",
+          "description": "At the end of a long rest, fuse a body part from a corpse to your body; it stays until you use this feature again. Only from Beasts, Dragons, Giants, Humanoids and Monstrosities that died within the last 10 days, at most three parts from a single creature. The part cannot hold objects or perform complex tasks, but as a bonus action you can make it take one melee attack against a target within range, as the creature did in life if you have the equipment for it (the DM picks among several melee attacks; no recharge attacks). You can attack with a fused part a number of times equal to your WIS modifier (minimum of once), after which it shrivels up and becomes unusable.",
+          "uses": {
+            "max": {
+              "ability": "wis",
+              "min": 1
+            },
+            "recharge": "long",
+            "shortFrom": 18
+          }
+        },
+        {
+          "id": "fleshstitching-method-spell-list-2",
+          "level": 2,
+          "name": "Method Spell List",
+          "description": "The spells on the Fleshstitching spell list are added to the evolutionist spell list for you. Spell list: 1st inflict wounds; 1st cure wounds (self only); 2nd lesser restoration (self only); 2nd protection from poison (self only); 3rd fear; 3rd protection from energy (self only); 4th staggering smite; 4th blood sight (EVOL); 5th contagion; 5th greater restoration (self only).",
+          "listSpells": [
+            "inflict-wounds",
+            "cure-wounds",
+            "lesser-restoration",
+            "protection-from-poison",
+            "fear",
+            "protection-from-energy",
+            "staggering-smite",
+            "blood-sight",
+            "contagion",
+            "greater-restoration"
+          ]
+        },
+        {
+          "id": "fleshstitching-supernatural-fortitude-6",
+          "level": 6,
+          "name": "Supernatural Fortitude",
+          "description": "When you hit an attack with a fused part while ignited, you regain hit points equal to half the damage dealt."
+        },
+        {
+          "id": "fleshstitching-dreadful-consumption-15",
+          "level": 15,
+          "name": "Dreadful Consumption",
+          "description": "As an action, attempt to consume a creature within 5 feet that is no more than one size larger than you: make an ability check with your CON modifier against a DC equal to half the creature's remaining hit points. On a success you consume and kill it, regaining hit points equal to its hit points before you consumed it. Once you succeed, you can't use this again until you finish a long rest. On a success you can also replace your current fused part with one from the consumed creature, if it is of an appropriate creature type; the part keeps its remaining number of attacks.",
+          "uses": {
+            "max": 1,
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "fleshstitching-inconceivable-horror-18",
+          "level": 18,
+          "name": "Inconceivable Horror",
+          "description": "Your creature type changes to Monstrosity. You can use Stitch at the end of a short or long rest. You are immune to disease, the poisoned condition and poison damage. You have advantage on Charisma (Intimidation) checks."
+        }
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "infusion",
+      "name": "Method of Infusion",
+      "description": "Spellcasters who weave attacks and spells together, infusing their bodies with magic from items, artefacts or gems and manifesting ethereal upgrades of shimmering force.",
+      "features": [
+        {
+          "id": "infusion-innate-arcana-1",
+          "level": 1,
+          "name": "Innate Arcana",
+          "description": "You learn three cantrips of your choice from any spell list. Charisma is your spellcasting ability for these cantrips.",
+          "grants": [
+            {
+              "count": 3,
+              "cantrip": true,
+              "anyClass": true,
+              "label": "Innate Arcana"
+            }
+          ]
+        },
+        {
+          "id": "infusion-magical-warrior-1",
+          "level": 1,
+          "name": "Magical Warrior",
+          "description": "When you use your action to cast a spell, you can make one weapon attack as a bonus action. Uses: CHA modifier (minimum of once) per long rest.",
+          "uses": {
+            "max": {
+              "ability": "cha",
+              "min": 1
+            },
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "infusion-method-spell-list-2",
+          "level": 2,
+          "name": "Method Spell List",
+          "description": "The spells on the Infusion spell list are added to the evolutionist spell list for you. Spell list: 1st chromatic orb; 1st shield; 2nd mirror image; 2nd misty step; 3rd counterspell; 3rd dispel magic; 4th dimension door; 4th Otiluke's resilient sphere; 5th Bigby's hand; 5th circle of power.",
+          "listSpells": [
+            "chromatic-orb",
+            "shield",
+            "mirror-image",
+            "misty-step",
+            "counterspell",
+            "dispel-magic",
+            "dimension-door",
+            "otilukes-resilient-sphere",
+            "bigbys-hand",
+            "circle-of-power"
+          ]
+        },
+        {
+          "id": "infusion-spellburst-6",
+          "level": 6,
+          "name": "Spellburst",
+          "description": "While ignited, you can cast a 1st-level evolutionist spell without expending a use of Visceral Surge; it is cast at 1st level. Uses: 3 per long rest. From 15th level you can cast 2nd-level spells this way, and all spells cast with this feature are cast at 2nd level.",
+          "uses": {
+            "max": 3,
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "infusion-magical-affinity-15",
+          "level": 15,
+          "name": "Magical Affinity",
+          "description": "You are always under the effects of a detect magic spell."
+        },
+        {
+          "id": "infusion-arcanic-anomaly-18",
+          "level": 18,
+          "name": "Arcanic Anomaly",
+          "description": "Your creature type changes to Aberration. After you cast a spell of 1st level or higher, you regain hit points equal to your CHA modifier (minimum of 1). You have resistance to all damage dealt by spells. You have darkvision out to 120 feet and can see into the Ethereal Plane out to that range."
+        }
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "innovation",
+      "name": "Method of Innovation",
+      "description": "Intelligent, hardy evolutionists who replace body parts with mechanical upgrades such as gnomish technology, magical parts and their own inventions, often looking more like a construct than a humanoid.",
+      "features": [
+        {
+          "id": "innovation-tinkerer-1",
+          "level": 1,
+          "name": "Tinkerer",
+          "description": "You gain proficiency with tinker's tools and add double your proficiency bonus to checks you make with them."
+        },
+        {
+          "id": "innovation-self-repair-1",
+          "level": 1,
+          "name": "Self Repair",
+          "description": "As a bonus action, repair your broken parts, regaining 1d6 + your evolutionist level hit points. Uses: INT modifier (minimum of once) per long rest.",
+          "uses": {
+            "max": {
+              "ability": "int",
+              "min": 1
+            },
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "innovation-method-spell-list-2",
+          "level": 2,
+          "name": "Method Spell List",
+          "description": "The spells on the Innovation spell list are added to the evolutionist spell list for you. Spell list: 1st thunderwave; 1st thunderous smite; 2nd enhance ability (self only); 2nd magic weapon; 3rd blinding smite; 3rd lightning bolt; 4th chaotic ray (EVOL); 4th stoneskin; 5th greater restoration (self only); 5th skill empowerment (self only).",
+          "listSpells": [
+            "thunderwave",
+            "thunderous-smite",
+            "enhance-ability",
+            "magic-weapon",
+            "blinding-smite",
+            "lightning-bolt",
+            "chaotic-ray",
+            "stoneskin",
+            "greater-restoration",
+            "skill-empowerment"
+          ]
+        },
+        {
+          "id": "innovation-system-overdrive-6",
+          "level": 6,
+          "name": "System Overdrive",
+          "description": "If you start your turn ignited and choose to remain ignited, you can take one additional action on top of your regular action and possible bonus action that turn. Once used, you must finish a long rest before using it again (a short or long rest from 18th level).",
+          "uses": {
+            "max": 1,
+            "recharge": "long",
+            "shortFrom": 18
+          }
+        },
+        {
+          "id": "innovation-stable-overclocking-15",
+          "level": 15,
+          "name": "Stable Overclocking",
+          "description": "You can reduce the final amount of hit points you lose from Metabolic Ignition by your INT modifier (minimum of 1)."
+        },
+        {
+          "id": "innovation-complete-construct-18",
+          "level": 18,
+          "name": "Complete Construct",
+          "description": "Your creature type changes to Construct, but healing spells affect you as if you were a Humanoid. You have resistance to psychic and poison damage. You regain the use of System Overdrive when you finish a short or long rest. You have advantage on saving throws against being charmed, frightened, paralyzed, petrified or poisoned."
+        }
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "mutation",
+      "name": "Method of Mutation",
+      "description": "Intelligent warriors and alchemists who mutate their bodies with mutagens, potions and magical formulas, often monster hunters who share their modifications with their group.",
+      "features": [
+        {
+          "id": "mutation-alchemical-expert-1",
+          "level": 1,
+          "name": "Alchemical Expert",
+          "description": "You gain proficiency with alchemist's supplies and add double your proficiency bonus to checks you make with them."
+        },
+        {
+          "id": "mutation-augmentation-flask-1",
+          "level": 1,
+          "name": "Augmentation Flask",
+          "description": "When you finish a long rest, choose a number of augmentations from your Augmentation feature list equal to your INT modifier (minimum of 1); the same one can be chosen more than once, and any choice within an augmentation is made now. You create a flask for each, which keeps its potency until you use this feature again. As a bonus action, a creature can drink a flask to gain that augmentation's benefits for 1 minute, using your augmentation stage. A creature can use several flasks at once but cannot gain the same augmentation twice. From 2nd level, if you drink a flask, you can ignite its augmentation with Metabolic Ignition as if you had it.",
+          "uses": {
+            "max": {
+              "ability": "int",
+              "min": 1
+            },
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "mutation-method-spell-list-2",
+          "level": 2,
+          "name": "Method Spell List",
+          "description": "The spells on the Mutation spell list are added to the evolutionist spell list for you. Spell list: 1st grease; 1st ray of sickness; 2nd Melf's acid arrow; 2nd enlarge/reduce (self only); 3rd slow; 3rd stinking cloud; 4th polymorph (self only); 4th confusion; 5th cloudkill; 5th contagion.",
+          "listSpells": [
+            "grease",
+            "ray-of-sickness",
+            "melfs-acid-arrow",
+            "enlarge-reduce",
+            "slow",
+            "stinking-cloud",
+            "polymorph",
+            "confusion",
+            "cloudkill",
+            "contagion"
+          ]
+        },
+        {
+          "id": "mutation-mutative-concoction-6",
+          "level": 6,
+          "name": "Mutative Concoction",
+          "description": "When you create augmentation flasks at the end of a long rest, you can infuse one of them with one of your upgrades; if the upgrade has an augmentation prerequisite, the flask must contain that augmentation. A creature that drinks it gains the upgrade's benefits for the next minute. A creature cannot benefit from the same upgrade twice."
+        },
+        {
+          "id": "mutation-mutagenic-rush-15",
+          "level": 15,
+          "name": "Mutagenic Rush",
+          "description": "Whenever a creature drinks an augmentation flask, it gains temporary hit points equal to 5 + your INT modifier (minimum of 5) and can move up to its speed without provoking opportunity attacks."
+        },
+        {
+          "id": "mutation-alchemical-perfection-18",
+          "level": 18,
+          "name": "Alchemical Perfection",
+          "description": "Your creature type changes to Monstrosity. You are immune to poison damage and the poisoned condition. You have advantage on initiative rolls. Creatures under the effects of an augmentation flask count as ignited; they do not lose hit points unless they enter metabolic ignition."
+        }
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "symbiosis",
+      "name": "Method of Symbiosis",
+      "description": "Hosts of a parasitic creature that accelerates their growth; through force of will, bargaining or a friendly deal they keep control of their own body, though some become the creature's puppet.",
+      "features": [
+        {
+          "id": "symbiosis-symbiotic-language-1",
+          "level": 1,
+          "name": "Symbiotic Language",
+          "description": "You learn one of your parasite's languages: Abyssal, Celestial, Deep Speech, Infernal, Primordial or Sylvan."
+        },
+        {
+          "id": "symbiosis-wrathful-intent-1",
+          "level": 1,
+          "name": "Wrathful Intent",
+          "description": "As a bonus action, your parasite focuses on one creature you can see for 1 minute, ending early if the target dies or you are incapacitated. While focused: you add your CHA modifier (minimum of 1) to weapon damage rolls against the target; whenever the target hits you with an attack, you can use your reaction to make one weapon attack against it; and at the start of your turn you make a Charisma saving throw (DC 15 or the total damage you took from attacks since your last turn, whichever is higher). On a failure your parasite takes control: you move directly toward the target, take the Attack action against it with all your possible attacks, then end your turn. Uses: 2 per long rest (short or long rest from 18th level).",
+          "uses": {
+            "max": 2,
+            "recharge": "long",
+            "shortFrom": 18
+          }
+        },
+        {
+          "id": "symbiosis-method-spell-list-2",
+          "level": 2,
+          "name": "Method Spell List",
+          "description": "The spells on the Symbiosis spell list are added to the evolutionist spell list for you. Spell list: 1st heroism (self only); 1st wrathful smite; 2nd detect thoughts; 2nd destructive launch (EVOL); 3rd haste (self only); 3rd vampiric touch; 4th charm monster (XGtE); 4th expeditious defense (EVOL); 5th dominate person; 5th focus (EVOL).",
+          "listSpells": [
+            "heroism",
+            "wrathful-smite",
+            "detect-thoughts",
+            "destructive-launch",
+            "haste",
+            "vampiric-touch",
+            "charm-monster",
+            "expeditious-defense",
+            "dominate-person",
+            "focus"
+          ]
+        },
+        {
+          "id": "symbiosis-connected-mind-6",
+          "level": 6,
+          "name": "Connected Mind",
+          "description": "While ignited, you have advantage on saving throws against being charmed or frightened and on all Charisma saving throws."
+        },
+        {
+          "id": "symbiosis-symbiotic-defense-15",
+          "level": 15,
+          "name": "Symbiotic Defense",
+          "description": "While ignited, you can reduce any damage you take by your CHA modifier (minimum of 1), before applying resistance."
+        },
+        {
+          "id": "symbiosis-pure-amalgamate-18",
+          "level": 18,
+          "name": "Pure Amalgamate",
+          "description": "Your creature type changes to Monstrosity. You regain all expended uses of Wrathful Intent when you finish a short or long rest. You no longer make the Charisma saving throw at the start of your turn when using Wrathful Intent. You gain proficiency in Wisdom saving throws.",
+          "saves": [
+            "wis"
+          ]
+        }
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "worship",
+      "name": "Method of Worship",
+      "description": "Devout, extreme followers of a patron or deity, vile or holy, who gain upgrades from their master through rituals; their upgrades resemble an eldritch or holy aspect of that master.",
+      "features": [
+        {
+          "id": "worship-dark-devotion-1",
+          "level": 1,
+          "name": "Dark Devotion",
+          "description": "You gain proficiency in the Religion skill if you don't already have it, and add double your proficiency bonus to checks you make with it."
+        },
+        {
+          "id": "worship-faithful-sacrifice-1",
+          "level": 1,
+          "name": "Faithful Sacrifice",
+          "description": "After you make an attack roll, damage roll or ability check, you can use your bonus action to expend and roll one of your Hit Dice, adding the result to the roll (for an attack roll or ability check, before the DM says whether it succeeds). Whenever you finish a long rest, you regain additional expended Hit Dice equal to your WIS modifier (minimum of 1 additional die)."
+        },
+        {
+          "id": "worship-method-spell-list-2",
+          "level": 2,
+          "name": "Method Spell List",
+          "description": "The spells on the Worship spell list are added to the evolutionist spell list for you. Spell list: 1st hex; 1st guiding bolt; 2nd spiritual weapon; 2nd hold person; 3rd bestow curse; 3rd spirit guardians; 4th divination; 4th shadow of moil; 5th holy weapon; 5th hold monster.",
+          "listSpells": [
+            "hex",
+            "guiding-bolt",
+            "spiritual-weapon",
+            "hold-person",
+            "bestow-curse",
+            "spirit-guardians",
+            "divination",
+            "shadow-of-moil",
+            "holy-weapon",
+            "hold-monster"
+          ]
+        },
+        {
+          "id": "worship-overwhelming-surge-6",
+          "level": 6,
+          "name": "Overwhelming Surge",
+          "description": "Whenever you use Visceral Surge to cast a spell while ignited, you can cast it at one level higher than normal."
+        },
+        {
+          "id": "worship-influence-of-the-otherworldly-15",
+          "level": 15,
+          "name": "Influence of the Otherworldly",
+          "description": "After you fail a saving throw, ability check or attack roll, you can use your reaction to expend and roll one of your Hit Dice, adding it to the total and possibly changing the outcome. Uses: WIS modifier (minimum of once) per long rest.",
+          "uses": {
+            "max": {
+              "ability": "wis",
+              "min": 1
+            },
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "worship-demigod-18",
+          "level": 18,
+          "name": "Demigod",
+          "description": "Choose Celestial or Fiend: your creature type changes to it. You regain five expended Hit Dice whenever you finish a short or long rest. You gain resistance to radiant and necrotic damage."
+        }
+      ],
+      "book": "evo32"
+    }
+  ],
+  "book": "evo32"
+}

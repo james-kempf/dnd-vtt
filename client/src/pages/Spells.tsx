@@ -149,7 +149,7 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
     ['Range', s.range],
     ['Components', s.components],
     ['Duration', s.concentration ? `Concentration, ${s.duration[0].toLowerCase()}${s.duration.slice(1)}` : s.duration],
-    ['Classes', classNames.join(', ')],
+    ['Classes', classNames.join(', ') || '—'],
     ['Source', s.source === 'homebrew' ? 'Homebrew' : bookAbbr(s.book)],
   ];
   // The seed has no separate higher-level text; scaling is written into the description.

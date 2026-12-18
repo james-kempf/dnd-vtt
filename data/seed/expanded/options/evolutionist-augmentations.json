@@ -1,0 +1,46 @@
+{
+  "id": "evolutionist-augmentations",
+  "name": "Augmentations",
+  "book": "evo32",
+  "options": [
+    {
+      "id": "arm-augmentation",
+      "name": "Arm Augmentation",
+      "description": "Implemented in one or both arms (altered muscle fibers, encasing, or replacement). You gain a bonus to damage rolls with non-natural weapons equal to half your augmentation stage (rounded up), and you can use either arm as a natural weapon, which also gains this bonus. Ignition: the first time on each of your turns that you hit with an attack that receives this damage bonus, it deals extra damage equal to one more roll of the weapon's damage dice + your augmentation stage.",
+      "book": "evo32"
+    },
+    {
+      "id": "core-augmentation",
+      "name": "Core Augmentation",
+      "description": "A modification to the torso, most often around the heart. Your hit point maximum increases by five times your augmentation stage. Ignition: at the end of each of your turns you gain temporary hit points equal to your CON modifier + three times your augmentation stage.",
+      "book": "evo32"
+    },
+    {
+      "id": "exterior-augmentation",
+      "name": "Exterior Augmentation",
+      "description": "A protective layer under the skin, a durable overcoat or a full exoskeleton. While you are not wearing armor, your AC equals 15 + your augmentation stage; you can wield a shield and keep this benefit. Ignition: while you are not wearing armor, you have resistance to bludgeoning, piercing and slashing damage.",
+      "book": "evo32"
+    },
+    {
+      "id": "growth-augmentation",
+      "name": "Growth Augmentation",
+      "description": "New body parts used as weapons (teeth, hooves, a tail, claws, fangs, spines, horns, tentacles...). You gain up to three new bodily features usable as natural weapons, but you can't wield weapons or shields. When you attack with one of them, you gain a bonus to the attack roll equal to half your augmentation stage (rounded up). Ignition: once on each of your turns when you make a weapon attack with one of these natural weapons, you can repeat the attack as part of the same action.",
+      "book": "evo32"
+    },
+    {
+      "id": "head-augmentation",
+      "name": "Head Augmentation",
+      "description": "Improved senses and mind. You gain proficiency in Perception and one other skill of your choice, and a bonus to Intelligence, Wisdom and Charisma saving throws equal to your augmentation stage. Ignition: you have advantage on attack rolls, unless disadvantage would normally apply to the roll.",
+      "skills": [
+        "perception"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "leg-augmentation",
+      "name": "Leg Augmentation",
+      "description": "Affects one or both legs (a strong frame, a new structure or new appendages). Your walking speed increases by 5 feet plus five times your augmentation stage in feet, and you can use either leg as a natural weapon. Ignition: the speed increase from this augmentation is doubled, and your movement doesn't provoke opportunity attacks.",
+      "book": "evo32"
+    }
+  ]
+}

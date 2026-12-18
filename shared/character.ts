@@ -3,7 +3,7 @@
 // Class features that change numbers (ASIs, Fighting Style, Draconic Resilience, Jack of All Trades,
 // Aura of Protection and so on) are applied here by feature id; the rest are listed in `features`.
 import { ABILITIES, type Ability, SKILLS, abilityMod, profBonus, spellSlots, fmtMod } from './rules';
-import { dropTwins } from './sources';
+import { TWIN_SUFFIX, dropTwins } from './sources';
 import { prefer2024, raceAsiIgnored } from './ruleset';
 import type {
   BackgroundDef, CharacterData, ClassDef, Derived, FeatDef, FeatureDef, FeatureEffect, FeatureEntry, FeatureUses, LevelRecord, OptionDef, RefData, InventoryItem, SubclassDef, UsesDef, WeaponDef,
@@ -60,6 +60,24 @@ export function classSpells<S extends { id: string; classes: string[] }>(
 ): S[] {
   return dropTwins(spells.filter(onList), prefer2024(ruleset, cls));
 }
+
+/**
+ * Whether a spell is open to the class at `level`: on its list, on another class's list a gained feature adds
+ * (FeatureDef.spellLists, Magical Secrets), or named by a gained class or subclass feature (FeatureDef.listSpells)
+ * or by a chosen option (OptionDef.listSpells).
+ */
+export function classListFilter(cls: ClassDef, sub: SubclassDef | undefined, level: number, options: readonly OptionDef[] = []): (s: { id: string; classes: string[] }) => boolean {
+  const gained = featuresUpTo(cls, sub, level).map(f => f.def);
+  const lists = new Set(gained.flatMap(f => f.spellLists ?? []));
+  const ids = new Set([...gained.flatMap(f => f.listSpells ?? []), ...options.flatMap(o => o.listSpells ?? [])]);
+  // A listSpells id names the base spell; its `-2024` twin matches too, so a 2024 view (which drops the base) keeps it.
+  return s => onClassList(s, cls) || ids.has(s.id) || (s.id.endsWith(TWIN_SUFFIX) && ids.has(s.id.slice(0, -TWIN_SUFFIX.length)))
+    || s.classes.some(x => lists.has(x));
+}
+
+/** classListFilter for the character as it stands: its level, subclass and the options chosen so far. */
+export const characterSpellFilter = (c: CharacterData, refs: RefData, cls: ClassDef) =>
+  classListFilter(cls, findSubclass(cls, c.subclass), c.level, chosenOptionDefs(c, refs, cls));
 
 /** The character's subclass, matched by id or (for older free-text values) by name. */
 export function findSubclass(cls: ClassDef, id: string | undefined): SubclassDef | undefined {

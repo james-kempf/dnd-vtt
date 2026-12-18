@@ -2,7 +2,7 @@
 // the builder does and takes levels with the first valid choice for every pick (subclass, options, skills,
 // expertise, spells, weapon masteries, feat-granting features, ASI to the primary ability). Each level's
 // missingChoices are recorded, so a class's data can be checked to level up with nothing left open.
-import { classSpells, deriveCharacter, emptyCharacter, finalScores, findClass } from '../shared/character';
+import { characterSpellFilter, classSpells, deriveCharacter, emptyCharacter, finalScores, findClass } from '../shared/character';
 import { commitFirstLevel, commitLevel, emptyDraft, missingChoices, planLevel, type LevelDraft } from '../shared/levelup';
 import { ABILITIES, type Ability } from '../shared/rules';
 import type { CharacterData, RefData } from '../shared/types';
@@ -57,13 +57,13 @@ export interface AutoLevelResult {
 export function autoLevel(refs: RefData, classId: string, toLevel = 20, opts: { subclass?: string; race?: string; background?: string } = {}): AutoLevelResult {
   const cls = findClass(refs, classId);
   let c: CharacterData = { ...emptyCharacter(), name: `Auto ${cls.name}`, className: cls.id, race: opts.race ?? 'human', background: opts.background ?? 'acolyte' };
-  const order = [cls.primary[0], 'con' as Ability, ...ABILITIES.filter(a => a !== cls.primary[0] && a !== 'con')];
+  const order = [...new Set<Ability>([cls.primary[0], 'con', ...ABILITIES])]; // a CON-primary class (evolutionist) lists CON once
   [15, 14, 13, 12, 10, 8].forEach((n, i) => { c.baseScores[order[i]] = n; });
   c.skillProfs = [...new Set([...cls.skills.slice(0, cls.skillChoices), 'insight', 'religion'])];
   // Level-1 spells come from the builder's spell step: the class's first cantrips and 1st-level spells.
   const sc = cls.spellcasting;
   if (sc) {
-    const list = classSpells(refs.spells, cls);
+    const list = classSpells(refs.spells, cls, characterSpellFilter(c, refs, cls));
     const nSpells = sc.style === 'known' ? sc.known?.[0] ?? 0 : sc.style === 'spellbook' ? 6 : 0;
     c.spellsKnown = [...list.filter(s => s.level === 0).slice(0, sc.cantrips?.[0] ?? 0), ...list.filter(s => s.level === 1).slice(0, nSpells)].map(s => s.id);
     c.spellsPrepared = [...c.spellsKnown];

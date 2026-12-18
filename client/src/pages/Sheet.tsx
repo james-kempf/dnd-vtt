@@ -17,14 +17,14 @@ import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, A
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { deriveCharacter, findSubclass, classSpells, restFeatureUses } from '../../../shared/character';
+import { deriveCharacter, findSubclass, classSpells, characterSpellFilter, restFeatureUses } from '../../../shared/character';
 import { bookAbbr } from '../../../shared/sources';
 import { removeTopLevel, togglePrepared } from '../../../shared/levelup';
-import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, levelForXp, type Ability } from '../../../shared/rules';
+import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, levelForXp, slotsRecoverOnShortRest, type Ability } from '../../../shared/rules';
 import { LevelUpDialog } from '../components/LevelUp';
 import OutsideRulesetBadge from '../components/OutsideRulesetBadge';
 import { useDeriveRefs, useOutsideRuleset, useRulesetRefs } from '../lib/ruleset';
-import type { CharacterData, ClassDef, Derived, FeatureEntry, FeatureUses, Ruleset, SpellDef } from '../../../shared/types';
+import type { CharacterData, ClassDef, Derived, FeatureEntry, FeatureUses, RefData, Ruleset, SpellDef } from '../../../shared/types';
 import { roll as rollDice } from '../../../shared/dice';
 
 // At most two equal tracks of at least 280px (one when the grid is narrower than 280 + 12 + 280); `min(…, 100%)` keeps a
@@ -187,8 +187,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       healed += Math.max(1, r.total);
       used += 1;
     }
-    // Warlock pact magic comes back on a short rest; other slots do not.
-    const slotsUsed = cls.caster === 'pact' ? Array(9).fill(0) : draft.slotsUsed;
+    // Pact magic and Visceral Surge come back on a short rest; other slots do not.
+    const slotsUsed = slotsRecoverOnShortRest(cls.caster) ? Array(9).fill(0) : draft.slotsUsed;
     patch({ hpCurrent: Math.min(d.maxHp, draft.hpCurrent + healed), hitDiceUsed: used, slotsUsed, featureUses: restFeatureUses(draft, refs, 'short') });
     showToast(spend ? `Short rest: healed ${healed}.` : 'Short rest: no hit dice left to spend.');
   };
@@ -292,7 +292,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   onToggle={(k, wasUsed) => { const u = [...draft.slotsUsed]; u[i] = wasUsed ? k : k + 1; patch({ slotsUsed: u }); }} />
               ))}
             </Row>
-            <SpellPicker known={draft.spellsKnown} cls={cls} allSpells={offers.spells} ruleset={ruleset} onChange={ids => patch({ spellsKnown: ids, spellsPrepared: ids })} />
+            <SpellPicker known={draft.spellsKnown} cls={cls} character={draft} refs={refs} allSpells={offers.spells} ruleset={ruleset} onChange={ids => patch({ spellsKnown: ids, spellsPrepared: ids })} />
             <List gap="xs">
               {knownSpells
                 .filter(s => spellFilter === 'all' || isPrepared(s.id))
@@ -659,14 +659,15 @@ function HitPoints({ current, max, temp, onChange }: { current: number; max: num
   );
 }
 
-function SpellPicker({ known, cls, allSpells, ruleset, onChange }: { known: string[]; cls: ClassDef; allSpells: SpellDef[]; ruleset?: Ruleset; onChange: (ids: string[]) => void }) {
+function SpellPicker({ known, cls, character, refs, allSpells, ruleset, onChange }: { known: string[]; cls: ClassDef; character: CharacterData; refs: RefData; allSpells: SpellDef[]; ruleset?: Ruleset; onChange: (ids: string[]) => void }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [level, setLevel] = useState<number | 'all'>('all');
-  const list = useMemo(() => classSpells(allSpells, cls, undefined, ruleset)
+  const onList = useMemo(() => characterSpellFilter(character, refs, cls), [character, refs, cls]);
+  const list = useMemo(() => classSpells(allSpells, cls, onList, ruleset)
     .filter(s => (level === 'all' ? true : s.level === level))
     .filter(s => s.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [allSpells, cls, ruleset, q, level]);
+    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [allSpells, cls, onList, ruleset, q, level]);
   if (!open) return <Button size="sm" block onClick={() => setOpen(true)}><Plus size="sm" /> Add spells to your list</Button>;
   return (
     <Card surface="inset" column gap="sm">

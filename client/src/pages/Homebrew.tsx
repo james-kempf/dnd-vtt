@@ -53,7 +53,7 @@ function summaryLine(type: ContentType, d: Rec, refs: RefData | null): string {
     }
     case 'race': return `${s('size')} · speed ${s('speed')} ft`;
     case 'background': return s('feature');
-    case 'class': return `d${s('hitDie')} · ${d.caster === 'none' ? 'no spellcasting' : d.caster === 'artificer' ? 'half caster (rounded up)' : `${s('caster')} caster`}`;
+    case 'class': return `d${s('hitDie')} · ${d.caster === 'none' ? 'no spellcasting' : d.caster === 'artificer' ? 'half caster (rounded up)' : d.caster === 'surge' ? 'visceral surge caster' : `${s('caster')} caster`}`;
     case 'subclass': return className(s('classId'));
     case 'option': {
       const n = Array.isArray(d.options) ? d.options.length : 0;

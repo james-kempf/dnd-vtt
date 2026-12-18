@@ -3,7 +3,7 @@
 // flow, the builder's level-1 choices, and tools/levelup-check.ts. Single class only.
 import { ABILITIES, SKILLS, type Ability, spellSlots } from './rules';
 import {
-  alwaysPreparedSpells, chosenOptions, clampFeatureUses, deriveCharacter, featAsiAbility, featuresUpTo, findClass, findSubclass, finalScores, onClassList, classSpells, takenFeats, weaponProficient,
+  alwaysPreparedSpells, chosenOptionDefs, chosenOptions, classListFilter, clampFeatureUses, deriveCharacter, featAsiAbility, featuresUpTo, findClass, findSubclass, finalScores, classSpells, takenFeats, weaponProficient,
 } from './character';
 import { dropTwins } from './sources';
 import { prefer2024 } from './ruleset';
@@ -219,9 +219,9 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
   // ---- spells
   const maxSpellLevel = maxSlotLevel(cls, level);
   const spellPicks: SpellPick[] = [];
-  // Magical Secrets (FeatureDef.spellLists): other classes' lists join the class list from the feature's level.
-  const extraLists = new Set(featuresUpTo(cls, subclass, level).flatMap(f => f.def.spellLists ?? []));
-  const onList = (s: SpellDef) => onClassList(s, cls) || s.classes.some(x => extraLists.has(x));
+  // Magical Secrets lists and listSpells of gained features and of options chosen earlier or in this draft.
+  const draftOptions = optionPicks.flatMap(p => (draft.options[p.feature.id] ?? []).flatMap(id => p.group.options.find(o => o.id === id) ?? []));
+  const onList = classListFilter(cls, subclass, level, [...chosenOptionDefs(c, refs, cls), ...draftOptions]);
   const classList = classSpells(refs.spells, cls, onList, refs.ruleset);
   const byName = (a: SpellDef, b: SpellDef) => a.level - b.level || a.name.localeCompare(b.name);
   const addPick = (key: string, label: string, count: number, candidates: SpellDef[], learn = true) => {

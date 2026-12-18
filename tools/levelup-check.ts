@@ -15,11 +15,16 @@ const SEED = join(process.cwd(), 'data', 'seed');
 const read = <T>(f: string): T => JSON.parse(readFileSync(join(SEED, f), 'utf8')) as T;
 const progression = read<Record<string, Partial<ClassDef>>>('class-progression.json');
 const equipment = read<RefData['equipment']>('equipment.json');
-const refs: RefData = {
+const srdRefs: RefData = {
   classes: read<ClassDef[]>('classes.json').map(c => ({ ...c, ...(progression[c.id] ?? {}) })),
   races: read('races.json'), backgrounds: read('backgrounds.json'), conditions: read('conditions.json'),
   spells: read('spells.json'), equipment, options: read('class-options.json'), feats: read('feats.json'), magicItems: [],
 };
+// The Evolutionist (homebrew, data/seed/expanded) levels against the full seed so its listSpells and option groups
+// resolve; the SRD classes keep the top-level refs so their pools stay unchanged. `refs` is the set in use.
+const { loadSeed } = await import('../server/seedFiles');
+const fullRefs = loadSeed(SEED).refs;
+let refs = srdRefs;
 
 let failures = 0;
 let checks = 0;
@@ -70,7 +75,7 @@ function levelOne(cls: ClassDef): CharacterData {
   c.race = 'human';
   c.className = cls.id;
   c.background = 'acolyte';
-  const order = [cls.primary[0], 'con' as Ability, ...ABILITIES.filter(a => a !== cls.primary[0] && a !== 'con')];
+  const order = [...new Set<Ability>([cls.primary[0], 'con', ...ABILITIES])]; // a CON-primary class (evolutionist) lists CON once
   const array = [15, 14, 13, 12, 10, 8];
   order.forEach((a, i) => { c.baseScores[a] = array[i]; });
   c.skillProfs = [...new Set([...cls.skills.slice(0, cls.skillChoices), 'insight', 'religion'])];
@@ -101,7 +106,9 @@ function countSpells(c: CharacterData) {
 /** A DEX skill the character is not proficient in (for half-proficiency checks). */
 const unskilledDex = (c: CharacterData) => ['acrobatics', 'sleight-of-hand', 'stealth'].find(s => !c.skillProfs.includes(s))!;
 
-for (const cls of refs.classes) {
+const runs = [...srdRefs.classes.map(cls => ({ cls, r: srdRefs })), { cls: fullRefs.classes.find(c => c.id === 'evolutionist')!, r: fullRefs }];
+for (const { cls, r } of runs) {
+  refs = r;
   const primary = cls.primary[0];
   let c = levelOne(cls);
   const history: CharacterData[] = [c];
@@ -197,6 +204,20 @@ for (const cls of refs.classes) {
     eq(c.skillExpertise.length, 4, 'bard expertise in four skills');
   }
   if (cls.id === 'barbarian') eq(d20.speed, 30 + 10, 'Fast Movement');
+  if (cls.id === 'evolutionist') {
+    // PDF p5: Visceral Surge 1/2/3 uses at slot level = augmentation stage ceil(level/4); Spells Developed 2@2 .. 11@19.
+    for (let l = 1; l <= 20; l++) {
+      const slots = Array(9).fill(0);
+      if (l > 1) slots[Math.ceil(l / 4) - 1] = l < 5 ? 1 : l < 13 ? 2 : 3;
+      eq(at(l).spellcasting?.slots, slots, `evolutionist L${l} Visceral Surge slots`);
+      const developed = l < 2 ? 0 : l < 3 ? 2 : l < 5 ? 3 : 2 + Math.floor((l - 1) / 2);
+      eq(countSpells(history[l - 1]).leveled, developed, `evolutionist L${l} spells developed`);
+    }
+    const opts = c.levels.flatMap(r => Object.values(r.options ?? {}).flat());
+    const upgrades = refs.options.find(g => g.id === 'evolutionist-upgrades')!.options.map(o => o.id);
+    eq(opts.filter(o => upgrades.includes(o)).length, 8, 'evolutionist: eight upgrades by 20');
+    eq(opts.filter(o => o.endsWith('-augmentation')).length, 3, 'evolutionist: three augmentations by 10');
+  }
   if (cls.id === 'cleric') eq(d20.armorProfs.includes('heavy'), true, 'Life Domain heavy armor');
   if (cls.id === 'warlock') {
     const opts = c.levels.flatMap(r => Object.values(r.options ?? {}).flat());
@@ -301,6 +322,7 @@ for (const cls of refs.classes) {
     eq(pick(back), pick(want), `${cls.id} undo to L${level - 1}`);
   }
 }
+refs = srdRefs;
 
 // A swap replaces one known spell, and undo puts it back.
 {

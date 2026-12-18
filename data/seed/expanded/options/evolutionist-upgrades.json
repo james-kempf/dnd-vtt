@@ -1,0 +1,815 @@
+{
+  "id": "evolutionist-upgrades",
+  "name": "Upgrades",
+  "book": "evo32",
+  "options": [
+    {
+      "id": "elemental-cannon",
+      "name": "Elemental Cannon",
+      "description": "Choose one of your natural weapons, or gain a new one, and choose a damage type between cold, fire, or lightning. You can now use the natural weapon to make ranged weapon attacks that do damage of the chosen damage type, with a normal range of 30 feet and a long range of 60 feet. Spell list: 1st burning hands; 3rd lightning bolt; 5th cone of cold.",
+      "listSpells": [
+        "burning-hands",
+        "lightning-bolt",
+        "cone-of-cold"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-body-aquatic",
+      "name": "Evolve Body: Aquatic",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Aquatic: You can now breathe water and air. You gain a swimming speed of 20 feet, which is doubled while ignited. Spell list: 1st absorb elements; 3rd fly (self only); 4th stoneskin.",
+      "listSpells": [
+        "absorb-elements",
+        "fly",
+        "stoneskin"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-body-durable",
+      "name": "Evolve Body: Durable",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Durable: You are immune to the effects of extreme cold and heat, described on page 110 of the Dungeon Master's Guide. Spell list: 1st absorb elements; 3rd fly (self only); 4th stoneskin.",
+      "listSpells": [
+        "absorb-elements",
+        "fly",
+        "stoneskin"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-body-stamina",
+      "name": "Evolve Body: Stamina",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Stamina: You have advantage on saving throws against being exhausted. While ignited, you ignore the effects of being exhausted. Spell list: 1st absorb elements; 3rd fly (self only); 4th stoneskin.",
+      "listSpells": [
+        "absorb-elements",
+        "fly",
+        "stoneskin"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "fiery-form",
+      "name": "Fiery Form",
+      "description": "When you first ignite and at the start of each of your turns thereafter while you remain ignited, you can deal fire damage to each creature other than you within 10 feet of you. This damage equals your Constitution modifier. Spell list: 2nd branding smite; 3rd fireball; 4th fire shield (warm only).",
+      "prereq": {
+        "level": 5
+      },
+      "listSpells": [
+        "branding-smite",
+        "fireball",
+        "fire-shield"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "frozen-form",
+      "name": "Frozen Form",
+      "description": "While ignited, you can choose to emit an aura of frost in a 10-foot radius around you. Creatures other than you in this area have halved speed and can't take the Disengage action. Spell list: 2nd snilloc's snowball swarm; 4th fire shield (cold only); 5th cone of cold.",
+      "prereq": {
+        "level": 5
+      },
+      "listSpells": [
+        "snillocs-snowball-swarm",
+        "fire-shield",
+        "cone-of-cold"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "intense-illumination",
+      "name": "Intense Illumination",
+      "description": "You can use your action to shine bright light of a color you choose in a 30-foot radius and dim light for an additional 30 feet. You can stop glowing or change the color as an action. Spell list: 1st hellish rebuke; 2nd blindness/deafness (blind only); 3rd blinding smite.",
+      "listSpells": [
+        "hellish-rebuke",
+        "blindness-deafness",
+        "blinding-smite"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "modification-employment",
+      "name": "Modification Employment",
+      "description": "You rely further on your modifications. When you make an ability check that allows you to add your Strength or Dexterity modifier, you can use your Constitution modifier instead. Spell list: 1st armor of agathys; 3rd life transference; 5th greater restoration (self only).",
+      "listSpells": [
+        "armor-of-agathys",
+        "life-transference",
+        "greater-restoration"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "monstrous-might",
+      "name": "Monstrous Might",
+      "description": "You count as one size larger when determining your carrying capacity and the weight you can push, drag, or lift. Also, your weapon attacks deal double damage to objects and structures. Spell list: 1st earth tremor (EE); 3rd blood frenzy (EVOL); 4th demolishing tremors (EVOL).",
+      "listSpells": [
+        "earth-tremor",
+        "blood-frenzy",
+        "demolishing-tremors"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "noxious-stench",
+      "name": "Noxious Stench",
+      "description": "While ignited, you can choose to emit a stench in a 10-foot radius around you. Each creature other than you that starts its turn in the area must make a Constitution saving throw against your evolutionist spell save DC. On a failure, it is poisoned until the start of its next turn. On a successful save, a creature is immune to your stench for 1 hour. Spell list: 2nd protection from poison (self only); 3rd stinking cloud; 5th contagion.",
+      "prereq": {
+        "level": 5
+      },
+      "listSpells": [
+        "protection-from-poison",
+        "stinking-cloud",
+        "contagion"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "overwhelming-impact",
+      "name": "Overwhelming Impact",
+      "description": "Whenever you hit a weapon attack using Strength, you can push the target 5 feet away from you in a straight line. While ignited, you can push it up to 10 feet away instead. Spell list: 2nd destructive launch (EVOL); 4th demolishing tremors (EVOL); 5th unstoppable onslaught (EVOL).",
+      "prereq": {
+        "level": 5
+      },
+      "listSpells": [
+        "destructive-launch",
+        "demolishing-tremors",
+        "unstoppable-onslaught"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "piercing-strike",
+      "name": "Piercing Strike",
+      "description": "When you hit a weapon attack using Dexterity while ignited, you can cripple the target's defenses: the next attack roll made by a creature other than you against the target has advantage. This effect ends at the start of your next turn. Spell list: 2nd shattering strike (EVOL); 4th acceleration (EVOL); 5th final gambit (EVOL).",
+      "prereq": {
+        "level": 5
+      },
+      "listSpells": [
+        "shattering-strike",
+        "acceleration",
+        "final-gambit"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "primal-ferocity",
+      "name": "Primal Ferocity",
+      "description": "When you are reduced to 0 hit points, you can enter a state of ferocity instead of going unconscious. While in this state, you are unaffected by all sources of hit point restoration. At the end of each of your turns and whenever you take damage, you must make a Constitution saving throw, with the DC equaling the damage you would have taken after you used this feature. On a failure, you go unconscious as normal, and you can't use this feature again until you complete a long rest. Spell list: 3rd fear; 4th blood sight (EVOL); 5th final gambit (EVOL).",
+      "prereq": {
+        "level": 11
+      },
+      "listSpells": [
+        "fear",
+        "blood-sight",
+        "final-gambit"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "shifting-form",
+      "name": "Shifting Form",
+      "description": "You can use your action to change your appearance, changing any of your physical features, though your statistics stay the same. This change is visually limited by your Evolutionary Method and the amount of modifications present in your body. Spell list: 1st false life; 2nd enlarge/reduce (self only); 4th polymorph (self only).",
+      "listSpells": [
+        "false-life",
+        "enlarge-reduce",
+        "polymorph"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "spell-resistance",
+      "name": "Spell Resistance",
+      "description": "You have advantage on saving throws against spells cast by creatures within 10 feet of you. While ignited, this range increases to 60 feet. Spell list: 2nd nystul's magic aura (self only); 3rd counterspell; 5th circle of power.",
+      "prereq": {
+        "level": 5
+      },
+      "listSpells": [
+        "nystuls-magic-aura",
+        "counterspell",
+        "circle-of-power"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "wing-growth",
+      "name": "Wing Growth",
+      "description": "You gain a flying speed of 20 feet, which increases to 40 feet while ignited. Spell list: 3rd fly (self only); 4th acceleration (EVOL); 5th steel wind strike (XGtE).",
+      "prereq": {
+        "level": 11
+      },
+      "listSpells": [
+        "fly",
+        "acceleration",
+        "steel-wind-strike"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-hands-burrower",
+      "name": "Evolve Hands: Burrower",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Burrower: You gain a burrow speed of 10 feet, which increases to 30 feet while ignited. Spell list: 1st inflict wounds; 3rd vampiric touch; 4th expeditious defense (EVOL).",
+      "prereq": {
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "inflict-wounds",
+        "vampiric-touch",
+        "expeditious-defense"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-hands-climber",
+      "name": "Evolve Hands: Climber",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Climber: You gain a climbing speed of 20 feet, which increases to 40 feet while ignited. Spell list: 1st inflict wounds; 3rd vampiric touch; 4th expeditious defense (EVOL).",
+      "prereq": {
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "inflict-wounds",
+        "vampiric-touch",
+        "expeditious-defense"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-hands-double-jointed",
+      "name": "Evolve Hands: Double Jointed",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Double Jointed: You have advantage on Dexterity (Sleight of Hand) checks. Spell list: 1st inflict wounds; 3rd vampiric touch; 4th expeditious defense (EVOL).",
+      "prereq": {
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "inflict-wounds",
+        "vampiric-touch",
+        "expeditious-defense"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "integrated-defender",
+      "name": "Integrated Defender",
+      "description": "At the end of a long rest, you can integrate a shield into one of your arms. While a shield is integrated this way, when you are hit by an attack or subject to damage from an effect that required you to make a Dexterity or Strength saving throw, you can use your reaction to reduce the damage dealt by an amount equal to your evolutionist level. Integrated Items: while integrated this way, you can retract and extend the item as an action. Your hands are not free while these items are extended. You can only have one integrated item in each arm. Spell list: 2nd warding wind (EE); 3rd protection from energy (self only); 4th fire shield.",
+      "prereq": {
+        "level": 5,
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "warding-wind",
+        "protection-from-energy",
+        "fire-shield"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "integrated-duelist",
+      "name": "Integrated Duelist",
+      "description": "At the end of a long rest, you can integrate a melee weapon into one of your arms. While a weapon is integrated this way, when you hit a weapon attack with it, the target can't take reactions until the end of its next turn. Also, when you make an opportunity attack with the weapon while ignited, you have advantage on the attack roll. Integrated Items: while integrated this way, you can retract and extend the item as an action. Your hands are not free while these items are extended. You can only have one integrated item in each arm. Spell list: 2nd branding smite; 4th blinding smite; 5th holy weapon.",
+      "prereq": {
+        "level": 5,
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "branding-smite",
+        "blinding-smite",
+        "holy-weapon"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "integrated-marksman",
+      "name": "Integrated Marksman",
+      "description": "At the end of a long rest, you can integrate a ranged weapon into one of your free arms. While a weapon is integrated this way, you ignore its loading and ammunition properties, and being within 5 feet of a hostile creature doesn't impose disadvantage on its attack rolls. Integrated Items: while integrated this way, you can retract and extend the item as an action. Your hands are not free while these items are extended. You can only have one integrated item in each arm. Spell list: 2nd melf's acid arrow; 4th flame arrows; 5th swift quiver.",
+      "prereq": {
+        "level": 5,
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "melfs-acid-arrow",
+        "flame-arrows",
+        "swift-quiver"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "supreme-force",
+      "name": "Supreme Force",
+      "description": "After you roll initiative, the first weapon attack you hit with a non-natural weapon deals an extra 1d12 damage. Spell list: 3rd vengeful cleave (EVOL); 4th elemental wrath (EVOL); 5th destructive wave.",
+      "prereq": {
+        "level": 11,
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "vengeful-cleave",
+        "elemental-wrath",
+        "destructive-wave"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "twin-striker",
+      "name": "Twin Striker",
+      "description": "You enhance both of your arms. When you engage in two-weapon fighting, you can make the additional attack as part of the Attack action, instead of as a bonus action. You can't make a weapon attack as part of a bonus action on the same turn. Spell list: 1st zephyr strike; 3rd vengeful cleave (EVOL); 5th steel wind strike (XGtE).",
+      "prereq": {
+        "option": "arm-augmentation"
+      },
+      "listSpells": [
+        "zephyr-strike",
+        "vengeful-cleave",
+        "steel-wind-strike"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "amorphous",
+      "name": "Amorphous",
+      "description": "Your form bends and contorts. You have advantage on checks you make to escape being grappled. You can enter a hostile creature's space and stop there. You can move through a space as narrow as 1 inch wide without squeezing. Spell list: 2nd enlarge/reduce (self only); 4th expeditious defense (EVOL); 5th immovable form (EVOL).",
+      "prereq": {
+        "level": 5,
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "enlarge-reduce",
+        "expeditious-defense",
+        "immovable-form"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-internals-breathless",
+      "name": "Evolve Internals: Breathless",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Breathless: You no longer need to breathe. Spell list: 1st chaos bolt (XGtE); 2nd dragon's breath (self only) (XGtE); 5th destructive wave.",
+      "prereq": {
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "chaos-bolt",
+        "dragons-breath",
+        "destructive-wave"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-internals-mimicry",
+      "name": "Evolve Internals: Mimicry",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Mimicry: You can mimic sounds you have heard, including voices. A creature that hears the sounds you make can tell they are imitations with a successful Wisdom (Insight) check opposed by your evolutionist spell save DC. Spell list: 1st chaos bolt (XGtE); 2nd dragon's breath (self only) (XGtE); 5th destructive wave.",
+      "prereq": {
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "chaos-bolt",
+        "dragons-breath",
+        "destructive-wave"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-internals-everlasting",
+      "name": "Evolve Internals: Everlasting",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Everlasting: You no longer need to eat food or drink water to survive. Spell list: 1st chaos bolt (XGtE); 2nd dragon's breath (self only) (XGtE); 5th destructive wave.",
+      "prereq": {
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "chaos-bolt",
+        "dragons-breath",
+        "destructive-wave"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "super-strength",
+      "name": "Super Strength",
+      "description": "You can now attempt to grapple and shove all creatures, regardless of their size. While ignited, you have advantage on all Strength checks and Strength saving throws. Spell list: 2nd enhance ability (self only); 4th demolishing tremors (EVOL); 5th unstoppable onslaught (EVOL).",
+      "prereq": {
+        "level": 5,
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "enhance-ability",
+        "demolishing-tremors",
+        "unstoppable-onslaught"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "toxic-blood",
+      "name": "Toxic Blood",
+      "description": "While you're ignited, whenever a creature deals damage to you with an attack while within 5 feet of you, it takes poison damage equal to your Constitution modifier. Spell list: 2nd protection from poison (self only); 3rd stinking cloud; 5th cloudkill.",
+      "prereq": {
+        "level": 5,
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "protection-from-poison",
+        "stinking-cloud",
+        "cloudkill"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "true-survivor",
+      "name": "True Survivor",
+      "description": "You become immune to disease and the poisoned condition. Spell list: 1st cure wounds (self only); 2nd lesser restoration (self only); 5th greater restoration (self only).",
+      "prereq": {
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "cure-wounds",
+        "lesser-restoration",
+        "greater-restoration"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "vitality-share",
+      "name": "Vitality Share",
+      "description": "While ignited, whenever a creature within 10 feet of you regains hit points, you can use your reaction to cause it to regain additional hit points equal to 1 + your Constitution modifier (minimum of 1). Spell list: 3rd life transference; 4th aura of life; 5th mass cure wounds.",
+      "prereq": {
+        "level": 11,
+        "option": "core-augmentation"
+      },
+      "listSpells": [
+        "life-transference",
+        "aura-of-life",
+        "mass-cure-wounds"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "barbed-skin",
+      "name": "Barbed Skin",
+      "description": "When a creature within 5 feet of you hits you with a melee attack, or starts its turn while grappled by you or grappling you, you can use your reaction to deal 1d6 piercing damage to it. If you're ignited, you deal 2d6 damage instead. Spell list: 3rd immobilizing impact (EVOL); 4th vengeful cleave (EVOL); 5th immovable form (EVOL).",
+      "prereq": {
+        "level": 5,
+        "option": "exterior-augmentation"
+      },
+      "listSpells": [
+        "immobilizing-impact",
+        "vengeful-cleave",
+        "immovable-form"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "captivating",
+      "name": "Captivating",
+      "description": "You have advantage on Charisma (Persuasion) checks against creatures who can see you. Spell list: 1st charm person; 2nd enthrall; 4th charm monster (XGtE).",
+      "prereq": {
+        "option": "exterior-augmentation"
+      },
+      "listSpells": [
+        "charm-person",
+        "enthrall",
+        "charm-monster"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "chameleonic",
+      "name": "Chameleonic",
+      "description": "You can change the coloration of your body at will, granting you advantage on Dexterity (Stealth) checks made to hide. Spell list: 1st disguise self; 2nd invisibility (self only); 4th greater invisibility (self only).",
+      "prereq": {
+        "option": "exterior-augmentation"
+      },
+      "listSpells": [
+        "disguise-self",
+        "invisibility",
+        "greater-invisibility"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "elemental-resistance",
+      "name": "Elemental Resistance",
+      "description": "When you ignite your exterior augmentation, you can choose a damage type between acid, cold, fire, lightning, or thunder. For the duration of the ignition, you have resistance to damage of that type. Spell list: 2nd enhance ability (self only); 3rd protection from energy (self only); 4th elemental bane.",
+      "prereq": {
+        "level": 5,
+        "option": "exterior-augmentation"
+      },
+      "listSpells": [
+        "enhance-ability",
+        "protection-from-energy",
+        "elemental-bane"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "provoking-facade",
+      "name": "Provoking Facade",
+      "description": "Your provoking facade taunts your foes into attacking you. While ignited, creatures within 10 feet of you that can see you have disadvantage on any attack roll that isn't against you. Spell list: 2nd lesser restoration (self only); 3rd blood frenzy (EVOL); 4th expeditious defense (EVOL).",
+      "prereq": {
+        "level": 5,
+        "option": "exterior-augmentation"
+      },
+      "listSpells": [
+        "lesser-restoration",
+        "blood-frenzy",
+        "expeditious-defense"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "terrifying",
+      "name": "Terrifying",
+      "description": "You have advantage on Charisma (Intimidation) checks against creatures who can see you. Spell list: 1st cause fear (EE); 3rd fear; 5th compulsion.",
+      "prereq": {
+        "option": "exterior-augmentation"
+      },
+      "listSpells": [
+        "cause-fear",
+        "fear",
+        "compulsion"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "absorbing-weapon",
+      "name": "Absorbing Weapon",
+      "description": "At the end of a long rest, you can choose a magical melee weapon, infusing it into one of your natural weapons. Until you use this feature again, the natural weapon gains the magical weapon's properties, including attunement, though the damage die of the natural weapon remains the same. Spell list: 1st searing smite; 4th staggering smite; 5th banishing smite.",
+      "prereq": {
+        "option": "growth-augmentation"
+      },
+      "listSpells": [
+        "searing-smite",
+        "staggering-smite",
+        "banishing-smite"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "crippling-weapon",
+      "name": "Crippling Weapon",
+      "description": "Whenever you hit a weapon attack with a natural weapon, you can reduce the target's speed by 5 feet until the end of its next turn. While ignited, this speed reduction increases to 10 feet. Spell list: 2nd immobilizing impact (EVOL); 4th elemental wrath (EVOL); 5th unstoppable onslaught (EVOL).",
+      "prereq": {
+        "level": 5,
+        "option": "growth-augmentation"
+      },
+      "listSpells": [
+        "immobilizing-impact",
+        "elemental-wrath",
+        "unstoppable-onslaught"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "extra-appendages",
+      "name": "Extra Appendages",
+      "description": "You gain up to two appendages that have the ability to hold items and weapons, but not shields. Each of these allows you to interact with an additional object or feature of the environment for free during your turn. While either of these appendages is holding a weapon, you can't gain the benefit of a shield, even if you have one equipped. Spell list: 1st arms of hadar; 3rd vengeful cleave (EVOL); 4th evard's black tentacles.",
+      "prereq": {
+        "option": "growth-augmentation"
+      },
+      "listSpells": [
+        "arms-of-hadar",
+        "vengeful-cleave",
+        "evards-black-tentacles"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "long-reach-weapon",
+      "name": "Long Reach Weapon",
+      "description": "Choose one of your natural weapons. It gains a reach of 10 feet. While ignited, this reach increases to 15 feet. You can also grapple creatures at these ranges. Spell list: 2nd shattering strike (EVOL); 4th evard's black tentacles; 5th enervation (XGtE).",
+      "prereq": {
+        "level": 5,
+        "option": "growth-augmentation"
+      },
+      "listSpells": [
+        "shattering-strike",
+        "evards-black-tentacles",
+        "enervation"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "savage-weapon",
+      "name": "Savage Weapon",
+      "description": "After you use your Visceral Surge, you can make one weapon attack with a natural weapon as a part of the same action. Spell list: 3rd blood frenzy (EVOL); 4th elemental wrath (EVOL); 5th final gambit (EVOL).",
+      "prereq": {
+        "level": 11,
+        "option": "growth-augmentation"
+      },
+      "listSpells": [
+        "blood-frenzy",
+        "elemental-wrath",
+        "final-gambit"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "whirling-weapon",
+      "name": "Whirling Weapon",
+      "description": "When you make a melee attack with a natural weapon, you can choose to whirl. Instead of making an attack roll, you force up to two creatures within range to make Dexterity saving throws. The DC equals 8 + your proficiency bonus + your Strength or Dexterity modifier, whichever is higher. On a failure, treat it as a hit for the attack against that creature, but it takes half of the damage from the attack. While ignited, you can target any number of creatures within range, instead of just two. Spell list: 2nd shattering strike (EVOL); 3rd elemental wrath (EVOL); 4th acceleration (EVOL).",
+      "prereq": {
+        "level": 5,
+        "option": "growth-augmentation"
+      },
+      "listSpells": [
+        "shattering-strike",
+        "elemental-wrath",
+        "acceleration"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "deadeye",
+      "name": "Deadeye",
+      "description": "You adapt to ranged combat. The range of all ranged attack rolls you make is doubled, and your ranged attack rolls ignore half cover and three-quarters cover. Spell list: 2nd see invisibility; 4th blood sight (EVOL); 5th focus (EVOL).",
+      "prereq": {
+        "level": 5,
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "see-invisibility",
+        "blood-sight",
+        "focus"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "echolocation",
+      "name": "Echolocation",
+      "description": "You have blindsight out to 15 feet. This range increases to 30 feet while ignited. This does not function while deafened. Spell list: 3rd blood frenzy (EVOL); 4th blood sight (EVOL); 5th focus (EVOL).",
+      "prereq": {
+        "level": 11,
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "blood-frenzy",
+        "blood-sight",
+        "focus"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "enhanced-vision",
+      "name": "Enhanced Vision",
+      "description": "You have advantage on Wisdom (Perception) checks that rely on sight. Also, you gain darkvision with a range of 30 feet if you don't already have it. Spell list: 1st hunter's mark; 2nd see invisibility; 4th chaotic ray (EVOL).",
+      "prereq": {
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "hunters-mark",
+        "see-invisibility",
+        "chaotic-ray"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-mind-skilled",
+      "name": "Evolve Mind: Skilled",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Skilled: You gain proficiency in one skill of your choice. Spell list: 1st heroism (self only); 3rd haste (self only); 5th skill empowerment (self only).",
+      "prereq": {
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "heroism",
+        "haste",
+        "skill-empowerment"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-mind-photographic-memory",
+      "name": "Evolve Mind: Photographic Memory",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Photographic Memory: You can accurately recall any information that you have seen or heard. Spell list: 1st heroism (self only); 3rd haste (self only); 5th skill empowerment (self only).",
+      "prereq": {
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "heroism",
+        "haste",
+        "skill-empowerment"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "evolve-mind-sleepless",
+      "name": "Evolve Mind: Sleepless",
+      "description": "Choose one of the following. You can take this upgrade multiple times, but you can't choose the same feature twice. Sleepless: You no longer need to sleep, and you no longer gain exhaustion from lack of sleep. To gain the benefits of a long rest, you can spend all 8 hours doing light activity. Spell list: 1st heroism (self only); 3rd haste (self only); 5th skill empowerment (self only).",
+      "prereq": {
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "heroism",
+        "haste",
+        "skill-empowerment"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "heightened-senses",
+      "name": "Heightened Senses",
+      "description": "You enhance your smell and hearing. You have advantage on Wisdom (Perception) checks that rely on hearing or smell and Wisdom (Survival) checks made to track creatures. Spell list: 1st detect evil and good; 3rd locate animals and plants; 5th locate creature.",
+      "prereq": {
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "detect-evil-and-good",
+        "locate-animals-and-plants",
+        "locate-creature"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "telepathy",
+      "name": "Telepathy",
+      "description": "You can communicate telepathically with any creature you can see within 60 feet of you, so long as you share a language. Spell list: 1st command; 2nd detect thoughts; 5th telepathic bond.",
+      "prereq": {
+        "option": "head-augmentation"
+      },
+      "listSpells": [
+        "command",
+        "detect-thoughts",
+        "telepathic-bond"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "destructive-kicks",
+      "name": "Destructive Kicks",
+      "description": "Whenever you make a weapon attack with the natural weapon gained from your Leg Augmentation while ignited, it scores a critical hit on a roll of 19 or 20. Spell list: 2nd immobilizing impact (EVOL); 3rd thunder step (XGtE); 5th far step (XGtE).",
+      "prereq": {
+        "level": 5,
+        "option": "leg-augmentation"
+      },
+      "listSpells": [
+        "immobilizing-impact",
+        "thunder-step",
+        "far-step"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "force-propulsion",
+      "name": "Force Propulsion",
+      "description": "Your long jump is up to 30 feet and your high jump is up to 15 feet, with or without a running start. While ignited, both of these distances increase by 10 feet. Spell list: 1st jump (self only); 3rd haste (self only); 4th acceleration (EVOL).",
+      "prereq": {
+        "option": "leg-augmentation"
+      },
+      "listSpells": [
+        "jump",
+        "haste",
+        "acceleration"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "kinetic-force",
+      "name": "Kinetic Force",
+      "description": "While ignited, if you move at least 20 feet in a straight line before hitting a weapon attack, you can force the creature to make a Strength saving throw against your evolutionist spell save DC. On a failure, it is knocked prone. Spell list: 2nd warding wind (EE); 3rd thunder step (XGtE); 5th steel wind strike (XGtE).",
+      "prereq": {
+        "level": 5,
+        "option": "leg-augmentation"
+      },
+      "listSpells": [
+        "warding-wind",
+        "thunder-step",
+        "steel-wind-strike"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "soft-step",
+      "name": "Soft Step",
+      "description": "If you are traveling alone, you can move stealthily at a normal pace, and wearing medium or heavy armor doesn't impose disadvantage on your Dexterity (Stealth) checks. Spell list: 1st expeditious retreat; 2nd blur; 4th freedom of movement (self only).",
+      "prereq": {
+        "option": "leg-augmentation"
+      },
+      "listSpells": [
+        "expeditious-retreat",
+        "blur",
+        "freedom-of-movement"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "speed-burst",
+      "name": "Speed Burst",
+      "description": "Immediately after using your Visceral Surge, you can move up to your speed as a part of the same action. Spell list: 2nd blur; 3rd haste (self only); 5th steel wind strike (XGtE).",
+      "prereq": {
+        "level": 5,
+        "option": "leg-augmentation"
+      },
+      "listSpells": [
+        "blur",
+        "haste",
+        "steel-wind-strike"
+      ],
+      "book": "evo32"
+    },
+    {
+      "id": "unflinching-stance",
+      "name": "Unflinching Stance",
+      "description": "While you're ignited, difficult terrain doesn't cost you extra movement, and standing up doesn't require any movement. Spell list: 1st shield; 2nd spider climb (self only); 3rd water walk (self only).",
+      "prereq": {
+        "option": "leg-augmentation"
+      },
+      "listSpells": [
+        "shield",
+        "spider-climb",
+        "water-walk"
+      ],
+      "book": "evo32"
+    }
+  ]
+}

@@ -99,8 +99,8 @@
         "name": "Oath of Conquest Spells",
         "description": "These spells are always prepared for you and do not count against your prepared spells: Armor of Agathys, Command (level 3); Hold Person, Spiritual Weapon (level 5); Bestow Curse, Fear (level 9); Dominate Beast, Stoneskin (level 13); Cloudkill, Dominate Person (level 17).",
         "alwaysPrepared": [
-          "armor-of-agathys",
-          "command"
+          "armor-of-agathys-2024",
+          "command-2024"
         ]
       },
       {
@@ -171,7 +171,7 @@
         "name": "Oath of the Crown Spells",
         "description": "These spells are always prepared for you and do not count against your prepared spells: Command, Compelled Duel (level 3); Warding Bond, Zone of Truth (level 5); Aura of Vitality, Spirit Guardians (level 9); Banishment, Guardian of Faith (level 13); Circle of Power, Geas (level 17).",
         "alwaysPrepared": [
-          "command"
+          "command-2024"
         ]
       },
       {

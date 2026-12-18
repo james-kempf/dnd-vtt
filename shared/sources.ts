@@ -36,6 +36,7 @@ export const SOURCES: readonly SourceBook[] = [
   b('mtof', 'MToF', "Mordenkainen's Tome of Foes", 'expansion'),
   b('vgtm', 'VGtM', "Volo's Guide to Monsters", 'expansion'),
   b('mpmm', 'MPMM', 'Mordenkainen Presents: Monsters of the Multiverse', 'expansion'),
+  b('evo32', 'Evo 3.2', 'Evolutionist v3.2 (GM Binder homebrew)', 'expansion'),
   // Campaign settings and campaign modules
   b('scag', 'SCAG', "Sword Coast Adventurer's Guide", 'setting'),
   b('ggr', 'GGR', "Guildmasters' Guide to Ravnica", 'setting'),

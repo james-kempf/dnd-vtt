@@ -317,7 +317,7 @@
         "name": "Knowledge Domain Spells",
         "description": "Always prepared from level 3: Command, Identify, Augury, Suggestion.",
         "alwaysPrepared": [
-          "command",
+          "command-2024",
           "identify",
           "suggestion-2024"
         ]
@@ -625,7 +625,7 @@
         "name": "Order Domain Spells",
         "description": "Always prepared from level 3: Command, Heroism, Hold Person, Zone of Truth.",
         "alwaysPrepared": [
-          "command",
+          "command-2024",
           "hold-person-2024"
         ]
       },
@@ -636,7 +636,7 @@
         "description": "Always prepared from level 5: Mass Healing Word, Slow.",
         "alwaysPrepared": [
           "mass-healing-word",
-          "slow"
+          "slow-2024"
         ]
       },
       {

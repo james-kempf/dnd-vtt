@@ -165,6 +165,8 @@ const CLASS_FEATURE_FIELDS: FieldDef[] = [
     help: 'Always prepared once the feature is gained; they do not count against the prepared limit.' },
   { key: 'spellLists', label: 'Extra spell lists', kind: 'multiselect', optional: true, options: 'classes',
     help: "Other classes' lists this class may also learn and prepare from (Magical Secrets)." },
+  { key: 'listSpells', label: 'Extra spells', kind: 'multiselect', optional: true, options: 'spells',
+    help: 'Single spells this class may also learn and prepare once the feature is gained.' },
 ];
 
 /** A racial trait (FeatureDef without choices). `level` is the character level it needs. */
@@ -219,7 +221,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'duration', label: 'Duration', kind: 'text', required: true, maxLength: 80, default: 'Instantaneous' },
       { key: 'concentration', label: 'Concentration', kind: 'boolean' },
       { key: 'ritual', label: 'Ritual', kind: 'boolean' },
-      { key: 'classes', label: 'Class lists', kind: 'multiselect', required: true, options: 'classes', help: 'Classes that can learn it.' },
+      { key: 'classes', label: 'Class lists', kind: 'multiselect', options: 'classes', help: 'Classes that can learn it. Leave empty for spells granted only through feature or option spell lists.' },
       { key: 'description', label: 'Description', kind: 'longtext', required: true, maxLength: 8000 },
       { key: 'damage', label: 'Damage', kind: 'text', optional: true, maxLength: 40, placeholder: '3d6' },
       { key: 'damageType', label: 'Damage type', kind: 'select', optional: true, options: DAMAGE_TYPES },
@@ -307,7 +309,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'saves', label: 'Saving throw proficiencies', kind: 'multiselect', options: ABILITY_OPTIONS },
       { key: 'caster', label: 'Spellcaster', kind: 'select', required: true, default: 'none',
         options: [{ value: 'full', label: 'Full caster' }, { value: 'half', label: 'Half caster' }, { value: 'artificer', label: 'Half caster, rounded up (artificer)' },
-          { value: 'pact', label: 'Pact magic' }, { value: 'none', label: 'None' }] },
+          { value: 'pact', label: 'Pact magic' }, { value: 'surge', label: 'Visceral surge (one slot level, short rest)' }, { value: 'none', label: 'None' }] },
       { key: 'spellList', label: 'Uses the spell list of', kind: 'select', optional: true, options: 'classes', help: 'Blank: its own list.' },
       { key: 'spellAbility', label: 'Spellcasting ability', kind: 'select', nullable: true, options: ABILITY_OPTIONS },
       { key: 'armor', label: 'Armor proficiencies', kind: 'tags', help: 'light, medium, heavy, shields' },
@@ -379,6 +381,8 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
         { key: 'armor', label: 'Armor proficiencies gained', kind: 'tags', optional: true, help: 'light, medium, heavy, shields' },
         { key: 'weapons', label: 'Weapon proficiencies gained', kind: 'tags', optional: true, help: 'simple, martial, or weapon names' },
         { key: 'damageType', label: 'Damage type', kind: 'select', optional: true, options: DAMAGE_TYPES },
+        { key: 'listSpells', label: 'Extra spells', kind: 'multiselect', optional: true, options: 'spells',
+          help: 'Single spells the class may also learn and prepare once this option is chosen.' },
         BOOK,
       ] },
       BOOK,

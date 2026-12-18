@@ -75,9 +75,14 @@ const HALF_SLOTS: number[][] = [
   [4, 3, 3, 3, 1], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2],
 ];
 
-export type CasterType = 'full' | 'half' | 'artificer' | 'pact' | 'none';
+export type CasterType = 'full' | 'half' | 'artificer' | 'pact' | 'surge' | 'none';
 
-/** Levels a class contributes to a multiclass caster level (pact magic and non-casters contribute none):
+/** Slots that come back on a short rest as well as a long one: warlock pact magic and the Evolutionist's Visceral Surge. */
+export function slotsRecoverOnShortRest(caster: CasterType): boolean {
+  return caster === 'pact' || caster === 'surge';
+}
+
+/** Levels a class contributes to a multiclass caster level (pact magic, surge and non-casters contribute none):
  *  full casters their level, half casters half rounded down, artificers half rounded up. */
 export function casterLevel(caster: CasterType, level: number): number {
   const lvl = Math.min(20, Math.max(0, level));
@@ -106,6 +111,12 @@ export function spellSlots(caster: CasterType, level: number): number[] {
     const slotLevel = lvl < 3 ? 1 : lvl < 5 ? 2 : lvl < 7 ? 3 : lvl < 9 ? 4 : 5;
     const out = Array(9).fill(0);
     out[slotLevel - 1] = count;
+    return out;
+  }
+  if (caster === 'surge') {
+    // Evolutionist Visceral Surge: none at level 1, then 1/2/3 uses, all at the augmentation stage ceil(level/4).
+    const out = Array(9).fill(0);
+    if (lvl > 1) out[Math.ceil(lvl / 4) - 1] = lvl < 5 ? 1 : lvl < 13 ? 2 : 3;
     return out;
   }
   return Array(9).fill(0);

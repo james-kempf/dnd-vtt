@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { CONTENT_TYPES, blankContent, mergeHomebrew, srdContent, validateContent } from '../shared/content';
 import { chosenOptions, deriveCharacter, emptyCharacter, onClassList } from '../shared/character';
 import { asiFeats, commitFirstLevel, commitLevel, emptyDraft, featAllowed, missingChoices, planLevel, preparedCount, type LevelDraft } from '../shared/levelup';
-import { multiclassSlots, spellSlots } from '../shared/rules';
+import { casterLevel, multiclassSlots, slotsRecoverOnShortRest, spellSlots } from '../shared/rules';
 import { SOURCES, findSource } from '../shared/sources';
 import type { CharacterData, ClassDef, ContentDataMap, ContentEntry, ContentType, FeatDef, RefData } from '../shared/types';
 import { loadSeed, seedHash } from '../server/seedFiles';
@@ -19,7 +19,7 @@ import { backgroundIncrease, defaultBackgroundIncrease, finalScores } from '../s
 import { removeTopLevel, togglePrepared } from '../shared/levelup';
 import type { Ability } from '../shared/rules';
 import { autoDraft, autoLevel } from './autolevel';
-import { classSpells } from '../shared/character';
+import { characterSpellFilter, classListFilter, classSpells } from '../shared/character';
 import { bookFilterOptions, dropTwins, matchesBook } from '../shared/sources';
 
 const SEED = join(process.cwd(), 'data', 'seed');
@@ -70,7 +70,11 @@ const spell = (over: Record<string, unknown>) => ({ ...blankContent('spell'), na
 refuses('spell', spell({ name: '  ' }), 'name', 'blank name');
 refuses('spell', spell({ level: 12 }), 'level', 'spell level out of range');
 refuses('spell', spell({ classes: ['nope'] }), 'classes', 'unknown class');
-refuses('spell', spell({ classes: [] }), 'classes', 'no class list');
+{
+  // Spells reachable only through a feature/option listSpells carry no class list; [] must be kept, not dropped.
+  const r = validateContent('spell', spell({ classes: [] }), { refs, id: 'hb-test' });
+  assert(r.ok && Array.isArray(r.value.classes) && r.value.classes.length === 0, `spell with no class list validates as []: ${JSON.stringify(r.ok ? r.value.classes : r.errors)}`);
+}
 refuses('spell', spell({ school: 'Pyromancy' }), 'school', 'unknown school');
 refuses('spell', spell({ aoe: { shape: 'cone', size: 'big' } }), 'aoe.size', 'non-numeric area size');
 refuses('spell', spell({ concentration: 'yes' }), 'concentration', 'boolean as text');
@@ -263,8 +267,10 @@ assert(sheetText.includes('Storm Stance') && sheetText.includes('Sage Stance') &
 
 
 // ---- 5. Sourcebooks: the catalog has every book of the index, and a `book` must name one.
-assert(SOURCES.length === 36 && new Set(SOURCES.map(b => b.id)).size === 36, `36 sourcebooks with unique ids: ${SOURCES.length}`);
-assert(['core', 'expansion', 'setting', 'adventure'].map(k => SOURCES.filter(b => b.kind === k).length).join() === '8,8,12,8', 'sourcebooks: 8 core, 8 expansions, 12 settings, 8 adventures');
+// 36 books of the index plus the Evolutionist v3.2 homebrew (evo32), filed as an expansion.
+assert(SOURCES.length === 37 && new Set(SOURCES.map(b => b.id)).size === 37, `37 sourcebooks with unique ids: ${SOURCES.length}`);
+assert(['core', 'expansion', 'setting', 'adventure'].map(k => SOURCES.filter(b => b.kind === k).length).join() === '8,9,12,8', 'sourcebooks: 8 core, 9 expansions, 12 settings, 8 adventures');
+assert(findSource('evo32')?.edition === '2014' && findSource('evo32')?.srd === false, 'evo32 is a 2014, non-SRD book');
 assert(findSource("PHB '24")?.id === 'phb24' && findSource('tcoe')?.abbr === 'TCoE' && findSource('MM 25')?.id === 'mm25', 'sourcebook lookup by id or citation');
 assert(validateContent('spell', spell({ book: 'xgte' }), { refs, id: 'hb-x' }).ok, 'spell with a known book validates');
 refuses('spell', spell({ book: 'nope' }), 'book', 'unknown sourcebook');
@@ -292,6 +298,59 @@ assert(preparedCount(tk, withTinker, 1) === 3, `artificer prepares INT mod + hal
 let pal: CharacterData = { ...emptyCharacter(), className: 'paladin', skillProfs: ['athletics', 'religion'] };
 pal = commitFirstLevel(pal, refs, { ...emptyDraft(), hp: 10 });
 assert((deriveCharacter(pal, refs).spellcasting?.slots[0] ?? 0) === 0, 'SRD half caster (paladin) still has no slots at level 1');
+
+// ---- 6b. Surge caster (Evolutionist Visceral Surge) and listSpells (spells a feature or chosen option adds to the class list).
+const surgeTable = (l: number) => { const out = Array(9).fill(0); if (l > 1) out[Math.ceil(l / 4) - 1] = l < 5 ? 1 : l < 13 ? 2 : 3; return out.join(); };
+for (let l = 1; l <= 20; l++) {
+  assert(spellSlots('surge', l).join() === surgeTable(l), `surge slots at level ${l}: ${spellSlots('surge', l)}`);
+  assert(casterLevel('surge', l) === 0, `surge adds no multiclass caster level at ${l}`);
+}
+assert(spellSlots('surge', 1).every(n => n === 0) && spellSlots('surge', 4)[0] === 1 && spellSlots('surge', 5)[1] === 2 && spellSlots('surge', 13)[3] === 3 && spellSlots('surge', 20)[4] === 3, 'surge table spot checks');
+assert(multiclassSlots([{ caster: 'surge', level: 20 }]).every(n => n === 0) && multiclassSlots([{ caster: 'surge', level: 8 }, { caster: 'full', level: 3 }]).join() === multiclassSlots([{ caster: 'full', level: 3 }]).join(),
+  'multiclassSlots ignores surge levels');
+assert(slotsRecoverOnShortRest('surge') && slotsRecoverOnShortRest('pact') && !slotsRecoverOnShortRest('full') && !slotsRecoverOnShortRest('artificer'), 'pact and surge slots return on a short rest, others do not');
+assert(validateContent('class', { ...blankContent('class'), name: 'S', caster: 'nope' }, { refs, id: 'hb-s' }).ok === false, 'unknown caster kind refused');
+const hbMutations = entry('option', 'hb-mutations', { name: 'Mutation', options: [
+  { name: 'Acid Gland', description: 'Acid.', listSpells: ['acid-splash', 'magic-missile'] },
+  { name: 'Thick Hide', description: 'Hide.' },
+] }, refs);
+assert(hbMutations.data.options[0].listSpells?.join() === 'acid-splash,magic-missile', `option listSpells kept: ${JSON.stringify(hbMutations.data.options[0])}`);
+refuses('option', { name: 'G', options: [{ name: 'X', listSpells: ['no-such-spell'] }] }, 'options.0.listSpells', 'option listSpells naming an unknown spell');
+const withMutations = mergeHomebrew(refs, [hbMutations]);
+const hbSurger = entry('class', 'hb-surger', {
+  ...blankContent('class'), name: 'Surger', hitDie: 10, primary: ['con'], saves: ['con', 'str'], caster: 'surge', spellAbility: 'con', skillChoices: 0,
+  spellcasting: { style: 'known', cantrips: levels(l => (l < 2 ? 0 : 1)), known: levels(l => (l < 2 ? 0 : l)) },
+  progression: [
+    { level: 1, name: 'Mutation', description: 'Pick one.', choice: { group: 'hb-mutations', count: 1 }, grants: [{ label: 'Mutation cantrip', count: 1, cantrip: true }] },
+    { level: 2, name: 'Surge Lore', description: 'More spells.', listSpells: ['fire-bolt', 'shield'] },
+  ],
+}, withMutations);
+assert(hbSurger.data.caster === 'surge' && hbSurger.data.progression?.[1].listSpells?.join() === 'fire-bolt,shield', `surge class and feature listSpells validate: ${hbSurger.data.caster}`);
+const withSurger = mergeHomebrew(refs, [hbMutations, hbSurger]);
+const surger = (): CharacterData => ({ ...emptyCharacter(), className: 'hb-surger', baseScores: { str: 14, dex: 12, con: 16, int: 8, wis: 10, cha: 10 } });
+const poolIds = (plan: ReturnType<typeof planLevel>) => new Set(plan.spellPicks.flatMap(p => p.pool.map(s => s.id)));
+assert(planLevel(surger(), withSurger, 1, emptyDraft()).maxSpellLevel === 0, 'surge caster learns no leveled spells at level 1');
+for (const l of [2, 5, 9, 13, 17]) assert(planLevel(surger(), withSurger, l, emptyDraft()).maxSpellLevel === Math.ceil(l / 4), `surge maxSpellLevel at ${l} is ${Math.ceil(l / 4)}: ${planLevel(surger(), withSurger, l, emptyDraft()).maxSpellLevel}`);
+const svPlan1 = planLevel(surger(), withSurger, 1, emptyDraft());
+const mutationPick = svPlan1.optionPicks.find(p => p.group.id === 'hb-mutations')!;
+const [gland, hide] = ['hb-mutations-acid-gland', 'hb-mutations-thick-hide'];
+assert(!poolIds(svPlan1).has('acid-splash') && !poolIds(svPlan1).has('fire-bolt'), `no option chosen: option and level-2 listSpells stay out of the level-1 pool: ${[...poolIds(svPlan1)]}`);
+const hideDraft: LevelDraft = { ...emptyDraft(), hp: 10, options: { [mutationPick.feature.id]: [hide] } };
+const glandDraft: LevelDraft = { ...emptyDraft(), hp: 10, options: { [mutationPick.feature.id]: [gland] } };
+const svHide1 = poolIds(planLevel(surger(), withSurger, 1, hideDraft));
+const svGland1 = planLevel(surger(), withSurger, 1, glandDraft);
+assert(!svHide1.has('acid-splash') && !svHide1.has('fire-bolt'), `another option keeps acid-splash out of the pool: ${[...svHide1]}`);
+assert(poolIds(svGland1).has('acid-splash') && !poolIds(svGland1).has('fire-bolt') && !poolIds(svGland1).has('ray-of-frost'), `the chosen option's listSpells enter the level-1 pool, a level-2 feature's do not: ${[...poolIds(svGland1)]}`);
+glandDraft.spells = Object.fromEntries(svGland1.spellPicks.map(p => [p.key, p.pool.slice(0, p.required).map(s => s.id)]));
+const svG = commitFirstLevel(surger(), withSurger, glandDraft);
+const svH = commitFirstLevel(surger(), withSurger, hideDraft);
+const svGland2 = poolIds(planLevel(svG, withSurger, 2, emptyDraft()));
+const svHide2 = poolIds(planLevel(svH, withSurger, 2, emptyDraft()));
+assert(svGland2.has('fire-bolt') && svGland2.has('shield') && svGland2.has('magic-missile'), `level 2: feature listSpells and the earlier option's listSpells are in the pool: ${[...svGland2]}`);
+assert(svHide2.has('fire-bolt') && svHide2.has('shield') && !svHide2.has('magic-missile') && !svHide2.has('acid-splash'), `level 2 without the option: its listSpells stay out: ${[...svHide2]}`);
+assert(![...svGland2, ...svHide2].some(id => ['ray-of-frost', 'burning-hands'].includes(id)), 'a spell outside every listSpells never enters the pool');
+const svFilter = characterSpellFilter({ ...svG, level: 2 }, withSurger, withSurger.classes.find(c => c.id === 'hb-surger')!);
+assert(svFilter({ id: 'shield', classes: ['wizard'] }) && svFilter({ id: 'magic-missile', classes: ['wizard'] }) && !svFilter({ id: 'burning-hands', classes: ['wizard'] }), 'sheet and builder spell filter honours listSpells');
 
 // ---- 7. Feats: category and level prerequisites decide what an ASI offers.
 const featOf = (id: string, data: Record<string, unknown>) => entry('feat', id, { name: id, description: 'x', ...data }, refs);
@@ -1030,10 +1089,16 @@ try {
   for (const s of expSpells) {
     assert(!!s.book && !srdIds.has(s.id), `expanded spell ${s.id} has a book and a non-SRD id`);
     const srdTwin = srdByName.get(s.name.toLowerCase());
-    if (s.id.endsWith('-2024')) assert(srdTwin === s.id.slice(0, -5), `${s.id} shadows the SRD spell named ${s.name}`);
+    // A -2024 twin of a non-SRD 2014 spell (Command, Slow...) shadows its phb14 entry instead.
+    const phb14Twin = expSpells.find(x => x.book === 'phb14' && x.name === s.name)?.id;
+    if (s.id.endsWith('-2024')) assert((srdTwin ?? phb14Twin) === s.id.slice(0, -5), `${s.id} shadows the SRD or phb14 spell named ${s.name}`);
     else assert(srdTwin === undefined, `${s.id} collides with SRD ${srdTwin} and needs a -2024 id`);
   }
-  assert(expSpells.length === 122 && expSpells.filter(s => s.id.endsWith('-2024')).length === 61, `118 index spells (Booming Blade is SRD) + 5 follow-ups: ${expSpells.length}`);
+  assert(expSpells.length === 209 && expSpells.filter(s => s.id.endsWith('-2024')).length === 65, `118 index spells (Booming Blade is SRD) + 5 follow-ups + 83 evolutionist list spells (phb14 50, xgte 18, evo32 15) + 4 phb14 twins of phb24-only spells (T05 R2): ${expSpells.length}`);
+  // Catches a phb24-only spell keyed on the base id (no 2014 entry to offer) or a twin pair whose editions are swapped.
+  for (const id of ['armor-of-agathys', 'bigbys-hand', 'command', 'slow']) {
+    assert(expSpells.find(s => s.id === id)?.book === 'phb14' && expSpells.find(s => s.id === id + '-2024')?.book === 'phb24', `T05 R2: ${id} is phb14, ${id}-2024 is phb24`);
+  }
 
   // Catches a broken overlay or a lost artificer tag: Artificer list = tagged expanded spells + overlay SRD spells +
   // -2024 twins of artificer SRD spells (a twin inherits its original's classes).
@@ -1476,6 +1541,36 @@ function SKILLS_UNTRAINED(c: CharacterData): string {
   assert(luSrd.ruleset === '2024' && luSrd.classes.some(c => c.id === 'fighter') && !luSrd.feats.some(f => f.book === 'phb24'), 'T19/R3: SRD fighter in a 2024 campaign gets the 2014 offers, stamped 2024');
   const luArt = levelUpRefs(refs, '2024', { ...emptyCharacter(), className: 'artificer' }, 'artificer');
   assert(luArt.feats.some(f => f.book === 'phb24'), 'T19/R3: a class inside the campaign view uses the campaign view');
+
+  // T05 R1/R2: listSpells name base ids; in a ruleset view the Evolutionist pool keeps the edition's twin of each.
+  // Catches a 2024 view dropping listSpells whose base the view replaced by `-2024` (shield, misty-step...), and a
+  // 2014 view losing a spell that only had a phb24 entry (bigbys-hand).
+  {
+    const pool = (rs: '2014' | '2024' | undefined, subclass: string, level: number) => {
+      const v = levelUpRefs(refs, rs, { ...emptyCharacter(), className: 'evolutionist', subclass, level }, 'evolutionist');
+      const vc = v.classes.find(c => c.id === 'evolutionist')!;
+      return new Set(classSpells(v.spells, vc, classListFilter(vc, vc.subclasses!.find(s => s.id === subclass), level), v.ruleset).map(s => s.id));
+    };
+    const base = ['shield', 'misty-step', 'counterspell', 'dispel-magic', 'dimension-door', 'bigbys-hand'];
+    const p14 = pool('2014', 'infusion', 9), p24 = pool('2024', 'infusion', 9), pNone = pool(undefined, 'infusion', 9);
+    assert(base.every(id => p14.has(id) && !p14.has(id + '-2024')), `T05 R1: 2014 Infusion pool at 9 has the base spells (${[...p14]})`);
+    assert(base.every(id => p24.has(id + '-2024') && !p24.has(id)), `T05 R1: 2024 Infusion pool at 9 keeps the -2024 twins (${[...p24]})`);
+    assert(p14.size === p24.size && p14.size === pNone.size, `T05 R1: the Infusion pool has the same size in every view (${p14.size}/${p24.size}/${pNone.size})`);
+    for (const rs of ['2014', '2024'] as const) {
+      const v = rulesetRefs(refs, rs);
+      const vc = v.classes.find(c => c.id === 'evolutionist')!;
+      const sp = new Set(v.spells.map(s => s.id));
+      // Every listSpells id of the class, its subclasses and its upgrade options resolves to a spell this view offers.
+      const named = [...(vc.progression ?? []), ...(vc.subclasses ?? []).flatMap(s => s.features)].flatMap(f => f.listSpells ?? [])
+        .concat(v.options.filter(g => g.id.startsWith('evolutionist')).flatMap(g => g.options.flatMap(o => o.listSpells ?? [])));
+      const lost = named.filter(id => !sp.has(id) && !sp.has(id + '-2024'));
+      assert(named.length > 0 && lost.length === 0, `T05 R1: every Evolutionist listSpells id is offered in the ${rs} view (lost: ${lost})`);
+      for (const id of ['armor-of-agathys', 'bigbys-hand', 'command', 'slow']) {
+        const want = rs === '2014' ? id : id + '-2024', other = rs === '2014' ? id + '-2024' : id;
+        assert(sp.has(want) && !sp.has(other), `T05 R2: a ${rs} campaign offers ${want}, not ${other}`);
+      }
+    }
+  }
 
   // Monster lists: 2014 drops 2024-book monsters; 2024 resolves twins; custom monsters always listed.
   const ms = [{ id: 'x', book: undefined, campaignId: null }, { id: 'x-2024', book: 'mm25', campaignId: null }, { id: 'y', book: 'mm25', campaignId: null }, { id: 'c', book: 'mm25', campaignId: 3 }];

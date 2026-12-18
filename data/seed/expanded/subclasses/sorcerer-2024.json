@@ -212,7 +212,7 @@
         "name": "Draconic Spells",
         "description": "These spells are always prepared for you and do not count against your prepared spells: Alter Self, Chromatic Orb, Command, Dragon's Breath (level 3); Fear, Fly (level 5); Arcane Eye, Charm Monster (level 7); Legend Lore, Summon Dragon (level 9).",
         "alwaysPrepared": [
-          "command"
+          "command-2024"
         ]
       },
       {
