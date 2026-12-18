@@ -1,0 +1,777 @@
+[
+  {
+    "id": "acolyte-2024",
+    "name": "Acolyte (2024)",
+    "skills": [
+      "insight",
+      "religion"
+    ],
+    "tools": [
+      "Calligrapher's supplies"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Magic Initiate (Cleric)",
+    "featureDescription": "You served at a temple, performing rites and studying scripture. You take the Magic Initiate (Cleric) origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "int",
+      "wis",
+      "cha"
+    ],
+    "originFeat": [
+      "magic-initiate-cleric"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "artisan",
+    "name": "Artisan",
+    "skills": [
+      "investigation",
+      "persuasion"
+    ],
+    "tools": [
+      "Artisan's tools (one of your choice)"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Crafter",
+    "featureDescription": "You learned a trade in a workshop, crafting goods and haggling over them. You take the Crafter origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "str",
+      "dex",
+      "int"
+    ],
+    "originFeat": [
+      "crafter"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "charlatan-2024",
+    "name": "Charlatan (2024)",
+    "skills": [
+      "deception",
+      "sleight-of-hand"
+    ],
+    "tools": [
+      "Forgery kit"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Skilled",
+    "featureDescription": "You lived by swindles, forged papers and false identities. You take the Skilled origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "dex",
+      "con",
+      "cha"
+    ],
+    "originFeat": [
+      "skilled"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "criminal-2024",
+    "name": "Criminal (2024)",
+    "skills": [
+      "sleight-of-hand",
+      "stealth"
+    ],
+    "tools": [
+      "Thieves' tools"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Alert",
+    "featureDescription": "You made a living outside the law, picking pockets and locks. You take the Alert origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "dex",
+      "con",
+      "int"
+    ],
+    "originFeat": [
+      "alert"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "entertainer-2024",
+    "name": "Entertainer (2024)",
+    "skills": [
+      "acrobatics",
+      "performance"
+    ],
+    "tools": [
+      "Musical instrument (one of your choice)"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Musician",
+    "featureDescription": "You performed for crowds in taverns, fairs and courts. You take the Musician origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "str",
+      "dex",
+      "cha"
+    ],
+    "originFeat": [
+      "musician"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "farmer",
+    "name": "Farmer",
+    "skills": [
+      "animal-handling",
+      "nature"
+    ],
+    "tools": [
+      "Carpenter's tools"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Tough",
+    "featureDescription": "You grew up working the land and tending animals. You take the Tough origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "str",
+      "con",
+      "wis"
+    ],
+    "originFeat": [
+      "tough"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "guard",
+    "name": "Guard",
+    "skills": [
+      "athletics",
+      "perception"
+    ],
+    "tools": [
+      "Gaming set (one of your choice)"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Alert",
+    "featureDescription": "You stood watch on walls and gates, alert for trouble. You take the Alert origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "str",
+      "con",
+      "int"
+    ],
+    "originFeat": [
+      "alert"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "guide",
+    "name": "Guide",
+    "skills": [
+      "stealth",
+      "survival"
+    ],
+    "tools": [
+      "Cartographer's tools"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Magic Initiate (Druid)",
+    "featureDescription": "You led travelers through the wilds, mapping trails as you went. You take the Magic Initiate (Druid) origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "dex",
+      "con",
+      "wis"
+    ],
+    "originFeat": [
+      "magic-initiate-druid"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "hermit-2024",
+    "name": "Hermit (2024)",
+    "skills": [
+      "medicine",
+      "religion"
+    ],
+    "tools": [
+      "Herbalism kit"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Healer",
+    "featureDescription": "You lived apart from society, tending herbs and pondering mysteries. You take the Healer origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "con",
+      "wis",
+      "cha"
+    ],
+    "originFeat": [
+      "healer"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "merchant",
+    "name": "Merchant",
+    "skills": [
+      "animal-handling",
+      "persuasion"
+    ],
+    "tools": [
+      "Navigator's tools"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Lucky",
+    "featureDescription": "You traded goods along caravan routes and in markets. You take the Lucky origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "con",
+      "int",
+      "cha"
+    ],
+    "originFeat": [
+      "lucky"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "noble-2024",
+    "name": "Noble (2024)",
+    "skills": [
+      "history",
+      "persuasion"
+    ],
+    "tools": [
+      "Gaming set (one of your choice)"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Skilled",
+    "featureDescription": "You were raised among wealth, etiquette and courtly intrigue. You take the Skilled origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "str",
+      "int",
+      "cha"
+    ],
+    "originFeat": [
+      "skilled"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "sage-2024",
+    "name": "Sage (2024)",
+    "skills": [
+      "arcana",
+      "history"
+    ],
+    "tools": [
+      "Calligrapher's supplies"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Magic Initiate (Wizard)",
+    "featureDescription": "You spent years in libraries and studies, copying and learning lore. You take the Magic Initiate (Wizard) origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "con",
+      "int",
+      "wis"
+    ],
+    "originFeat": [
+      "magic-initiate-wizard"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "sailor",
+    "name": "Sailor",
+    "skills": [
+      "acrobatics",
+      "athletics"
+    ],
+    "tools": [
+      "Navigator's tools"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Tavern Brawler",
+    "featureDescription": "You crewed ships, weathering storms and dockside brawls. You take the Tavern Brawler origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "str",
+      "dex",
+      "wis"
+    ],
+    "originFeat": [
+      "tavern-brawler"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "scribe",
+    "name": "Scribe",
+    "skills": [
+      "investigation",
+      "perception"
+    ],
+    "tools": [
+      "Calligrapher's supplies"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Skilled",
+    "featureDescription": "You copied documents in a scriptorium or government office, with an eye for detail. You take the Skilled origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "dex",
+      "int",
+      "wis"
+    ],
+    "originFeat": [
+      "skilled"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "soldier-2024",
+    "name": "Soldier (2024)",
+    "skills": [
+      "athletics",
+      "intimidation"
+    ],
+    "tools": [
+      "Gaming set (one of your choice)"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Savage Attacker",
+    "featureDescription": "You trained for war and served in a military force. You take the Savage Attacker origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "str",
+      "dex",
+      "con"
+    ],
+    "originFeat": [
+      "savage-attacker"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "wayfarer",
+    "name": "Wayfarer",
+    "skills": [
+      "insight",
+      "stealth"
+    ],
+    "tools": [
+      "Thieves' tools"
+    ],
+    "languages": 0,
+    "feature": "Origin Feat: Lucky",
+    "featureDescription": "You grew up poor on the streets, getting by on wits and luck. You take the Lucky origin feat (record it on your sheet). Starting equipment: a 50 gp package or 50 gp.",
+    "abilityOptions": [
+      "dex",
+      "wis",
+      "cha"
+    ],
+    "originFeat": [
+      "lucky"
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "azorius-senatus",
+    "name": "Azorius Senatus",
+    "skills": [
+      "insight",
+      "intimidation"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Legal Authority",
+    "featureDescription": "A functionary of the lawmaking guild, you can cite law and invoke the guild's authority. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "boros-legion",
+    "name": "Boros Legion",
+    "skills": [
+      "athletics",
+      "intimidation"
+    ],
+    "tools": [
+      "Gaming set (one of your choice)",
+      "Vehicles (land)"
+    ],
+    "languages": 1,
+    "feature": "Legion Station",
+    "featureDescription": "A soldier of the crusading guild; garrisons and fellow legionnaires shelter and aid you. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "dimir-house",
+    "name": "Dimir House",
+    "skills": [
+      "deception",
+      "stealth"
+    ],
+    "tools": [
+      "Disguise kit"
+    ],
+    "languages": 1,
+    "feature": "False Identity",
+    "featureDescription": "An agent of the secretive guild, you keep a cover identity with documents and contacts. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "golgari-swarm",
+    "name": "Golgari Swarm",
+    "skills": [
+      "nature",
+      "survival"
+    ],
+    "tools": [
+      "Poisoner's kit"
+    ],
+    "languages": 2,
+    "feature": "Undercity Paths",
+    "featureDescription": "You know the tunnels and undercity routes of the guild of rot and renewal. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "gruul-clans",
+    "name": "Gruul Clans",
+    "skills": [
+      "animal-handling",
+      "athletics"
+    ],
+    "tools": [
+      "Herbalism kit"
+    ],
+    "languages": 1,
+    "feature": "Rubblebelt Refuge",
+    "featureDescription": "A member of the wild clans, you can find shelter and food in the ruins. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "izzet-league",
+    "name": "Izzet League",
+    "skills": [
+      "arcana",
+      "investigation"
+    ],
+    "tools": [
+      "Artisan's tools (one of your choice)"
+    ],
+    "languages": 2,
+    "feature": "Urban Infrastructure",
+    "featureDescription": "An engineer of the inventors' guild, you know the city's pipes, machines and tunnels. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "orzhov-syndicate",
+    "name": "Orzhov Syndicate",
+    "skills": [
+      "intimidation",
+      "religion"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Leverage",
+    "featureDescription": "A representative of the guild of debts and faith, you can call in favors owed. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "cult-of-rakdos",
+    "name": "Cult of Rakdos",
+    "skills": [
+      "acrobatics",
+      "performance"
+    ],
+    "tools": [
+      "Musical instrument (one of your choice)"
+    ],
+    "languages": 1,
+    "feature": "Fearsome Reputation",
+    "featureDescription": "A performer of the guild of revelry; people fear what you might do. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "selesnya-conclave",
+    "name": "Selesnya Conclave",
+    "skills": [
+      "nature",
+      "persuasion"
+    ],
+    "tools": [
+      "Artisan's tools or musical instrument (one)"
+    ],
+    "languages": 2,
+    "feature": "Conclave's Shelter",
+    "featureDescription": "An initiate of the communal guild, you find refuge among its members. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "simic-combine",
+    "name": "Simic Combine",
+    "skills": [
+      "arcana",
+      "medicine"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Researcher",
+    "featureDescription": "A scientist of the guild of biomancy, you know where to find laboratories and experts. Your guild adds its own spells (cantrips to 5th level) to your class spell list.",
+    "book": "ggr"
+  },
+  {
+    "id": "lorehold-student",
+    "name": "Lorehold Student",
+    "skills": [
+      "history",
+      "religion"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Strixhaven Initiate",
+    "featureDescription": "A student of history and spirit magic at Strixhaven. Your college also adds its spells to your class spell list. Origin feat: Strixhaven Initiate (record it on your sheet).",
+    "book": "scc",
+    "originFeat": [
+      "strixhaven-initiate"
+    ]
+  },
+  {
+    "id": "prismari-student",
+    "name": "Prismari Student",
+    "skills": [
+      "acrobatics",
+      "performance"
+    ],
+    "tools": [
+      "Artisan's tools or musical instrument (one)"
+    ],
+    "languages": 1,
+    "feature": "Strixhaven Initiate",
+    "featureDescription": "A student of elemental and performance magic at Strixhaven. Your college also adds its spells to your class spell list. Origin feat: Strixhaven Initiate (record it on your sheet).",
+    "book": "scc",
+    "originFeat": [
+      "strixhaven-initiate"
+    ]
+  },
+  {
+    "id": "quandrix-student",
+    "name": "Quandrix Student",
+    "skills": [
+      "arcana",
+      "nature"
+    ],
+    "tools": [
+      "Artisan's tools (one of your choice)"
+    ],
+    "languages": 1,
+    "feature": "Strixhaven Initiate",
+    "featureDescription": "A student of mathematical magic at Strixhaven. Your college also adds its spells to your class spell list. Origin feat: Strixhaven Initiate (record it on your sheet).",
+    "book": "scc",
+    "originFeat": [
+      "strixhaven-initiate"
+    ]
+  },
+  {
+    "id": "silverquill-student",
+    "name": "Silverquill Student",
+    "skills": [
+      "intimidation",
+      "persuasion"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Strixhaven Initiate",
+    "featureDescription": "A student of eloquence and word magic at Strixhaven. Your college also adds its spells to your class spell list. Origin feat: Strixhaven Initiate (record it on your sheet).",
+    "book": "scc",
+    "originFeat": [
+      "strixhaven-initiate"
+    ]
+  },
+  {
+    "id": "witherbloom-student",
+    "name": "Witherbloom Student",
+    "skills": [
+      "nature",
+      "survival"
+    ],
+    "tools": [
+      "Herbalism kit"
+    ],
+    "languages": 1,
+    "feature": "Strixhaven Initiate",
+    "featureDescription": "A student of life-and-death alchemy at Strixhaven. Your college also adds its spells to your class spell list. Origin feat: Strixhaven Initiate (record it on your sheet).",
+    "book": "scc",
+    "originFeat": [
+      "strixhaven-initiate"
+    ]
+  },
+  {
+    "id": "astral-drifter",
+    "name": "Astral Drifter",
+    "skills": [
+      "insight",
+      "religion"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Divine Contact",
+    "featureDescription": "You wandered the Astral Sea, where a brush with a deity left you touched by the divine and slow to age. Origin feat: Magic Initiate (Cleric) (record it on your sheet).",
+    "book": "aag",
+    "originFeat": [
+      "magic-initiate-cleric"
+    ]
+  },
+  {
+    "id": "wildspacer",
+    "name": "Wildspacer",
+    "skills": [
+      "athletics",
+      "survival"
+    ],
+    "tools": [
+      "Navigator's tools",
+      "Vehicles (space)"
+    ],
+    "languages": 0,
+    "feature": "Wildspace Adaptation",
+    "featureDescription": "You grew up sailing wildspace and have advantage on checks to move in zero gravity. Origin feat: Tough (record it on your sheet).",
+    "book": "aag",
+    "originFeat": [
+      "tough"
+    ]
+  },
+  {
+    "id": "rewarded",
+    "name": "Rewarded",
+    "skills": [
+      "insight",
+      "persuasion"
+    ],
+    "tools": [
+      "Gaming set (one of your choice)"
+    ],
+    "languages": 1,
+    "feature": "Fortune's Favor",
+    "featureDescription": "A stroke of uncanny fortune lifted you from obscurity. Origin feat: one of Lucky, Magic Initiate (Cleric), Magic Initiate (Druid), Magic Initiate (Wizard) (record it on your sheet).",
+    "book": "bmt",
+    "originFeat": [
+      "lucky",
+      "magic-initiate-cleric",
+      "magic-initiate-druid",
+      "magic-initiate-wizard"
+    ]
+  },
+  {
+    "id": "ruined",
+    "name": "Ruined",
+    "skills": [
+      "stealth",
+      "survival"
+    ],
+    "tools": [
+      "Gaming set (one of your choice)"
+    ],
+    "languages": 1,
+    "feature": "Still Standing",
+    "featureDescription": "Catastrophe took everything from you, and you rebuilt your life from the ashes. Origin feat: one of Alert, Tough, Skilled (record it on your sheet).",
+    "book": "bmt",
+    "originFeat": [
+      "alert",
+      "tough",
+      "skilled"
+    ]
+  },
+  {
+    "id": "giant-foundling",
+    "name": "Giant Foundling",
+    "skills": [
+      "intimidation",
+      "survival"
+    ],
+    "tools": [],
+    "languages": 1,
+    "feature": "Origin Stories",
+    "featureDescription": "You were raised by or among giants and speak Giant. Origin feat: Strike of the Giants (record it on your sheet).",
+    "book": "bgg",
+    "originFeat": [
+      "strike-of-the-giants"
+    ]
+  },
+  {
+    "id": "rune-carver",
+    "name": "Rune Carver",
+    "skills": [
+      "history",
+      "perception"
+    ],
+    "tools": [
+      "Artisan's tools (one of your choice)"
+    ],
+    "languages": 1,
+    "feature": "Rune Shaper",
+    "featureDescription": "You learned the giants' craft of carving runes of power. Origin feat: Rune Carver Apprentice (record it on your sheet).",
+    "book": "bgg",
+    "originFeat": [
+      "rune-carver-apprentice"
+    ]
+  },
+  {
+    "id": "knight-of-solamnia",
+    "name": "Knight of Solamnia",
+    "skills": [
+      "athletics",
+      "survival"
+    ],
+    "tools": [
+      "Gaming set (one of your choice)"
+    ],
+    "languages": 1,
+    "feature": "Squire of Solamnia",
+    "featureDescription": "You trained as a squire of the knightly orders of Solamnia. Origin feat: Squire of Solamnia (record it on your sheet).",
+    "book": "sotdq",
+    "originFeat": [
+      "squire-of-solamnia"
+    ]
+  },
+  {
+    "id": "mage-of-high-sorcery",
+    "name": "Mage of High Sorcery",
+    "skills": [
+      "arcana",
+      "history"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Initiate of High Sorcery",
+    "featureDescription": "You studied at a Tower of High Sorcery and bound yourself to a moon. Origin feat: Initiate of High Sorcery (record it on your sheet).",
+    "book": "sotdq",
+    "originFeat": [
+      "initiate-of-high-sorcery"
+    ]
+  },
+  {
+    "id": "gate-warden",
+    "name": "Gate Warden",
+    "skills": [
+      "persuasion",
+      "survival"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Planar Infusion",
+    "featureDescription": "You grew up in a gate-town, guarding a portal to another plane. Origin feat: Scion of the Outer Planes (record it on your sheet).",
+    "book": "sato",
+    "originFeat": [
+      "scion-of-the-outer-planes"
+    ]
+  },
+  {
+    "id": "planar-philosopher",
+    "name": "Planar Philosopher",
+    "skills": [
+      "arcana",
+      "persuasion"
+    ],
+    "tools": [],
+    "languages": 2,
+    "feature": "Conviction",
+    "featureDescription": "You joined one of Sigil's philosophical factions and argue its view of the multiverse. Origin feat: Scion of the Outer Planes (record it on your sheet).",
+    "book": "sato",
+    "originFeat": [
+      "scion-of-the-outer-planes"
+    ]
+  }
+]

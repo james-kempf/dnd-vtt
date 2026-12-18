@@ -1,0 +1,556 @@
+[
+  {
+    "id": "armor-of-gleaming",
+    "name": "Armor of Gleaming",
+    "rarity": "common",
+    "itemType": "Armor (medium or heavy)",
+    "attunement": false,
+    "description": "This armor always stays clean and polished, never tarnishing or gathering grime.",
+    "book": "xgte"
+  },
+  {
+    "id": "cast-off-armor",
+    "name": "Cast-Off Armor",
+    "rarity": "common",
+    "itemType": "Armor (light, medium, or heavy)",
+    "attunement": false,
+    "description": "You can take this armor off in a single action instead of the usual time.",
+    "book": "xgte"
+  },
+  {
+    "id": "cloak-of-billowing",
+    "name": "Cloak of Billowing",
+    "rarity": "common",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "As a bonus action, make the cloak sweep and flutter dramatically.",
+    "book": "xgte"
+  },
+  {
+    "id": "clockwork-amulet",
+    "name": "Clockwork Amulet",
+    "rarity": "common",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Once per day, replace the d20 of an attack roll with a flat 10 instead of rolling.",
+    "book": "xgte"
+  },
+  {
+    "id": "enspelled-armor-level-0",
+    "name": "Enspelled Armor (Level 0)",
+    "rarity": "common",
+    "itemType": "Armor (light, medium, or heavy)",
+    "attunement": true,
+    "description": "Armor holding a single cantrip that the wearer can cast from it at will.",
+    "book": "dmg24"
+  },
+  {
+    "id": "enspelled-weapon-level-0",
+    "name": "Enspelled Weapon (Level 0)",
+    "rarity": "common",
+    "itemType": "Weapon (any simple or martial)",
+    "attunement": true,
+    "description": "Weapon holding a single cantrip that the wielder can cast from it at will.",
+    "book": "dmg24"
+  },
+  {
+    "id": "moon-touched-sword",
+    "name": "Moon-Touched Sword",
+    "rarity": "common",
+    "itemType": "Weapon (any sword)",
+    "attunement": false,
+    "description": "Drawn in darkness, the blade sheds moonlight in a 15-foot radius and counts as magical against resistances.",
+    "book": "xgte"
+  },
+  {
+    "id": "pot-of-awakening",
+    "name": "Pot of Awakening",
+    "rarity": "common",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Plant a shrub in this clay pot and in 30 days it grows into an awakened shrub.",
+    "book": "xgte"
+  },
+  {
+    "id": "wand-of-pyrotechnics",
+    "name": "Wand of Pyrotechnics",
+    "rarity": "common",
+    "itemType": "Wand",
+    "attunement": false,
+    "description": "Spend a charge to set off harmless fireworks or a puff of smoke at a point within 60 feet.",
+    "book": "xgte"
+  },
+  {
+    "id": "bag-of-holding",
+    "name": "Bag of Holding",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Bag far larger inside than out: holds up to 500 lb (64 cubic ft) yet always weighs 15 lb. Air inside lasts a breathing creature 10 minutes. Overloading or tearing it spills its contents into the Astral Plane; putting it inside another extradimensional space destroys both and opens an Astral rift.",
+    "book": "dmg24"
+  },
+  {
+    "id": "boots-of-elvenkind",
+    "name": "Boots of Elvenkind",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Your footsteps are silent, and you have advantage on Dexterity (Stealth) checks.",
+    "book": "dmg24"
+  },
+  {
+    "id": "broom-of-flying",
+    "name": "Broom of Flying",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Ride the broom with a fly speed of 50 feet, or 30 feet when carrying more than 200 lb.",
+    "book": "dmg14"
+  },
+  {
+    "id": "cloak-of-protection",
+    "name": "Cloak of Protection",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "+1 bonus to Armor Class and saving throws while worn.",
+    "book": "dmg24"
+  },
+  {
+    "id": "enspelled-staff-level-1",
+    "name": "Enspelled Staff (Level 1)",
+    "rarity": "uncommon",
+    "itemType": "Staff",
+    "attunement": true,
+    "description": "Staff with charges for casting one bound 1st-level spell without using a spell slot.",
+    "book": "dmg24"
+  },
+  {
+    "id": "gauntlets-of-ogre-power",
+    "name": "Gauntlets of Ogre Power",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Your Strength score becomes 19; no effect if it is already 19 or higher.",
+    "book": "dmg14"
+  },
+  {
+    "id": "headband-of-intellect",
+    "name": "Headband of Intellect",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Your Intelligence score becomes 19; no effect if it is already 19 or higher.",
+    "book": "dmg14"
+  },
+  {
+    "id": "javelin-of-lightning",
+    "name": "Javelin of Lightning",
+    "rarity": "uncommon",
+    "itemType": "Weapon (javelin)",
+    "attunement": false,
+    "description": "When thrown, the javelin becomes a 120-foot line of lightning dealing 4d6 lightning damage.",
+    "book": "dmg14"
+  },
+  {
+    "id": "pearl-of-power",
+    "name": "Pearl of Power",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "attunementReq": "by a spellcaster",
+    "description": "Once per day, use an action to regain one expended spell slot of 3rd level or lower.",
+    "book": "dmg24"
+  },
+  {
+    "id": "winged-boots",
+    "name": "Winged Boots",
+    "rarity": "uncommon",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Gain a fly speed equal to your walking speed, for up to 4 hours a day.",
+    "book": "dmg14"
+  },
+  {
+    "id": "amulet-of-health",
+    "name": "Amulet of Health",
+    "rarity": "rare",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Your Constitution score becomes 19; no effect if it is already 19 or higher.",
+    "book": "dmg14"
+  },
+  {
+    "id": "armor-of-resistance",
+    "name": "Armor of Resistance",
+    "rarity": "rare",
+    "itemType": "Armor (light, medium, or heavy)",
+    "attunement": true,
+    "description": "Grants resistance to one damage type fixed when the armor is made.",
+    "book": "dmg24"
+  },
+  {
+    "id": "belashyrras-beholder-eye",
+    "name": "Belashyrra's Beholder Eye",
+    "rarity": "rare",
+    "itemType": "Wondrous item (symbiont)",
+    "attunement": true,
+    "description": "Grafted eye granting darkvision, blindsight, and eye-ray attacks.",
+    "book": "erftlw"
+  },
+  {
+    "id": "cloak-of-the-bat",
+    "name": "Cloak of the Bat",
+    "rarity": "rare",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Advantage on Stealth checks; fly in dim light or darkness, and turn into a bat.",
+    "book": "dmg14"
+  },
+  {
+    "id": "cube-of-force",
+    "name": "Cube of Force",
+    "rarity": "rare",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Spend charges to raise a cube-shaped barrier of force that blocks chosen matter or magic.",
+    "book": "dmg14"
+  },
+  {
+    "id": "flame-tongue",
+    "name": "Flame Tongue",
+    "rarity": "rare",
+    "itemType": "Weapon (any sword)",
+    "attunement": true,
+    "description": "Bonus action to ignite or douse the blade. Lit, it sheds bright light 40 ft (dim 40 ft more) and hits deal an extra 2d6 fire damage; the flames go out if dropped or sheathed.",
+    "book": "dmg24"
+  },
+  {
+    "id": "hags-claw",
+    "name": "Hag's Claw",
+    "rarity": "rare",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Relic of hag magic that strengthens hex damage and grants coven curse effects.",
+    "book": "dmg24"
+  },
+  {
+    "id": "mantis-bow",
+    "name": "Mantis Bow",
+    "rarity": "rare",
+    "itemType": "Weapon (longbow)",
+    "attunement": true,
+    "description": "Giant-made bow with greater reach and extra insect-like strikes.",
+    "book": "bgg"
+  },
+  {
+    "id": "ring-of-spell-storing",
+    "name": "Ring of Spell Storing",
+    "rarity": "rare",
+    "itemType": "Ring",
+    "attunement": true,
+    "description": "Stores up to 5 levels of spells cast into it; any wearer can later cast them.",
+    "book": "dmg24"
+  },
+  {
+    "id": "sun-blade",
+    "name": "Sun Blade",
+    "rarity": "rare",
+    "itemType": "Weapon (longsword)",
+    "attunement": true,
+    "description": "Blade of radiance acting as a +2 weapon; deals radiant damage, with extra damage to undead.",
+    "book": "dmg24"
+  },
+  {
+    "id": "weapon-2",
+    "name": "Weapon, +2",
+    "rarity": "rare",
+    "itemType": "Weapon (any simple or martial)",
+    "attunement": false,
+    "description": "+2 bonus to attack and damage rolls made with this magic weapon.",
+    "book": "dmg24"
+  },
+  {
+    "id": "amulet-of-the-planes",
+    "name": "Amulet of the Planes",
+    "rarity": "very rare",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Cast plane shift to carry you and companions to another plane; a failed Intelligence check sends you somewhere unintended.",
+    "book": "dmg14"
+  },
+  {
+    "id": "animated-shield",
+    "name": "Animated Shield",
+    "rarity": "very rare",
+    "itemType": "Armor (shield)",
+    "attunement": true,
+    "description": "Bonus action to make the shield float and guard you, leaving both hands free.",
+    "book": "dmg24"
+  },
+  {
+    "id": "belt-of-fire-giant-strength",
+    "name": "Belt of Fire Giant Strength",
+    "rarity": "very rare",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Your Strength score becomes 25; no effect if it is already 25 or higher.",
+    "book": "dmg14"
+  },
+  {
+    "id": "cloak-of-arachnida",
+    "name": "Cloak of Arachnida",
+    "rarity": "very rare",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Climb speed, poison resistance, free movement through webs, and the web spell once a day.",
+    "book": "dmg14"
+  },
+  {
+    "id": "enspelled-weapon-level-6",
+    "name": "Enspelled Weapon (Level 6)",
+    "rarity": "very rare",
+    "itemType": "Weapon (any simple or martial)",
+    "attunement": true,
+    "description": "Weapon holding a bound 6th-level spell that its wielder can cast from it.",
+    "book": "dmg24"
+  },
+  {
+    "id": "frost-brand",
+    "name": "Frost Brand",
+    "rarity": "very rare",
+    "itemType": "Weapon (any sword)",
+    "attunement": true,
+    "description": "Hits deal an extra 1d6 cold damage; grants fire resistance and can put out nearby fires.",
+    "book": "dmg14"
+  },
+  {
+    "id": "manual-of-bodily-health",
+    "name": "Manual of Bodily Health",
+    "rarity": "very rare",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Study it to raise your Constitution score and its maximum by 2, permanently.",
+    "book": "dmg14"
+  },
+  {
+    "id": "ring-of-regeneration",
+    "name": "Ring of Regeneration",
+    "rarity": "very rare",
+    "itemType": "Ring",
+    "attunement": true,
+    "description": "Regain 1d6 hit points every 10 minutes and slowly regrow lost body parts.",
+    "book": "dmg14"
+  },
+  {
+    "id": "staff-of-power",
+    "name": "Staff of Power",
+    "rarity": "very rare",
+    "itemType": "Staff",
+    "attunement": true,
+    "attunementReq": "by a sorcerer, warlock, or wizard",
+    "description": "+2 quarterstaff that also gives +2 to AC, saves, and spell attacks. 20 charges (regains 2d8+4 at dawn) cast cone of cold, fireball, globe of invulnerability, hold monster, lightning bolt, magic missile, ray of enfeeblement, and wall of force. Breaking it unleashes a force blast fueled by its remaining charges.",
+    "book": "dmg24"
+  },
+  {
+    "id": "tome-of-clear-thought",
+    "name": "Tome of Clear Thought",
+    "rarity": "very rare",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Study it to raise your Intelligence score and its maximum by 2, permanently.",
+    "book": "dmg14"
+  },
+  {
+    "id": "apparatus-of-kwalish",
+    "name": "Apparatus of Kwalish",
+    "rarity": "legendary",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Iron submersible for two crew; levers work its claws and movement.",
+    "book": "dmg14"
+  },
+  {
+    "id": "armor-of-invulnerability",
+    "name": "Armor of Invulnerability",
+    "rarity": "legendary",
+    "itemType": "Armor (plate)",
+    "attunement": true,
+    "description": "Resistance to nonmagical damage; once a day, become immune to it for 10 minutes.",
+    "book": "dmg14"
+  },
+  {
+    "id": "belt-of-storm-giant-strength",
+    "name": "Belt of Storm Giant Strength",
+    "rarity": "legendary",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Your Strength score becomes 29; no effect if it is already 29 or higher.",
+    "book": "dmg14"
+  },
+  {
+    "id": "cloak-of-invisibility",
+    "name": "Cloak of Invisibility",
+    "rarity": "legendary",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Raise the hood to turn invisible, for up to 2 hours of total use.",
+    "book": "dmg24"
+  },
+  {
+    "id": "holy-avenger",
+    "name": "Holy Avenger",
+    "rarity": "legendary",
+    "itemType": "Weapon (any sword)",
+    "attunement": true,
+    "attunementReq": "by a paladin",
+    "description": "+3 bonus to attack and damage rolls; extra 2d10 radiant damage to fiends and undead. While drawn, an aura (10 ft, 30 ft at paladin level 17) gives you and allies advantage on saves against spells and magical effects.",
+    "book": "dmg24"
+  },
+  {
+    "id": "lute-of-thunderous-thundering",
+    "name": "Lute of Thunderous Thundering",
+    "rarity": "legendary",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "attunementReq": "by a bard",
+    "description": "Legendary bardic instrument that releases thunderous shockwaves and deafening blasts.",
+    "book": "dmg24"
+  },
+  {
+    "id": "ring-of-three-wishes",
+    "name": "Ring of Three Wishes",
+    "rarity": "legendary",
+    "itemType": "Ring",
+    "attunement": false,
+    "description": "Holds 3 charges; each casts the wish spell.",
+    "book": "dmg24"
+  },
+  {
+    "id": "rod-of-lordly-might",
+    "name": "Rod of Lordly Might",
+    "rarity": "legendary",
+    "itemType": "Rod",
+    "attunement": true,
+    "description": "Rod whose buttons turn it into one of six weapons or utility tools.",
+    "book": "dmg14"
+  },
+  {
+    "id": "scarab-of-protection",
+    "name": "Scarab of Protection",
+    "rarity": "legendary",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Advantage on saves against spells; its 12 charges can negate necrotic and life-draining attacks.",
+    "book": "dmg14"
+  },
+  {
+    "id": "vorpal-sword",
+    "name": "Vorpal Sword",
+    "rarity": "legendary",
+    "itemType": "Weapon (any sword that deals slashing damage)",
+    "attunement": true,
+    "description": "+3 weapon; a natural 20 can sever the head of a creature that has one.",
+    "book": "dmg24"
+  },
+  {
+    "id": "axe-of-the-dwarvish-lords",
+    "name": "Axe of the Dwarvish Lords",
+    "rarity": "artifact",
+    "itemType": "Weapon (battleaxe)",
+    "attunement": true,
+    "description": "Moradin's masterwork axe: a +3 weapon that grants dwarven boons and forging power.",
+    "book": "dmg14"
+  },
+  {
+    "id": "book-of-exalted-deeds",
+    "name": "Book of Exalted Deeds",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "attunementReq": "by a creature of good alignment",
+    "description": "Sacred text of good that raises Wisdom and bestows a radiant halo on the faithful.",
+    "book": "dmg14"
+  },
+  {
+    "id": "book-of-vile-darkness",
+    "name": "Book of Vile Darkness",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Vile codex of evil lore that grants dark secrets, fell speech, and ability increases.",
+    "book": "dmg14"
+  },
+  {
+    "id": "deck-of-many-things",
+    "name": "Deck of Many Things",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Deck of 22 ivory or vellum cards; you declare how many to draw before drawing. Cards range from great boons (experience, wishes, ability increases, lasting influence) to ruin (soul imprisonment, a summoned avatar of death, magical imprisonment, a sworn enemy).",
+    "book": "dmg14"
+  },
+  {
+    "id": "eye-of-vecna",
+    "name": "Eye of Vecna",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Vecna's eye, worn by replacing your own; grants dark powers at the price of creeping corruption.",
+    "book": "dmg14"
+  },
+  {
+    "id": "hand-of-vecna",
+    "name": "Hand of Vecna",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Vecna's hand, worn by replacing your own; grants deadly magic at the price of creeping corruption.",
+    "book": "dmg14"
+  },
+  {
+    "id": "mighty-servant-of-leuk-o",
+    "name": "Mighty Servant of Leuk-o",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": false,
+    "description": "Colossal two-pilot war machine that shrugs off damage and can level fortresses.",
+    "book": "tcoe"
+  },
+  {
+    "id": "orrery-of-the-wanderer",
+    "name": "Orrery of the Wanderer",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Clockwork planar device that bends time, luck, gravity, and space.",
+    "book": "ai"
+  },
+  {
+    "id": "sword-of-kas",
+    "name": "Sword of Kas",
+    "rarity": "artifact",
+    "itemType": "Weapon (longsword)",
+    "attunement": true,
+    "description": "Sentient blade forged to slay Vecna: +3 weapon, adds 1d10 to initiative, casts powerful spells.",
+    "book": "dmg14"
+  },
+  {
+    "id": "teeth-of-dahlver-nar",
+    "name": "Teeth of Dahlver-Nar",
+    "rarity": "artifact",
+    "itemType": "Wondrous item",
+    "attunement": true,
+    "description": "Pouch of legendary teeth; implanting one calls on its spirit for powers.",
+    "book": "tcoe"
+  },
+  {
+    "id": "wand-of-orcus",
+    "name": "Wand of Orcus",
+    "rarity": "artifact",
+    "itemType": "Wand",
+    "attunement": true,
+    "description": "Skull-topped wand of the demon prince: +3 weapon that raises undead hordes and casts power word kill.",
+    "book": "dmg14"
+  }
+]

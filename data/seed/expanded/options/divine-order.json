@@ -1,0 +1,32 @@
+{
+  "id": "divine-order",
+  "name": "Divine Order",
+  "book": "phb24",
+  "options": [
+    {
+      "id": "protector",
+      "name": "Protector",
+      "description": "Trained for battle: heavy armor and martial weapon training.",
+      "armor": [
+        "heavy"
+      ],
+      "weapons": [
+        "martial"
+      ],
+      "book": "phb24"
+    },
+    {
+      "id": "thaumaturge",
+      "name": "Thaumaturge",
+      "description": "One extra cleric cantrip, and add your WIS modifier (at least +1) to Intelligence (Arcana or Religion) checks.",
+      "grants": [
+        {
+          "label": "Thaumaturge cantrip",
+          "count": 1,
+          "cantrip": true
+        }
+      ],
+      "book": "phb24"
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+[
+  {
+    "id": "circle-of-the-blighted-2014",
+    "classId": "druid",
+    "name": "Circle of the Blighted",
+    "book": "egtw",
+    "description": "Druids who turn corruption against those who spread it.",
+    "features": [
+      {
+        "id": "circle-of-the-blighted-2014-defile-ground-2",
+        "level": 2,
+        "name": "Defile Ground",
+        "description": "As a bonus action, corrupt a 10-foot-radius area for 1 minute; your allies deal extra necrotic damage there and it is difficult terrain for your foes. Uses scale with level."
+      },
+      {
+        "id": "circle-of-the-blighted-2014-blighted-shape-2",
+        "level": 2,
+        "name": "Blighted Shape",
+        "description": "When you use Wild Shape, you gain +2 AC and 60-foot darkvision in beast form."
+      },
+      {
+        "id": "circle-of-the-blighted-2014-call-of-the-shadowseeds-6",
+        "level": 6,
+        "name": "Call of the Shadowseeds",
+        "description": "When you hit a creature, a blighted sapling can burst up near it and attack, using your Defile Ground area."
+      },
+      {
+        "id": "circle-of-the-blighted-2014-foul-conjuration-10",
+        "level": 10,
+        "name": "Foul Conjuration",
+        "description": "Creatures you summon or conjure gain temporary hit points and deal extra necrotic damage once per turn."
+      },
+      {
+        "id": "circle-of-the-blighted-2014-incarnation-of-corruption-14",
+        "level": 14,
+        "name": "Incarnation of Corruption",
+        "description": "In Wild Shape you gain temporary hit points each turn and resist necrotic damage."
+      }
+    ]
+  },
+  {
+    "id": "circle-of-dreams-2014",
+    "classId": "druid",
+    "name": "Circle of Dreams",
+    "book": "xgte",
+    "description": "Druids tied to the Feywild and the healing of dreams.",
+    "features": [
+      {
+        "id": "circle-of-dreams-2014-balm-of-the-summer-court-2",
+        "level": 2,
+        "name": "Balm of the Summer Court",
+        "description": "A pool of d6s equal to your druid level; as a bonus action, spend up to half your level of dice to heal a creature within 120 feet, which also gains 1 temporary hit point per die.",
+        "uses": {
+          "max": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "recharge": "long",
+          "kind": "pool",
+          "unit": "d6s"
+        }
+      },
+      {
+        "id": "circle-of-dreams-2014-hearth-of-moonlight-and-shadow-6",
+        "level": 6,
+        "name": "Hearth of Moonlight and Shadow",
+        "description": "During a rest, a 30-foot sphere grants +5 to Stealth and Perception and hides light from outside."
+      },
+      {
+        "id": "circle-of-dreams-2014-hidden-paths-10",
+        "level": 10,
+        "name": "Hidden Paths",
+        "description": "As a bonus action, teleport up to 60 feet, or touch a willing creature to teleport it 30 feet. WIS modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "circle-of-dreams-2014-walker-in-dreams-14",
+        "level": 14,
+        "name": "Walker in Dreams",
+        "description": "After a short rest, cast Dream, Scrying or Teleportation Circle (to your last long rest site) without a slot. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "circle-of-the-moon-2014",
+    "classId": "druid",
+    "name": "Circle of the Moon",
+    "book": "phb14",
+    "description": "Druids who take on mighty forms under the moon.",
+    "features": [
+      {
+        "id": "circle-of-the-moon-2014-combat-wild-shape-2",
+        "level": 2,
+        "name": "Combat Wild Shape",
+        "description": "Wild Shape as a bonus action; while transformed, spend a spell slot as a bonus action to regain 1d8 hit points per slot level."
+      },
+      {
+        "id": "circle-of-the-moon-2014-circle-forms-2",
+        "level": 2,
+        "name": "Circle Forms",
+        "description": "Wild Shape into beasts of challenge rating up to 1 (from 6th level, up to your druid level divided by 3)."
+      },
+      {
+        "id": "circle-of-the-moon-2014-primal-strike-6",
+        "level": 6,
+        "name": "Primal Strike",
+        "description": "Your attacks in beast form count as magical for overcoming resistance and immunity."
+      },
+      {
+        "id": "circle-of-the-moon-2014-elemental-wild-shape-10",
+        "level": 10,
+        "name": "Elemental Wild Shape",
+        "description": "Spend two uses of Wild Shape to become an air, earth, fire or water elemental."
+      },
+      {
+        "id": "circle-of-the-moon-2014-thousand-forms-14",
+        "level": 14,
+        "name": "Thousand Forms",
+        "description": "You can cast alter self at will."
+      }
+    ]
+  },
+  {
+    "id": "circle-of-the-shepherd-2014",
+    "classId": "druid",
+    "name": "Circle of the Shepherd",
+    "book": "xgte",
+    "description": "Druids who protect beasts and fey and call spirits to aid.",
+    "features": [
+      {
+        "id": "circle-of-the-shepherd-2014-speech-of-the-woods-2",
+        "level": 2,
+        "name": "Speech of the Woods",
+        "description": "You learn Sylvan and can speak with beasts at will."
+      },
+      {
+        "id": "circle-of-the-shepherd-2014-spirit-totem-2",
+        "level": 2,
+        "name": "Spirit Totem",
+        "description": "As a bonus action, summon a Bear (temporary hit points, advantage on STR), Hawk (reaction advantage on attacks) or Unicorn (better healing, detection) spirit with a 30-foot aura for 1 minute. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "circle-of-the-shepherd-2014-mighty-summoner-6",
+        "level": 6,
+        "name": "Mighty Summoner",
+        "description": "Beasts and fey you summon have 2 extra hit points per Hit Die and magical natural weapons."
+      },
+      {
+        "id": "circle-of-the-shepherd-2014-guardian-spirit-10",
+        "level": 10,
+        "name": "Guardian Spirit",
+        "description": "Your beasts and fey that end their turn in your Spirit Totem aura regain hit points equal to half your druid level."
+      },
+      {
+        "id": "circle-of-the-shepherd-2014-faithful-summons-14",
+        "level": 14,
+        "name": "Faithful Summons",
+        "description": "When you drop to 0 hit points or are incapacitated against your will, beasts appear to protect you as if from Conjure Animals. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "circle-of-spores-2014",
+    "classId": "druid",
+    "name": "Circle of Spores",
+    "book": "ggr",
+    "description": "Druids who find beauty in decay and wield fungal spores.",
+    "features": [
+      {
+        "id": "circle-of-spores-2014-circle-of-spores-spells-2",
+        "level": 2,
+        "name": "Circle of Spores Spells",
+        "description": "Circle of Spores Spells: chill touch.",
+        "alwaysPrepared": [
+          "chill-touch"
+        ]
+      },
+      {
+        "id": "circle-of-spores-2014-halo-of-spores-2",
+        "level": 2,
+        "name": "Halo of Spores",
+        "description": "As a reaction, a creature moving within 10 feet makes a CON save or takes 1d4 necrotic damage (1d6 at 6th, 1d8 at 10th, 1d10 at 14th level)."
+      },
+      {
+        "id": "circle-of-spores-2014-symbiotic-entity-2",
+        "level": 2,
+        "name": "Symbiotic Entity",
+        "description": "As an action, spend a Wild Shape use: gain four temporary hit points per druid level, double Halo of Spores dice and add 1d6 necrotic to melee hits, for 10 minutes or until the temporary hit points are gone."
+      },
+      {
+        "id": "circle-of-spores-2014-circle-of-spores-spells-3",
+        "level": 3,
+        "name": "Circle of Spores Spells",
+        "description": "Circle of Spores Spells: blindness/deafness, gentle repose."
+      },
+      {
+        "id": "circle-of-spores-2014-circle-of-spores-spells-5",
+        "level": 5,
+        "name": "Circle of Spores Spells",
+        "description": "Circle of Spores Spells: animate dead, gaseous form."
+      },
+      {
+        "id": "circle-of-spores-2014-fungal-infestation-6",
+        "level": 6,
+        "name": "Fungal Infestation",
+        "description": "When a beast or humanoid within 10 feet dies, use your reaction to raise it as a zombie with 1 hit point for 1 hour. WIS modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "circle-of-spores-2014-circle-of-spores-spells-7",
+        "level": 7,
+        "name": "Circle of Spores Spells",
+        "description": "Circle of Spores Spells: blight, confusion."
+      },
+      {
+        "id": "circle-of-spores-2014-circle-of-spores-spells-9",
+        "level": 9,
+        "name": "Circle of Spores Spells",
+        "description": "Circle of Spores Spells: cloudkill, contagion."
+      },
+      {
+        "id": "circle-of-spores-2014-spreading-spores-10",
+        "level": 10,
+        "name": "Spreading Spores",
+        "description": "While Symbiotic Entity is active, as a bonus action hurl spores into a 10-foot cube that deals your Halo of Spores damage to creatures entering or starting there."
+      },
+      {
+        "id": "circle-of-spores-2014-fungal-body-14",
+        "level": 14,
+        "name": "Fungal Body",
+        "description": "You cannot be blinded, deafened, frightened or poisoned, and critical hits against you become normal hits unless you are incapacitated."
+      }
+    ]
+  },
+  {
+    "id": "circle-of-stars-2014",
+    "classId": "druid",
+    "name": "Circle of Stars",
+    "book": "tcoe",
+    "description": "Druids who read the stars and take on starry forms.",
+    "features": [
+      {
+        "id": "circle-of-stars-2014-star-map-2",
+        "level": 2,
+        "name": "Star Map",
+        "description": "You know the guidance cantrip and always have guiding bolt prepared; cast guiding bolt without a slot a number of times equal to your proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        },
+        "alwaysPrepared": [
+          "guidance",
+          "guiding-bolt"
+        ]
+      },
+      {
+        "id": "circle-of-stars-2014-starry-form-2",
+        "level": 2,
+        "name": "Starry Form",
+        "description": "Spend a Wild Shape use as a bonus action to take a starry form for 10 minutes: Archer (bonus-action radiant bolt), Chalice (healing spells heal another creature) or Dragon (minimum 10 on INT/WIS checks and concentration saves)."
+      },
+      {
+        "id": "circle-of-stars-2014-cosmic-omen-6",
+        "level": 6,
+        "name": "Cosmic Omen",
+        "description": "After a long rest, roll for weal or woe; as a reaction, add or subtract 1d6 from a nearby creature's roll. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "circle-of-stars-2014-twinkling-constellations-10",
+        "level": 10,
+        "name": "Twinkling Constellations",
+        "description": "Starry Form dice become 2d8, the dragon grants a 20-foot fly speed, and you can change constellation at the start of each turn."
+      },
+      {
+        "id": "circle-of-stars-2014-full-of-stars-14",
+        "level": 14,
+        "name": "Full of Stars",
+        "description": "While in Starry Form you have resistance to bludgeoning, piercing and slashing damage."
+      }
+    ]
+  },
+  {
+    "id": "circle-of-wildfire-2014",
+    "classId": "druid",
+    "name": "Circle of Wildfire",
+    "book": "tcoe",
+    "description": "Druids who embrace fire as renewal.",
+    "features": [
+      {
+        "id": "circle-of-wildfire-2014-circle-of-wildfire-spells-2",
+        "level": 2,
+        "name": "Circle of Wildfire Spells",
+        "description": "Circle of Wildfire Spells: burning hands, cure wounds.",
+        "alwaysPrepared": [
+          "burning-hands",
+          "cure-wounds"
+        ]
+      },
+      {
+        "id": "circle-of-wildfire-2014-summon-wildfire-spirit-2",
+        "level": 2,
+        "name": "Summon Wildfire Spirit",
+        "description": "As an action, spend a Wild Shape use to summon a wildfire spirit for 1 hour that acts on your turn and can teleport you and allies with a fiery burst."
+      },
+      {
+        "id": "circle-of-wildfire-2014-circle-of-wildfire-spells-3",
+        "level": 3,
+        "name": "Circle of Wildfire Spells",
+        "description": "Circle of Wildfire Spells: flaming sphere, scorching ray.",
+        "alwaysPrepared": [
+          "scorching-ray"
+        ]
+      },
+      {
+        "id": "circle-of-wildfire-2014-circle-of-wildfire-spells-5",
+        "level": 5,
+        "name": "Circle of Wildfire Spells",
+        "description": "Circle of Wildfire Spells: plant growth, revivify.",
+        "alwaysPrepared": [
+          "revivify"
+        ]
+      },
+      {
+        "id": "circle-of-wildfire-2014-enhanced-bond-6",
+        "level": 6,
+        "name": "Enhanced Bond",
+        "description": "While your spirit is summoned, your spells that deal fire damage or heal add 1d8, and you can cast range spells from its space."
+      },
+      {
+        "id": "circle-of-wildfire-2014-circle-of-wildfire-spells-7",
+        "level": 7,
+        "name": "Circle of Wildfire Spells",
+        "description": "Circle of Wildfire Spells: aura of life, fire shield."
+      },
+      {
+        "id": "circle-of-wildfire-2014-circle-of-wildfire-spells-9",
+        "level": 9,
+        "name": "Circle of Wildfire Spells",
+        "description": "Circle of Wildfire Spells: flame strike, mass cure wounds.",
+        "alwaysPrepared": [
+          "mass-cure-wounds"
+        ]
+      },
+      {
+        "id": "circle-of-wildfire-2014-cauterizing-flames-10",
+        "level": 10,
+        "name": "Cauterizing Flames",
+        "description": "When a creature dies near your spirit, a spectral flame appears; a creature entering it can be healed or burned for 2d10 + WIS. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "circle-of-wildfire-2014-blazing-revival-14",
+        "level": 14,
+        "name": "Blazing Revival",
+        "description": "When you drop to 0 hit points with your spirit within 120 feet, it can end itself to restore you to half your hit points. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  }
+]

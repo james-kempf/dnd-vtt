@@ -1,7 +1,7 @@
 // The single live connection. Same origin as the page (Vite proxies in dev, Express in prod),
 // so it works from any device on the LAN with no configuration.
 import { io, type Socket } from 'socket.io-client';
-import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, Role, Scene, Snapshot, SoundAsset } from '../../../shared/types';
+import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, Role, Ruleset, Scene, Snapshot, SoundAsset } from '../../../shared/types';
 import { useStore } from './store';
 import { bus } from './bus';
 import { playTrack, stopTrack, stopAll } from './audio';
@@ -88,6 +88,8 @@ export const live = {
   soundCue: (p: { action: 'play' | 'stop' | 'stopAll'; soundId?: number; volume?: number }) => emit('sound:cue', p),
   addSound: (name: string, url: string) => request<{ sound: SoundAsset }>('sound:add', { name, url }).then(r => r.sound),
   deleteSound: (soundId: number) => request<object>('sound:delete', { soundId }),
+  /** GM: switch the campaign's ruleset. Everyone at the table, this tab included, gets campaign:updated. */
+  setRuleset: (ruleset: Ruleset) => request<object>('campaign:update', { ruleset }),
 };
 
 type JoinResult = { ok: boolean; error?: string };
@@ -209,6 +211,15 @@ export function bindSocket(): void {
     if (cid === null) return;
     api.refs(cid).then(r => { if (wantCampaignId === cid) st().setRefs(r, cid); }).catch(() => undefined);
     bus.emit('content:changed', p);
+  });
+  // The GM switched the ruleset: refs carry no ruleset (pages stamp it from store.campaign), so updating the
+  // campaign is what re-filters every offer list; the refetch only picks up anything the server re-read.
+  socket.on('campaign:updated', (p) => {
+    const cid = wantCampaignId;
+    if (cid === null || p.campaign.id !== cid) return;
+    st().setCampaign(p.campaign);
+    api.refs(cid).then(r => { if (wantCampaignId === cid) st().setRefs(r, cid); }).catch(() => undefined);
+    bus.emit('campaign:updated', p.campaign);
   });
   socket.on('ping:show', (p) => bus.emit('ping', p));
   socket.on('error:msg', (p) => st().showToast(p.message, 'error'));

@@ -1,0 +1,267 @@
+{
+  "id": "barbarian-2024",
+  "name": "Barbarian (2024)",
+  "hitDie": 12,
+  "primary": [
+    "str"
+  ],
+  "saves": [
+    "str",
+    "con"
+  ],
+  "caster": "none",
+  "spellAbility": null,
+  "armor": [
+    "light",
+    "medium",
+    "shields"
+  ],
+  "weapons": [
+    "simple",
+    "martial"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "animal-handling",
+    "athletics",
+    "intimidation",
+    "nature",
+    "perception",
+    "survival"
+  ],
+  "startingEquipment": [
+    "Greataxe",
+    "4 Handaxes",
+    "Explorer's pack",
+    "15 GP"
+  ],
+  "features": [
+    "Rage (2/long rest, +2 damage)",
+    "Unarmored Defense (AC 10 + DEX + CON)",
+    "Weapon Mastery (2 melee weapons)"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Barbarian Subclass",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "spellcasting": null,
+  "progression": [
+    {
+      "id": "barbarian-2024-rage-1",
+      "level": 1,
+      "name": "Rage",
+      "description": "Bonus Action, not in heavy armor: Advantage on STR checks and saves, bonus damage on STR-based attacks (+2, +3 at 9th, +4 at 16th), resistance to bludgeoning, piercing and slashing. Lasts up to 10 minutes if extended each turn. One use returns on a Short Rest, all on a Long Rest.",
+      "uses": {
+        "max": [
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6
+        ],
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "barbarian-2024-unarmored-defense-1",
+      "level": 1,
+      "name": "Unarmored Defense",
+      "description": "Without body armor your AC is 10 + DEX modifier + CON modifier; a Shield still adds its bonus.",
+      "effect": "unarmored-defense-con"
+    },
+    {
+      "id": "barbarian-2024-weapon-mastery-1",
+      "level": 1,
+      "name": "Weapon Mastery",
+      "description": "You use the mastery properties of two kinds of Simple or Martial melee weapons, three at 4th level and four at 10th; you can change one choice after a Long Rest."
+    },
+    {
+      "id": "barbarian-2024-danger-sense-2",
+      "level": 2,
+      "name": "Danger Sense",
+      "description": "Advantage on DEX saving throws unless you are Incapacitated."
+    },
+    {
+      "id": "barbarian-2024-reckless-attack-2",
+      "level": 2,
+      "name": "Reckless Attack",
+      "description": "On your first attack of a turn, attack recklessly: Advantage on STR-based attack rolls this turn, but attacks against you have Advantage until your next turn."
+    },
+    {
+      "id": "barbarian-2024-barbarian-subclass-3",
+      "level": 3,
+      "name": "Barbarian Subclass",
+      "description": "Choose a Barbarian subclass; it grants features at this and later levels.",
+      "subclass": true
+    },
+    {
+      "id": "barbarian-2024-primal-knowledge-3",
+      "level": 3,
+      "name": "Primal Knowledge",
+      "description": "Gain one more skill proficiency from the Barbarian list. While raging, some STR-free checks (Acrobatics, Intimidation, Perception, Stealth, Survival) can use STR instead.",
+      "skills": 1
+    },
+    {
+      "id": "barbarian-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "barbarian-2024-extra-attack-5",
+      "level": 5,
+      "name": "Extra Attack",
+      "description": "Attack twice when you take the Attack action."
+    },
+    {
+      "id": "barbarian-2024-fast-movement-5",
+      "level": 5,
+      "name": "Fast Movement",
+      "description": "Your Speed rises by 10 feet while you are not wearing heavy armor.",
+      "effect": "fast-movement"
+    },
+    {
+      "id": "barbarian-2024-feral-instinct-7",
+      "level": 7,
+      "name": "Feral Instinct",
+      "description": "Advantage on Initiative rolls."
+    },
+    {
+      "id": "barbarian-2024-instinctive-pounce-7",
+      "level": 7,
+      "name": "Instinctive Pounce",
+      "description": "When you enter a Rage, you can also move up to half your Speed."
+    },
+    {
+      "id": "barbarian-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "barbarian-2024-brutal-strike-9",
+      "level": 9,
+      "name": "Brutal Strike",
+      "description": "When you attack recklessly, forgo Advantage on one STR attack; on a hit it deals an extra 1d10 and adds Forceful Blow (push 15 ft) or Hamstring Blow (Speed -15 ft)."
+    },
+    {
+      "id": "barbarian-2024-relentless-rage-11",
+      "level": 11,
+      "name": "Relentless Rage",
+      "description": "Dropping to 0 HP while raging, make a CON save (DC 10, +5 each later use) to instead have HP equal to twice your Barbarian level. The DC resets on a rest.",
+      "uses": {
+        "max": 10,
+        "recharge": "short",
+        "kind": "dc",
+        "dc": {
+          "base": 10,
+          "step": 5
+        }
+      }
+    },
+    {
+      "id": "barbarian-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "barbarian-2024-improved-brutal-strike-13",
+      "level": 13,
+      "name": "Improved Brutal Strike",
+      "description": "Brutal Strike adds Staggering Blow (Disadvantage on the next save, no Opportunity Attacks) and Sundering Blow (+5 to the next ally attack against the target)."
+    },
+    {
+      "id": "barbarian-2024-persistent-rage-15",
+      "level": 15,
+      "name": "Persistent Rage",
+      "description": "Rolling Initiative restores all Rage uses once per Long Rest, and your Rage lasts 10 minutes without needing to be extended."
+    },
+    {
+      "id": "barbarian-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "barbarian-2024-improved-brutal-strike-17",
+      "level": 17,
+      "name": "Improved Brutal Strike",
+      "description": "Brutal Strike deals an extra 2d10 and applies two different effects at once."
+    },
+    {
+      "id": "barbarian-2024-indomitable-might-18",
+      "level": 18,
+      "name": "Indomitable Might",
+      "description": "A STR check or STR saving throw total lower than your STR score uses the score instead."
+    },
+    {
+      "id": "barbarian-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "barbarian-2024-primal-champion-20",
+      "level": 20,
+      "name": "Primal Champion",
+      "description": "Your STR and CON scores rise by 4, to a maximum of 25.",
+      "scoreBonus": {
+        "abilities": [
+          "str",
+          "con"
+        ],
+        "amount": 4,
+        "max": 25
+      }
+    }
+  ],
+  "masteries": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "masteryMelee": true,
+  "book": "phb24"
+}

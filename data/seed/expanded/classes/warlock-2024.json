@@ -1,0 +1,366 @@
+{
+  "id": "warlock-2024",
+  "name": "Warlock (2024)",
+  "hitDie": 8,
+  "primary": [
+    "cha"
+  ],
+  "saves": [
+    "wis",
+    "cha"
+  ],
+  "caster": "pact",
+  "spellAbility": "cha",
+  "armor": [
+    "light"
+  ],
+  "weapons": [
+    "simple"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "arcana",
+    "deception",
+    "history",
+    "intimidation",
+    "investigation",
+    "nature",
+    "religion"
+  ],
+  "startingEquipment": [
+    "Leather armor",
+    "Sickle",
+    "2 Daggers",
+    "Arcane focus (orb)",
+    "Book (occult lore)",
+    "Scholar's pack",
+    "15 gp"
+  ],
+  "features": [
+    "Eldritch Invocations",
+    "Pact Magic (CHA)"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Warlock Subclass",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "spellcasting": {
+    "style": "known",
+    "cantrips": [
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "known": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      10,
+      11,
+      11,
+      12,
+      12,
+      13,
+      13,
+      14,
+      14,
+      15,
+      15
+    ],
+    "swap": true,
+    "prepared": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      10,
+      11,
+      11,
+      12,
+      12,
+      13,
+      13,
+      14,
+      14,
+      15,
+      15
+    ]
+  },
+  "spellList": "warlock",
+  "progression": [
+    {
+      "id": "warlock-2024-eldritch-invocations-1",
+      "level": 1,
+      "name": "Eldritch Invocations",
+      "description": "Learn one eldritch invocation. When you gain a warlock level you can replace one you know.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 1
+      }
+    },
+    {
+      "id": "warlock-2024-pact-magic-1",
+      "level": 1,
+      "name": "Pact Magic",
+      "description": "You cast warlock spells with Charisma. Your few spell slots are all of the same level and return on a short or long rest. When you gain a level you can replace one cantrip and one spell."
+    },
+    {
+      "id": "warlock-2024-eldritch-invocations-2",
+      "level": 2,
+      "name": "Eldritch Invocations",
+      "description": "Learn two more invocations.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 2
+      }
+    },
+    {
+      "id": "warlock-2024-magical-cunning-2",
+      "level": 2,
+      "name": "Magical Cunning",
+      "description": "Once per long rest, a 1-minute rite restores expended Pact Magic slots up to half your maximum (rounded up).",
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "warlock-2024-warlock-subclass-3",
+      "level": 3,
+      "name": "Warlock Subclass",
+      "description": "Choose a patron. It grants features at 3rd, 6th, 10th and 14th level.",
+      "subclass": true
+    },
+    {
+      "id": "warlock-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "warlock-2024-eldritch-invocations-5",
+      "level": 5,
+      "name": "Eldritch Invocations",
+      "description": "Learn two more invocations.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 2
+      }
+    },
+    {
+      "id": "warlock-2024-subclass-feature-6",
+      "level": 6,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "warlock-2024-eldritch-invocations-7",
+      "level": 7,
+      "name": "Eldritch Invocations",
+      "description": "Learn one more invocation.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 1
+      }
+    },
+    {
+      "id": "warlock-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "warlock-2024-contact-patron-9",
+      "level": 9,
+      "name": "Contact Patron",
+      "description": "You always have Contact Other Plane prepared. Once per long rest you can cast it without a slot to reach your patron, succeeding on its save automatically.",
+      "alwaysPrepared": ["contact-other-plane"],
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "warlock-2024-eldritch-invocations-9",
+      "level": 9,
+      "name": "Eldritch Invocations",
+      "description": "Learn one more invocation.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 1
+      }
+    },
+    {
+      "id": "warlock-2024-subclass-feature-10",
+      "level": 10,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "warlock-2024-mystic-arcanum-11",
+      "level": 11,
+      "name": "Mystic Arcanum (level 6)",
+      "description": "Choose one level 6 warlock spell. You can cast it once per long rest without a spell slot.",
+      "grants": [
+        {
+          "count": 1,
+          "level": 6,
+          "label": "Mystic Arcanum (level 6)"
+        }
+      ],
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "warlock-2024-eldritch-invocations-12",
+      "level": 12,
+      "name": "Eldritch Invocations",
+      "description": "Learn one more invocation.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 1
+      }
+    },
+    {
+      "id": "warlock-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "warlock-2024-mystic-arcanum-13",
+      "level": 13,
+      "name": "Mystic Arcanum (level 7)",
+      "description": "Choose one level 7 warlock spell. You can cast it once per long rest without a spell slot.",
+      "grants": [
+        {
+          "count": 1,
+          "level": 7,
+          "label": "Mystic Arcanum (level 7)"
+        }
+      ],
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "warlock-2024-subclass-feature-14",
+      "level": 14,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "warlock-2024-mystic-arcanum-15",
+      "level": 15,
+      "name": "Mystic Arcanum (level 8)",
+      "description": "Choose one level 8 warlock spell. You can cast it once per long rest without a spell slot.",
+      "grants": [
+        {
+          "count": 1,
+          "level": 8,
+          "label": "Mystic Arcanum (level 8)"
+        }
+      ],
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "warlock-2024-eldritch-invocations-15",
+      "level": 15,
+      "name": "Eldritch Invocations",
+      "description": "Learn one more invocation.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 1
+      }
+    },
+    {
+      "id": "warlock-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "warlock-2024-mystic-arcanum-17",
+      "level": 17,
+      "name": "Mystic Arcanum (level 9)",
+      "description": "Choose one level 9 warlock spell. You can cast it once per long rest without a spell slot.",
+      "grants": [
+        {
+          "count": 1,
+          "level": 9,
+          "label": "Mystic Arcanum (level 9)"
+        }
+      ],
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "warlock-2024-eldritch-invocations-18",
+      "level": 18,
+      "name": "Eldritch Invocations",
+      "description": "Learn one more invocation.",
+      "choice": {
+        "group": "eldritch-invocations-2024",
+        "count": 1
+      }
+    },
+    {
+      "id": "warlock-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "warlock-2024-eldritch-master-20",
+      "level": 20,
+      "name": "Eldritch Master",
+      "description": "Magical Cunning now restores all your expended Pact Magic slots."
+    }
+  ],
+  "book": "phb24"
+}

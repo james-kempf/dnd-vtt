@@ -62,7 +62,10 @@ export default function Table() {
 
   useEffect(() => {
     if (!campaignId) return;
-    api.monsters(campaignId).then(list => setMonsters(new Map(list.map(m => [m.id, m])))).catch(() => undefined);
+    // Token lookup, not an offer list: every seed monster (no campaign: unfiltered by ruleset) plus this campaign's
+    // custom ones, so a token placed before a ruleset switch keeps its stat block.
+    Promise.all([api.monsters(null), api.monsters(campaignId)])
+      .then(([seed, mine]) => setMonsters(new Map([...seed, ...mine].map(m => [m.id, m])))).catch(() => undefined);
   }, [campaignId]);
 
   // Tool shortcuts (GM and players alike) — ignored while typing.

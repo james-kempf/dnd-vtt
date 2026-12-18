@@ -43,6 +43,7 @@ interface State {
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;
   applySnapshot: (s: Snapshot, campaignId: number) => void;
+  setCampaign: (c: CampaignSummary) => void;
   dockTab: DockTab;
   dockSheetId: number | null;
   setDockTab: (t: DockTab) => void;
@@ -110,6 +111,7 @@ export const useStore = create<State>()(
         sounds: s.sounds,
         presence: s.presence,
       }),
+      setCampaign: (campaign) => set({ campaign }),
       dockTab: 'log' as DockTab, dockSheetId: null,
       setDockTab: (dockTab) => set({ dockTab }),
       openSheetInDock: (dockSheetId) => set({ dockSheetId, dockTab: dockSheetId ? 'sheet' : 'log' }),

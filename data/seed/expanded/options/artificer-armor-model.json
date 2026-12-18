@@ -1,0 +1,19 @@
+{
+  "id": "artificer-armor-model",
+  "name": "Armor Model",
+  "book": "tcoe",
+  "options": [
+    {
+      "id": "guardian",
+      "name": "Guardian",
+      "description": "Front-line model. Thunder Gauntlets: 1d8 thunder melee weapons (INT for attacks) that give a hit target disadvantage against anyone but you. Defensive Field: bonus action to gain temporary HP equal to your artificer level, proficiency bonus times per long rest.",
+      "book": "tcoe"
+    },
+    {
+      "id": "infiltrator",
+      "name": "Infiltrator",
+      "description": "Stealth model. Lightning Launcher: 1d6 lightning ranged weapon (90/300 ft, INT for attacks) dealing an extra 1d6 once per turn. +5 ft walking speed, advantage on Stealth checks, and the armor muffles its own noise.",
+      "book": "tcoe"
+    }
+  ]
+}

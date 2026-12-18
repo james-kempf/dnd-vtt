@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Dices, MapPin, Trash2 } from '../ui/icons';
 import type { MonsterAction, MonsterDef } from '../../../shared/types';
 import { ABILITIES, abilityMod, fmtMod } from '../../../shared/rules';
+import { bookAbbr, findSource } from '../../../shared/sources';
 import { Button, ConfirmButton, Grid, Row } from '../ui';
 
 type Named = { name: string; desc: string };
@@ -122,6 +123,7 @@ export default function StatBlock({ m, onRoll, onPlace, onDelete }: {
         <div className="flex-1 min-w-0">
           <h2 className="text-2xl leading-tight">{m.name}</h2>
           <p className="italic text-sm text-stat-ink/75">{m.size} {m.type}, {m.alignment}</p>
+          {m.book && <p className="text-xs text-stat-ink/75">Source: {findSource(m.book)?.name ?? m.book} ({bookAbbr(m.book)})</p>}
         </div>
         {m.portrait && <img src={m.portrait} alt="" className="h-16 w-16 rounded-[var(--radius-soft)] object-cover border border-stat-rule" />}
       </Row>

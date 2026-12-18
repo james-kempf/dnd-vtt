@@ -1,0 +1,269 @@
+{
+  "id": "eldritch-invocations-2024",
+  "name": "Eldritch Invocation (2024)",
+  "book": "phb24",
+  "options": [
+    {
+      "id": "agonizing-blast",
+      "name": "Agonizing Blast",
+      "description": "Choose a damaging warlock cantrip you know: add your CHA modifier to its damage. Needs a damaging warlock cantrip; can be taken again for another cantrip.",
+      "prereq": {
+        "level": 2
+      },
+      "repeatable": true,
+      "book": "phb24"
+    },
+    {
+      "id": "armor-of-shadows",
+      "name": "Armor of Shadows",
+      "description": "Cast Mage Armor on yourself without a spell slot.",
+      "book": "phb24"
+    },
+    {
+      "id": "ascendant-step",
+      "name": "Ascendant Step",
+      "description": "Cast Levitate on yourself without a spell slot.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "devil-s-sight",
+      "name": "Devil's Sight",
+      "description": "See normally in dim light and darkness, magical or not, within 120 feet.",
+      "prereq": {
+        "level": 2
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "devouring-blade",
+      "name": "Devouring Blade",
+      "description": "Thirsting Blade grants two extra attacks instead of one. Needs Thirsting Blade.",
+      "prereq": {
+        "level": 12,
+        "pact": "pact-of-the-blade",
+        "option": "thirsting-blade"
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "eldritch-mind",
+      "name": "Eldritch Mind",
+      "description": "Advantage on Constitution saves to keep Concentration.",
+      "book": "phb24"
+    },
+    {
+      "id": "eldritch-smite",
+      "name": "Eldritch Smite",
+      "description": "Once per turn on a pact weapon hit, spend a Pact Magic slot for 1d8 force damage plus 1d8 per slot level, and you can knock a Huge or smaller target prone.",
+      "prereq": {
+        "level": 5,
+        "pact": "pact-of-the-blade"
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "eldritch-spear",
+      "name": "Eldritch Spear",
+      "description": "Choose a damaging warlock cantrip with a range of 10+ feet: its range grows by 30 feet times your warlock level. Can be taken again.",
+      "prereq": {
+        "level": 2
+      },
+      "repeatable": true,
+      "book": "phb24"
+    },
+    {
+      "id": "fiendish-vigor",
+      "name": "Fiendish Vigor",
+      "description": "Cast False Life on yourself without a slot, taking the maximum temporary hit points.",
+      "prereq": {
+        "level": 2
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "gaze-of-two-minds",
+      "name": "Gaze of Two Minds",
+      "description": "A bonus action links you to a willing creature's senses; you can cast spells as though you were in its space.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "gift-of-the-depths",
+      "name": "Gift of the Depths",
+      "description": "Breathe underwater and gain a swim speed equal to your speed; cast Water Breathing once per long rest without a slot.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "gift-of-the-protectors",
+      "name": "Gift of the Protectors",
+      "description": "Creatures who write their name in your Book of Shadows drop to 1 hit point instead of 0, once per long rest.",
+      "prereq": {
+        "level": 9,
+        "pact": "pact-of-the-tome"
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "investment-of-the-chain-master",
+      "name": "Investment of the Chain Master",
+      "description": "Your familiar gains a fly or swim speed, bonus-action attacks, your spell save DC and resistance when you take damage for it.",
+      "prereq": {
+        "level": 5,
+        "pact": "pact-of-the-chain"
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "lessons-of-the-first-ones",
+      "name": "Lessons of the First Ones",
+      "description": "Gain one origin feat of your choice. Can be taken again for another.",
+      "prereq": {
+        "level": 2
+      },
+      "repeatable": true,
+      "book": "phb24"
+    },
+    {
+      "id": "lifedrinker",
+      "name": "Lifedrinker",
+      "description": "Once per turn your pact weapon deals an extra 1d6 necrotic, psychic or radiant damage, and you can spend a Hit Die to heal.",
+      "prereq": {
+        "level": 9,
+        "pact": "pact-of-the-blade"
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "mask-of-many-faces",
+      "name": "Mask of Many Faces",
+      "description": "Cast Disguise Self without a spell slot.",
+      "prereq": {
+        "level": 2
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "master-of-myriad-forms",
+      "name": "Master of Myriad Forms",
+      "description": "Cast Alter Self without a spell slot.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "misty-visions",
+      "name": "Misty Visions",
+      "description": "Cast Silent Image without a spell slot.",
+      "prereq": {
+        "level": 2
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "one-with-shadows",
+      "name": "One with Shadows",
+      "description": "In dim light or darkness, cast Invisibility on yourself without a spell slot.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "otherworldly-leap",
+      "name": "Otherworldly Leap",
+      "description": "Cast Jump on yourself without a spell slot.",
+      "prereq": {
+        "level": 2
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "pact-of-the-blade",
+      "name": "Pact of the Blade",
+      "description": "Conjure a pact weapon as a bonus action or bond with a magic weapon; you are proficient with it, can use CHA for its attacks and damage, and can change its damage type.",
+      "book": "phb24"
+    },
+    {
+      "id": "pact-of-the-chain",
+      "name": "Pact of the Chain",
+      "description": "Learn Find Familiar and cast it as a magic action without a slot; your familiar can take special forms and attack with your reaction.",
+      "book": "phb24"
+    },
+    {
+      "id": "pact-of-the-tome",
+      "name": "Pact of the Tome",
+      "description": "Conjure a Book of Shadows holding three cantrips and two level 1 ritual spells from any class; they are always prepared while you have it.",
+      "grants": [
+        {
+          "count": 3,
+          "cantrip": true,
+          "anyClass": true,
+          "label": "Book of Shadows cantrips"
+        },
+        {
+          "count": 2,
+          "level": 1,
+          "anyClass": true,
+          "label": "Book of Shadows rituals"
+        }
+      ],
+      "book": "phb24"
+    },
+    {
+      "id": "repelling-blast",
+      "name": "Repelling Blast",
+      "description": "Choose a damaging warlock cantrip with an attack roll: a hit can push a Large or smaller target 10 feet away. Can be taken again.",
+      "prereq": {
+        "level": 2
+      },
+      "repeatable": true,
+      "book": "phb24"
+    },
+    {
+      "id": "thirsting-blade",
+      "name": "Thirsting Blade",
+      "description": "Attack twice with your pact weapon when you take the Attack action.",
+      "prereq": {
+        "level": 5,
+        "pact": "pact-of-the-blade"
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "visions-of-distant-realms",
+      "name": "Visions of Distant Realms",
+      "description": "Cast Arcane Eye without a spell slot.",
+      "prereq": {
+        "level": 9
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "whispers-of-the-grave",
+      "name": "Whispers of the Grave",
+      "description": "Cast Speak with Dead without a spell slot.",
+      "prereq": {
+        "level": 7
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "witch-sight",
+      "name": "Witch Sight",
+      "description": "Truesight out to 30 feet.",
+      "prereq": {
+        "level": 15
+      },
+      "book": "phb24"
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import type { Ability } from './rules';
 /** Where a reference entry comes from. Seed entries leave `source` out (read as 'srd'); entries a table created
  *  (shared/content.ts) carry 'homebrew' once merged into RefData, so the UI can badge them. */
 export type ContentSource = 'srd' | 'homebrew';
+/** Sourcebook id from shared/sources.ts. Absent: SRD 5.1. Independent of `source` (seed vs homebrew). */
+export type BookId = string;
 /** Spells a feature or option lets you pick. Without `anyClass` the pool is the class list; without `level`
  *  it is every level you have slots for (or cantrips when `cantrip`). `fromKnown` picks among spells already
  *  known (Spell Mastery) instead of learning new ones; `countsAsKnown` takes the picks out of the class's
@@ -45,8 +47,30 @@ export interface FeatureDef {
   subclass?: boolean;
   /** Armor proficiencies the feature adds. */
   armor?: string[];
+  /** Weapon proficiencies the feature adds (Hex Warrior: martial). Same words as ClassDef.weapons. */
+  weapons?: string[];
+  /** 2024 features that grant a feat of this category (Fighting Style, Epic Boon): Level Up offers the feats of
+   *  that category whose prerequisites are met; the pick is recorded in LevelRecord.featPicks. */
+  featChoice?: 'fighting-style' | 'epic-boon';
+  /** A rule the sheet applies while the feature is gained (SRD features get theirs by id in shared/character.ts). */
+  effect?: FeatureEffect;
+  /** Adds `amount` to each listed ability, lifting its cap to `max` (Primal Champion, Body and Mind). */
+  scoreBonus?: { abilities: Ability[]; amount: number; max: number };
+  /** Saving throw proficiencies the feature adds (Slippery Mind: WIS and CHA). */
+  saves?: Ability[];
+  /** Spell ids always prepared while the feature is gained; they do not count against the prepared limit. */
+  alwaysPrepared?: string[];
+  /** Other classes' spell lists this class may also learn and prepare from once the feature is gained (2024 Magical Secrets). */
+  spellLists?: string[];
 }
-export interface SubclassDef { id: string; name: string; description: string; features: FeatureDef[]; source?: ContentSource }
+/** unarmored-defense-*: AC 10 + DEX + CON/WIS/CHA without body armor; fast-movement: +10 ft speed unless in heavy armor;
+ *  unarmored-movement: +10 ft speed (rising to +30 at level 18) without armor or shield; all-saves: proficient in every save;
+ *  jack-of-all-trades: half proficiency (rounded down) on ability checks without proficiency;
+ *  draconic-resilience: AC 10 + DEX + CHA without body armor and +1 hit point per level (2024 Draconic Sorcery);
+ *  aura-of-protection: + CHA modifier (minimum +1) to every saving throw. */
+export type FeatureEffect = 'unarmored-defense-con' | 'unarmored-defense-wis' | 'unarmored-defense-cha' | 'fast-movement' | 'unarmored-movement' | 'all-saves' | 'jack-of-all-trades'
+  | 'draconic-resilience' | 'aura-of-protection';
+export interface SubclassDef { id: string; name: string; description: string; features: FeatureDef[]; source?: ContentSource; book?: BookId }
 export interface ClassSpellcasting {
   /** known: a fixed list that can swap one spell per level; prepared: picks daily from the whole list;
    *  spellbook: the wizard adds two spells to the book each level. */
@@ -54,60 +78,119 @@ export interface ClassSpellcasting {
   cantrips?: number[];   // cantrips known at levels 1-20
   known?: number[];      // spells known at levels 1-20 (known casters)
   swap?: boolean;        // may replace one known spell on level-up
+  /** 2024 prepared-spells table, levels 1-20: the most leveled spells prepared at once (replaces ability mod + level). */
+  prepared?: number[];
 }
 export interface ClassDef {
   id: string; name: string; hitDie: number; primary: Ability[]; saves: Ability[];
-  caster: 'full' | 'half' | 'pact' | 'none'; spellAbility: Ability | null;
+  /** artificer: half caster rounding up, so it has slots from level 1. */
+  caster: 'full' | 'half' | 'artificer' | 'pact' | 'none'; spellAbility: Ability | null;
   armor: string[]; weapons: string[]; skillChoices: number; skills: string[];
   startingEquipment: string[]; features: string[];
   // Level progression (data/seed/class-progression.json). Optional so an older seed still loads.
   subclassLevel?: number; subclassLabel?: string; asiLevels?: number[];
   spellcasting?: ClassSpellcasting | null;
   progression?: FeatureDef[]; subclasses?: SubclassDef[];
+  /** The class whose spell list this class uses (a 2024 class reuses its SRD class's list). Absent: its own id. */
+  spellList?: string;
+  /** 2024 Weapon Mastery: how many weapon kinds' mastery properties the class knows at levels 1-20. */
+  masteries?: number[];
+  /** Weapon Mastery picks only melee weapons (2024 Barbarian). */
+  masteryMelee?: boolean;
   source?: ContentSource;
+  book?: BookId;
 }
 export interface OptionDef {
   id: string; name: string; description: string;
-  prereq?: { level?: number; pact?: string; spell?: string };
+  /** pact: a pact boon (SRD pact-boon group) or a 2024 pact invocation id already chosen; option: another option id already chosen. */
+  prereq?: { level?: number; pact?: string; spell?: string; option?: string };
+  /** May be chosen again at a later level (2024 Agonizing Blast, Lessons of the First Ones). */
+  repeatable?: boolean;
   grants?: SpellGrant[];
   /** Skill proficiencies the option adds. */
   skills?: string[];
+  /** Armor and weapon proficiencies the option adds (Divine Order: Protector). Same words as ClassDef.armor/weapons. */
+  armor?: string[];
+  weapons?: string[];
   damageType?: string;
   source?: ContentSource;
+  book?: BookId;
 }
-export interface OptionGroupDef { id: string; name: string; options: OptionDef[]; source?: ContentSource }
-export interface FeatDef { id: string; name: string; description: string; prereq?: { ability: Ability; min: number }; source?: ContentSource }
+export interface OptionGroupDef { id: string; name: string; options: OptionDef[]; source?: ContentSource; book?: BookId }
+/** origin: taken from a background, never at an ASI; epic-boon: level 19+; fighting-style: only with a Fighting Style feature. */
+export type FeatCategory = 'origin' | 'general' | 'fighting-style' | 'epic-boon';
+export interface FeatDef {
+  id: string; name: string; description: string;
+  /** Ability minimum (both or neither of ability/min) and/or character level. */
+  prereq?: { ability?: Ability; min?: number; level?: number };
+  /** Prerequisites the engine does not check, shown as text ("Spellcasting feature"). */
+  prereqText?: string;
+  category?: FeatCategory;
+  /** Ability increase the feat grants (2024 half-feats, Epic Boons): +amount (default 1) to one of `abilities`
+   *  (one listed = fixed, more = chosen when the feat is taken, kept in LevelRecord.featAsi), never above `max`
+   *  (default 20; Epic Boons 30). `save`: the raised ability also gains saving throw proficiency (Resilient). */
+  asi?: { abilities: Ability[]; amount?: number; max?: number; save?: boolean };
+  source?: ContentSource;
+  book?: BookId;
+}
 export interface RaceDef {
   id: string; name: string; asi: Partial<Record<Ability, number>>; speed: number;
   size: string; darkvision: number; languages: string[]; traits: string[];
   /** The traits described for the sheet (level is the character level the trait needs). */
   features?: FeatureDef[];
   source?: ContentSource;
+  book?: BookId;
 }
 export interface BackgroundDef {
   id: string; name: string; skills: string[]; tools: string[]; languages: number; feature: string;
   featureDescription?: string;
+  /** 2024 backgrounds: the three abilities its +2/+1 or +1/+1/+1 increase may go to. */
+  abilityOptions?: Ability[];
+  /** Origin feat ids: one is fixed, more is a choice of one. */
+  originFeat?: string[];
   source?: ContentSource;
+  book?: BookId;
 }
-export interface ConditionDef { id: string; name: string; short: string; description: string; source?: ContentSource }
+export interface ConditionDef { id: string; name: string; short: string; description: string; source?: ContentSource; book?: BookId }
 export interface SpellDef {
   id: string; name: string; level: number; school: string; castingTime: string; range: string;
   components: string; duration: string; concentration: boolean; ritual: boolean; classes: string[];
   description: string; damage?: string; damageType?: string; healing?: string;
   save?: Ability; attack?: boolean; aoe?: { shape: 'cone' | 'circle' | 'cube' | 'line'; size: number; width?: number };
   source?: ContentSource;
+  book?: BookId;
 }
 export interface WeaponDef {
   id: string; name: string; cost: string; damage: string; damageType: string; weight: number;
   properties: string[]; category: string;
+  /** 2024 mastery property (data/seed/expanded/weapon-masteries.json overlays the SRD weapons at load). */
+  mastery?: WeaponMastery;
   source?: ContentSource;
+  book?: BookId;
 }
 export interface ArmorDef {
   id: string; name: string; type: 'light' | 'medium' | 'heavy' | 'shield'; cost: string;
   ac: number; dexCap: number | null; strReq: number; stealthDisadv: boolean; weight: number;
   source?: ContentSource;
+  book?: BookId;
 }
-export interface GearDef { id: string; name: string; cost: string; weight: number; source?: ContentSource }
+export interface GearDef { id: string; name: string; cost: string; weight: number; source?: ContentSource; book?: BookId }
+export const WEAPON_MASTERIES = ['cleave', 'graze', 'nick', 'push', 'sap', 'slow', 'topple', 'vex'] as const;
+export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
+export const MAGIC_ITEM_RARITIES = ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact'] as const;
+export type MagicItemRarity = (typeof MAGIC_ITEM_RARITIES)[number];
+/** A magic item, reference only (browsed in the Homebrew reference browser; not an inventory rule). */
+export interface MagicItemDef {
+  id: string; name: string; rarity: MagicItemRarity;
+  /** "Wondrous item", "Weapon (longsword)", "Armor (plate)". */
+  itemType: string;
+  attunement: boolean;
+  /** "by a wizard" and the like. */
+  attunementReq?: string;
+  description: string;
+  source?: ContentSource;
+  book?: BookId;
+}
 export interface EquipmentRef { weapons: WeaponDef[]; armor: ArmorDef[]; gear: GearDef[] }
 
 export interface MonsterAction {
@@ -123,16 +206,23 @@ export interface MonsterDef {
   traits: { name: string; desc: string }[]; actions: MonsterAction[];
   /** Set for GM-created monsters. */
   campaignId?: number | null; portrait?: string | null;
+  book?: BookId;
 }
+
+/** A campaign's rules edition (shared/ruleset.ts): '2014' (5e) or '2024' (5.5e). */
+export type Ruleset = '2014' | '2024';
 
 export interface RefData {
   classes: ClassDef[]; races: RaceDef[]; backgrounds: BackgroundDef[];
   conditions: ConditionDef[]; spells: SpellDef[]; equipment: EquipmentRef;
-  options: OptionGroupDef[]; feats: FeatDef[];
+  options: OptionGroupDef[]; feats: FeatDef[]; magicItems: MagicItemDef[];
+  /** The campaign ruleset the engine's rule switches read. Stamped only by withRuleset / rulesetRefs
+   *  (shared/ruleset.ts); never stored, and GET /api/ref never sends it. Absent (tools): today's rules. */
+  ruleset?: Ruleset;
 }
 
 // ---------- Content (SRD and homebrew), see shared/content.ts ----------
-export type ContentType = 'spell' | 'feat' | 'race' | 'background' | 'class' | 'subclass' | 'option' | 'condition' | 'weapon' | 'armor' | 'gear' | 'monster';
+export type ContentType = 'spell' | 'feat' | 'race' | 'background' | 'class' | 'subclass' | 'option' | 'condition' | 'weapon' | 'armor' | 'gear' | 'magicItem' | 'monster';
 /** A homebrew subclass names the class it belongs to; merged into RefData it sits in that class's `subclasses`. */
 export type HomebrewSubclass = SubclassDef & { classId: string };
 /** A homebrew class option group. With `group` its options join that existing group (homebrew invocations);
@@ -142,7 +232,7 @@ export type HomebrewOptionGroup = OptionGroupDef & { group?: string };
 export interface ContentDataMap {
   spell: SpellDef; feat: FeatDef; race: RaceDef; background: BackgroundDef; class: ClassDef; subclass: HomebrewSubclass;
   option: HomebrewOptionGroup; condition: ConditionDef;
-  weapon: WeaponDef; armor: ArmorDef; gear: GearDef; monster: MonsterDef;
+  weapon: WeaponDef; armor: ArmorDef; gear: GearDef; magicItem: MagicItemDef; monster: MonsterDef;
 }
 /** The common envelope of one piece of content. `data` holds the reference shape (its `id` and `name` match). */
 export interface ContentEntry<T extends ContentType = ContentType> {
@@ -199,6 +289,8 @@ export interface CharacterData {
   levels: LevelRecord[];
   /** Uses spent of limited-use features, keyed by feature id (FeatureEntry.id). Missing = none spent. */
   featureUses: Record<string, number>;
+  /** Weapon ids whose mastery property the character can use (2024 Weapon Mastery). Older characters: none. */
+  masteries?: string[];
 }
 
 /** What the player chose when they took a level. Applied on confirm; removing the top level reverts it. */
@@ -221,6 +313,12 @@ export interface LevelRecord {
   learned?: string[];
   /** One known spell replaced by another. */
   swap?: { from: string; to: string };
+  /** Weapon ids whose mastery this level added (for undo). */
+  masteries?: string[];
+  /** Feature id -> feat id, for features with `featChoice` (Fighting Style, Epic Boon). */
+  featPicks?: Record<string, string>;
+  /** Feat id -> ability chosen for the feat's increase (FeatDef.asi with more than one ability). */
+  featAsi?: Record<string, Ability>;
 }
 
 export interface CharacterRecord {
@@ -247,12 +345,15 @@ export interface Derived {
   passivePerception: number;
   maxHp: number;
   hitDice: { die: number; total: number; remaining: number };
-  spellcasting: null | { ability: Ability; attack: number; saveDc: number; slots: number[]; slotsLeft: number[] };
+  spellcasting: null | { ability: Ability; attack: number; saveDc: number; slots: number[]; slotsLeft: number[]; alwaysPrepared: string[] };
   weight: number;
   carryCapacity: number;
   encumbrance: 'none' | 'encumbered' | 'heavily';
-  attacks: { id: string; name: string; bonus: number; damage: string; damageType: string; range: string; finesse: boolean }[];
+  /** `mastery`: the weapon's mastery property, when the character has mastered that weapon. */
+  attacks: { id: string; name: string; bonus: number; damage: string; damageType: string; range: string; finesse: boolean; mastery?: WeaponMastery }[];
   armorProfs: string[];
+  /** Class weapon proficiencies plus those added by chosen options. */
+  weaponProfs: string[];
   /** Class, subclass and feat features gained so far, with the choices made for them. */
   features: FeatureEntry[];
 }
@@ -370,7 +471,7 @@ export interface SoundAsset { id: number; campaignId: number; name: string; url:
 /** One row of a campaign's scene list (no tokens or fog: just enough to pick and preview a scene). */
 export interface SceneSummary { id: number; name: string; mapUrl: string | null }
 
-export interface CampaignSummary { id: number; name: string; createdAt: number; activeSceneId: number | null }
+export interface CampaignSummary { id: number; name: string; createdAt: number; activeSceneId: number | null; ruleset: Ruleset }
 
 export interface Snapshot {
   role: Role;
@@ -421,6 +522,8 @@ export interface ClientToServer {
   /** GM only. url must be an /uploads/ path from POST /api/upload. */
   'sound:add': (p: { name: string; url: string }, ack: (r: { ok: boolean; error?: string; sound?: SoundAsset }) => void) => void;
   'sound:delete': (p: { soundId: number }, ack: (r: { ok: boolean; error?: string }) => void) => void;
+  /** GM only. Changes the campaign's ruleset; everyone at the table gets campaign:updated. */
+  'campaign:update': (p: { ruleset: Ruleset }, ack?: (r: { ok: boolean; error?: string }) => void) => void;
 }
 
 export interface ServerToClient {
@@ -444,6 +547,8 @@ export interface ServerToClient {
   'sounds:list': (s: SoundAsset[]) => void;
   /** The campaign was deleted from the lobby; the server has already taken this socket out of it. */
   'campaign:deleted': (p: { campaignId: number }) => void;
+  /** The campaign's settings (ruleset) changed. */
+  'campaign:updated': (p: { campaign: CampaignSummary }) => void;
   'combat:state': (c: Combat) => void;
   'character:state': (c: CharacterRecord) => void;
   'characters:list': (c: CharacterRecord[]) => void;

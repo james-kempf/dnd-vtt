@@ -1,0 +1,259 @@
+{
+  "id": "rogue-2024",
+  "name": "Rogue (2024)",
+  "hitDie": 8,
+  "primary": [
+    "dex"
+  ],
+  "saves": [
+    "dex",
+    "int"
+  ],
+  "caster": "none",
+  "spellAbility": null,
+  "armor": [
+    "light"
+  ],
+  "weapons": [
+    "simple",
+    "hand crossbow",
+    "rapier",
+    "scimitar",
+    "shortsword",
+    "whip"
+  ],
+  "skillChoices": 4,
+  "skills": [
+    "acrobatics",
+    "athletics",
+    "deception",
+    "insight",
+    "intimidation",
+    "investigation",
+    "perception",
+    "persuasion",
+    "sleight-of-hand",
+    "stealth"
+  ],
+  "startingEquipment": [
+    "Leather armor",
+    "2 Daggers",
+    "Shortsword",
+    "Shortbow + 20 arrows",
+    "Quiver",
+    "Thieves' tools",
+    "Burglar's pack",
+    "8 gp"
+  ],
+  "features": [
+    "Expertise",
+    "Sneak Attack (1d6)",
+    "Thieves' Cant",
+    "Weapon Mastery"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Rogue Subclass",
+  "asiLevels": [
+    4,
+    8,
+    10,
+    12,
+    16
+  ],
+  "spellcasting": null,
+  "masteries": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "progression": [
+    {
+      "id": "rogue-2024-expertise-1",
+      "level": 1,
+      "name": "Expertise",
+      "description": "Gain Expertise in two skills you are proficient in.",
+      "expertise": 2
+    },
+    {
+      "id": "rogue-2024-sneak-attack-1",
+      "level": 1,
+      "name": "Sneak Attack",
+      "description": "Once per turn, a hit with a finesse or ranged weapon deals extra damage if you have advantage or an ally is within 5 feet of the target and you lack disadvantage: 1d6, plus 1d6 at every odd rogue level (10d6 at 19th)."
+    },
+    {
+      "id": "rogue-2024-thieves-cant-1",
+      "level": 1,
+      "name": "Thieves' Cant",
+      "description": "You know the rogues' secret signs and jargon, and one more language."
+    },
+    {
+      "id": "rogue-2024-weapon-mastery-1",
+      "level": 1,
+      "name": "Weapon Mastery",
+      "description": "You can use the mastery properties of two kinds of weapons (simple, or martial with Finesse or Light) you are proficient with. After a long rest you can swap one of those kinds for another."
+    },
+    {
+      "id": "rogue-2024-cunning-action-2",
+      "level": 2,
+      "name": "Cunning Action",
+      "description": "Take the Dash, Disengage or Hide action as a bonus action."
+    },
+    {
+      "id": "rogue-2024-rogue-subclass-3",
+      "level": 3,
+      "name": "Rogue Subclass",
+      "description": "Choose a rogue subclass. It grants features at 3rd, 9th, 13th and 17th level.",
+      "subclass": true
+    },
+    {
+      "id": "rogue-2024-steady-aim-3",
+      "level": 3,
+      "name": "Steady Aim",
+      "description": "As a bonus action, if you haven't moved this turn, give yourself advantage on your next attack roll this turn; your speed is 0 until the turn ends."
+    },
+    {
+      "id": "rogue-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "rogue-2024-cunning-strike-5",
+      "level": 5,
+      "name": "Cunning Strike",
+      "description": "When you deal Sneak Attack damage, you can forgo Sneak Attack dice to add one Cunning Strike effect (Poison, Trip, Withdraw). Saves use DC 8 + Dexterity modifier + proficiency bonus.",
+      "choice": {
+        "group": "cunning-strike",
+        "count": 3,
+        "options": [
+          "poison",
+          "trip",
+          "withdraw"
+        ]
+      }
+    },
+    {
+      "id": "rogue-2024-uncanny-dodge-5",
+      "level": 5,
+      "name": "Uncanny Dodge",
+      "description": "When an attacker you can see hits you, use your reaction to halve the attack's damage."
+    },
+    {
+      "id": "rogue-2024-expertise-6",
+      "level": 6,
+      "name": "Expertise",
+      "description": "Gain Expertise in two more skills you are proficient in.",
+      "expertise": 2
+    },
+    {
+      "id": "rogue-2024-evasion-7",
+      "level": 7,
+      "name": "Evasion",
+      "description": "When a Dexterity save would deal half damage, you take none on a success and half on a failure (not while incapacitated)."
+    },
+    {
+      "id": "rogue-2024-reliable-talent-7",
+      "level": 7,
+      "name": "Reliable Talent",
+      "description": "When you make an ability check with a skill or tool you are proficient in, treat a d20 roll of 9 or lower as a 10."
+    },
+    {
+      "id": "rogue-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "rogue-2024-ability-score-improvement-10",
+      "level": 10,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "rogue-2024-improved-cunning-strike-11",
+      "level": 11,
+      "name": "Improved Cunning Strike",
+      "description": "You can apply up to two Cunning Strike effects to one Sneak Attack, paying the dice for each."
+    },
+    {
+      "id": "rogue-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "rogue-2024-devious-strikes-14",
+      "level": 14,
+      "name": "Devious Strikes",
+      "description": "New Cunning Strike effects join your options: Daze, Knock Out and Obscure.",
+      "choice": {
+        "group": "cunning-strike",
+        "count": 3,
+        "options": [
+          "daze",
+          "knock-out",
+          "obscure"
+        ]
+      }
+    },
+    {
+      "id": "rogue-2024-slippery-mind-15",
+      "level": 15,
+      "name": "Slippery Mind",
+      "description": "You gain proficiency in Wisdom and Charisma saving throws.",
+      "saves": ["wis", "cha"]
+    },
+    {
+      "id": "rogue-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "rogue-2024-elusive-18",
+      "level": 18,
+      "name": "Elusive",
+      "description": "No attack roll has advantage against you unless you are incapacitated."
+    },
+    {
+      "id": "rogue-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "rogue-2024-stroke-of-luck-20",
+      "level": 20,
+      "name": "Stroke of Luck",
+      "description": "Treat a failed d20 test as a roll of 20, once per short or long rest.",
+      "uses": {
+        "max": 1,
+        "recharge": "short"
+      }
+    }
+  ],
+  "book": "phb24"
+}

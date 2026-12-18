@@ -18,7 +18,7 @@ const equipment = read<RefData['equipment']>('equipment.json');
 const refs: RefData = {
   classes: read<ClassDef[]>('classes.json').map(c => ({ ...c, ...(progression[c.id] ?? {}) })),
   races: read('races.json'), backgrounds: read('backgrounds.json'), conditions: read('conditions.json'),
-  spells: read('spells.json'), equipment, options: read('class-options.json'), feats: read('feats.json'),
+  spells: read('spells.json'), equipment, options: read('class-options.json'), feats: read('feats.json'), magicItems: [],
 };
 
 let failures = 0;
@@ -382,6 +382,32 @@ for (const cls of refs.classes) {
   eq([bg?.name, bg?.description ? 'described' : 'missing'], ['Shelter of the Faithful', 'described'], 'background feature listed with a description');
   eq(refs.races.every(r => (r.features ?? []).length > 0 && r.features!.every(f => f.description)), true, 'every race has described traits');
   eq(refs.backgrounds.every(b => !!b.featureDescription), true, 'every background feature is described');
+}
+
+// R3 (T19): a class outside the campaign ruleset levels through levelUpRefs with every choice satisfiable, and the
+// view's internal derivations agree with the sheet (stamped with the campaign ruleset, so R4 matches). Catches: a
+// fighter-2024 in a 2014 campaign stuck on 2024-only picks (masteries, fighting-style feats), an SRD fighter in a 2024
+// campaign losing its 2014 picks, and level-up scores diverging from the sheet's.
+{
+  const { loadSeed } = await import('../server/seedFiles');
+  const { autoDraft, autoLevel } = await import('./autolevel');
+  const { levelUpRefs, withRuleset } = await import('../shared/ruleset');
+  const full = loadSeed(SEED).refs;
+  for (const [classId, campaign, opts] of [
+    ['fighter-2024', '2014', { race: 'half-orc', background: 'acolyte-2024' }],
+    ['fighter', '2024', { race: 'dwarf', background: 'acolyte' }],
+  ] as const) {
+    let c = autoLevel(full, classId, 3, opts).history[2];
+    eq(c.level, 3, `R3: ${classId} built to 3`);
+    for (const level of [4, 5]) {
+      const view = levelUpRefs(full, campaign, c, classId);
+      const draft = autoDraft(c, view, level);
+      eq(missingChoices(c, view, planLevel(c, view, level, draft), draft), [], `R3: ${classId} in a ${campaign} campaign, level ${level} has no unsatisfiable choices`);
+      c = commitLevel(c, view, draft);
+      eq(deriveCharacter(c, view).scores, deriveCharacter(c, withRuleset(full, campaign)).scores, `R3: ${classId} level ${level} scores in level-up match the sheet`);
+    }
+    eq(c.level, 5, `R3: ${classId} in a ${campaign} campaign reached 5`);
+  }
 }
 
 console.log(`${checks} checks, ${failures} failed`);

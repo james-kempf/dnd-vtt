@@ -1,0 +1,1116 @@
+[
+  {
+    "id": "arcana-domain",
+    "classId": "cleric-2024",
+    "name": "Arcana Domain",
+    "book": "scag",
+    "description": "Clerics of gods of magic who blend divine and arcane power.",
+    "features": [
+      {
+        "id": "arcana-domain-arcane-initiate-3",
+        "level": 3,
+        "name": "Arcane Initiate",
+        "description": "You gain proficiency in Arcana and learn two wizard cantrips, which count as cleric cantrips."
+      },
+      {
+        "id": "arcana-domain-arcana-domain-spells-3",
+        "level": 3,
+        "name": "Arcana Domain Spells",
+        "description": "Always prepared from level 3: Detect Magic, Magic Missile, Magic Weapon, Nystul's Magic Aura.",
+        "alwaysPrepared": [
+          "detect-magic-2024",
+          "magic-missile-2024"
+        ]
+      },
+      {
+        "id": "arcana-domain-arcana-domain-spells-5",
+        "level": 5,
+        "name": "Arcana Domain Spells",
+        "description": "Always prepared from level 5: Dispel Magic, Magic Circle.",
+        "alwaysPrepared": [
+          "dispel-magic-2024"
+        ]
+      },
+      {
+        "id": "arcana-domain-arcana-domain-spells-7",
+        "level": 7,
+        "name": "Arcana Domain Spells",
+        "description": "Always prepared from level 7: Arcane Eye, Leomund's Secret Chest."
+      },
+      {
+        "id": "arcana-domain-arcana-domain-spells-9",
+        "level": 9,
+        "name": "Arcana Domain Spells",
+        "description": "Always prepared from level 9: Planar Binding, Teleportation Circle."
+      },
+      {
+        "id": "arcana-domain-channel-divinity-arcane-abjuration-3",
+        "level": 3,
+        "name": "Channel Divinity: Arcane Abjuration",
+        "description": "Spend Channel Divinity to make a celestial, elemental, fey or fiend within 30 feet make a WIS save or be turned for 1 minute; from 5th level, low-CR creatures are banished instead."
+      },
+      {
+        "id": "arcana-domain-spell-breaker-6",
+        "level": 6,
+        "name": "Spell Breaker",
+        "description": "When you restore hit points to an ally with a spell of 1st level or higher, you can also end one spell on it of a level up to the slot used."
+      },
+      {
+        "id": "arcana-domain-arcane-mastery-17",
+        "level": 17,
+        "name": "Arcane Mastery",
+        "description": "Choose one wizard spell each of 6th, 7th, 8th and 9th level; they are always prepared as domain spells."
+      }
+    ]
+  },
+  {
+    "id": "death-domain",
+    "classId": "cleric-2024",
+    "name": "Death Domain",
+    "book": "dmg14",
+    "description": "Clerics of death gods who wield necrotic power.",
+    "features": [
+      {
+        "id": "death-domain-bonus-proficiency-3",
+        "level": 3,
+        "name": "Bonus Proficiency",
+        "description": "You gain proficiency with martial weapons.",
+        "weapons": [
+          "martial"
+        ]
+      },
+      {
+        "id": "death-domain-reaper-3",
+        "level": 3,
+        "name": "Reaper",
+        "description": "You learn a necromancy cantrip from any list; necromancy cantrips that target one creature can target two within 5 feet of each other."
+      },
+      {
+        "id": "death-domain-death-domain-spells-3",
+        "level": 3,
+        "name": "Death Domain Spells",
+        "description": "Always prepared from level 3: False Life, Ray of Sickness, Blindness/Deafness, Ray of Enfeeblement."
+      },
+      {
+        "id": "death-domain-death-domain-spells-5",
+        "level": 5,
+        "name": "Death Domain Spells",
+        "description": "Always prepared from level 5: Animate Dead, Vampiric Touch.",
+        "alwaysPrepared": [
+          "vampiric-touch"
+        ]
+      },
+      {
+        "id": "death-domain-death-domain-spells-7",
+        "level": 7,
+        "name": "Death Domain Spells",
+        "description": "Always prepared from level 7: Blight, Death Ward."
+      },
+      {
+        "id": "death-domain-death-domain-spells-9",
+        "level": 9,
+        "name": "Death Domain Spells",
+        "description": "Always prepared from level 9: Antilife Shell, Cloudkill."
+      },
+      {
+        "id": "death-domain-channel-divinity-touch-of-death-3",
+        "level": 3,
+        "name": "Channel Divinity: Touch of Death",
+        "description": "When you hit with a melee attack, spend Channel Divinity to deal extra necrotic damage equal to 5 + twice your cleric level."
+      },
+      {
+        "id": "death-domain-inescapable-destruction-6",
+        "level": 6,
+        "name": "Inescapable Destruction",
+        "description": "Necrotic damage from your cleric spells and Channel Divinity ignores resistance to necrotic damage."
+      },
+      {
+        "id": "death-domain-improved-reaper-17",
+        "level": 17,
+        "name": "Improved Reaper",
+        "description": "A necromancy spell of 1st to 5th level that targets one creature can target a second creature within 5 feet of the first."
+      }
+    ]
+  },
+  {
+    "id": "forge-domain",
+    "classId": "cleric-2024",
+    "name": "Forge Domain",
+    "book": "xgte",
+    "description": "Clerics of smith gods who craft and harden arms and armor.",
+    "features": [
+      {
+        "id": "forge-domain-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "You gain heavy armor training and proficiency with smith's tools.",
+        "armor": [
+          "heavy"
+        ]
+      },
+      {
+        "id": "forge-domain-blessing-of-the-forge-3",
+        "level": 3,
+        "name": "Blessing of the Forge",
+        "description": "After a long rest, touch a nonmagical weapon or armor: until your next long rest it gains +1 to attack and damage, or +1 AC. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "forge-domain-forge-domain-spells-3",
+        "level": 3,
+        "name": "Forge Domain Spells",
+        "description": "Always prepared from level 3: Identify, Searing Smite, Heat Metal, Magic Weapon.",
+        "alwaysPrepared": [
+          "identify"
+        ]
+      },
+      {
+        "id": "forge-domain-forge-domain-spells-5",
+        "level": 5,
+        "name": "Forge Domain Spells",
+        "description": "Always prepared from level 5: Elemental Weapon, Protection from Energy.",
+        "alwaysPrepared": [
+          "protection-from-energy"
+        ]
+      },
+      {
+        "id": "forge-domain-forge-domain-spells-7",
+        "level": 7,
+        "name": "Forge Domain Spells",
+        "description": "Always prepared from level 7: Fabricate, Wall of Fire.",
+        "alwaysPrepared": [
+          "wall-of-fire"
+        ]
+      },
+      {
+        "id": "forge-domain-forge-domain-spells-9",
+        "level": 9,
+        "name": "Forge Domain Spells",
+        "description": "Always prepared from level 9: Animate Objects, Creation."
+      },
+      {
+        "id": "forge-domain-channel-divinity-artisans-blessing-3",
+        "level": 3,
+        "name": "Channel Divinity: Artisan's Blessing",
+        "description": "Spend Channel Divinity on a 1-hour ritual to craft a nonmagical metal item worth up to 100 gp from the same value of metal."
+      },
+      {
+        "id": "forge-domain-soul-of-the-forge-6",
+        "level": 6,
+        "name": "Soul of the Forge",
+        "description": "You resist fire damage and gain +1 AC while wearing heavy armor."
+      },
+      {
+        "id": "forge-domain-saint-of-forge-and-fire-17",
+        "level": 17,
+        "name": "Saint of Forge and Fire",
+        "description": "You are immune to fire damage, and in heavy armor you resist bludgeoning, piercing and slashing damage from nonmagical attacks."
+      }
+    ]
+  },
+  {
+    "id": "grave-domain",
+    "classId": "cleric-2024",
+    "name": "Grave Domain",
+    "book": "xgte",
+    "description": "Clerics who guard the line between life and death.",
+    "features": [
+      {
+        "id": "grave-domain-circle-of-mortality-3",
+        "level": 3,
+        "name": "Circle of Mortality",
+        "description": "Healing spells you cast on a creature at 0 hit points use maximum dice; Spare the Dying is a bonus action with 30-foot range for you."
+      },
+      {
+        "id": "grave-domain-eyes-of-the-grave-3",
+        "level": 3,
+        "name": "Eyes of the Grave",
+        "description": "As an action, sense undead within 60 feet until the end of your next turn. WIS modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "grave-domain-grave-domain-spells-3",
+        "level": 3,
+        "name": "Grave Domain Spells",
+        "description": "Always prepared from level 3: Bane, False Life, Gentle Repose, Ray of Enfeeblement.",
+        "alwaysPrepared": [
+          "bane"
+        ]
+      },
+      {
+        "id": "grave-domain-grave-domain-spells-5",
+        "level": 5,
+        "name": "Grave Domain Spells",
+        "description": "Always prepared from level 5: Revivify, Vampiric Touch.",
+        "alwaysPrepared": [
+          "revivify-2024",
+          "vampiric-touch"
+        ]
+      },
+      {
+        "id": "grave-domain-grave-domain-spells-7",
+        "level": 7,
+        "name": "Grave Domain Spells",
+        "description": "Always prepared from level 7: Blight, Death Ward."
+      },
+      {
+        "id": "grave-domain-grave-domain-spells-9",
+        "level": 9,
+        "name": "Grave Domain Spells",
+        "description": "Always prepared from level 9: Antilife Shell, Raise Dead.",
+        "alwaysPrepared": [
+          "raise-dead"
+        ]
+      },
+      {
+        "id": "grave-domain-channel-divinity-path-to-the-grave-3",
+        "level": 3,
+        "name": "Channel Divinity: Path to the Grave",
+        "description": "As an action, spend Channel Divinity to curse a creature within 30 feet; the next attack hit against it deals double damage."
+      },
+      {
+        "id": "grave-domain-sentinel-at-deaths-door-6",
+        "level": 6,
+        "name": "Sentinel at Death's Door",
+        "description": "As a reaction, turn a critical hit against a creature within 30 feet into a normal hit. WIS modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "grave-domain-keeper-of-souls-17",
+        "level": 17,
+        "name": "Keeper of Souls",
+        "description": "Once per round, when an enemy you can see dies within 60 feet, you or an ally within 60 feet regains hit points equal to its number of Hit Dice."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-domain",
+    "classId": "cleric-2024",
+    "name": "Knowledge Domain",
+    "book": "phb14",
+    "description": "Clerics of gods of lore who seek and guard secrets.",
+    "features": [
+      {
+        "id": "knowledge-domain-blessings-of-knowledge-3",
+        "level": 3,
+        "name": "Blessings of Knowledge",
+        "description": "You learn two languages and gain proficiency, with expertise, in two of Arcana, History, Nature or Religion."
+      },
+      {
+        "id": "knowledge-domain-knowledge-domain-spells-3",
+        "level": 3,
+        "name": "Knowledge Domain Spells",
+        "description": "Always prepared from level 3: Command, Identify, Augury, Suggestion.",
+        "alwaysPrepared": [
+          "command",
+          "identify",
+          "suggestion-2024"
+        ]
+      },
+      {
+        "id": "knowledge-domain-knowledge-domain-spells-5",
+        "level": 5,
+        "name": "Knowledge Domain Spells",
+        "description": "Always prepared from level 5: Nondetection, Speak with Dead."
+      },
+      {
+        "id": "knowledge-domain-knowledge-domain-spells-7",
+        "level": 7,
+        "name": "Knowledge Domain Spells",
+        "description": "Always prepared from level 7: Arcane Eye, Confusion."
+      },
+      {
+        "id": "knowledge-domain-knowledge-domain-spells-9",
+        "level": 9,
+        "name": "Knowledge Domain Spells",
+        "description": "Always prepared from level 9: Legend Lore, Scrying.",
+        "alwaysPrepared": [
+          "scrying"
+        ]
+      },
+      {
+        "id": "knowledge-domain-channel-divinity-knowledge-of-the-ages-3",
+        "level": 3,
+        "name": "Channel Divinity: Knowledge of the Ages",
+        "description": "Spend Channel Divinity to gain proficiency with a skill or tool for 10 minutes."
+      },
+      {
+        "id": "knowledge-domain-channel-divinity-read-thoughts-6",
+        "level": 6,
+        "name": "Channel Divinity: Read Thoughts",
+        "description": "Spend Channel Divinity to read the surface thoughts of a creature within 60 feet that fails a WIS save, and cast Suggestion on it without a slot."
+      },
+      {
+        "id": "knowledge-domain-visions-of-the-past-17",
+        "level": 17,
+        "name": "Visions of the Past",
+        "description": "Meditate to see recent visions of an object you hold or of your surroundings. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      }
+    ]
+  },
+  {
+    "id": "life-domain",
+    "classId": "cleric-2024",
+    "name": "Life Domain",
+    "book": "phb24",
+    "description": "Clerics devoted to healing and vitality.",
+    "features": [
+      {
+        "id": "life-domain-disciple-of-life-3",
+        "level": 3,
+        "name": "Disciple of Life",
+        "description": "When a spell you cast with a slot restores hit points, the creature regains extra hit points equal to 2 + the slot level."
+      },
+      {
+        "id": "life-domain-life-domain-spells-3",
+        "level": 3,
+        "name": "Life Domain Spells",
+        "description": "Always prepared from level 3: Aid, Bless, Cure Wounds, Lesser Restoration.",
+        "alwaysPrepared": [
+          "aid-2024",
+          "bless-2024",
+          "cure-wounds-2024",
+          "lesser-restoration-2024"
+        ]
+      },
+      {
+        "id": "life-domain-life-domain-spells-5",
+        "level": 5,
+        "name": "Life Domain Spells",
+        "description": "Always prepared from level 5: Mass Healing Word, Revivify.",
+        "alwaysPrepared": [
+          "mass-healing-word",
+          "revivify-2024"
+        ]
+      },
+      {
+        "id": "life-domain-life-domain-spells-7",
+        "level": 7,
+        "name": "Life Domain Spells",
+        "description": "Always prepared from level 7: Aura of Life, Death Ward."
+      },
+      {
+        "id": "life-domain-life-domain-spells-9",
+        "level": 9,
+        "name": "Life Domain Spells",
+        "description": "Always prepared from level 9: Greater Restoration, Mass Cure Wounds.",
+        "alwaysPrepared": [
+          "greater-restoration-2024",
+          "mass-cure-wounds-2024"
+        ]
+      },
+      {
+        "id": "life-domain-preserve-life-3",
+        "level": 3,
+        "name": "Preserve Life",
+        "description": "As a Magic action, spend Channel Divinity to restore hit points equal to five times your cleric level, divided among Bloodied creatures within 30 feet (none above half their maximum)."
+      },
+      {
+        "id": "life-domain-blessed-healer-6",
+        "level": 6,
+        "name": "Blessed Healer",
+        "description": "When you cast a spell with a slot that heals another creature, you regain 2 + the slot level hit points."
+      },
+      {
+        "id": "life-domain-supreme-healing-17",
+        "level": 17,
+        "name": "Supreme Healing",
+        "description": "When you roll dice to restore hit points with a spell or Channel Divinity, use the highest number on each die."
+      }
+    ]
+  },
+  {
+    "id": "light-domain",
+    "classId": "cleric-2024",
+    "name": "Light Domain",
+    "book": "phb24",
+    "description": "Clerics of light who burn away darkness.",
+    "features": [
+      {
+        "id": "light-domain-radiance-of-the-dawn-3",
+        "level": 3,
+        "name": "Radiance of the Dawn",
+        "description": "As a Magic action, spend Channel Divinity: magical darkness within 30 feet ends and chosen creatures there make a CON save, taking 2d10 + cleric level radiant damage, half on a success."
+      },
+      {
+        "id": "light-domain-light-domain-spells-3",
+        "level": 3,
+        "name": "Light Domain Spells",
+        "description": "Always prepared from level 3: Burning Hands, Faerie Fire, Scorching Ray, See Invisibility.",
+        "alwaysPrepared": [
+          "burning-hands-2024",
+          "faerie-fire",
+          "scorching-ray-2024"
+        ]
+      },
+      {
+        "id": "light-domain-light-domain-spells-5",
+        "level": 5,
+        "name": "Light Domain Spells",
+        "description": "Always prepared from level 5: Daylight, Fireball.",
+        "alwaysPrepared": [
+          "fireball-2024"
+        ]
+      },
+      {
+        "id": "light-domain-light-domain-spells-7",
+        "level": 7,
+        "name": "Light Domain Spells",
+        "description": "Always prepared from level 7: Arcane Eye, Wall of Fire.",
+        "alwaysPrepared": [
+          "wall-of-fire"
+        ]
+      },
+      {
+        "id": "light-domain-light-domain-spells-9",
+        "level": 9,
+        "name": "Light Domain Spells",
+        "description": "Always prepared from level 9: Flame Strike, Scrying.",
+        "alwaysPrepared": [
+          "scrying"
+        ]
+      },
+      {
+        "id": "light-domain-warding-flare-3",
+        "level": 3,
+        "name": "Warding Flare",
+        "description": "When a creature within 30 feet attacks you or an ally, use your reaction to impose disadvantage. WIS modifier times per long rest (regained on a short rest from 6th level).",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long",
+          "shortFrom": 6
+        }
+      },
+      {
+        "id": "light-domain-improved-warding-flare-6",
+        "level": 6,
+        "name": "Improved Warding Flare",
+        "description": "Warding Flare recharges on a short or long rest, and the protected creature also gains 2d6 + WIS modifier temporary hit points."
+      },
+      {
+        "id": "light-domain-corona-of-light-17",
+        "level": 17,
+        "name": "Corona of Light",
+        "description": "As a Magic action, shine bright light for 1 minute; enemies in it have disadvantage on saves against Radiance of the Dawn and fire or radiant spells. WIS modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nature-domain",
+    "classId": "cleric-2024",
+    "name": "Nature Domain",
+    "book": "phb14",
+    "description": "Clerics of nature gods who command beasts and plants.",
+    "features": [
+      {
+        "id": "nature-domain-acolyte-of-nature-3",
+        "level": 3,
+        "name": "Acolyte of Nature",
+        "description": "You learn one druid cantrip and gain proficiency in Animal Handling, Nature or Survival."
+      },
+      {
+        "id": "nature-domain-bonus-proficiency-3",
+        "level": 3,
+        "name": "Bonus Proficiency",
+        "description": "You gain heavy armor training.",
+        "armor": [
+          "heavy"
+        ]
+      },
+      {
+        "id": "nature-domain-nature-domain-spells-3",
+        "level": 3,
+        "name": "Nature Domain Spells",
+        "description": "Always prepared from level 3: Animal Friendship, Speak with Animals, Barkskin, Spike Growth.",
+        "alwaysPrepared": [
+          "speak-with-animals",
+          "spike-growth"
+        ]
+      },
+      {
+        "id": "nature-domain-nature-domain-spells-5",
+        "level": 5,
+        "name": "Nature Domain Spells",
+        "description": "Always prepared from level 5: Plant Growth, Wind Wall."
+      },
+      {
+        "id": "nature-domain-nature-domain-spells-7",
+        "level": 7,
+        "name": "Nature Domain Spells",
+        "description": "Always prepared from level 7: Dominate Beast, Grasping Vine."
+      },
+      {
+        "id": "nature-domain-nature-domain-spells-9",
+        "level": 9,
+        "name": "Nature Domain Spells",
+        "description": "Always prepared from level 9: Insect Plague, Tree Stride.",
+        "alwaysPrepared": [
+          "tree-stride"
+        ]
+      },
+      {
+        "id": "nature-domain-channel-divinity-charm-animals-and-plants-3",
+        "level": 3,
+        "name": "Channel Divinity: Charm Animals and Plants",
+        "description": "Spend Channel Divinity: beasts and plant creatures within 30 feet make a WIS save or are charmed by you for 1 minute."
+      },
+      {
+        "id": "nature-domain-dampen-elements-6",
+        "level": 6,
+        "name": "Dampen Elements",
+        "description": "When you or a creature within 30 feet takes acid, cold, fire, lightning or thunder damage, use your reaction to grant resistance to it."
+      },
+      {
+        "id": "nature-domain-master-of-nature-17",
+        "level": 17,
+        "name": "Master of Nature",
+        "description": "As a bonus action, command creatures charmed by your Charm Animals and Plants."
+      }
+    ]
+  },
+  {
+    "id": "order-domain",
+    "classId": "cleric-2024",
+    "name": "Order Domain",
+    "book": "tcoe",
+    "description": "Clerics of law who make allies strike and foes obey.",
+    "features": [
+      {
+        "id": "order-domain-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "You gain heavy armor training and proficiency in Intimidation or Persuasion.",
+        "armor": [
+          "heavy"
+        ]
+      },
+      {
+        "id": "order-domain-voice-of-authority-3",
+        "level": 3,
+        "name": "Voice of Authority",
+        "description": "When you cast a spell with a slot on an ally, that ally can use its reaction to make one weapon attack against a creature you choose."
+      },
+      {
+        "id": "order-domain-order-domain-spells-3",
+        "level": 3,
+        "name": "Order Domain Spells",
+        "description": "Always prepared from level 3: Command, Heroism, Hold Person, Zone of Truth.",
+        "alwaysPrepared": [
+          "command",
+          "hold-person-2024"
+        ]
+      },
+      {
+        "id": "order-domain-order-domain-spells-5",
+        "level": 5,
+        "name": "Order Domain Spells",
+        "description": "Always prepared from level 5: Mass Healing Word, Slow.",
+        "alwaysPrepared": [
+          "mass-healing-word",
+          "slow"
+        ]
+      },
+      {
+        "id": "order-domain-order-domain-spells-7",
+        "level": 7,
+        "name": "Order Domain Spells",
+        "description": "Always prepared from level 7: Compulsion, Locate Creature."
+      },
+      {
+        "id": "order-domain-order-domain-spells-9",
+        "level": 9,
+        "name": "Order Domain Spells",
+        "description": "Always prepared from level 9: Commune, Dominate Person."
+      },
+      {
+        "id": "order-domain-channel-divinity-orders-demand-3",
+        "level": 3,
+        "name": "Channel Divinity: Order's Demand",
+        "description": "As an action, spend Channel Divinity: chosen creatures within 30 feet make a WIS save or are Charmed until the end of your next turn and may drop what they hold."
+      },
+      {
+        "id": "order-domain-embodiment-of-the-law-6",
+        "level": 6,
+        "name": "Embodiment of the Law",
+        "description": "When you cast an enchantment spell with a slot, its casting time can be a bonus action. WIS modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "order-domain-orders-wrath-17",
+        "level": 17,
+        "name": "Order's Wrath",
+        "description": "When you deal your Divine Strike damage, the target is cursed: the next ally hit on it deals an extra 2d8 psychic damage."
+      }
+    ]
+  },
+  {
+    "id": "peace-domain",
+    "classId": "cleric-2024",
+    "name": "Peace Domain",
+    "book": "tcoe",
+    "description": "Clerics who bind allies together in harmony.",
+    "features": [
+      {
+        "id": "peace-domain-implement-of-peace-3",
+        "level": 3,
+        "name": "Implement of Peace",
+        "description": "You gain proficiency in Insight, Performance or Persuasion."
+      },
+      {
+        "id": "peace-domain-emboldening-bond-3",
+        "level": 3,
+        "name": "Emboldening Bond",
+        "description": "As an action, bond up to proficiency bonus creatures within 30 feet for 10 minutes; once per turn each can add 1d4 to an attack, check or save while near another bonded creature. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "peace-domain-peace-domain-spells-3",
+        "level": 3,
+        "name": "Peace Domain Spells",
+        "description": "Always prepared from level 3: Heroism, Sanctuary, Aid, Warding Bond.",
+        "alwaysPrepared": [
+          "aid-2024"
+        ]
+      },
+      {
+        "id": "peace-domain-peace-domain-spells-5",
+        "level": 5,
+        "name": "Peace Domain Spells",
+        "description": "Always prepared from level 5: Beacon of Hope, Sending."
+      },
+      {
+        "id": "peace-domain-peace-domain-spells-7",
+        "level": 7,
+        "name": "Peace Domain Spells",
+        "description": "Always prepared from level 7: Aura of Purity, Otiluke's Resilient Sphere."
+      },
+      {
+        "id": "peace-domain-peace-domain-spells-9",
+        "level": 9,
+        "name": "Peace Domain Spells",
+        "description": "Always prepared from level 9: Greater Restoration, Rary's Telepathic Bond.",
+        "alwaysPrepared": [
+          "greater-restoration-2024"
+        ]
+      },
+      {
+        "id": "peace-domain-channel-divinity-balm-of-peace-3",
+        "level": 3,
+        "name": "Channel Divinity: Balm of Peace",
+        "description": "As an action, spend Channel Divinity to move up to your speed without provoking, healing each creature you pass within 5 feet for 2d6 + WIS modifier."
+      },
+      {
+        "id": "peace-domain-protective-bond-6",
+        "level": 6,
+        "name": "Protective Bond",
+        "description": "When a bonded creature takes damage, another bonded creature within 30 feet can use its reaction to teleport next to it and take the damage instead."
+      },
+      {
+        "id": "peace-domain-expansive-bond-17",
+        "level": 17,
+        "name": "Expansive Bond",
+        "description": "Your bonds work at 60 feet, and a creature taking damage through Protective Bond resists it."
+      }
+    ]
+  },
+  {
+    "id": "tempest-domain",
+    "classId": "cleric-2024",
+    "name": "Tempest Domain",
+    "book": "phb14",
+    "description": "Clerics of storm gods who wield thunder and lightning.",
+    "features": [
+      {
+        "id": "tempest-domain-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "You gain martial weapon proficiency and heavy armor training.",
+        "armor": [
+          "heavy"
+        ],
+        "weapons": [
+          "martial"
+        ]
+      },
+      {
+        "id": "tempest-domain-wrath-of-the-storm-3",
+        "level": 3,
+        "name": "Wrath of the Storm",
+        "description": "When a creature within 5 feet hits you, use your reaction to deal 2d8 lightning or thunder damage (DEX save for half). WIS modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "tempest-domain-tempest-domain-spells-3",
+        "level": 3,
+        "name": "Tempest Domain Spells",
+        "description": "Always prepared from level 3: Fog Cloud, Thunderwave, Gust of Wind, Shatter.",
+        "alwaysPrepared": [
+          "fog-cloud",
+          "thunderwave",
+          "shatter"
+        ]
+      },
+      {
+        "id": "tempest-domain-tempest-domain-spells-5",
+        "level": 5,
+        "name": "Tempest Domain Spells",
+        "description": "Always prepared from level 5: Call Lightning, Sleet Storm.",
+        "alwaysPrepared": [
+          "call-lightning"
+        ]
+      },
+      {
+        "id": "tempest-domain-tempest-domain-spells-7",
+        "level": 7,
+        "name": "Tempest Domain Spells",
+        "description": "Always prepared from level 7: Control Water, Ice Storm."
+      },
+      {
+        "id": "tempest-domain-tempest-domain-spells-9",
+        "level": 9,
+        "name": "Tempest Domain Spells",
+        "description": "Always prepared from level 9: Destructive Wave, Insect Plague."
+      },
+      {
+        "id": "tempest-domain-channel-divinity-destructive-wrath-3",
+        "level": 3,
+        "name": "Channel Divinity: Destructive Wrath",
+        "description": "When you roll lightning or thunder damage, spend Channel Divinity to deal maximum damage instead of rolling."
+      },
+      {
+        "id": "tempest-domain-thunderbolt-strike-6",
+        "level": 6,
+        "name": "Thunderbolt Strike",
+        "description": "When you deal lightning damage to a Large or smaller creature, you can push it up to 10 feet away."
+      },
+      {
+        "id": "tempest-domain-stormborn-17",
+        "level": 17,
+        "name": "Stormborn",
+        "description": "You have a flying speed equal to your walking speed when not underground or indoors."
+      }
+    ]
+  },
+  {
+    "id": "trickery-domain",
+    "classId": "cleric-2024",
+    "name": "Trickery Domain",
+    "book": "phb24",
+    "description": "Clerics of trickster gods who deal in illusion and mischief.",
+    "features": [
+      {
+        "id": "trickery-domain-blessing-of-the-trickster-3",
+        "level": 3,
+        "name": "Blessing of the Trickster",
+        "description": "As a Magic action, give yourself or a willing creature within 30 feet advantage on Stealth checks until your next long rest or until you use this again."
+      },
+      {
+        "id": "trickery-domain-trickery-domain-spells-3",
+        "level": 3,
+        "name": "Trickery Domain Spells",
+        "description": "Always prepared from level 3: Charm Person, Disguise Self, Invisibility, Pass without Trace.",
+        "alwaysPrepared": [
+          "charm-person",
+          "invisibility-2024",
+          "pass-without-trace-2024"
+        ]
+      },
+      {
+        "id": "trickery-domain-trickery-domain-spells-5",
+        "level": 5,
+        "name": "Trickery Domain Spells",
+        "description": "Always prepared from level 5: Hypnotic Pattern, Nondetection.",
+        "alwaysPrepared": [
+          "hypnotic-pattern-2024"
+        ]
+      },
+      {
+        "id": "trickery-domain-trickery-domain-spells-7",
+        "level": 7,
+        "name": "Trickery Domain Spells",
+        "description": "Always prepared from level 7: Confusion, Dimension Door.",
+        "alwaysPrepared": [
+          "dimension-door-2024"
+        ]
+      },
+      {
+        "id": "trickery-domain-trickery-domain-spells-9",
+        "level": 9,
+        "name": "Trickery Domain Spells",
+        "description": "Always prepared from level 9: Dominate Person, Modify Memory."
+      },
+      {
+        "id": "trickery-domain-invoke-duplicity-3",
+        "level": 3,
+        "name": "Invoke Duplicity",
+        "description": "As a bonus action, spend Channel Divinity to create an illusory duplicate within 30 feet for 1 minute; move it as a bonus action, cast spells from its space, and gain advantage on attacks against creatures near it."
+      },
+      {
+        "id": "trickery-domain-tricksters-transposition-6",
+        "level": 6,
+        "name": "Trickster's Transposition",
+        "description": "When you create or move your duplicate, you can teleport to swap places with it."
+      },
+      {
+        "id": "trickery-domain-improved-duplicity-17",
+        "level": 17,
+        "name": "Improved Duplicity",
+        "description": "You and your allies have advantage on attacks against creatures within 5 feet of the duplicate, and when it ends you or an ally within 5 feet regains hit points equal to your cleric level."
+      }
+    ]
+  },
+  {
+    "id": "twilight-domain",
+    "classId": "cleric-2024",
+    "name": "Twilight Domain",
+    "book": "tcoe",
+    "description": "Clerics who guard travelers through the dark.",
+    "features": [
+      {
+        "id": "twilight-domain-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "You gain martial weapon proficiency and heavy armor training.",
+        "armor": [
+          "heavy"
+        ],
+        "weapons": [
+          "martial"
+        ]
+      },
+      {
+        "id": "twilight-domain-eyes-of-night-3",
+        "level": 3,
+        "name": "Eyes of Night",
+        "description": "You have 300-foot darkvision and can share it with willing creatures for 1 hour. Once per long rest, or by spending a slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "twilight-domain-vigilant-blessing-3",
+        "level": 3,
+        "name": "Vigilant Blessing",
+        "description": "As an action, give a creature advantage on its next initiative roll."
+      },
+      {
+        "id": "twilight-domain-twilight-domain-spells-3",
+        "level": 3,
+        "name": "Twilight Domain Spells",
+        "description": "Always prepared from level 3: Faerie Fire, Sleep, Moonbeam, See Invisibility.",
+        "alwaysPrepared": [
+          "faerie-fire",
+          "sleep",
+          "moonbeam"
+        ]
+      },
+      {
+        "id": "twilight-domain-twilight-domain-spells-5",
+        "level": 5,
+        "name": "Twilight Domain Spells",
+        "description": "Always prepared from level 5: Aura of Vitality, Leomund's Tiny Hut."
+      },
+      {
+        "id": "twilight-domain-twilight-domain-spells-7",
+        "level": 7,
+        "name": "Twilight Domain Spells",
+        "description": "Always prepared from level 7: Aura of Life, Greater Invisibility.",
+        "alwaysPrepared": [
+          "greater-invisibility-2024"
+        ]
+      },
+      {
+        "id": "twilight-domain-twilight-domain-spells-9",
+        "level": 9,
+        "name": "Twilight Domain Spells",
+        "description": "Always prepared from level 9: Circle of Power, Mislead."
+      },
+      {
+        "id": "twilight-domain-channel-divinity-twilight-sanctuary-3",
+        "level": 3,
+        "name": "Channel Divinity: Twilight Sanctuary",
+        "description": "As an action, spend Channel Divinity for a 30-foot sphere of twilight for 1 minute; at the end of each of their turns, creatures in it gain 1d6 + cleric level temporary hit points or end Charmed or Frightened."
+      },
+      {
+        "id": "twilight-domain-steps-of-night-6",
+        "level": 6,
+        "name": "Steps of Night",
+        "description": "In dim light or darkness, as a bonus action gain a flying speed equal to your walking speed for 1 minute. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "twilight-domain-twilight-shroud-17",
+        "level": 17,
+        "name": "Twilight Shroud",
+        "description": "You and allies in your Twilight Sanctuary have half cover."
+      }
+    ]
+  },
+  {
+    "id": "war-domain",
+    "classId": "cleric-2024",
+    "name": "War Domain",
+    "book": "phb24",
+    "description": "Clerics of war gods who excel in battle.",
+    "features": [
+      {
+        "id": "war-domain-guided-strike-3",
+        "level": 3,
+        "name": "Guided Strike",
+        "description": "When you or a creature within 30 feet misses with an attack, spend Channel Divinity to add +10 to the roll."
+      },
+      {
+        "id": "war-domain-war-domain-spells-3",
+        "level": 3,
+        "name": "War Domain Spells",
+        "description": "Always prepared from level 3: Guiding Bolt, Magic Weapon, Shield of Faith, Spiritual Weapon.",
+        "alwaysPrepared": [
+          "guiding-bolt-2024",
+          "spiritual-weapon-2024"
+        ]
+      },
+      {
+        "id": "war-domain-war-domain-spells-5",
+        "level": 5,
+        "name": "War Domain Spells",
+        "description": "Always prepared from level 5: Crusader's Mantle, Spirit Guardians.",
+        "alwaysPrepared": [
+          "spirit-guardians-2024"
+        ]
+      },
+      {
+        "id": "war-domain-war-domain-spells-7",
+        "level": 7,
+        "name": "War Domain Spells",
+        "description": "Always prepared from level 7: Fire Shield, Freedom of Movement.",
+        "alwaysPrepared": [
+          "freedom-of-movement"
+        ]
+      },
+      {
+        "id": "war-domain-war-domain-spells-9",
+        "level": 9,
+        "name": "War Domain Spells",
+        "description": "Always prepared from level 9: Hold Monster, Steel Wind Strike.",
+        "alwaysPrepared": [
+          "hold-monster-2024"
+        ]
+      },
+      {
+        "id": "war-domain-war-priest-3",
+        "level": 3,
+        "name": "War Priest",
+        "description": "As a bonus action, make one weapon or Unarmed Strike attack. WIS modifier times per short or long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "war-domain-war-gods-blessing-6",
+        "level": 6,
+        "name": "War God's Blessing",
+        "description": "Spend Channel Divinity to cast Shield of Faith or Spiritual Weapon without a slot; it needs no concentration and lasts 1 minute."
+      },
+      {
+        "id": "war-domain-avatar-of-battle-17",
+        "level": 17,
+        "name": "Avatar of Battle",
+        "description": "You resist bludgeoning, piercing and slashing damage."
+      }
+    ]
+  }
+]

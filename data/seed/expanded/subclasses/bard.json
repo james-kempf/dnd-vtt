@@ -1,0 +1,325 @@
+[
+  {
+    "id": "college-of-creation-2014",
+    "classId": "bard",
+    "name": "College of Creation",
+    "book": "tcoe",
+    "description": "Bards who tap the Song of Creation to make things real.",
+    "features": [
+      {
+        "id": "college-of-creation-2014-mote-of-potential-3",
+        "level": 3,
+        "name": "Mote of Potential",
+        "description": "A creature with your Bardic Inspiration gets an extra effect: roll twice on a check, a thunder burst on an attack hit, or temporary hit points on a save."
+      },
+      {
+        "id": "college-of-creation-2014-performance-of-creation-3",
+        "level": 3,
+        "name": "Performance of Creation",
+        "description": "As an action, create a nonmagical item worth up to 20 gp x bard level that lasts for proficiency bonus hours. Once per long rest, or by spending a 2nd-level or higher slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "college-of-creation-2014-animating-performance-6",
+        "level": 6,
+        "name": "Animating Performance",
+        "description": "As an action, animate a Large or smaller nonmagical item as a Dancing Item for 1 hour that acts on your turn. Once per long rest, or by spending a 3rd-level or higher slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "college-of-creation-2014-creative-crescendo-14",
+        "level": 14,
+        "name": "Creative Crescendo",
+        "description": "Performance of Creation can make several items at once (up to your CHA modifier), one of which may be Huge, with no gold limit for the extras."
+      }
+    ]
+  },
+  {
+    "id": "college-of-eloquence-2014",
+    "classId": "bard",
+    "name": "College of Eloquence",
+    "book": "mot",
+    "description": "Bards who master oratory to persuade and unsettle.",
+    "features": [
+      {
+        "id": "college-of-eloquence-2014-silver-tongue-3",
+        "level": 3,
+        "name": "Silver Tongue",
+        "description": "When you make a Persuasion or Deception check, treat a d20 roll of 9 or lower as a 10."
+      },
+      {
+        "id": "college-of-eloquence-2014-unsettling-words-3",
+        "level": 3,
+        "name": "Unsettling Words",
+        "description": "As a bonus action, spend Bardic Inspiration: a creature within 60 feet subtracts the roll from its next saving throw before your next turn."
+      },
+      {
+        "id": "college-of-eloquence-2014-unfailing-inspiration-6",
+        "level": 6,
+        "name": "Unfailing Inspiration",
+        "description": "A creature that adds your Bardic Inspiration and still fails keeps the die."
+      },
+      {
+        "id": "college-of-eloquence-2014-universal-speech-6",
+        "level": 6,
+        "name": "Universal Speech",
+        "description": "As an action, up to CHA modifier creatures within 60 feet understand you for 1 hour regardless of language. Once per long rest, or by spending a slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "college-of-eloquence-2014-infectious-inspiration-14",
+        "level": 14,
+        "name": "Infectious Inspiration",
+        "description": "When a creature succeeds using your Bardic Inspiration, use your reaction to give another creature within 60 feet a die without spending one. CHA modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "cha",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "college-of-glamour-2014",
+    "classId": "bard",
+    "name": "College of Glamour",
+    "book": "xgte",
+    "description": "Bards who weave fey glamour to dazzle and command.",
+    "features": [
+      {
+        "id": "college-of-glamour-2014-mantle-of-inspiration-3",
+        "level": 3,
+        "name": "Mantle of Inspiration",
+        "description": "As a bonus action, spend a Bardic Inspiration die to give up to CHA modifier creatures within 60 feet temporary hit points (5, rising with level) and let each move without provoking opportunity attacks."
+      },
+      {
+        "id": "college-of-glamour-2014-enthralling-performance-3",
+        "level": 3,
+        "name": "Enthralling Performance",
+        "description": "After performing for at least a minute, charm up to CHA modifier listeners for an hour on a failed Wisdom save. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "college-of-glamour-2014-mantle-of-majesty-6",
+        "level": 6,
+        "name": "Mantle of Majesty",
+        "description": "As a bonus action, cast command without a slot and keep casting it as a bonus action each turn for a minute while concentrating. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        },
+        "alwaysPrepared": [
+          "command"
+        ]
+      },
+      {
+        "id": "college-of-glamour-2014-unbreakable-majesty-14",
+        "level": 14,
+        "name": "Unbreakable Majesty",
+        "description": "As a bonus action, for a minute a creature that tries to attack you must make a Charisma save or pick another target. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      }
+    ]
+  },
+  {
+    "id": "college-of-spirits-2014",
+    "classId": "bard",
+    "name": "College of Spirits",
+    "book": "vrgr",
+    "description": "Bards who channel the tales of spirits.",
+    "features": [
+      {
+        "id": "college-of-spirits-2014-guiding-whispers-3",
+        "level": 3,
+        "name": "Guiding Whispers",
+        "description": "You learn Guidance (it does not count against your cantrips) and its range is 60 feet.",
+        "alwaysPrepared": [
+          "guidance"
+        ]
+      },
+      {
+        "id": "college-of-spirits-2014-spiritual-focus-3",
+        "level": 3,
+        "name": "Spiritual Focus",
+        "description": "You can use a candle, crystal ball, skull, spirit board or tarokka deck as a spellcasting focus. From 6th level, add 1d6 to one damage or healing roll of a bard spell cast through it."
+      },
+      {
+        "id": "college-of-spirits-2014-tales-from-beyond-3",
+        "level": 3,
+        "name": "Tales from Beyond",
+        "description": "As a bonus action, spend Bardic Inspiration to roll on the Spirit Tales table and hold the tale; later use an action or bonus action to unleash it on a creature (damage, healing, teleporting, fear and more)."
+      },
+      {
+        "id": "college-of-spirits-2014-spirit-session-6",
+        "level": 6,
+        "name": "Spirit Session",
+        "description": "A 1-hour ritual with willing creatures (up to proficiency bonus) teaches you one divination or necromancy spell from any list, of a level up to the participant count, until your next long rest. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "college-of-spirits-2014-mystical-connection-14",
+        "level": 14,
+        "name": "Mystical Connection",
+        "description": "When you roll on the Spirit Tales table, roll twice and choose either result."
+      }
+    ]
+  },
+  {
+    "id": "college-of-swords-2014",
+    "classId": "bard",
+    "name": "College of Swords",
+    "book": "xgte",
+    "description": "Bards who entertain with daring blade work.",
+    "features": [
+      {
+        "id": "college-of-swords-2014-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "Medium armor and the scimitar; a simple or martial melee weapon you are proficient with can be your spellcasting focus.",
+        "armor": [
+          "medium"
+        ],
+        "weapons": [
+          "scimitar"
+        ]
+      },
+      {
+        "id": "college-of-swords-2014-fighting-style-3",
+        "level": 3,
+        "name": "Fighting Style",
+        "description": "Choose Dueling or Two-Weapon Fighting.",
+        "choice": {
+          "group": "fighting-style",
+          "count": 1,
+          "options": [
+            "dueling",
+            "two-weapon-fighting"
+          ]
+        }
+      },
+      {
+        "id": "college-of-swords-2014-blade-flourish-3",
+        "level": 3,
+        "name": "Blade Flourish",
+        "description": "When you take the Attack action your speed rises by 10 feet; on a weapon hit, spend Bardic Inspiration for a flourish (Defensive: add the die to damage and AC; Slashing: add it to damage and hit a second foe; Mobile: add it to damage and push the target)."
+      },
+      {
+        "id": "college-of-swords-2014-extra-attack-6",
+        "level": 6,
+        "name": "Extra Attack",
+        "description": "You attack twice when you take the Attack action."
+      },
+      {
+        "id": "college-of-swords-2014-masters-flourish-14",
+        "level": 14,
+        "name": "Master's Flourish",
+        "description": "When you use a Blade Flourish, you can roll a d6 instead of spending Bardic Inspiration."
+      }
+    ]
+  },
+  {
+    "id": "college-of-valor-2014",
+    "classId": "bard",
+    "name": "College of Valor",
+    "book": "phb14",
+    "description": "Bards who sing the deeds of heroes and fight beside them.",
+    "features": [
+      {
+        "id": "college-of-valor-2014-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "You gain proficiency with medium armor, shields and martial weapons.",
+        "armor": [
+          "medium",
+          "shields"
+        ],
+        "weapons": [
+          "martial"
+        ]
+      },
+      {
+        "id": "college-of-valor-2014-combat-inspiration-3",
+        "level": 3,
+        "name": "Combat Inspiration",
+        "description": "A creature with your Bardic Inspiration die can add it to a weapon damage roll, or to its AC against one attack as a reaction."
+      },
+      {
+        "id": "college-of-valor-2014-extra-attack-6",
+        "level": 6,
+        "name": "Extra Attack",
+        "description": "You can attack twice when you take the Attack action."
+      },
+      {
+        "id": "college-of-valor-2014-battle-magic-14",
+        "level": 14,
+        "name": "Battle Magic",
+        "description": "When you use your action to cast a bard spell, you can make one weapon attack as a bonus action."
+      }
+    ]
+  },
+  {
+    "id": "college-of-whispers-2014",
+    "classId": "bard",
+    "name": "College of Whispers",
+    "book": "xgte",
+    "description": "Bards who trade in secrets, fear and stolen faces.",
+    "features": [
+      {
+        "id": "college-of-whispers-2014-psychic-blades-3",
+        "level": 3,
+        "name": "Psychic Blades",
+        "description": "When you hit with a weapon, spend Bardic Inspiration for extra psychic damage: 2d6, rising to 3d6 at 5th, 5d6 at 10th and 8d6 at 15th level. Once per turn."
+      },
+      {
+        "id": "college-of-whispers-2014-words-of-terror-3",
+        "level": 3,
+        "name": "Words of Terror",
+        "description": "After speaking alone with a humanoid for 1 minute, it makes a WIS save or is Frightened of you or a creature you name for 1 hour. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "college-of-whispers-2014-mantle-of-whispers-6",
+        "level": 6,
+        "name": "Mantle of Whispers",
+        "description": "When a humanoid dies within 30 feet, use your reaction to capture its shadow and wear its appearance for 1 hour, with access to its surface knowledge. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "college-of-whispers-2014-shadow-lore-14",
+        "level": 14,
+        "name": "Shadow Lore",
+        "description": "As an action, a creature within 30 feet makes a WIS save or is Charmed by you for 8 hours, obeying you for fear of its secrets being revealed. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  }
+]

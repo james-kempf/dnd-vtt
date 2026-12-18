@@ -5,8 +5,9 @@ import { Crown, Plus, Swords, Trash2, UserRound } from '../ui/icons';
 import { api } from '../lib/api';
 import { useStore } from '../lib/store';
 import { bindSocket, leaveCampaign, socket } from '../lib/socket';
-import type { CampaignSummary, CharacterRecord } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Column, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, PageBody, Row, Section, Text, Label, Toolbar, TwoColumn } from '../ui';
+import type { CampaignSummary, CharacterRecord, Ruleset } from '../../../shared/types';
+import { RULESET_LABEL } from '../lib/ruleset';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Heading, Input, List, ListItem, Page, PageBody, Row, Section, Text, Label, Toolbar, TwoColumn } from '../ui';
 
 export default function Lobby() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function Lobby() {
   const [name, setName] = useState(identity?.name ?? '');
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [newName, setNewName] = useState('');
+  const [newRuleset, setNewRuleset] = useState<Ruleset>('2024');
   const [loading, setLoading] = useState(true);
   const [pick, setPick] = useState<{ campaign: CampaignSummary; characters: CharacterRecord[] } | null>(null);
 
@@ -50,7 +52,7 @@ export default function Lobby() {
   const create = async () => {
     const t = newName.trim();
     if (!t) return;
-    const c = await api.createCampaign(t);
+    const c = await api.createCampaign(t, newRuleset);
     setNewName('');
     setCampaigns(cs => [c, ...cs]);
   };
@@ -91,7 +93,7 @@ export default function Lobby() {
                         {/* An explicit 10rem basis, not the name's content width: the buttons wrap below the name only when 10rem does not fit beside them. */}
                         <Column grow basis="10rem" gap="none">
                           <Text size="lg" tone="parch" font="display">{c.name}</Text>
-                          <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()}</Text>
+                          <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()} <Chip spaced tone="gold">{RULESET_LABEL[c.ruleset]}</Chip></Text>
                         </Column>
                         <Button variant="gold" size="sm" onClick={() => joinAsGm(c)}><Crown size={14} /> Run as GM</Button>
                         <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size={14} /> Play</Button>
@@ -107,6 +109,8 @@ export default function Lobby() {
               <Card as="form" pad="4" onSubmit={(e) => { e.preventDefault(); void create(); }}>
                 <Row gap="sm" align="stretch">
                   <Input width="fill" value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
+                  <Dropdown value={newRuleset} onChange={setNewRuleset} aria-label="Ruleset for the new campaign"
+                    options={[{ value: '2024' as Ruleset, label: RULESET_LABEL['2024'] }, { value: '2014' as Ruleset, label: RULESET_LABEL['2014'] }]} />
                   <Button variant="gold" type="submit" disabled={!newName.trim()}><Plus size={15} /> Create</Button>
                 </Row>
               </Card>

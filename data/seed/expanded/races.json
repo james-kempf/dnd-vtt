@@ -1,0 +1,2854 @@
+[
+  {
+    "id": "aasimar",
+    "name": "Aasimar",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Celestial Resistance (necrotic, radiant)",
+      "Healing Hands",
+      "Light Bearer (Light cantrip)",
+      "Celestial Revelation (level 3)"
+    ],
+    "features": [
+      {
+        "id": "aasimar-celestial-resistance",
+        "level": 1,
+        "name": "Celestial Resistance",
+        "description": "Resistance to necrotic and radiant damage."
+      },
+      {
+        "id": "aasimar-healing-hands",
+        "level": 1,
+        "name": "Healing Hands",
+        "description": "As an action, touch a creature and roll a number of d4s equal to your proficiency bonus; it regains that many hit points. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "aasimar-light-bearer",
+        "level": 1,
+        "name": "Light Bearer",
+        "description": "You know the Light cantrip; Charisma, Intelligence or Wisdom is your spellcasting ability for it (chosen with the lineage)."
+      },
+      {
+        "id": "aasimar-celestial-revelation",
+        "level": 3,
+        "name": "Celestial Revelation",
+        "description": "From level 3, take on a celestial form for 1 minute as a bonus action, once per long rest: Heavenly Wings (fly at your walking speed), Inner Radiance (shed light and sear nearby foes each turn) or Necrotic Shroud (nearby creatures save vs Frightened). Once per turn one attack or spell deals extra radiant or necrotic damage equal to your proficiency bonus.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "dragonborn-2024",
+    "name": "Dragonborn (2024)",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Draconic Ancestry (resistance to its damage type)",
+      "Breath Weapon (1d10, scales)",
+      "Draconic Flight (level 5)"
+    ],
+    "features": [
+      {
+        "id": "dragonborn-2024-draconic-ancestry",
+        "level": 1,
+        "name": "Draconic Ancestry",
+        "description": "Pick a dragon kind: Black or Copper (acid), Blue or Bronze (lightning), Brass, Gold or Red (fire), Green (poison), Silver or White (cold). You resist that damage type and your breath weapon deals it."
+      },
+      {
+        "id": "dragonborn-2024-breath-weapon",
+        "level": 1,
+        "name": "Breath Weapon",
+        "description": "In place of one attack of the Attack action, exhale a 15-foot cone or 30-foot line; creatures in it make a Dexterity save (DC 8 + CON modifier + proficiency bonus), taking 1d10 damage on a failure (2d10 at level 5, 3d10 at 11, 4d10 at 17) and half on a success.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "dragonborn-2024-draconic-flight",
+        "level": 5,
+        "name": "Draconic Flight",
+        "description": "From level 5, as a bonus action grow spectral wings for 10 minutes, gaining a fly speed equal to your speed. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "dwarf-2024",
+    "name": "Dwarf (2024)",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 120,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Darkvision 120 ft",
+      "Dwarven Resilience (poison)",
+      "Dwarven Toughness (+1 HP per level)",
+      "Stonecunning (tremorsense)"
+    ],
+    "features": [
+      {
+        "id": "dwarf-2024-dwarven-resilience",
+        "level": 1,
+        "name": "Dwarven Resilience",
+        "description": "Resistance to poison damage and advantage on saves to avoid or end the Poisoned condition."
+      },
+      {
+        "id": "dwarf-2024-dwarven-toughness",
+        "level": 1,
+        "name": "Dwarven Toughness",
+        "description": "Your hit point maximum rises by 1 for each character level you have."
+      },
+      {
+        "id": "dwarf-2024-stonecunning",
+        "level": 1,
+        "name": "Stonecunning",
+        "description": "As a bonus action, gain tremorsense out to 60 feet for 10 minutes while you stand on or touch stone.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "elf-2024",
+    "name": "Elf (2024)",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Elven Lineage (Drow, High Elf or Wood Elf)",
+      "Fey Ancestry",
+      "Keen Senses (Perception)",
+      "Trance"
+    ],
+    "features": [
+      {
+        "id": "elf-2024-elven-lineage",
+        "level": 1,
+        "name": "Elven Lineage",
+        "description": "Choose a lineage. Drow: darkvision 120 ft, Dancing Lights; Faerie Fire at 3, Darkness at 5. High Elf: Prestidigitation (swappable each long rest); Detect Magic at 3, Misty Step at 5. Wood Elf: speed 35 ft, Druidcraft; Longstrider at 3, Pass without Trace at 5. Each leveled spell is castable once per long rest without a slot."
+      },
+      {
+        "id": "elf-2024-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "elf-2024-keen-senses",
+        "level": 1,
+        "name": "Keen Senses",
+        "description": "Proficiency in Insight, Perception or Survival (your choice)."
+      },
+      {
+        "id": "elf-2024-trance",
+        "level": 1,
+        "name": "Trance",
+        "description": "Magic cannot put you to sleep, and a long rest takes you only 4 hours of conscious meditation."
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "gnome-2024",
+    "name": "Gnome (2024)",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 60,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Gnomish Cunning (INT/WIS/CHA saves)",
+      "Gnomish Lineage (Forest or Rock)"
+    ],
+    "features": [
+      {
+        "id": "gnome-2024-gnomish-cunning",
+        "level": 1,
+        "name": "Gnomish Cunning",
+        "description": "Advantage on Intelligence, Wisdom and Charisma saving throws."
+      },
+      {
+        "id": "gnome-2024-gnomish-lineage",
+        "level": 1,
+        "name": "Gnomish Lineage",
+        "description": "Forest Gnome: Minor Illusion, and Speak with Animals without a slot a number of times per long rest equal to your proficiency bonus. Rock Gnome: Mending and Prestidigitation, and you can spend 10 minutes building a tiny clockwork device that makes a sound, light or spark effect.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "goliath",
+    "name": "Goliath",
+    "asi": {},
+    "speed": 35,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Giant Ancestry (choose one)",
+      "Large Form (level 5)",
+      "Powerful Build"
+    ],
+    "features": [
+      {
+        "id": "goliath-giant-ancestry",
+        "level": 1,
+        "name": "Giant Ancestry",
+        "description": "Choose a giant boon, usable a number of times per long rest equal to your proficiency bonus: Cloud's Jaunt (bonus-action 30 ft teleport), Fire's Burn (+1d10 fire on a hit), Frost's Chill (+1d6 cold and -10 ft speed), Hill's Tumble (knock a Large or smaller target prone), Stone's Endurance (reaction: reduce damage by 1d12 + CON) or Storm's Thunder (reaction: 1d8 thunder to an attacker).",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "goliath-large-form",
+        "level": 5,
+        "name": "Large Form",
+        "description": "From level 5, as a bonus action become Large for 10 minutes, with advantage on Strength checks and +10 ft speed. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "goliath-powerful-build",
+        "level": 1,
+        "name": "Powerful Build",
+        "description": "Count as one size larger for carrying capacity and pushing, dragging or lifting; advantage on checks to end the Grappled condition."
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "halfling-2024",
+    "name": "Halfling (2024)",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 0,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Brave",
+      "Halfling Nimbleness",
+      "Luck (reroll 1s)",
+      "Naturally Stealthy"
+    ],
+    "features": [
+      {
+        "id": "halfling-2024-brave",
+        "level": 1,
+        "name": "Brave",
+        "description": "Advantage on saves to avoid or end the Frightened condition."
+      },
+      {
+        "id": "halfling-2024-halfling-nimbleness",
+        "level": 1,
+        "name": "Halfling Nimbleness",
+        "description": "You can move through the space of any creature larger than you, but cannot end your move there."
+      },
+      {
+        "id": "halfling-2024-luck",
+        "level": 1,
+        "name": "Luck",
+        "description": "When you roll a 1 on the d20 of a D20 Test, reroll it and use the new roll."
+      },
+      {
+        "id": "halfling-2024-naturally-stealthy",
+        "level": 1,
+        "name": "Naturally Stealthy",
+        "description": "You can try to hide while obscured only by a creature at least one size larger than you."
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "human-2024",
+    "name": "Human (2024)",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Resourceful (Heroic Inspiration each long rest)",
+      "Skillful (one skill)",
+      "Versatile (one origin feat)"
+    ],
+    "features": [
+      {
+        "id": "human-2024-resourceful",
+        "level": 1,
+        "name": "Resourceful",
+        "description": "Gain Heroic Inspiration whenever you finish a long rest."
+      },
+      {
+        "id": "human-2024-skillful",
+        "level": 1,
+        "name": "Skillful",
+        "description": "Gain proficiency in one skill of your choice."
+      },
+      {
+        "id": "human-2024-versatile",
+        "level": 1,
+        "name": "Versatile",
+        "description": "Gain one origin feat of your choice."
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "orc",
+    "name": "Orc",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 120,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Darkvision 120 ft",
+      "Adrenaline Rush",
+      "Powerful Build",
+      "Relentless Endurance"
+    ],
+    "features": [
+      {
+        "id": "orc-adrenaline-rush",
+        "level": 1,
+        "name": "Adrenaline Rush",
+        "description": "Take the Dash action as a bonus action and gain temporary hit points equal to your proficiency bonus. Recharges on a short or long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "orc-powerful-build",
+        "level": 1,
+        "name": "Powerful Build",
+        "description": "Count as one size larger for carrying capacity and pushing, dragging or lifting; advantage on checks to end the Grappled condition."
+      },
+      {
+        "id": "orc-relentless-endurance",
+        "level": 1,
+        "name": "Relentless Endurance",
+        "description": "When reduced to 0 hit points but not killed outright, drop to 1 hit point instead. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "tiefling-2024",
+    "name": "Tiefling (2024)",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Fiendish Legacy (Abyssal, Chthonic or Infernal)",
+      "Otherworldly Presence (Thaumaturgy)"
+    ],
+    "features": [
+      {
+        "id": "tiefling-2024-fiendish-legacy",
+        "level": 1,
+        "name": "Fiendish Legacy",
+        "description": "Choose a legacy. Abyssal: poison resistance, Poison Spray; Ray of Sickness at 3, Hold Person at 5. Chthonic: necrotic resistance, Chill Touch; False Life at 3, Ray of Enfeeblement at 5. Infernal: fire resistance, Fire Bolt; Hellish Rebuke at 3, Darkness at 5. Each leveled spell is castable once per long rest without a slot."
+      },
+      {
+        "id": "tiefling-2024-otherworldly-presence",
+        "level": 1,
+        "name": "Otherworldly Presence",
+        "description": "You know the Thaumaturgy cantrip, using the same spellcasting ability as your legacy spells."
+      }
+    ],
+    "book": "phb24"
+  },
+  {
+    "id": "bugbear",
+    "name": "Bugbear",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Long-Limbed (+5 ft reach)",
+      "Powerful Build",
+      "Sneaky (Stealth)",
+      "Surprise Attack (+2d6)",
+      "Fey Ancestry",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "bugbear-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "bugbear-long-limbed",
+        "level": 1,
+        "name": "Long-Limbed",
+        "description": "Your melee attacks on your turn reach 5 feet farther."
+      },
+      {
+        "id": "bugbear-powerful-build",
+        "level": 1,
+        "name": "Powerful Build",
+        "description": "Count as one size larger for carrying capacity and pushing, dragging or lifting."
+      },
+      {
+        "id": "bugbear-sneaky",
+        "level": 1,
+        "name": "Sneaky",
+        "description": "Proficiency in Stealth, and you can squeeze through spaces sized for Small creatures."
+      },
+      {
+        "id": "bugbear-surprise-attack",
+        "level": 1,
+        "name": "Surprise Attack",
+        "description": "Hitting a creature that has not yet acted in the first round of combat deals an extra 2d6 damage, once per combat."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "centaur",
+    "name": "Centaur",
+    "asi": {},
+    "speed": 40,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Fey creature type",
+      "Charge",
+      "Equine Build",
+      "Hooves (1d6)",
+      "Natural Affinity (one skill)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "centaur-charge",
+        "level": 1,
+        "name": "Charge",
+        "description": "After moving 30 feet straight toward a target and hitting it with a melee weapon, make a Hooves attack as a bonus action."
+      },
+      {
+        "id": "centaur-equine-build",
+        "level": 1,
+        "name": "Equine Build",
+        "description": "Count as one size larger for carrying capacity; climbing costs 4 extra feet per foot."
+      },
+      {
+        "id": "centaur-hooves",
+        "level": 1,
+        "name": "Hooves",
+        "description": "Unarmed strikes with your hooves deal 1d6 + STR bludgeoning damage."
+      },
+      {
+        "id": "centaur-natural-affinity",
+        "level": 1,
+        "name": "Natural Affinity",
+        "description": "Proficiency in one of Animal Handling, Medicine, Nature or Survival."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "changeling",
+    "name": "Changeling",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Fey creature type",
+      "Changeling Instincts (two social skills)",
+      "Shapechanger",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "changeling-changeling-instincts",
+        "level": 1,
+        "name": "Changeling Instincts",
+        "description": "Proficiency in two of Deception, Insight, Intimidation, Performance and Persuasion."
+      },
+      {
+        "id": "changeling-shapechanger",
+        "level": 1,
+        "name": "Shapechanger",
+        "description": "As an action, reshape your appearance and voice into another humanoid form of your size."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "deep-gnome",
+    "name": "Deep Gnome",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 120,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Darkvision 120 ft",
+      "Gift of the Svirfneblin",
+      "Gnomish Magic Resistance",
+      "Svirfneblin Camouflage",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "deep-gnome-gift-of-the-svirfneblin",
+        "level": 1,
+        "name": "Gift of the Svirfneblin",
+        "description": "Cast Disguise Self from level 3 and Nondetection from level 5, each once per long rest without a slot."
+      },
+      {
+        "id": "deep-gnome-gnomish-magic-resistance",
+        "level": 1,
+        "name": "Gnomish Magic Resistance",
+        "description": "Advantage on Intelligence, Wisdom and Charisma saves against spells."
+      },
+      {
+        "id": "deep-gnome-svirfneblin-camouflage",
+        "level": 1,
+        "name": "Svirfneblin Camouflage",
+        "description": "Give yourself advantage on a Stealth check.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "duergar",
+    "name": "Duergar",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 120,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Darkvision 120 ft",
+      "Duergar Magic",
+      "Dwarven Resilience",
+      "Psionic Fortitude",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "duergar-duergar-magic",
+        "level": 1,
+        "name": "Duergar Magic",
+        "description": "Cast Enlarge/Reduce on yourself from level 3 and Invisibility on yourself from level 5, each once per long rest without a slot."
+      },
+      {
+        "id": "duergar-dwarven-resilience",
+        "level": 1,
+        "name": "Dwarven Resilience",
+        "description": "Resistance to poison damage and advantage on saves against being poisoned."
+      },
+      {
+        "id": "duergar-psionic-fortitude",
+        "level": 1,
+        "name": "Psionic Fortitude",
+        "description": "Advantage on saves to avoid or end the Charmed or Stunned condition."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "eladrin",
+    "name": "Eladrin",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Fey Ancestry",
+      "Fey Step (seasonal rider)",
+      "Keen Senses",
+      "Trance",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "eladrin-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "eladrin-fey-step",
+        "level": 1,
+        "name": "Fey Step",
+        "description": "As a bonus action, teleport up to 30 feet. From level 3 your season adds an effect: Autumn charms, Winter frightens, Spring teleports an ally, Summer deals fire damage.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "eladrin-keen-senses",
+        "level": 1,
+        "name": "Keen Senses",
+        "description": "Proficiency in Perception."
+      },
+      {
+        "id": "eladrin-trance",
+        "level": 1,
+        "name": "Trance",
+        "description": "Four hours of meditation give you the benefit of a long rest's sleep; magic cannot put you to sleep."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "fairy",
+    "name": "Fairy",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Fey creature type",
+      "Flight (fly 30 ft, no medium/heavy armor)",
+      "Fairy Magic",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "fairy-fairy-magic",
+        "level": 1,
+        "name": "Fairy Magic",
+        "description": "You know Druidcraft. Cast Faerie Fire from level 3 and Enlarge/Reduce from level 5, each once per long rest without a slot."
+      },
+      {
+        "id": "fairy-flight",
+        "level": 1,
+        "name": "Flight",
+        "description": "You have a flying speed equal to your walking speed while not wearing medium or heavy armor."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "firbolg",
+    "name": "Firbolg",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Firbolg Magic",
+      "Hidden Step",
+      "Powerful Build",
+      "Speech of Beast and Leaf",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "firbolg-firbolg-magic",
+        "level": 1,
+        "name": "Firbolg Magic",
+        "description": "Cast Detect Magic and Disguise Self, each once per long rest without a slot."
+      },
+      {
+        "id": "firbolg-hidden-step",
+        "level": 1,
+        "name": "Hidden Step",
+        "description": "As a bonus action, turn invisible until the start of your next turn or until you attack, deal damage or force a save.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "firbolg-powerful-build",
+        "level": 1,
+        "name": "Powerful Build",
+        "description": "Count as one size larger for carrying capacity and pushing, dragging or lifting."
+      },
+      {
+        "id": "firbolg-speech-of-beast-and-leaf",
+        "level": 1,
+        "name": "Speech of Beast and Leaf",
+        "description": "Beasts and plants understand your meaning, and you have advantage on Charisma checks to influence them."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "genasi",
+    "name": "Genasi",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Elemental heritage: Air, Earth, Fire or Water",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "genasi-elemental-heritage",
+        "level": 1,
+        "name": "Elemental Heritage",
+        "description": "Air: speed 35 ft, hold breath indefinitely, lightning resistance, Shocking Grasp; Feather Fall at 3, Levitate at 5. Earth: ignore difficult terrain of earth or stone, Blade Ward as a bonus action; Pass without Trace at 5. Fire: fire resistance, Produce Flame; Burning Hands at 3, Flame Blade at 5. Water: acid resistance, swim speed, breathe water, Acid Splash; Create or Destroy Water at 3, Water Walk at 5. Leveled spells once per long rest without a slot."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "githyanki",
+    "name": "Githyanki",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Astral Knowledge (skill + weapon/tool each long rest)",
+      "Githyanki Psionics",
+      "Psychic Resilience",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "githyanki-astral-knowledge",
+        "level": 1,
+        "name": "Astral Knowledge",
+        "description": "After each long rest, gain proficiency in one skill and one weapon or tool until your next long rest."
+      },
+      {
+        "id": "githyanki-githyanki-psionics",
+        "level": 1,
+        "name": "Githyanki Psionics",
+        "description": "You know Mage Hand (invisible hand). Cast Jump from level 3 and Misty Step from level 5, each once per long rest without a slot."
+      },
+      {
+        "id": "githyanki-psychic-resilience",
+        "level": 1,
+        "name": "Psychic Resilience",
+        "description": "Resistance to psychic damage."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "githzerai",
+    "name": "Githzerai",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Githzerai Psionics",
+      "Mental Discipline",
+      "Psychic Resilience",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "githzerai-githzerai-psionics",
+        "level": 1,
+        "name": "Githzerai Psionics",
+        "description": "You know Mage Hand (invisible hand). Cast Shield from level 3 and Detect Thoughts from level 5, each once per long rest without a slot."
+      },
+      {
+        "id": "githzerai-mental-discipline",
+        "level": 1,
+        "name": "Mental Discipline",
+        "description": "Advantage on saves to avoid or end the Charmed or Frightened condition."
+      },
+      {
+        "id": "githzerai-psychic-resilience",
+        "level": 1,
+        "name": "Psychic Resilience",
+        "description": "Resistance to psychic damage."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "goblin",
+    "name": "Goblin",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Fey Ancestry",
+      "Fury of the Small",
+      "Nimble Escape",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "goblin-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "goblin-fury-of-the-small",
+        "level": 1,
+        "name": "Fury of the Small",
+        "description": "When you damage a creature larger than you, add your proficiency bonus to the damage (once per turn).",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "goblin-nimble-escape",
+        "level": 1,
+        "name": "Nimble Escape",
+        "description": "Disengage or Hide as a bonus action."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "harengon",
+    "name": "Harengon",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Hare-Trigger (+PB initiative)",
+      "Leporine Senses (Perception)",
+      "Lucky Footwork",
+      "Rabbit Hop",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "harengon-hare-trigger",
+        "level": 1,
+        "name": "Hare-Trigger",
+        "description": "Add your proficiency bonus to initiative rolls."
+      },
+      {
+        "id": "harengon-leporine-senses",
+        "level": 1,
+        "name": "Leporine Senses",
+        "description": "Proficiency in Perception."
+      },
+      {
+        "id": "harengon-lucky-footwork",
+        "level": 1,
+        "name": "Lucky Footwork",
+        "description": "When you fail a Dexterity save, use your reaction to add 1d4, possibly turning it into a success."
+      },
+      {
+        "id": "harengon-rabbit-hop",
+        "level": 1,
+        "name": "Rabbit Hop",
+        "description": "As a bonus action, jump a number of feet equal to five times your proficiency bonus without provoking opportunity attacks.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "hobgoblin",
+    "name": "Hobgoblin",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Fey Ancestry",
+      "Fey Gift (bonus-action Help)",
+      "Fortune from the Many",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "hobgoblin-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "hobgoblin-fey-gift",
+        "level": 1,
+        "name": "Fey Gift",
+        "description": "Take the Help action as a bonus action; from level 3 the help also grants a Hospitality, Passage or Spite rider.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "hobgoblin-fortune-from-the-many",
+        "level": 1,
+        "name": "Fortune from the Many",
+        "description": "After missing an attack or failing a check or save, add a bonus equal to the number of allies you can see (max +3). Uses tied to your proficiency bonus.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "kenku",
+    "name": "Kenku",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Expert Duplication",
+      "Kenku Recall (two skills)",
+      "Mimicry",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "kenku-expert-duplication",
+        "level": 1,
+        "name": "Expert Duplication",
+        "description": "Advantage on checks to copy handwriting or craftwork."
+      },
+      {
+        "id": "kenku-kenku-recall",
+        "level": 1,
+        "name": "Kenku Recall",
+        "description": "Proficiency in two skills of your choice; give yourself advantage on a check with a proficient skill.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "kenku-mimicry",
+        "level": 1,
+        "name": "Mimicry",
+        "description": "You can accurately reproduce sounds and voices you have heard."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "kobold",
+    "name": "Kobold",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Draconic Cry",
+      "Kobold Legacy (skill, Defiance or cantrip)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "kobold-draconic-cry",
+        "level": 1,
+        "name": "Draconic Cry",
+        "description": "As a bonus action, until the start of your next turn you and allies have advantage on attacks against enemies within 10 feet who can hear you.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "kobold-kobold-legacy",
+        "level": 1,
+        "name": "Kobold Legacy",
+        "description": "Choose Craftiness (one of Arcana, Investigation, Medicine, Sleight of Hand or Survival), Defiance (advantage vs Frightened) or Draconic Sorcery (one sorcerer cantrip)."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "lizardfolk",
+    "name": "Lizardfolk",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Swim 30 ft",
+      "Bite (1d6)",
+      "Hold Breath (15 min)",
+      "Hungry Jaws",
+      "Natural Armor (13 + DEX)",
+      "Nature's Intuition (two skills)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "lizardfolk-bite",
+        "level": 1,
+        "name": "Bite",
+        "description": "Unarmed strikes with your bite deal 1d6 + STR slashing damage."
+      },
+      {
+        "id": "lizardfolk-hold-breath",
+        "level": 1,
+        "name": "Hold Breath",
+        "description": "Hold your breath for up to 15 minutes."
+      },
+      {
+        "id": "lizardfolk-hungry-jaws",
+        "level": 1,
+        "name": "Hungry Jaws",
+        "description": "As a bonus action, make a bite attack; on a hit gain temporary hit points equal to your proficiency bonus.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "lizardfolk-natural-armor",
+        "level": 1,
+        "name": "Natural Armor",
+        "description": "Without armor, your AC is 13 + DEX modifier."
+      },
+      {
+        "id": "lizardfolk-natures-intuition",
+        "level": 1,
+        "name": "Nature's Intuition",
+        "description": "Proficiency in two of Animal Handling, Medicine, Nature, Perception, Stealth and Survival."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "minotaur",
+    "name": "Minotaur",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Horns (1d6)",
+      "Goring Rush",
+      "Hammering Horns",
+      "Labyrinthine Recall",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "minotaur-horns",
+        "level": 1,
+        "name": "Horns",
+        "description": "Unarmed strikes with your horns deal 1d6 + STR piercing damage."
+      },
+      {
+        "id": "minotaur-goring-rush",
+        "level": 1,
+        "name": "Goring Rush",
+        "description": "After you Dash and move 20 feet, make a horns attack as a bonus action."
+      },
+      {
+        "id": "minotaur-hammering-horns",
+        "level": 1,
+        "name": "Hammering Horns",
+        "description": "After hitting with a melee attack in the Attack action, try to shove the target 10 feet with your horns as a bonus action."
+      },
+      {
+        "id": "minotaur-labyrinthine-recall",
+        "level": 1,
+        "name": "Labyrinthine Recall",
+        "description": "You always know which way is north and have advantage on Survival checks to navigate or track."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "satyr",
+    "name": "Satyr",
+    "asi": {},
+    "speed": 35,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Fey creature type",
+      "Ram (1d4)",
+      "Magic Resistance",
+      "Mirthful Leaps",
+      "Reveler (Performance, Persuasion, instrument)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "satyr-ram",
+        "level": 1,
+        "name": "Ram",
+        "description": "Unarmed strikes with your head deal 1d4 + STR bludgeoning damage."
+      },
+      {
+        "id": "satyr-magic-resistance",
+        "level": 1,
+        "name": "Magic Resistance",
+        "description": "Advantage on saving throws against spells."
+      },
+      {
+        "id": "satyr-mirthful-leaps",
+        "level": 1,
+        "name": "Mirthful Leaps",
+        "description": "Add 1d8 feet to your long or high jumps."
+      },
+      {
+        "id": "satyr-reveler",
+        "level": 1,
+        "name": "Reveler",
+        "description": "Proficiency in Performance, Persuasion and one musical instrument."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "sea-elf",
+    "name": "Sea Elf",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Swim 30 ft",
+      "Child of the Sea (water breathing, cold resistance)",
+      "Fey Ancestry",
+      "Friend of the Sea",
+      "Keen Senses",
+      "Trance",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "sea-elf-child-of-the-sea",
+        "level": 1,
+        "name": "Child of the Sea",
+        "description": "Breathe air and water, and resist cold damage."
+      },
+      {
+        "id": "sea-elf-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "sea-elf-friend-of-the-sea",
+        "level": 1,
+        "name": "Friend of the Sea",
+        "description": "Communicate simple ideas to beasts that have a swimming speed."
+      },
+      {
+        "id": "sea-elf-keen-senses",
+        "level": 1,
+        "name": "Keen Senses",
+        "description": "Proficiency in Perception."
+      },
+      {
+        "id": "sea-elf-trance",
+        "level": 1,
+        "name": "Trance",
+        "description": "Four hours of meditation give you the benefit of a long rest's sleep; magic cannot put you to sleep."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "shadar-kai",
+    "name": "Shadar-kai",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Blessing of the Raven Queen (teleport)",
+      "Fey Ancestry",
+      "Keen Senses",
+      "Necrotic Resistance",
+      "Trance",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "shadar-kai-blessing-of-the-raven-queen",
+        "level": 1,
+        "name": "Blessing of the Raven Queen",
+        "description": "As a bonus action, teleport up to 30 feet; from level 3 you also resist all damage until the start of your next turn.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "shadar-kai-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "shadar-kai-keen-senses",
+        "level": 1,
+        "name": "Keen Senses",
+        "description": "Proficiency in Perception."
+      },
+      {
+        "id": "shadar-kai-necrotic-resistance",
+        "level": 1,
+        "name": "Necrotic Resistance",
+        "description": "Resistance to necrotic damage."
+      },
+      {
+        "id": "shadar-kai-trance",
+        "level": 1,
+        "name": "Trance",
+        "description": "Four hours of meditation give you the benefit of a long rest's sleep; magic cannot put you to sleep."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "shifter",
+    "name": "Shifter",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Bestial Instincts (one skill)",
+      "Shifting (Beasthide, Longtooth, Swiftstride or Wildhunt)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "shifter-bestial-instincts",
+        "level": 1,
+        "name": "Bestial Instincts",
+        "description": "Proficiency in one of Acrobatics, Athletics, Intimidation or Survival."
+      },
+      {
+        "id": "shifter-shifting",
+        "level": 1,
+        "name": "Shifting",
+        "description": "As a bonus action, shift for 1 minute, gaining temporary hit points (2 x proficiency bonus) and your aspect: Beasthide (+1d6 temp HP, +1 AC), Longtooth (bonus-action bite), Swiftstride (+10 ft speed, reaction move) or Wildhunt (advantage on Wisdom checks, no advantage against you).",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "tabaxi",
+    "name": "Tabaxi",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Climb 30 ft",
+      "Cat's Claws",
+      "Cat's Talent (Perception, Stealth)",
+      "Feline Agility",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "tabaxi-cats-claws",
+        "level": 1,
+        "name": "Cat's Claws",
+        "description": "Climbing speed equal to your walking speed; claw unarmed strikes deal 1d6 + STR slashing damage."
+      },
+      {
+        "id": "tabaxi-cats-talent",
+        "level": 1,
+        "name": "Cat's Talent",
+        "description": "Proficiency in Perception and Stealth."
+      },
+      {
+        "id": "tabaxi-feline-agility",
+        "level": 1,
+        "name": "Feline Agility",
+        "description": "Double your speed until the end of the turn; usable again after a turn in which you do not move."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "tortle",
+    "name": "Tortle",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Claws (1d6)",
+      "Hold Breath (1 hour)",
+      "Natural Armor (AC 17)",
+      "Nature's Intuition (one skill)",
+      "Shell Defense",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "tortle-claws",
+        "level": 1,
+        "name": "Claws",
+        "description": "Unarmed strikes with your claws deal 1d6 + STR slashing damage."
+      },
+      {
+        "id": "tortle-hold-breath",
+        "level": 1,
+        "name": "Hold Breath",
+        "description": "Hold your breath for up to 1 hour."
+      },
+      {
+        "id": "tortle-natural-armor",
+        "level": 1,
+        "name": "Natural Armor",
+        "description": "Your base AC is 17 (DEX does not apply); you cannot wear armor but can use a shield."
+      },
+      {
+        "id": "tortle-natures-intuition",
+        "level": 1,
+        "name": "Nature's Intuition",
+        "description": "Proficiency in one of Animal Handling, Medicine, Nature, Perception, Stealth or Survival."
+      },
+      {
+        "id": "tortle-shell-defense",
+        "level": 1,
+        "name": "Shell Defense",
+        "description": "As an action, withdraw into your shell: +4 AC and advantage on STR and CON saves, but speed 0 and no reactions until you emerge."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "triton",
+    "name": "Triton",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Swim 30 ft",
+      "Amphibious",
+      "Control Air and Water",
+      "Emissary of the Sea",
+      "Guardian of the Depths (cold resistance)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "triton-amphibious",
+        "level": 1,
+        "name": "Amphibious",
+        "description": "Breathe air and water."
+      },
+      {
+        "id": "triton-control-air-and-water",
+        "level": 1,
+        "name": "Control Air and Water",
+        "description": "Cast Fog Cloud, then Gust of Wind from level 3 and Water Walk from level 5, each once per long rest without a slot."
+      },
+      {
+        "id": "triton-emissary-of-the-sea",
+        "level": 1,
+        "name": "Emissary of the Sea",
+        "description": "Communicate simple ideas to beasts, elementals and monstrosities that can breathe water."
+      },
+      {
+        "id": "triton-guardian-of-the-depths",
+        "level": 1,
+        "name": "Guardian of the Depths",
+        "description": "Resistance to cold damage."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "yuan-ti",
+    "name": "Yuan-ti",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Magic Resistance",
+      "Poison Resilience",
+      "Serpentine Spellcasting",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "yuan-ti-magic-resistance",
+        "level": 1,
+        "name": "Magic Resistance",
+        "description": "Advantage on saving throws against spells."
+      },
+      {
+        "id": "yuan-ti-poison-resilience",
+        "level": 1,
+        "name": "Poison Resilience",
+        "description": "Advantage on saves against being poisoned and resistance to poison damage."
+      },
+      {
+        "id": "yuan-ti-serpentine-spellcasting",
+        "level": 1,
+        "name": "Serpentine Spellcasting",
+        "description": "You know Poison Spray and can cast Animal Friendship on snakes at will; from level 3 cast Suggestion once per long rest without a slot."
+      }
+    ],
+    "book": "mpmm"
+  },
+  {
+    "id": "dhampir",
+    "name": "Dhampir",
+    "asi": {},
+    "speed": 35,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Ancestral Legacy",
+      "Deathless Nature (no breathing)",
+      "Spider Climb",
+      "Vampiric Bite (1d4)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "dhampir-deathless-nature",
+        "level": 1,
+        "name": "Deathless Nature",
+        "description": "You do not need to breathe."
+      },
+      {
+        "id": "dhampir-spider-climb",
+        "level": 1,
+        "name": "Spider Climb",
+        "description": "Climbing speed equal to your walking speed; from level 3 you can climb across ceilings without your hands."
+      },
+      {
+        "id": "dhampir-vampiric-bite",
+        "level": 1,
+        "name": "Vampiric Bite",
+        "description": "Bite unarmed strikes deal 1d4 + CON piercing damage with advantage when you are below half hit points. When it damages a creature, regain hit points or gain a bonus to your next check or attack equal to the damage.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "vrgr"
+  },
+  {
+    "id": "hexblood",
+    "name": "Hexblood",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Fey creature type",
+      "Eerie Token",
+      "Hex Magic (Disguise Self, Hex)",
+      "Fey Ancestry",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "hexblood-eerie-token",
+        "level": 1,
+        "name": "Eerie Token",
+        "description": "Remove a lock of hair or similar token; you can send a message through it or see and hear through it while within 10 miles. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "hexblood-hex-magic",
+        "level": 1,
+        "name": "Hex Magic",
+        "description": "Cast Disguise Self and Hex, each once per long rest without a slot."
+      },
+      {
+        "id": "hexblood-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      }
+    ],
+    "book": "vrgr"
+  },
+  {
+    "id": "reborn",
+    "name": "Reborn",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Deathless Nature",
+      "Knowledge from a Past Life (+1d6)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "reborn-deathless-nature",
+        "level": 1,
+        "name": "Deathless Nature",
+        "description": "Advantage on saves against disease and being poisoned, resistance to poison damage, no need to eat, drink or breathe; a long rest needs only light activity rather than sleep."
+      },
+      {
+        "id": "reborn-knowledge-from-a-past-life",
+        "level": 1,
+        "name": "Knowledge from a Past Life",
+        "description": "After rolling an ability check that uses a skill, add 1d6.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "vrgr"
+  },
+  {
+    "id": "astral-elf",
+    "name": "Astral Elf",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Astral Fire (cantrip)",
+      "Fey Ancestry",
+      "Keen Senses",
+      "Starlight Step",
+      "Astral Trance",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "astral-elf-astral-fire",
+        "level": 1,
+        "name": "Astral Fire",
+        "description": "You know one of Dancing Lights, Light or Sacred Flame."
+      },
+      {
+        "id": "astral-elf-fey-ancestry",
+        "level": 1,
+        "name": "Fey Ancestry",
+        "description": "Advantage on saves to avoid or end the Charmed condition."
+      },
+      {
+        "id": "astral-elf-keen-senses",
+        "level": 1,
+        "name": "Keen Senses",
+        "description": "Proficiency in Perception."
+      },
+      {
+        "id": "astral-elf-starlight-step",
+        "level": 1,
+        "name": "Starlight Step",
+        "description": "As a bonus action, teleport up to 30 feet.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "astral-elf-astral-trance",
+        "level": 1,
+        "name": "Astral Trance",
+        "description": "Four hours of trance complete a long rest and grant a skill and a weapon or tool proficiency until the next one."
+      }
+    ],
+    "book": "aag"
+  },
+  {
+    "id": "autognome",
+    "name": "Autognome",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Construct creature type",
+      "Armored Casing (AC 13 + DEX)",
+      "Built for Success (+1d4)",
+      "Healing Machine",
+      "Mechanical Nature",
+      "Sentry's Rest",
+      "Specialized Design (two tools)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "autognome-armored-casing",
+        "level": 1,
+        "name": "Armored Casing",
+        "description": "Without armor, your AC is 13 + DEX modifier."
+      },
+      {
+        "id": "autognome-built-for-success",
+        "level": 1,
+        "name": "Built for Success",
+        "description": "Add 1d4 to an attack roll, ability check or save you make.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "autognome-healing-machine",
+        "level": 1,
+        "name": "Healing Machine",
+        "description": "Mending can restore your hit points, and spells such as Cure Wounds affect you."
+      },
+      {
+        "id": "autognome-mechanical-nature",
+        "level": 1,
+        "name": "Mechanical Nature",
+        "description": "Poison resistance, immunity to disease, advantage vs paralyzed or poisoned; no need to eat, drink or breathe."
+      },
+      {
+        "id": "autognome-sentrys-rest",
+        "level": 1,
+        "name": "Sentry's Rest",
+        "description": "A long rest takes 6 hours of inactivity during which you stay conscious."
+      },
+      {
+        "id": "autognome-specialized-design",
+        "level": 1,
+        "name": "Specialized Design",
+        "description": "Proficiency with two tools of your choice."
+      }
+    ],
+    "book": "aag"
+  },
+  {
+    "id": "giff",
+    "name": "Giff",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Swim 30 ft",
+      "Astral Spark (+PB force)",
+      "Firearms Mastery",
+      "Hippo Build",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "giff-astral-spark",
+        "level": 1,
+        "name": "Astral Spark",
+        "description": "Once per turn when you hit with a simple or martial weapon, deal extra force damage equal to your proficiency bonus.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "giff-firearms-mastery",
+        "level": 1,
+        "name": "Firearms Mastery",
+        "description": "Proficient with firearms; ignore their loading property and suffer no disadvantage at long range."
+      },
+      {
+        "id": "giff-hippo-build",
+        "level": 1,
+        "name": "Hippo Build",
+        "description": "Advantage on Strength checks and saves; count as one size larger for carrying capacity."
+      }
+    ],
+    "book": "aag"
+  },
+  {
+    "id": "hadozee",
+    "name": "Hadozee",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Climb 30 ft",
+      "Dexterous Feet",
+      "Glide",
+      "Hadozee Dodge",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "hadozee-dexterous-feet",
+        "level": 1,
+        "name": "Dexterous Feet",
+        "description": "Use an object or similar interaction with your feet as a bonus action."
+      },
+      {
+        "id": "hadozee-glide",
+        "level": 1,
+        "name": "Glide",
+        "description": "When falling, move up to 5 feet horizontally per foot fallen and take no falling damage."
+      },
+      {
+        "id": "hadozee-hadozee-dodge",
+        "level": 1,
+        "name": "Hadozee Dodge",
+        "description": "As a reaction when damaged, reduce the damage by 1d6 + proficiency bonus.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "aag"
+  },
+  {
+    "id": "plasmoid",
+    "name": "Plasmoid",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Ooze creature type",
+      "Amorphous",
+      "Hold Breath (1 hour)",
+      "Natural Resilience (acid, poison)",
+      "Shape Self",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "plasmoid-amorphous",
+        "level": 1,
+        "name": "Amorphous",
+        "description": "Squeeze through a space as narrow as 1 inch, and have advantage on checks to escape or avoid grapples."
+      },
+      {
+        "id": "plasmoid-hold-breath",
+        "level": 1,
+        "name": "Hold Breath",
+        "description": "Hold your breath for up to 1 hour."
+      },
+      {
+        "id": "plasmoid-natural-resilience",
+        "level": 1,
+        "name": "Natural Resilience",
+        "description": "Resistance to acid and poison damage and advantage on saves against being poisoned."
+      },
+      {
+        "id": "plasmoid-shape-self",
+        "level": 1,
+        "name": "Shape Self",
+        "description": "Reshape your body or form a pseudopod that can manipulate objects up to 10 feet away."
+      }
+    ],
+    "book": "aag"
+  },
+  {
+    "id": "thri-kreen",
+    "name": "Thri-kreen",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Monstrosity creature type",
+      "Chameleon Carapace (AC 13 + DEX)",
+      "Secondary Arms",
+      "Sleepless",
+      "Thri-kreen Telepathy",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "thri-kreen-chameleon-carapace",
+        "level": 1,
+        "name": "Chameleon Carapace",
+        "description": "Without armor, your AC is 13 + DEX modifier; change color to gain advantage on Stealth checks to hide."
+      },
+      {
+        "id": "thri-kreen-secondary-arms",
+        "level": 1,
+        "name": "Secondary Arms",
+        "description": "Two smaller arms can wield light weapons and manipulate objects."
+      },
+      {
+        "id": "thri-kreen-sleepless",
+        "level": 1,
+        "name": "Sleepless",
+        "description": "You do not sleep and stay conscious while resting."
+      },
+      {
+        "id": "thri-kreen-thri-kreen-telepathy",
+        "level": 1,
+        "name": "Thri-kreen Telepathy",
+        "description": "Speak telepathically with a creature within 120 feet that knows a language."
+      }
+    ],
+    "book": "aag"
+  },
+  {
+    "id": "warforged",
+    "name": "Warforged",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Construct-like resilience",
+      "Integrated Protection (+1 AC)",
+      "Sentry's Rest",
+      "Specialized Design (skill + tool)",
+      "Ability scores: CON +2 and +1 to another (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "warforged-constructed-resilience",
+        "level": 1,
+        "name": "Constructed Resilience",
+        "description": "Advantage on saves against being poisoned, resistance to poison damage, immunity to disease; no need to eat, drink, breathe or sleep."
+      },
+      {
+        "id": "warforged-sentrys-rest",
+        "level": 1,
+        "name": "Sentry's Rest",
+        "description": "A long rest takes 6 hours of inactivity during which you stay conscious."
+      },
+      {
+        "id": "warforged-integrated-protection",
+        "level": 1,
+        "name": "Integrated Protection",
+        "description": "+1 bonus to AC; armor you don new is fused to your body over an hour."
+      },
+      {
+        "id": "warforged-specialized-design",
+        "level": 1,
+        "name": "Specialized Design",
+        "description": "Proficiency in one skill and one tool of your choice."
+      }
+    ],
+    "book": "erftlw"
+  },
+  {
+    "id": "kalashtar",
+    "name": "Kalashtar",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "Quori",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Dual Mind",
+      "Mental Discipline (psychic resistance)",
+      "Mind Link (telepathy)",
+      "Severed from Dreams",
+      "Ability scores: WIS +2, CHA +1 (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "kalashtar-dual-mind",
+        "level": 1,
+        "name": "Dual Mind",
+        "description": "Advantage on all Wisdom saving throws."
+      },
+      {
+        "id": "kalashtar-mental-discipline",
+        "level": 1,
+        "name": "Mental Discipline",
+        "description": "Resistance to psychic damage."
+      },
+      {
+        "id": "kalashtar-mind-link",
+        "level": 1,
+        "name": "Mind Link",
+        "description": "Speak telepathically with a creature within 10 x your level feet."
+      },
+      {
+        "id": "kalashtar-severed-from-dreams",
+        "level": 1,
+        "name": "Severed from Dreams",
+        "description": "Immune to spells and effects that require you to dream, such as Dream."
+      }
+    ],
+    "book": "erftlw"
+  },
+  {
+    "id": "leonin",
+    "name": "Leonin",
+    "asi": {},
+    "speed": 35,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "Leonin"
+    ],
+    "traits": [
+      "Claws (1d4)",
+      "Hunter's Instincts (one skill)",
+      "Daunting Roar",
+      "Ability scores: CON +2, STR +1 (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "leonin-claws",
+        "level": 1,
+        "name": "Claws",
+        "description": "Unarmed strikes with your claws deal 1d4 + STR slashing damage."
+      },
+      {
+        "id": "leonin-hunters-instincts",
+        "level": 1,
+        "name": "Hunter's Instincts",
+        "description": "Proficiency in one of Athletics, Intimidation, Perception or Survival."
+      },
+      {
+        "id": "leonin-daunting-roar",
+        "level": 1,
+        "name": "Daunting Roar",
+        "description": "As a bonus action, roar: creatures of your choice within 10 feet must make a Wisdom save or be Frightened until the end of your next turn. Recharges on a short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      }
+    ],
+    "book": "mot"
+  },
+  {
+    "id": "loxodon",
+    "name": "Loxodon",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "Loxodon"
+    ],
+    "traits": [
+      "Powerful Build",
+      "Loxodon Serenity",
+      "Natural Armor (12 + CON)",
+      "Trunk",
+      "Keen Smell",
+      "Ability scores: CON +2, WIS +1 (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "loxodon-powerful-build",
+        "level": 1,
+        "name": "Powerful Build",
+        "description": "Count as one size larger for carrying capacity and pushing, dragging or lifting."
+      },
+      {
+        "id": "loxodon-loxodon-serenity",
+        "level": 1,
+        "name": "Loxodon Serenity",
+        "description": "Advantage on saves against being charmed or frightened."
+      },
+      {
+        "id": "loxodon-natural-armor",
+        "level": 1,
+        "name": "Natural Armor",
+        "description": "Without armor, your AC is 12 + CON modifier."
+      },
+      {
+        "id": "loxodon-trunk",
+        "level": 1,
+        "name": "Trunk",
+        "description": "Your trunk can grasp, lift and grapple, and acts as a snorkel."
+      },
+      {
+        "id": "loxodon-keen-smell",
+        "level": 1,
+        "name": "Keen Smell",
+        "description": "Advantage on Perception, Survival and Investigation checks that involve smell."
+      }
+    ],
+    "book": "ggr"
+  },
+  {
+    "id": "vedalken",
+    "name": "Vedalken",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "Vedalken",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Vedalken Dispassion",
+      "Tireless Precision (+1d4)",
+      "Partially Amphibious",
+      "Ability scores: INT +2, WIS +1 (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "vedalken-vedalken-dispassion",
+        "level": 1,
+        "name": "Vedalken Dispassion",
+        "description": "Advantage on all Intelligence, Wisdom and Charisma saving throws."
+      },
+      {
+        "id": "vedalken-tireless-precision",
+        "level": 1,
+        "name": "Tireless Precision",
+        "description": "Proficiency in one skill and one tool from a fixed list; add 1d4 to checks with them."
+      },
+      {
+        "id": "vedalken-partially-amphibious",
+        "level": 1,
+        "name": "Partially Amphibious",
+        "description": "Breathe water for up to 1 hour, then need a long rest before doing so again.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "ggr"
+  },
+  {
+    "id": "simic-hybrid",
+    "name": "Simic Hybrid",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 60,
+    "languages": [
+      "Common",
+      "Elvish or Vedalken"
+    ],
+    "traits": [
+      "Animal Enhancement (levels 1 and 5)",
+      "Ability scores: CON +2 and +1 to another (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "simic-hybrid-animal-enhancement",
+        "level": 1,
+        "name": "Animal Enhancement",
+        "description": "At level 1 choose Manta Glide, Nimble Climber or Underwater Adaptation; at level 5 add another of those or Grappling Appendages, Carapace (+1 AC) or Acid Spit."
+      }
+    ],
+    "book": "ggr"
+  },
+  {
+    "id": "owlin",
+    "name": "Owlin",
+    "asi": {},
+    "speed": 30,
+    "size": "Medium",
+    "darkvision": 120,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Size: Medium or Small (chosen at creation)",
+      "Darkvision 120 ft",
+      "Flight (fly speed = walking speed)",
+      "Silent Feathers (Stealth)",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "owlin-flight",
+        "level": 1,
+        "name": "Flight",
+        "description": "Flying speed equal to your walking speed while not wearing medium or heavy armor."
+      },
+      {
+        "id": "owlin-silent-feathers",
+        "level": 1,
+        "name": "Silent Feathers",
+        "description": "Proficiency in Stealth."
+      }
+    ],
+    "book": "scc"
+  },
+  {
+    "id": "kender",
+    "name": "Kender",
+    "asi": {},
+    "speed": 30,
+    "size": "Small",
+    "darkvision": 0,
+    "languages": [
+      "Common",
+      "One language of your choice"
+    ],
+    "traits": [
+      "Fearless",
+      "Kender Aptitude (one skill)",
+      "Kender Curiosity",
+      "Taunt",
+      "Ability scores: +2/+1 or +1/+1/+1 of your choice (take them from a 2024 background)"
+    ],
+    "features": [
+      {
+        "id": "kender-fearless",
+        "level": 1,
+        "name": "Fearless",
+        "description": "Immune to the Frightened condition."
+      },
+      {
+        "id": "kender-kender-aptitude",
+        "level": 1,
+        "name": "Kender Aptitude",
+        "description": "Proficiency in one of Insight, Investigation, Sleight of Hand, Stealth or Survival."
+      },
+      {
+        "id": "kender-taunt",
+        "level": 1,
+        "name": "Taunt",
+        "description": "As a bonus action, rile a creature within 60 feet: it makes a Wisdom save or has disadvantage on attacks against targets other than you until your next turn.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ],
+    "book": "sotdq"
+  }
+]

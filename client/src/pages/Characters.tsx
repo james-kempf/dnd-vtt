@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AppWindow, Heart, Plus, PanelRight, ScrollText, Shield, Trash2, GripVertical, Map as MapIcon } from '../ui/icons';
 import { popOutSheet } from '../lib/windows';
 import { useStore } from '../lib/store';
+import { useDeriveRefs } from '../lib/ruleset';
 import { live } from '../lib/socket';
 import { Avatar, Button, Card, Chip, EmptyState, Grid, Heading, Icon, Label, LinkButton, ListItem, Page, PageHeader, PageBody, Row, Column, Text } from '../ui';
 import { deriveCharacter } from '../../../shared/character';
@@ -15,7 +16,7 @@ export default function Characters() {
   const cid = Number(campaignId);
   const identity = useStore(s => s.identity)!;
   const characters = useStore(s => s.characters);
-  const refs = useStore(s => s.refs);
+  const refs = useDeriveRefs(); // full refs stamped with the ruleset: derived values match the sheet (R2)
   const scene = useStore(s => s.scene);
   const gm = identity.role === 'gm';
   const navigate = useNavigate();

@@ -1,0 +1,636 @@
+plan_id: 20261216-non-srd-compendium-content
+status: completed
+tldr: |
+  Add every entry of "D&D 5e & 5.5e (2024) Comprehensive Compendium Index.md" as read-only seed content under
+  data/seed/expanded/, tagged per entry with `book` from a shared sourcebook catalog; SRD seed files never edited.
+  Includes a FULL 2024 rewrite of the 12 core classes as new `<class>-2024` entries with level-up automation, the
+  Artificer, 2024 background ability score increases applied in the builder, and a deterministic coverage gate.
+  DETAIL LEVEL (index-derived): every entry carries all schema-required fields with factual mechanical values;
+  descriptions are short paraphrases of the index line (no verbatim book text); name-only index entries become
+  mechanically-minimal records + one-line paraphrase. Automation for 2024 classes per user decision 1; elsewhere only
+  where existing/extended FeatureDef/OptionDef fields express it. Monsters: real numbers where known, trait/action text
+  paraphrased from the index line only, non-index stats listed as approximate.
+created_at: 2026-12-16
+created_by: gem-planner
+revision: 4
+replan_count: 1
+planner_revision_used: true
+
+baseline:
+  objective: "Expand the dnd-vtt app's game content beyond the SRD by implementing all content listed in the repo-root file 'D&D 5e & 5.5e (2024) Comprehensive Compendium Index.md'."
+  acceptance_criteria:
+    - "Every content entry in the compendium file is represented in the app's content data (monsters, spells, classes/subclasses, races/species, backgrounds, feats, items, etc.)."
+    - "New content integrates with existing compendium UI/filters (e.g. Spells tab class/level filters) and existing data schemas; source book is tracked per entry so SRD vs non-SRD is distinguishable."
+    - "Existing SRD content and homebrew content keep working; build and existing tests pass."
+  captured_at: 2026-12-16
+
+decisions:
+  - "Expanded seed tree data/seed/expanded/ with per-owner files so parallel tasks never share a file: classes/{classId}.json (full ClassDef incl. progression), subclasses/{classId}.json (HomebrewSubclass[] with `classId`), options/{groupId}.json (OptionGroupDef), plus spells.json, feats.json, races.json, backgrounds.json, magic-items.json, monsters.json, spell-lists.json, weapon-masteries.json. seed.ts, content-check.ts and seedHash cover the whole tree recursively."
+  - "Source tracking: new optional `book` (id from shared/sources.ts) on every reference type, MonsterDef, MagicItemDef; absent == SRD 5.1. Existing `source` ('srd'|'homebrew') unchanged."
+  - "2024 classes (user decision 1): new ids `<class>-2024` (book PHB24) alongside unchanged SRD classes. All index subclasses of the 12 core classes attach to the `-2024` class (classId), using 2024 subclass level 3 and 2024 feature levels; subclass ids colliding with SRD subclass ids get `-2024`. Artificer is a single class `artificer` (TCoE)."
+  - "Class spell lists: ClassDef gains optional `spellList` (class id whose list it uses); each `-2024` class sets spellList to its SRD id so spells need no 2024 class ids. Expanded overlay spell-lists.json {classId: spellId[]} adds SRD spells to non-SRD class lists (Artificer)."
+  - "Caster kind `artificer` (half caster rounding up; 2 first-level slots at level 1) added end to end incl. multiclass slot math."
+  - "Rules-engine extensions (T02) reused by all 2024 class tasks: ClassDef.masteries (count per level 1-20); weapon-masteries.json overlay {weaponId: property} so SRD weapons stay unchanged; CharacterData.masteries chosen in builder/level-up and shown on sheet attacks; ClassSpellcasting.prepared (2024 prepared-spells table); FeatureDef.featChoice ('fighting-style'|'epic-boon') for 2024 Fighting Style and Epic Boon features; OptionDef.armor/weapons for choices like Divine Order Protector. Cunning Strike, Innate Sorcery, Magical Cunning, Memorize Spell, Focus Points, Wild Companion, Primal Order expressed via FeatureDef uses + option-group choices + these fields."
+  - "Feats: category (origin|general|fighting-style|epic-boon), prereq.level, prereqText; prereq.ability/min optional (all consumers fixed). ASI feat picker offers general feats, epic boons only at level 19+, fighting-style feats only if the class has a Fighting Style feature (featChoice or choice.group fighting-style), never origin feats."
+  - "Backgrounds: optional abilityOptions (3 abilities) and originFeat: string[] (1 = fixed, >1 = choice). Builder applies 2024 background ASI (+2/+1 or +1/+1/+1 among abilityOptions) by writing into racialChoices (user decision 2); a race's own asi still applies (2024 species have asi {}). SUPERSEDED for 2024 campaigns by rev4 R4 decision below."
+  - "Name collisions: dual citation (e.g. 'MM 14 / MM 25', 'PHB 14 / PHB 24') with an existing SRD entry of that name -> represented by the SRD entry, EXCEPT classes/subclasses, which resolve to the 2024 entry. Single 2024-book citation (PHB24/MM25/DMG24) colliding with an SRD name -> new `<id>-2024` entry."
+  - "Magic items: new content type `magicItem`, browsed in the existing Homebrew reference browser (user decision 4). Bastion: reference-only option group (user decision 4). Weapon Mastery: option group `weapon-mastery` (T02, engine needs it)."
+  - "Coverage gate split into T01b (own files only) so it runs parallel with T01; every content task's AC is a passing category run."
+  - "UI filter/badge task placed late (wave 8) so it is built against real content; no new pages."
+  - "Final wave pairs gem-reviewer (schema/data-flow risk, paraphrase sampling) with gem-browser-tester."
+  - "rev3 ruleset: values '2014' | '2024' only; no 'mixed' option (YAGNI: 2024 view already admits compatible 2014-era content; homebrew is always available). Stored on campaigns.ruleset."
+  - "rev3 edition of an entry = its book's SOURCES.edition; no book (SRD 5.1) = 2014; homebrew = any ruleset. 2014 view: drop edition-2024 entries. 2024 view: everything, SRD/-2024 twins resolved to -2024 (classes included), so PHB24 backward-compatible 2014-era content stays. Subclasses whose class is not in the view drop out automatically."
+  - "rev3 filtering is a view (shared/ruleset.ts rulesetRefs), not a server-side cut of /api/ref: derivation keeps full refs plus a per-character keep set, so existing characters and mid-campaign ruleset switches never break a sheet. Offer lists (builder, level-up, browsers) use the view; GET /api/monsters is filtered server-side."
+  - "rev3 migration default '2014' for existing campaigns (they were created under SRD 5.1); new campaigns default '2024' in the lobby form. Ruleset change is GM-only via socket 'campaign:update' (gmOnly), broadcast as 'campaign:updated'."
+  - "rev3 2014 campaigns need 2014-era-book subclasses on SRD classes (all index subclasses were attached to -2024 classes): T21 emits `<id>-2014` copies with 2014 levels instead of runtime remapping (data stays validated by content-check)."
+  - "rev3 one gem-researcher task (T18) shared by T19 and T21 (cluster ruleset); T19 (migration/schema/sync, high risk) kept separate from T20 (routine UI) per coalescing gate; T16/T17 moved to wave 12."
+  - "rev4 R4 (user decision): in a 2024 campaign, when the chosen background has abilityOptions, the race's fixed asi is ignored (background only). Classified ruleset switch (T18 a), implemented in T19 item 5. Under 2014 and under ruleset undefined (tools) race asi still applies unchanged."
+  - "rev4 R8 (user decision, strict): 2014 campaigns hide content cited only as PHB'24 (72/78 feats, 108/122 non-SRD spells). Sparse 2014 non-SRD feat/spell lists are expected, not a defect."
+  - "rev4 R2: derivation never uses the filtered view. Every derive path (GET /api/derive, POST character create, character:save derive, syncCharacterTokens, client Sheet) gets FULL refs; the ruleset value is read only by rule switches. rulesetRefs is for offer lists/browsers only; keep set is only for offer lists and out-of-ruleset badges. Reason: a ruleset switch must never change a sheet except via the explicit R4 switch."
+  - "rev4 single source of truth (critic optional, adopted - low cost): campaigns.ruleset is the only stored value; shared/ruleset.ts withRuleset(refs, ruleset) stamps RefData.ruleset and rulesetRefs returns a stamped view; engine reads refs.ruleset only. Server refsOf stamps from campaignSummary; /api/ref payload does NOT carry ruleset - client stamps from store.campaign.ruleset, so campaign:updated never leaves a stale ruleset in refs."
+  - "rev4 R3: level-up for a class outside the campaign ruleset (e.g. fighter-2024 in a 2014 campaign) offers from rulesetRefs(refs, entryEdition(class), keep) per leveled class (helper levelUpRefs in shared/ruleset.ts), so the character can always complete its choices; 'any' edition (homebrew) uses the campaign ruleset."
+  - "rev4 R1: 2014 copies cover every subclass on a -2024 class whose citation includes a 2014-edition book (own 2014 book or dual e.g. 'PHB '14 / PHB '24'), excluding those with an SRD twin (Champion, Berserker, Lore, Life, Land, Devotion, Hunter, Open Hand, Thief, Draconic, Fiend, Evocation stay SRD). Parsed via tools/compendium-coverage.ts, not hand-listed."
+  - "rev4 R5: T21 content-check cases live in tools/content-check-subclasses-2014.ts; T19 owns the one registration in content-check.ts (guarded dynamic import if the file exists) so wave-10 tasks share no file."
+  - "rev4 R6: new campaigns default '2024' server-side (POST without ruleset stores 2024; INSERT writes ruleset explicitly); DB column default '2014' applies only to migrated rows."
+
+assumptions:
+  - "User owns the cited books for personal use; app stays local-first/private."
+  - "Verification commands: npm run typecheck, npm run build, npm run content-check, npx tsx tools/levelup-check.ts, npm run coverage."
+  - "Deleted files under client/public/tokens/beasts/ are an intentional uncommitted user change; no task touches client/public/tokens/. Expanded monsters use portrait null."
+  - "rev3: ruleset enforcement is offer-side (client pickers + monsters endpoint); server does not reject character:save picks outside the ruleset (local-first, DM-trusted table). Only ruleset change is server-enforced GM-only."
+  - "rev3/rev4: 2014-era backgrounds without abilityOptions get no background ASI under 2024 and the race's own asi applies; when the background has abilityOptions under 2024 the race asi is ignored (R4)."
+  - "rev4: 'only the GM can change the ruleset' holds at the app's existing trust level: role is self-declared at session:join (server/index.ts L508), so a player could join as gm. No auth is added (local-first, trusted table); gmOnly gates the socket event like every other GM action."
+  - "rev3: 'DnD_5e_Official_Material_Compendium' named by the user = the existing repo-root index file (user choice)."
+  - "2024 class progression values (features, masteries counts, prepared tables, resource counts) are factual game values known to the implementer; descriptions paraphrased."
+
+shared_context:
+  ruleset:
+    - "Campaign model: server/db.ts campaigns table (id,name,created_at,active_scene_id; CREATE IF NOT EXISTS only, no migration helper yet). server/index.ts campaignSummary L247, GET/POST/DELETE /api/campaigns L252-286, gmOnly L387, session:join L508, character save derive L879, create derive L293."
+    - "Refs path: server/refs.ts campaignRefs(base, cid) = SRD+expanded merged with homebrew, cached per campaign, forgetCampaignRefs on change; server/index.ts refsOf L32, GET /api/ref L52, /api/monsters L63 (DB monsters table, campaign_id NULL = seed)."
+    - "Sync: shared/types.ts CampaignSummary L468, Snapshot.campaign L472, ClientToServer/ServerToClient L484-551 (content:changed pattern L546). Client: lib/store.ts campaign/refs/refsCampaignId, lib/socket.ts content:changed refetch L207-211, lib/api.ts refs L26."
+    - "Twin logic: shared/sources.ts is2024 L79, TWIN_SUFFIX, dropTwins L88, matchesBook, bookFilterOptions; callers shared/character.ts classSpells L55-58, shared/levelup.ts L124, L224, L253, L276; client Builder.tsx L433, Sheet.tsx L659, Spells.tsx L58."
+    - "Expanded subclass files today: data/seed/expanded/subclasses/{class}-2024.json x12 + artificer.json; SRD-class subclass files {class}.json do not exist (free for T21)."
+    - "UI targets: client/src/pages/Lobby.tsx (create form L53, list L87), Campaign.tsx, Builder.tsx, Sheet.tsx, Spells.tsx, Bestiary.tsx, Homebrew.tsx, components/LevelUp.tsx."
+    - "T18 report: docs/plan/20261216-non-srd-compendium-content/research/T18.md (a, a2, b, c, d with file:line)."
+    - "T18: R4 switch point = shared/character.ts finalScores L193-207 (race?.asi[a] L201) + Builder.tsx L193/L195 preview. Builder L70-74 merges half-elf free +1/+1 and background ASI into racialChoices (inseparable after creation)."
+    - "T18: 43 of 53 expanded 2014-era races have asi {}; under 2014 need Builder-only flexible +2/+1 / +1/+1/+1 racialChoices picker (Builder L70-74); finalScores already adds racialChoices."
+    - "T18: twin-preference sites: character.ts classSpells L58 (takes spells not refs -> add ruleset param), levelup.ts asiFeats L124, planLevel L253/L276. No client is2024/dropTwins imports; indirect via classSpells: levelup L224, Builder L433, Sheet L659, Spells.tsx L58."
+    - "T18: planLevel/commitLevel/featAllowed derive internally (levelup.ts L114,L163,L265,L311,L353,L359,L476) -> levelUpRefs view must be stamped with the CAMPAIGN ruleset so R4 matches the sheet."
+    - "T18: keep-set fields: race, className, subclass (id or legacy name), background, spellsKnown, spellsPrepared, conditions, masteries, inventory[].ref; levels[]: subclass, prevSubclass, feat, featPicks values, featAsi keys, options, spells, learned, swap.from/to, masteries."
+    - "T18 (d): 101 subclass copies (barb 7, bard 7, cleric 13, druid 7, fighter 8, monk 9, paladin 8, ranger 7, rogue 8, sorcerer 7, warlock 8, wizard 12); 31 dual-cited; 12 SRD twins excluded (incl. draconic-sorcery-2024, fiend-patron-2024); 57 mechanical, 3 partial (spores, wildfire, lunar), 41 non-mechanical (31 phb24 rewrites + 10 cleric domains). SRD subclasses live in data/seed/class-progression.json."
+    - "T18: tools/compendium-coverage.ts calls main() at L408 on import (process exits) - copy parser or add import guard."
+  content-schema:
+    - "Types: shared/types.ts (ContentSource L6, FeatureDef, SubclassDef L49, ClassSpellcasting, ClassDef L58-68 caster union L60, OptionDef, FeatDef L79, RaceDef, BackgroundDef, SpellDef, MonsterDef, RefData, HomebrewSubclass L137 = SubclassDef & {classId}, CharacterData.racialChoices L174)."
+    - "Rules: shared/rules.ts spellSlots L81 (full/half/pact). Level-up: shared/levelup.ts (L63, L92 feat prereq, L224/240 feats, L388). Character derivation: shared/character.ts (L82 ability totals incl. racialChoices, L226/319 feats)."
+    - "Schemas/validator: shared/content.ts CONTENT_TYPES L12, CONTENT_SCHEMAS (feat prereq L208, class caster L248, L301), validateContent, mergeHomebrew."
+    - "Seed: server/seed.ts fixed files + top-level seedHash + progression merge; server/refs.ts loadRefs by kind; tools/content-check.ts requires seed round-trip, so every new field must be in a schema."
+    - "UI: client/src/pages/Spells.tsx, Bestiary.tsx, Homebrew.tsx (L47 feat prereq, L50 caster, srd browser), Builder.tsx (L60 racialChoices), components/LevelUp.tsx (L279 feat prereq), components/StatBlock.tsx."
+    - "Index file sections: 1 sources L5-44, 2 classes L45-229, 3 spells L230-399, 4 monsters L400-441, 5 items L442-552, 6 origins/feats L553-707."
+    - "Ids: kebab-case slug; `-2024` suffix per collision rule; `hb-` reserved for homebrew."
+  class-2024:
+    - "Engine fields from T02: ClassDef.masteries, ClassDef.spellList, ClassSpellcasting.prepared, FeatureDef.featChoice, OptionDef.armor/weapons, CharacterData.masteries, weapon-masteries.json overlay, options/weapon-mastery.json."
+    - "File per class: data/seed/expanded/classes/{id}-2024.json; class option groups data/seed/expanded/options/{groupId}.json."
+    - "Per-class acceptance pattern: content-check builds the class level 1 and auto-levels to 20 with zero missingChoices, slots/prepared/masteries/resources match the PHB24 table at levels 1,5,11,17,20; SRD class unchanged."
+
+tasks:
+  - id: T01
+    title: Foundation - sources catalog, book field, schema/type extensions, caster kind, expanded loader, magicItem type
+    description: |
+      Rung: reuse registry/seed pipeline; new code for sources catalog, magicItem type, artificer caster, overlays.
+      1) shared/sources.ts: every sourcebook in index section 1 (36: 8 core, 8 expansions, 12 settings, 8 iconic adventures) with id, abbr, name, edition, srd flag.
+      2) Optional `book` on all reference types + MonsterDef; optional select in every CONTENT_SCHEMAS entry.
+      3) Caster kind `artificer` (half, round up) in types.ts L60, rules.ts spellSlots + multiclass math, levelup.ts L63/L388, content.ts L248, Homebrew.tsx L50.
+      4) FeatDef: category, prereq.level, prereqText, ability/min optional; fix consumers levelup.ts L92, LevelUp.tsx L279, Homebrew.tsx L47, content.ts L208/L301; ASI picker filter per decisions.
+      5) BackgroundDef: abilityOptions, originFeat string[]. ClassDef: spellList.
+      6) magicItem type (id,name,rarity common..artifact,itemType,attunement,attunementReq?,description,book) through types, CONTENT_TYPES, schema, RefData, seed kind, refs.ts, homebrew CRUD.
+      7) seed.ts + content-check.ts load the expanded tree (layout per decisions; empty files/dirs created), append subclasses by classId, apply spell-lists.json overlay; seedHash recursive.
+      8) npm scripts `content-check`, `coverage`.
+    wave: 1
+    depends_on: []
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "content-check passes with all existing SRD seed entries unchanged; git diff shows no edits to top-level data/seed/*.json."
+      - "content-check case: an `artificer`-caster class at level 1 has exactly 2 first-level slots; half caster unchanged (0 at level 1)."
+      - "content-check cases: feat with prereq.level 19 (epic-boon) absent from ASI picker at level 4 and present at 19; origin feat never offered; fighting-style feat offered only to a class with Fighting Style; feat without prereq.ability loads in levelup, LevelUp.tsx and Homebrew form."
+      - "content-check round-trip cases: background with abilityOptions + originFeat ['alert'] and + originFeat ['alert','tough'] (choice); magicItem create/validate; class with spellList resolves to the target class's spells; spell-lists.json overlay adds a spell to a class list."
+      - "A fixture entry in each expanded file kind loads through seed.ts into RefData (fixtures removed before finish)."
+      - "npm run typecheck and npm run build pass."
+    handoff:
+      constraints:
+        - "Do not edit top-level data/seed/*.json or client/public/tokens/."
+        - "All new fields optional; existing homebrew rows must still load."
+      high_risk_signals: [schema_change, data_flow_change]
+      critic_signals: [cross_domain_impact]
+
+  - id: T01b
+    title: Compendium coverage gate tool
+    description: |
+      Rung: new code (no existing equivalent). tools/compendium-coverage.ts + tools/compendium-aliases.json.
+      Parse the index into (category, name, book) entries: bold table-row names and bold bullet names per section;
+      explicit enumerated lists for grouped bullets (MPMM/VRGR/AAG/setting lineages L574-580, legacy background groups
+      L606-614, the six setting origin feats named there, Bastion facilities+orders L539-552, adventure hardcovers).
+      Pinned expected counts: sources 36, classes 13 (+12 `-2024` rewrites), subclasses 122, spells 118, monsters 33,
+      weapon-mastery 8, magic-items 60, bastion 13 facilities + 5 orders, species 10 core + enumerated lineages (count
+      pinned when enumerated), backgrounds 16 + 25 setting, feats 70 + 6 setting origin feats. Count mismatch vs parse = exit 2.
+      Normalization: case/whitespace/markdown-escape/apostrophe folding; strip [source] tags; parenthetical fallback
+      (try full name, then name without parenthetical, e.g. 'Demilich (Acererak)'); slash-list parenthetical expands to
+      variants ('Magic Initiate (Cleric / Druid / Wizard)' -> 3 feats); irregulars via aliases json.
+      Resolution applies the dual-citation rule from decisions; reads base + expanded seed directly (no DB).
+      Flags: --category <x>, --approximate (prints monsters listed in expanded/monsters.json `approximate` ids). Exit 1 on missing.
+    wave: 1
+    depends_on: []
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "Parsed counts equal pinned counts for every category (exit 2 otherwise)."
+      - "Unit-style self-test (--self-test) covers normalization, parenthetical fallback, slash expansion, dual-citation rule, -2024 collision rule."
+      - "Against current seed: --category sources fails until T01 lands; reports per-category missing lists; exits 1 overall."
+    handoff:
+      constraints:
+        - "Write only tools/compendium-coverage.ts and tools/compendium-aliases.json; read seed via the expanded layout in decisions."
+
+  - id: T02
+    title: 2024 rules engine + background ASI in builder + weapon mastery data
+    description: |
+      Rung: extend existing levelup/character/builder flows. Implement engine fields from shared_context class-2024:
+      masteries count + picks in builder/level-up + sheet attack display; weapon-masteries.json overlay for SRD weapon ids;
+      options/weapon-mastery.json (8 properties, book PHB24); ClassSpellcasting.prepared; FeatureDef.featChoice;
+      OptionDef.armor/weapons applied in derivation. Builder: background abilityOptions -> +2/+1 or +1/+1/+1 picker writing racialChoices.
+    wave: 2
+    depends_on: [T01]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "content-check: fixture class with masteries [2..] requires 2 mastery picks at level 1 and 1 more when count rises; sheet attack shows mastery property."
+      - "content-check: featChoice 'epic-boon' at 19 offers only epic boons; 'fighting-style' offers only fighting-style feats."
+      - "content-check: OptionDef with armor ['heavy'] adds heavy armor proficiency when chosen; prepared table limits prepared count."
+      - "Builder: background with abilityOptions [str,dex,con] applies +2/+1 or +1/+1/+1 only to those abilities via racialChoices; SRD backgrounds/half-elf flow unchanged."
+      - "`--category weapon-mastery` exits 0; typecheck/build pass."
+    handoff:
+      constraints:
+        - "SRD classes, weapons and their derivation unchanged (content-check SRD cases still pass)."
+      high_risk_signals: [schema_change, data_flow_change]
+
+  - id: T03
+    title: Artificer class, Infusions, Artificer subclasses
+    description: "Rung: reuse ClassDef. classes/artificer.json (caster artificer, prepared, Int, subclass 3, ASI levels), options/artificer-infusions.json, subclasses/artificer.json (Alchemist, Armorer, Artillerist, Battle Smith), spell-lists.json entry for artificer (its SRD spells)."
+    wave: 2
+    depends_on: [T01]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "Artificer counted by `--category classes`; its 4 subclasses resolve."
+      - "content-check: Artificer built at 1 (2 slots), leveled to 3 picks a subclass, sheet derives; artificer spell list non-empty from overlay."
+    handoff:
+      constraints:
+        - "Write only expanded/classes/artificer.json, options/artificer-*.json, subclasses/artificer.json, spell-lists.json, content-check cases."
+
+  - id: T04
+    title: 2024 classes A - Barbarian, Fighter, Monk
+    description: "Full PHB24 progression with automation (Weapon Mastery counts, Rage, Second Wind/Tactical Mind, Focus Points, Martial Arts), Fighting Style via featChoice, Epic Boon at 19."
+    wave: 3
+    depends_on: [T02]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: class-2024
+    acceptance_criteria:
+      - "barbarian-2024, fighter-2024, monk-2024 pass the per-class acceptance pattern (shared_context class-2024)."
+      - "Mastery counts match PHB24 tables (Barbarian 2 rising, Fighter 3 rising to 6); `--category classes` resolves these rows."
+    handoff:
+      constraints:
+        - "Write only expanded/classes/{barbarian,fighter,monk}-2024.json, their options/*.json, content-check cases."
+
+  - id: T05
+    title: 2024 classes B - Paladin, Ranger, Rogue
+    description: "Full PHB24 progression with automation (Weapon Mastery, Lay on Hands, Divine Smite as spell, Favored Enemy/Hunter's Mark, Deft Explorer, Sneak Attack, Cunning Strike, Steady Aim), Fighting Style via featChoice, Epic Boon."
+    wave: 3
+    depends_on: [T02]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: class-2024
+    acceptance_criteria:
+      - "paladin-2024, ranger-2024, rogue-2024 pass the per-class acceptance pattern; mastery count 2 each."
+      - "Cunning Strike options available from rogue level 5 as an option group."
+    handoff:
+      constraints:
+        - "Write only expanded/classes/{paladin,ranger,rogue}-2024.json, their options/*.json, content-check cases."
+
+  - id: T06
+    title: 2024 classes C - Bard, Cleric, Druid
+    description: "Full PHB24 progression with automation (Bardic Inspiration, Magical Secrets, Divine Order, Channel Divinity, Primal Order, Wild Shape, Wild Companion, prepared tables), Epic Boon."
+    wave: 4
+    depends_on: [T02]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: class-2024
+    acceptance_criteria:
+      - "bard-2024, cleric-2024, druid-2024 pass the per-class acceptance pattern."
+      - "Divine Order Protector grants heavy armor + martial weapons; Primal Order Warden grants medium armor + martial weapons (content-check)."
+    handoff:
+      constraints:
+        - "Write only expanded/classes/{bard,cleric,druid}-2024.json, their options/*.json, content-check cases."
+
+  - id: T07
+    title: 2024 classes D - Sorcerer, Warlock, Wizard
+    description: "Full PHB24 progression with automation (Innate Sorcery, Font of Magic, Metamagic, Pact Magic, Eldritch Invocations incl. Pact of the Blade, Magical Cunning, Scholar, Memorize Spell, spellbook), Epic Boon."
+    wave: 4
+    depends_on: [T02]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: class-2024
+    acceptance_criteria:
+      - "sorcerer-2024, warlock-2024, wizard-2024 pass the per-class acceptance pattern; pact slots match PHB24."
+      - "Invocation and metamagic option groups selectable at the PHB24 levels; Innate Sorcery and Magical Cunning have correct uses."
+    handoff:
+      constraints:
+        - "Write only expanded/classes/{sorcerer,warlock,wizard}-2024.json, their options/*.json, content-check cases."
+
+  - id: T08
+    title: Spells (118) and class spell-list overlay
+    description: "Rung: reuse SpellDef. Add index spells absent from SRD to expanded/spells.json (level from section, school, classes incl. artificer, book, required mechanics, damage/save/aoe); `-2024` per collision rule. Fill spell-lists.json so Artificer includes its SRD spells."
+    wave: 5
+    depends_on: [T03]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "`--category spells` exits 0."
+      - "content-check asserts Artificer list = expanded spells tagged artificer + overlay SRD spells, and each `-2024` class list equals its SRD class list plus expanded spells for that class."
+      - "No SRD spell entry changed."
+    handoff:
+      constraints:
+        - "Write only expanded/spells.json, spell-lists.json, content-check cases."
+
+  - id: T09
+    title: Feats (70 + 6 setting origin feats)
+    description: "Rung: reuse FeatDef. All 6.3-6.6 feats plus Strixhaven Initiate, Strike of the Giants, Rune Carver Apprentice, Squire of Solamnia, Initiate of High Sorcery, Scion of the Outer Planes; category, prereq (ability/level/prereqText), book; Magic Initiate one id per class."
+    wave: 5
+    depends_on: [T01]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "`--category feats` exits 0 (76)."
+      - "Epic boons prereq.level 19, general 4; fighting-style feats category set; ASI picker cases from T01 still pass with real data."
+    handoff:
+      constraints:
+        - "Write only expanded/feats.json and content-check cases."
+
+  - id: T10
+    title: Subclasses Barbarian, Bard, Cleric, Druid, Fighter (2024 classes)
+    description: "Rung: reuse HomebrewSubclass. Add every index subclass for these classes to subclasses/{classId}.json with classId `<class>-2024`, 2024 feature levels, paraphrased features, automation where fields allow."
+    wave: 6
+    depends_on: [T04, T06]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: class-2024
+    acceptance_criteria:
+      - "`--category subclasses` zero missing for Barbarian(10), Bard(9), Cleric(14), Druid(9), Fighter(9)."
+      - "Unique feature ids; content-check builds one subclass per class to level 20."
+    handoff:
+      constraints:
+        - "Write only expanded/subclasses/{barbarian,bard,cleric,druid,fighter}-2024.json and content-check cases."
+
+  - id: T11
+    title: Subclasses Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard (2024 classes)
+    description: "As T10 for the remaining classes."
+    wave: 6
+    depends_on: [T04, T05, T07]
+    agent: gem-implementer
+    status: completed
+    retries_used: 1
+    context_cluster: class-2024
+    acceptance_criteria:
+      - "`--category subclasses` exits 0 overall (122 incl. T03/T10)."
+      - "Unique feature ids across all subclasses; content-check builds one subclass per class to level 20."
+    handoff:
+      constraints:
+        - "Write only expanded/subclasses/{monk,paladin,ranger,rogue,sorcerer,warlock,wizard}-2024.json and content-check cases."
+
+  - id: T12
+    title: Species/lineages and backgrounds
+    description: "Rung: reuse RaceDef/BackgroundDef. 10 core 2024 species (`-2024` on SRD collision, asi {}), every enumerated lineage, 16 PHB24 backgrounds (abilityOptions, originFeat, skills, tools) and 25 setting backgrounds (originFeat -> T09 ids)."
+    wave: 7
+    depends_on: [T09, T02]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "`--category species` and `--category backgrounds` exit 0."
+      - "Every originFeat id resolves; content-check builds a level-1 character with a 2024 species + PHB24 background and gets background ASI applied."
+    handoff:
+      constraints:
+        - "Write only expanded/{races,backgrounds}.json and content-check cases."
+
+  - id: T13
+    title: Monsters (33)
+    description: "Rung: reuse MonsterDef. Index monsters absent from SRD (per collision rule) to expanded/monsters.json: numeric fields real values where known; trait/action text paraphrased from the index line only; stats not given in the index and not known listed in the file's `approximate` id list; book; portrait null."
+    wave: 7
+    depends_on: [T01]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "`--category monsters` exits 0; `--approximate` lists every monster with non-index-derived stats."
+      - "content-check validates each MonsterDef; numbers given in the index (Beholder, Adult Red Dragon, Balor, Lich, Tarrasque) match exactly where present."
+    handoff:
+      constraints:
+        - "Do not touch client/public/tokens/ or data/seed/monsters.json; write only expanded/monsters.json and content-check cases."
+
+  - id: T14
+    title: Magic items and Bastion reference
+    description: "Rung: reuse magicItem type and OptionGroupDef. 60 index magic items (rarity from section, attunement, itemType, book; SRD-represented per collision rule) and options/bastion.json (13 facilities, 5 orders, rules summary)."
+    wave: 8
+    depends_on: [T01]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "`--category magic-items` and `--category bastion` exit 0."
+      - "content-check validates all items; artifacts have rarity artifact."
+    handoff:
+      constraints:
+        - "Write only expanded/magic-items.json, options/bastion.json, content-check cases."
+
+  - id: T15
+    title: UI - sourcebook filter, badges, 2024 content surfacing
+    description: "Rung: extend existing components. Source filter (SRD / per book / homebrew) + book badge in Spells.tsx, Bestiary.tsx, Homebrew reference browser (incl. magicItem listing), StatBlock, spell detail; Builder/LevelUp show book abbr, feat prereqText, 2024 classes, background ASI picker labels."
+    wave: 8
+    depends_on: [T08, T12, T13]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: content-schema
+    acceptance_criteria:
+      - "Spells tab: existing class/level filters unchanged; Source filter ANDs with them; selecting a `-2024` class shows its spellList."
+      - "Bestiary and Homebrew browser filter by book; magic items browsable read-only."
+      - "Filters keyboard reachable and labelled; DESIGN.md tokens used; typecheck/build pass."
+    handoff:
+      constraints:
+        - "No new pages."
+
+  - id: T18
+    title: Research - edition-sensitive rules and 2014 subclass mapping
+    description: |
+      Rung: research only. One scan sized for T19 + T21 (producer for cluster ruleset; orchestrator appends its findings to shared_context.ruleset before T19/T21 dispatch). Report, as structured lists:
+      (a) every rules-automation code path that differs between 2014 and 2024 rules and is implemented today
+          (shared/character.ts, levelup.ts, rules.ts, client Builder/LevelUp/Sheet): background ASI, origin feat,
+          racial asi incl. races with asi {} from 2014-era books (flexible +2/+1 under 2014), exhaustion, conditions,
+          weapon mastery, prepared vs known spells, feat ASI picker, multiclass; mark each "already keyed by content"
+          (vanishes when content is filtered) or "needs ruleset switch". MUST include as 'needs ruleset switch' (user decision R4):
+          2024 campaign + background with abilityOptions -> race fixed asi ignored; name the function(s) (character.ts ability totals,
+          Builder/LevelUp ASI display) to change.
+      (a2) every derivation call site (server/index.ts L60 /api/derive, L293 create, L879 character:save, L885 syncCharacterTokens,
+          client Sheet/Builder/LevelUp derive calls) so T19 can confirm all use FULL refs.
+      (b) every is2024()/dropTwins call site and how it must read RefData.ruleset instead.
+      (c) all CharacterData fields that store reference ids (class/subclass/race/background/feats/spells/options/
+          masteries/items) for the keep-set helper.
+      (d) every subclass attached to a -2024 class whose index citation includes a 2014-edition book - own 2014 book OR
+          dual citation (e.g. "PHB '14 / PHB '24"; index has ~30 such + 1 "PHB'14/TCoE/PHB'24") - parsed with
+          tools/compendium-coverage.ts parsing (no hand list), EXCLUDING those that have an SRD twin subclass. Per class:
+          count, ids, citation, current feature levels, and the 2014 subclass level + 2014 feature-level mapping (cleric 1,
+          druid 2, sorcerer 1, warlock 1, wizard 2, others 3); flag subclasses whose 2014 levels are not a mechanical remap
+          (PHB'14 vs PHB'24 feature sets differ, e.g. Battle Master, Assassin, Abjuration).
+    wave: 9
+    depends_on: []
+    agent: gem-researcher
+    exploration_mode: audit
+    status: completed
+    retries_used: 0
+    acceptance_criteria:
+      - "Report lists (a), (a2), (b)-(d) with file:line references; (d) gives per-class counts and a total that includes dual-cited (PHB'14/PHB'24) subclasses, excludes SRD-twin subclasses, and includes battle-master, assassin, abjuration."
+      - "Each (a) item classified 'keyed by content' or 'needs ruleset switch' with the exact function to change; the R4 race-asi rule is listed as 'needs ruleset switch'."
+    handoff:
+      constraints:
+        - "Read-only; no code or data edits."
+
+  - id: T19
+    title: Ruleset core - campaign ruleset field, migration, ruleset view, sync, engine switch
+    description: |
+      Rung: extend existing campaign/refs/socket flows; new shared/ruleset.ts (pure, no existing equivalent).
+      1) shared/ruleset.ts: type Ruleset = '2014' | '2024'; entryEdition(x) (homebrew source -> 'any'; book -> SOURCES edition;
+         no book -> '2014'); inRuleset; rulesetRefs(refs, ruleset | undefined, keep?: Set<string>) returning a RefData view:
+         2014 drops edition-2024 entries; 2024 keeps everything but resolves SRD/-2024 twins to -2024 (dropTwins prefer true,
+         per kind incl. classes); both drop subclasses whose classId is not in the view and option groups whose book edition is
+         excluded; homebrew always kept; ids in `keep` always kept; ruleset undefined = identity (content-check/tools unchanged).
+         rulesetRefs returns a view stamped with ruleset (withRuleset). withRuleset(refs, ruleset) = full refs stamped (for derivation).
+         characterRefIds(data) collects every reference id a character stores (T18 c). monsterInRuleset for monster lists.
+         levelUpRefs(refs, campaignRuleset, data, classId) = rulesetRefs(refs, edition of classId if it is outside campaignRuleset else
+         campaignRuleset, characterRefIds(data)) (R3; 'any' -> campaignRuleset).
+      2) types: CampaignSummary.ruleset; RefData.ruleset? (stamped only by withRuleset/rulesetRefs; never stored or sent by /api/ref);
+         ClientToServer 'campaign:update' ({ruleset}); ServerToClient 'campaign:updated' ({campaign}).
+      3) server/db.ts migration: guarded ALTER TABLE campaigns ADD COLUMN ruleset TEXT NOT NULL DEFAULT '2014' (PRAGMA table_info check,
+         idempotent; default only for migrated rows). campaignSummary returns ruleset. POST /api/campaigns accepts ruleset ('2014'|'2024',
+         invalid -> 400, missing -> '2024'); the INSERT at server/index.ts L258 writes ruleset explicitly (R6).
+      4) server/index.ts: refsOf returns FULL refs stamped via withRuleset(campaign ruleset) and is used unchanged by ALL derive paths
+         (L60 /api/derive, L293 create, L879 character:save, L885 syncCharacterTokens) - never rulesetRefs (R2). GET /api/ref sends refs
+         without ruleset. GET /api/monsters filters by the campaign ruleset (twins resolved for 2024). 'campaign:update' socket handler:
+         gmOnly, validates, updates row, forgetCampaignRefs, emits 'campaign:updated' to the room.
+      5) Engine: levelup.ts/character.ts twin preference reads refs.ruleset when set (fallback is2024(cls)); every T18 (a) item marked
+         'needs ruleset switch' implemented, at minimum: background ASI only under 2024; R4 (user decision) under ruleset '2024' a
+         background with abilityOptions makes the race's fixed asi ignored (2014 and undefined: unchanged); under 2014 a race from a
+         2014-era book with empty asi gets the flexible +2/+1 or +1/+1/+1 racialChoices picker, unless T18 shows it is keyed by content.
+         ASI/featChoice pickers given a 2014 view offer no origin feats from PHB24 (R7: setting origin feats scc/sotdq/bgg/sato are edition
+         2014 and remain).
+      6) content-check cases + tools/levelup-check.ts cases for the above. content-check.ts gets ONE registration line (owned here, R5):
+         if tools/content-check-subclasses-2014.ts exists, dynamic-import it and call its exported
+         checkSubclasses2014(refs: RefData, assert: (ok: boolean, msg: string) => void); absent file = skipped (T21 runs in parallel).
+    wave: 10
+    depends_on: [T18]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: ruleset
+    acceptance_criteria:
+      - "Migration: on a DB copy created before the change, server start adds `ruleset` = '2014' to every existing campaign; second start is a no-op."
+      - "R2: derived output of each pre-change character fixture (SRD fighter; fighter-2024; SRD race + PHB24 background with abilityOptions) is byte-identical under ruleset 2014, 2024 and none, via GET /api/derive and character:save - EXCEPT the user-approved R4 switch: under 2024 the fixture combining a race with fixed asi and a background with abilityOptions drops the race asi (asserted explicitly); grep/test shows no derive path calls rulesetRefs."
+      - "R4: under ruleset '2024', SRD half-orc + PHB24 background with abilityOptions -> ability totals = base + background ASI only; same character under '2014' and undefined -> race asi applied as before."
+      - "R6: POST /api/campaigns without ruleset stores '2024'; with '2014' stores '2014'; invalid -> 400; INSERT at server/index.ts L258 writes ruleset explicitly; DB default '2014' only reached by migrated rows."
+      - "content-check: rulesetRefs(refs,'2014') contains no entry whose book edition is 2024 (no -2024 ids, no phb24/dmg24/mm25 entries, no subclass of a -2024 class); rulesetRefs(refs,'2024') contains fighter-2024 not fighter, fireball-2024 not fireball, every non-twin SRD weapon/armor/condition, and artificer; homebrew present in both; keep ids survive filtering; undefined ruleset returns refs unchanged; returned view's ruleset field equals the argument."
+      - "content-check: autoLevel fighter (2014 view) and fighter-2024 (2024 view) to 20 with zero missingChoices; R7: ASI/featChoice pickers in the 2014 view offer no PHB24 origin feats and no epic-boon feats (setting origin feats scc/sotdq/bgg/sato may remain) and no weapon-mastery picks; 2024 background ASI applies only in 2024 view; each T18 'needs ruleset switch' item has a passing case."
+      - "R3: fighter-2024 in a 2014 campaign levels 3->5 via levelUpRefs with zero unsatisfiable missingChoices (levelup-check case); SRD fighter in a 2024 campaign likewise."
+      - "R5: content-check.ts runs checkSubclasses2014 when tools/content-check-subclasses-2014.ts exists and passes when it does not."
+      - "Socket: campaign:update from a player is ignored/rejected and the row is unchanged; from the GM the row changes and every socket in the room receives campaign:updated with the new ruleset (verified with a scripted socket.io-client check or equivalent test)."
+      - "GET /api/monsters?campaignId=<2014 campaign> returns no MM25 monsters; for a 2024 campaign returns -2024 twins instead of SRD ones."
+      - "npm run typecheck, npm run build, npm run content-check, npx tsx tools/levelup-check.ts pass; npm run coverage exit status unchanged."
+    handoff:
+      constraints:
+        - "Do not edit top-level data/seed/*.json or client/public/tokens/."
+        - "RefData sent by /api/ref stays full and carries no ruleset; derivation always uses full refs stamped via withRuleset; rulesetRefs only for offer lists/browsers; keep set only for offers and display badges."
+        - "The only content-check.ts edit allowed is the R5 registration plus T19's own cases; do not create tools/content-check-subclasses-2014.ts (T21 owns it)."
+        - "Client UI work belongs to T20; only type changes may touch client files here."
+      high_risk_signals: [schema_change, migration, shared_state, api_change, data_flow_change]
+      critic_signals: [cross_domain_impact]
+
+  - id: T21
+    title: 2014-rules variants of 2014-era-book subclasses on SRD classes
+    description: |
+      Rung: reuse HomebrewSubclass + existing T10/T11 generators (scratchpad paths in progress notes). For every subclass listed by
+      T18 (d) (citation includes a 2014-edition book incl. dual PHB'14/PHB'24, attached to a -2024 class, no SRD twin), emit a copy
+      attached to the SRD class: id `<subclassId>-2014`, feature ids prefixed accordingly, 2014 subclass level and feature levels per
+      T18 mapping; mechanics unchanged except levels. Book: own 2014 book; dual-cited PHB'14/PHB'24 copies use book phb14 (R1).
+      Files: data/seed/expanded/subclasses/{barbarian,bard,cleric,druid,fighter,monk,paladin,ranger,rogue,sorcerer,warlock,wizard}.json.
+      Subclasses T18 flags as non-mechanical remaps get levels from the 2014 book table (factual values) with paraphrased text.
+      Content-check cases go in NEW tools/content-check-subclasses-2014.ts exporting
+      checkSubclasses2014(refs: RefData, assert: (ok: boolean, msg: string) => void) (registered by T19; R5).
+    wave: 10
+    depends_on: [T18]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: ruleset
+    acceptance_criteria:
+      - "Count of `-2014` subclasses equals the T18 (d) total including dual-cited subclasses; dual-cited copies have book phb14; battle-master-2014, assassin-2014, abjuration-2014 exist; none duplicates an SRD-twin subclass; each has classId of an SRD class and subclass level matching that class's 2014 table."
+      - "checkSubclasses2014 (tools/content-check-subclasses-2014.ts): unique subclass and feature ids across all subclasses; for each SRD class one `-2014` subclass auto-levels 1->20 with zero missingChoices (cleric/sorcerer/warlock pick at 1, druid/wizard at 2); every -2014 subclass has no book of edition 2024 (so it survives the 2014 view); passes via npm run content-check once T19's registration is present."
+      - "npm run coverage still exits 0 (copies do not change resolution); no edits to existing *-2024.json subclass files."
+    handoff:
+      constraints:
+        - "Write only the new expanded/subclasses/{srdClass}.json files, generator scripts in scratchpad, and tools/content-check-subclasses-2014.ts; never edit tools/content-check.ts (T19 owns it)."
+
+  - id: T20
+    title: UI - ruleset selection, display, sync handling, ruleset-filtered pickers and browsers
+    description: |
+      Rung: extend existing components; one new hook. 
+      1) client/src/lib: useRulesetRefs(keepFrom?: CharacterData) memoizing rulesetRefs(store.refs, store.campaign.ruleset, characterRefIds(keepFrom))
+         for offers/browsers; useDeriveRefs() = withRuleset(store.refs, store.campaign.ruleset) (FULL refs) for every client derive call (R2);
+         socket.ts handles 'campaign:updated' -> update store.campaign, refetch refs; api.createCampaign(name, ruleset).
+      2) Lobby.tsx create form: labelled ruleset select (2024 default, 2014); campaign list shows ruleset badge.
+      3) Campaign.tsx: GM-only ruleset control emitting campaign:update with a confirm dialog explaining existing characters keep their
+         picks; players see the ruleset read-only.
+      4) Builder, Sheet offer lists use useRulesetRefs(character); LevelUp offers use levelUpRefs(store.refs, ruleset, character, classId) (R3);
+         derivation in Builder/LevelUp/Sheet uses useDeriveRefs() (never the view). Spells, Bestiary (server-filtered list), Homebrew
+         reference browser and Source filter options use useRulesetRefs(); Homebrew editor still lists all homebrew.
+      5) Sheet: chosen entries outside the ruleset show an "Outside <ruleset> rules" badge (text, not color alone).
+    wave: 11
+    depends_on: [T19, T21]
+    agent: gem-implementer
+    status: completed
+    retries_used: 0
+    context_cluster: ruleset
+    acceptance_criteria:
+      - "Builder in a 2014 campaign lists SRD classes + artificer (no -2024 classes), SRD subclasses + `-2014` subclasses, no PHB24 species/backgrounds/origin feats, no weapon-mastery step; in a 2024 campaign lists -2024 classes (not SRD twins), PHB24 species/backgrounds with background ASI picker."
+      - "LevelUp and Sheet spell lists show one variant per twin matching the ruleset; existing out-of-ruleset picks still display with the badge and derive."
+      - "R2: Sheet derived values (AC, HP, ability totals, attacks) for an existing character are identical before and after the GM switches ruleset, except the R4 race-asi case under 2024; no client derive call receives a rulesetRefs view (grep)."
+      - "R3: a fighter-2024 character in a 2014 campaign opens LevelUp 3->5 with every required choice offered (mastery picks, -2024 feats/subclass features)."
+      - "R1: Builder in a 2014 campaign offers battle-master-2014 for SRD fighter at level 3."
+      - "Spells/Bestiary/Homebrew browser lists and Source filter options contain only ruleset-valid entries plus homebrew."
+      - "GM ruleset change updates a second connected player tab without reload; player tab has no ruleset control."
+      - "Controls keyboard reachable and labelled; DESIGN.md tokens used; npm run typecheck and npm run build pass."
+    handoff:
+      constraints:
+        - "No new pages. Do not touch client/public/tokens/."
+
+  - id: T16
+    title: Independent review - schema/data flow, SRD immutability, paraphrase sampling, ruleset separation
+    description: "Review full diff; run all gates; sample-check paraphrasing (>=10 monsters, 10 spells, 10 subclasses incl. 3 `-2014` copies) against the index for no verbatim book text and index-only trait/action sourcing; audit ruleset view rules, migration idempotence, GM-only enforcement, keep-set behavior; rev4: R2 full-refs derivation on every path (server and client), R4 switch scope, R3 levelUpRefs, R6 server default, single-source ruleset stamping."
+    wave: 12
+    depends_on: [T01b, T08, T10, T11, T12, T14, T15, T19, T20, T21]
+    agent: gem-reviewer
+    status: completed
+    retries_used: 0
+    acceptance_criteria:
+      - "Full `npm run coverage` exits 0; content-check, levelup-check, typecheck, build pass."
+      - "git diff: no changes to top-level data/seed/*.json or client/public/tokens/."
+      - "Existing homebrew rows (no book, old feat prereq shape) load and edit; homebrew appears under both rulesets."
+      - "Ruleset audit: 2014 view contains no edition-2024 entry; 2024 view contains no SRD entry that has a -2024 twin; migration idempotent with default '2014'; POST without ruleset stores 2024; campaign:update rejected for players; pre-change characters derive byte-identical under 2014/2024/none except the documented R4 case; no derive path uses rulesetRefs."
+      - "R1 audit: -2014 subclass set equals index subclasses with a 2014-edition citation minus SRD twins (recomputed via tools/compendium-coverage.ts parsing); dual-cited copies carry book phb14."
+      - "Paraphrase sample report with severity-ranked findings or empty."
+    handoff:
+      high_risk_signals: [schema_change, data_flow_change, migration, shared_state, api_change]
+      critic_signals: [cross_domain_impact]
+
+  - id: T17
+    title: Browser verification (incl. per-campaign ruleset)
+    description: "Drive the app across Lobby, Campaign, Spells, Bestiary, Homebrew browser, Builder, Level Up with one 2014 and one 2024 campaign, GM tab + player tab."
+    wave: 12
+    depends_on: [T01b, T08, T10, T11, T12, T14, T15, T19, T20, T21]
+    agent: gem-browser-tester
+    status: completed
+    retries_used: 0
+    acceptance_criteria:
+      - "Lobby: create a 2014 and a 2024 campaign; list shows each ruleset; a pre-existing campaign shows 2014."
+      - "2024 campaign: Spells Artificer + level + book filters combine correctly; Builder 2024 species + PHB24 background (ASI applied) + fighter-2024 with 3 mastery picks; level to 3 with an expanded subclass; no console errors."
+      - "2014 campaign: Builder offers SRD fighter (no fighter-2024, no mastery step), Battle Master (-2014) for fighter at level 3, and a `-2014` XGtE/TCoE subclass; Spells shows Fireball once (SRD), no PHB24-only spells; Bestiary shows no MM '25 monsters. Sparse non-SRD feat/spell lists in 2014 are expected (R8 strict), not a defect."
+      - "2024 campaign: a character with SRD half-orc + PHB24 background shows only the background ASI (R4)."
+      - "A fighter-2024 character in a 2014 campaign levels 3->5 in Level Up with no blocked required choice (R3)."
+      - "Bestiary shows an expanded monster with book badge (2024 campaign); Homebrew browser lists magic items read-only."
+      - "GM switches ruleset 2014 -> 2024: player tab updates without reload, player has no ruleset control, an existing character still opens with out-of-ruleset badges and unchanged sheet numbers (except R4 race-asi case)."
+
+replan:
+  reason: "User scope addition: compendium has 2014 and 2024 rules; each campaign uses the ruleset its DM selects."
+  changed_tasks: [T16, T17]
+  added_tasks: [T18, T19, T20, T21]
+  removed_tasks: []
+  preserved_acceptance_criteria:
+    - "All baseline acceptance criteria unchanged; waves 1-8 (T01-T15) preserved as completed."
+  new_risks:
+    - "Migration on live SQLite DB (ALTER TABLE) - must be idempotent."
+    - "Ruleset filtering could hide content an existing character uses - mitigated by keep set."
+    - "2014 subclass copies double subclass data volume; generator reuse required to avoid drift."
+    - "rev4: R4 intentionally changes 2024-campaign ability totals for legacy races with fixed asi + PHB24 backgrounds; any other derived change on ruleset switch is a regression."
+    - "rev4: ruleset GM-only rests on self-declared role (no auth)."
+  progress_signal: "Waves 1-8 complete; verification wave not yet run."
+  revised_tasks: [T16, T17, T18, T19, T20, T21]
+  invalidated_tasks: []
+  invalidated_assumptions: []
+
+progress_notes:
+  - "T01b: completed. pinned counts: species 53, backgrounds 41, feats 78 required ids (Magic Initiate x3). Baseline missing 529. Spells cited PHB24-only that collide with SRD names need <id>-2024; same for core species, 8 PHB24 backgrounds, Grappler."
+  - "T01: completed. content-check 767/0, levelup-check 3245/0, typecheck+build pass. Notes for later tasks: FeatureDef.featChoice is type-only (T02 adds schema+behavior); weapon-masteries.json loaded into SeedData.weaponMasteries but not stored in DB/RefData (T02); rules.ts multiclassSlots() exists but uncalled; source ids in shared/sources.ts (phb24, xgte, tcoe, ...); loader in server/seedFiles.ts; tools/*.ts not covered by npm run typecheck."
+  - "Wave 1 complete."
+  - "T03: completed. content-check 803/0. Artificer + 4 subclasses + infusions + armor-model group. spell-lists.json artificer has 29 SRD spells; T08 must add the non-SRD artificer-list spells (TCoE list) to spell-lists.json or give them classes ['artificer']. Battle Smith martial weapons description-only (could use T02 OptionDef/Feature weapons later)."
+  - "T02: completed. content-check 843/0. Authoring guide for -2024 classes in T02 handoff (masteries[20], featChoice, spellList, prepared[20], OptionDef armor/weapons, uses). Test driver tools/autolevel.ts autoLevel(refs, classId, toLevel, {subclass,race,background}). Gaps: character.ts hardcodes SRD ids (monk/barbarian Unarmored Defense, Primal Champion, fast-movement, unarmored-movement) -> T04 generalizes; mastery pool lacks melee-only filter (Barbarian) -> T04; feats grant no ability increases (half-feats, epic boon +1) -> T09; builder does not apply originFeat (user default: display-only)."
+  - "Wave 2 complete."
+  - "T04: completed. content-check 904/0. New engine fields: FeatureDef.effect (unarmored-defense-con|-wis, fast-movement, unarmored-movement, all-saves), FeatureDef.scoreBonus {abilities,amount,max}, ClassDef.masteryMelee. character.ts reads effects from gained features (SRD_EFFECTS table maps SRD ids). Still id-checked: Draconic Resilience, Slippery Mind, Aura of Protection, Remarkable Athlete (T06/T07 may need effect entries). T05 already added 10 fighting-style feats + 12 epic boons to expanded/feats.json. T09: apply feat/epic-boon ability increases before scoreBonus in finalScores (cap 20 -> boon allows up to 30 per PHB24)."
+  - "T05: completed. content-check 974/0. Paladin/Ranger use caster 'artificer' (matches PHB24 half rounding up). feats.json has 10 fighting-style (-2024 on SRD collisions) + 12 epic boons. needs_engine -> T06: FeatureDef.saves (Slippery Mind wis+cha; set on rogue-2024-slippery-mind-15), FeatureDef.alwaysPrepared spell ids (Hunter's Mark, Divine Smite, Find Steed; also domain/circle/patron/oath spells). Blessed/Druidic Warrior alternatives description-only. T08: add Divine Smite (L1 paladin) and Find Steed (L2 paladin) 2024 spells; SRD ranger/paladin lists are tiny. Rogue weapons hand crossbow/whip not in SRD equipment."
+  - "Wave 3 complete."
+  - "T07: completed. content-check 1048/0. metamagic-2024 (10), eldritch-invocations-2024 (28, pacts as invocations). needs_engine: levelup.ts pactOf() reads only 'pact-boon' group -> 2024 pact-prereq invocations unpickable; fix meetsPrereq to accept any chosen option id (sent to T06). Also need prereq on another chosen option (Devouring Blade) and repeatable invocations. T08: add contact-other-plane, find-familiar; then set alwaysPrepared ['contact-other-plane'] on warlock-2024-contact-patron-9."
+  - "T06: completed. content-check 1124/0; classes 13/13. Engine: FeatureDef.saves, alwaysPrepared (OptionSource 'spells'), spellLists (Magical Secrets), effect jack-of-all-trades, OptionDef prereq.option + repeatable; pact prereq accepts chosen option ids. T08 follow-ups: add divine-smite, find-steed, power-word-heal, speak-with-animals, find-familiar, contact-other-plane; then set alwaysPrepared on paladin-2024-paladins-smite-2 ['divine-smite'], paladin-2024-faithful-steed-5 ['find-steed'], warlock-2024-contact-patron-9 ['contact-other-plane'], bard Words of Creation add power-word-heal, druid Druidic speak-with-animals."
+  - "Wave 4 complete."
+  - "T09: completed. feats 78/78; content-check 1325/0. FeatDef.asi {abilities,amount,max,save}; LevelRecord/LevelDraft.featAsi; epic boons max 30. Origin feat ids for T12: alert, crafter, healer, lucky, magic-initiate-cleric, magic-initiate-druid, magic-initiate-wizard, musician, savage-attacker, skilled, tavern-brawler, tough, strixhaven-initiate, strike-of-the-giants, rune-carver-apprentice, squire-of-solamnia, initiate-of-high-sorcery, scion-of-the-outer-planes. grappler-2024; speedy."
+  - "T08: completed. spells 118/118; content-check 1699/0. 122 expanded spells (61 -2024 collisions carrying SRD class ids). alwaysPrepared wired. OPEN -> T15: class spell lists show SRD + -2024 duplicates by name (e.g. Fireball twice). Fix: -2024 classes (book phb24) prefer the -2024 variant and hide its SRD twin; SRD classes hide -2024 variants; Spells tab shows both with source badge/filter. Non-dice effects (Aid, Heal-2024, Mass Heal, Armor of Agathys, Absorb Elements) have no damage/heal roll."
+  - "Wave 5 complete."
+  - "T10: completed. 51 subclasses (barb 10, bard 9, cleric 14, druid 9, fighter 9); content-check 1922/0; generator /tmp/claude-1000/s/755662116728/scratchpad/gen_subclasses.py. FOLLOW-UP candidates: (a) 72 spells referenced by domain/circle lists missing from refs (SRD spells.json is a subset of SRD 5.1) -> add, then rerun generator; (b) needs_engine: FeatureDef.weapons, effect unarmored-defense-cha, subclass spellcasting (Eldritch Knight / Arcane Trickster third-caster), SpellGrant lists restriction, restricted skill pools, long-rest re-choice (Land); (c) option groups for Battle Master maneuvers, Arcane Shot, Rune Knight runes."
+  - "T11: attempt 1 stopped by API rate limit mid engine changes; resumed (retries_used=1)."
+  - "T11: completed. subclasses 122/122; content-check 2247/0. Engine: FeatureDef.weapons; effects unarmored-defense-cha, draconic-resilience, aura-of-protection (paladin-2024 wired). Not done: subclass third-caster spellcasting (EK/AT) - cross-cutting; ~75 more subclass spells missing from SRD seed (only 104 SRD spells present). Generator /tmp/claude-1000/s/755662116728/scratchpad/t11/gen.py."
+  - "Wave 6 complete."
+  - "T13: completed. monsters 33/33 (20 expanded, all in approximate list); content-check 2357/0. Index-printed numbers verified (Beholder, Adult Red Dragon, Balor, Lich, Tarrasque). Generator /tmp/claude-1000/s/755662116728/scratchpad/gen-monsters.mjs."
+  - "T12: completed. species 53/53, backgrounds 41/41; content-check 2534/0. Generator /tmp/claude-1000/s/755662116728/scratchpad/t12/gen.py. Gaps (needs_engine): race traits text-only (skills, natural armor, resistances, spells, Dwarven Toughness); no flexible race ASI (legacy lineages get ASI only via 2024 background); single size; 2024 extra languages not carried; species sub-choices text-only."
+  - "Wave 7 complete."
+  - "T14: completed. magic-items 60/60 (61 entries: Enspelled armor/weapon and Eye/Hand of Vecna split), bastion 18/18 (+ bastion-rules option); content-check 2847/0. Client typecheck error in Bestiary.tsx belongs to in-progress T15. T16 check: Hag's Claw and Mantis Bow itemType/attunement are guesses; facility name mapping Alchemy Lab/Scriptoria/Demiplane Gate."
+  - "T15: completed. content-check 2874/0, typecheck+build pass. sources.ts is2024/dropTwins/matchesBook/bookFilterOptions; character.ts classSpells. Source filter on Spells, Bestiary, Homebrew (Reference + Sourcebook). Book badges across Builder/LevelUp/Sheet/StatBlock. Not done: approximate-monster marker (server doesn't carry it). Open: Duplicate-as-homebrew keeps book."
+  - "Wave 8 complete."
+  - "rev3 (2026-12-17): scope revised for per-campaign 2014/2024 ruleset. Added T18 (wave 9 research), T19 + T21 (wave 10), T20 (wave 11); T16/T17 moved to wave 12 with ruleset ACs."
+  - "rev4: critic R1-R8 applied; user decisions R4 background-only, R8 strict"
+  - "T18: completed. Report research/T18.md. 101 2014 subclass copies (31 dual-cited); R4 at finalScores; 43 2014-era races need flexible ASI under 2014."
+  - "Wave 9 complete."
+  - "T19: completed. content-check 3808/0, levelup-check 3257/0, ruleset-server-check 23/0, coverage 0, typecheck+build pass. Results research/T19-results.md (T20 notes inside). shared/ruleset.ts: withRuleset, rulesetRefs, levelUpRefs (campaign-stamped), characterRefIds, raceAsiIgnored, backgroundAsiOffered, flexibleRaceAsi. Rewrote 3 content-check asserts broken by T21 SRD-class subclasses (count-free). Running dev server already migrated data/vtt.db (existing campaigns = 2014)."
+  - "T21: completed. 101 -2014 subclasses on SRD classes; dual-cited PHB14/PHB24 copies book phb14; content-check 3808/0. Results research/T21-results.md. Review items: 2014 warlock expanded spells description-only; seed-missing spells named in text only; PHB24-only spells still in alwaysPrepared (derive from full refs)."
+  - "Wave 10 complete."
+  - "T20: completed. typecheck/build/content-check 3808/0/levelup 3257/0/coverage 0; scratch UI-contract check 24/0. Results research/T20-results.md. Ruleset control in Shell panel header (Campaign.tsx renders Shell). Scope additions: Characters.tsx + Initiative.tsx derive via useDeriveRefs; Table.tsx token stat blocks use unfiltered monsters. Browser two-tab sync unverified -> T17."
+  - "Wave 11 complete."
+  - "T16: completed, verdict warning (report research/T16-review.md). Gates pass; R1-R4 confirmed. Fixes pending (batch after T17): T19 homebrew subclasses of twinned SRD classes missing in 2024 view + option-group twin resolution + optional token resync on ruleset switch; T20 suppress outside badge for alwaysPrepared, dialog text both directions; T21 ki wording in monk -2014, wildfire Magic action. User to confirm data/seed/monsters.json portrait diff."
+  - "T17: completed, 8/8 AC pass; defects D1 (medium) 2024 Artificer list missing 11 spells whose -2024 twins lack artificer class; D2 (low) HP current>max after 2014->2024 switch until save. Results research/T17-results.md."
+  - "Wave 12 complete. Fix tasks F1 (engine/server: T16 T19 items + D1 + D2) and F2 (UI + data wording: T16 T20/T21 items) dispatched in parallel."
+  - "F2: completed. Sheet alwaysPrepared badge suppressed; RulesetControl dialog both directions; t21 gen.py wording_2014 pass (15 descriptions: ki points, action); gates pass. Results research/F2-results.md."
+  - "F1: completed. Homebrew SRD-class subclasses attached to -2024 twin in mergeHomebrew (memory only); 2024 view drops twinned option groups; seed loader gives -2024 spell twins SRD class ids (+LOADER_VERSION in seedHash -> dev DB reseeds on next start); campaign:update re-derives, clamps HP, resyncs tokens in one transaction. content-check 3815/0, ruleset-server-check 29/0, all gates pass. Results research/F1-results.md."
+  - "All tasks and fixes complete. Open user decision: data/seed/monsters.json portrait diff ownership. Backlog: engine field for 2014 warlock expanded spells."

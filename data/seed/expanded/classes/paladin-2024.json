@@ -1,0 +1,278 @@
+{
+  "id": "paladin-2024",
+  "name": "Paladin (2024)",
+  "hitDie": 10,
+  "primary": [
+    "str",
+    "cha"
+  ],
+  "saves": [
+    "wis",
+    "cha"
+  ],
+  "caster": "artificer",
+  "spellAbility": "cha",
+  "armor": [
+    "light",
+    "medium",
+    "heavy",
+    "shields"
+  ],
+  "weapons": [
+    "simple",
+    "martial"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "athletics",
+    "insight",
+    "intimidation",
+    "medicine",
+    "persuasion",
+    "religion"
+  ],
+  "startingEquipment": [
+    "Chain mail",
+    "Shield",
+    "Longsword",
+    "6 Javelins",
+    "Holy symbol",
+    "Priest's pack",
+    "9 gp"
+  ],
+  "features": [
+    "Lay on Hands",
+    "Spellcasting (CHA)",
+    "Weapon Mastery"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Paladin Subclass",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "spellcasting": {
+    "style": "prepared",
+    "prepared": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      6,
+      7,
+      7,
+      9,
+      9,
+      10,
+      10,
+      11,
+      11,
+      12,
+      12,
+      14,
+      14,
+      15,
+      15
+    ]
+  },
+  "spellList": "paladin",
+  "masteries": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "progression": [
+    {
+      "id": "paladin-2024-lay-on-hands-1",
+      "level": 1,
+      "name": "Lay on Hands",
+      "description": "A bonus action draws on a healing pool of five times your paladin level, refilled on a long rest. Spending 5 points instead removes the Poisoned condition.",
+      "uses": {
+        "max": {
+          "level": 5
+        },
+        "recharge": "long",
+        "kind": "pool",
+        "unit": "HP"
+      }
+    },
+    {
+      "id": "paladin-2024-spellcasting-1",
+      "level": 1,
+      "name": "Spellcasting",
+      "description": "You cast paladin spells with Charisma, using a holy symbol as a focus. The number of spells you can prepare follows the paladin table; you can change one prepared spell after a long rest."
+    },
+    {
+      "id": "paladin-2024-weapon-mastery-1",
+      "level": 1,
+      "name": "Weapon Mastery",
+      "description": "You can use the mastery properties of two kinds of weapons you are proficient with. After a long rest you can swap one of those kinds for another."
+    },
+    {
+      "id": "paladin-2024-fighting-style-2",
+      "level": 2,
+      "name": "Fighting Style",
+      "description": "Gain a Fighting Style feat. Instead, you may take Blessed Warrior: two cleric cantrips that use Charisma, swappable on level-up.",
+      "featChoice": "fighting-style"
+    },
+    {
+      "id": "paladin-2024-paladins-smite-2",
+      "level": 2,
+      "name": "Paladin's Smite",
+      "description": "Divine Smite is always prepared for you, and once per long rest you can cast it without a spell slot.",
+      "alwaysPrepared": ["divine-smite"],
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "paladin-2024-channel-divinity-3",
+      "level": 3,
+      "name": "Channel Divinity",
+      "description": "Channel divine energy for effects such as Divine Sense (sense celestials, fiends and undead within 60 feet for 10 minutes). Two uses, three from 11th level; a short rest restores one, a long rest all.",
+      "uses": {
+        "max": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "recharge": "short"
+      }
+    },
+    {
+      "id": "paladin-2024-paladin-subclass-3",
+      "level": 3,
+      "name": "Paladin Subclass",
+      "description": "Swear a sacred oath. It grants features at 3rd, 7th, 15th and 20th level.",
+      "subclass": true
+    },
+    {
+      "id": "paladin-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "paladin-2024-extra-attack-5",
+      "level": 5,
+      "name": "Extra Attack",
+      "description": "Attack twice instead of once when you take the Attack action."
+    },
+    {
+      "id": "paladin-2024-faithful-steed-5",
+      "level": 5,
+      "name": "Faithful Steed",
+      "description": "Find Steed is always prepared for you, and once per long rest you can cast it without a spell slot.",
+      "alwaysPrepared": ["find-steed"],
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "paladin-2024-aura-of-protection-6",
+      "level": 6,
+      "name": "Aura of Protection",
+      "description": "You and allies within 10 feet add your Charisma modifier (minimum +1) to saving throws while you are conscious. Only the strongest such aura applies to a creature.",
+      "effect": "aura-of-protection"
+    },
+    {
+      "id": "paladin-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "paladin-2024-abjure-foes-9",
+      "level": 9,
+      "name": "Abjure Foes",
+      "description": "Spend a Channel Divinity use to frighten a number of creatures up to your Charisma modifier (minimum one) within 60 feet for a minute on a failed Wisdom save; they can only move, act or bonus-act each turn."
+    },
+    {
+      "id": "paladin-2024-aura-of-courage-10",
+      "level": 10,
+      "name": "Aura of Courage",
+      "description": "You and allies in your Aura of Protection are immune to the Frightened condition; a frightened ally entering it is no longer frightened."
+    },
+    {
+      "id": "paladin-2024-radiant-strikes-11",
+      "level": 11,
+      "name": "Radiant Strikes",
+      "description": "Your melee weapon and unarmed strike hits deal an extra 1d8 radiant damage."
+    },
+    {
+      "id": "paladin-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "paladin-2024-restoring-touch-14",
+      "level": 14,
+      "name": "Restoring Touch",
+      "description": "When you use Lay on Hands, spend 5 extra points per condition to also end Blinded, Charmed, Deafened, Frightened, Paralyzed or Stunned."
+    },
+    {
+      "id": "paladin-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "paladin-2024-aura-expansion-18",
+      "level": 18,
+      "name": "Aura Expansion",
+      "description": "Your Aura of Protection reaches 30 feet."
+    },
+    {
+      "id": "paladin-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    }
+  ],
+  "book": "phb24"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "elemental-fury",
+  "name": "Elemental Fury",
+  "book": "phb24",
+  "options": [
+    {
+      "id": "potent-spellcasting",
+      "name": "Potent Spellcasting",
+      "description": "Add your WIS modifier to the damage of druid cantrips (from 15th level, longer cantrip range).",
+      "book": "phb24"
+    },
+    {
+      "id": "primal-strike",
+      "name": "Primal Strike",
+      "description": "Once on each of your turns, a weapon or beast-form hit deals an extra 1d8 cold, fire, lightning or thunder damage (2d8 from 15th level).",
+      "book": "phb24"
+    }
+  ]
+}

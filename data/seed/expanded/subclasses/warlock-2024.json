@@ -1,0 +1,635 @@
+[
+  {
+    "id": "archfey-patron",
+    "classId": "warlock-2024",
+    "name": "Archfey Patron",
+    "book": "phb24",
+    "description": "Warlocks bound to a lord or lady of the Feywild, wielding fey trickery and teleportation.",
+    "features": [
+      {
+        "id": "archfey-patron-archfey-spells-3",
+        "level": 3,
+        "name": "Archfey Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Calm Emotions, Faerie Fire, Misty Step, Phantasmal Force, Sleep (level 3); Blink, Plant Growth (level 5); Dominate Beast, Greater Invisibility (level 7); Dominate Person, Seeming (level 9).",
+        "alwaysPrepared": [
+          "faerie-fire",
+          "misty-step-2024",
+          "sleep"
+        ]
+      },
+      {
+        "id": "archfey-patron-steps-of-the-fey-3",
+        "level": 3,
+        "name": "Steps of the Fey",
+        "description": "Cast Misty Step without a slot a number of times equal to your Charisma modifier (minimum 1) per long rest, adding Refreshing Step (1d10 temporary hit points) or Taunting Step (creatures near where you left make a Wisdom save or have disadvantage attacking others).",
+        "uses": {
+          "max": {
+            "ability": "cha",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "archfey-patron-misty-escape-6",
+        "level": 6,
+        "name": "Misty Escape",
+        "description": "Cast Misty Step as a Reaction when you take damage, and add Disappearing Step (invisible until your next turn) or Dreadful Step (2d10 psychic damage around you, Wisdom save) as options."
+      },
+      {
+        "id": "archfey-patron-archfey-spells-level-7-7",
+        "level": 7,
+        "name": "Archfey Spells (level 7)",
+        "description": "Archfey Spells gained at level 7: Dominate Beast, Greater Invisibility.",
+        "alwaysPrepared": [
+          "greater-invisibility-2024"
+        ]
+      },
+      {
+        "id": "archfey-patron-beguiling-defenses-10",
+        "level": 10,
+        "name": "Beguiling Defenses",
+        "description": "You are immune to being charmed. Reaction: when a creature hits you, halve the damage and the attacker makes a Wisdom save or takes psychic damage equal to the halved amount. Once per long rest, or by expending a Pact Magic slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "archfey-patron-bewitching-magic-14",
+        "level": 14,
+        "name": "Bewitching Magic",
+        "description": "When you cast an enchantment or illusion spell with a slot, you can also cast Misty Step without a slot as part of it."
+      }
+    ]
+  },
+  {
+    "id": "celestial-patron",
+    "classId": "warlock-2024",
+    "name": "Celestial Patron",
+    "book": "phb24",
+    "description": "Warlocks bound to a being of the Upper Planes who channel healing light and radiance.",
+    "features": [
+      {
+        "id": "celestial-patron-celestial-spells-3",
+        "level": 3,
+        "name": "Celestial Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Aid, Cure Wounds, Guiding Bolt, Lesser Restoration, Light, Sacred Flame (level 3); Daylight, Revivify (level 5); Guardian of Faith, Wall of Fire (level 7); Greater Restoration, Summon Celestial (level 9).",
+        "alwaysPrepared": [
+          "aid-2024",
+          "cure-wounds-2024",
+          "guiding-bolt-2024",
+          "lesser-restoration-2024",
+          "light",
+          "sacred-flame-2024"
+        ]
+      },
+      {
+        "id": "celestial-patron-healing-light-3",
+        "level": 3,
+        "name": "Healing Light",
+        "description": "You have a pool of d6s equal to 1 + your warlock level. Bonus Action: heal a creature within 60 feet by spending dice from the pool, up to your Charisma modifier at once.",
+        "uses": {
+          "max": {
+            "level": 1,
+            "add": 1
+          },
+          "recharge": "long",
+          "kind": "pool",
+          "unit": "d6"
+        }
+      },
+      {
+        "id": "celestial-patron-celestial-spells-level-5-5",
+        "level": 5,
+        "name": "Celestial Spells (level 5)",
+        "description": "Celestial Spells gained at level 5: Daylight, Revivify.",
+        "alwaysPrepared": [
+          "revivify-2024"
+        ]
+      },
+      {
+        "id": "celestial-patron-radiant-soul-6",
+        "level": 6,
+        "name": "Radiant Soul",
+        "description": "You resist radiant damage, and once per turn add your Charisma modifier to one radiant or fire damage roll of a spell."
+      },
+      {
+        "id": "celestial-patron-celestial-spells-level-7-7",
+        "level": 7,
+        "name": "Celestial Spells (level 7)",
+        "description": "Celestial Spells gained at level 7: Guardian of Faith, Wall of Fire.",
+        "alwaysPrepared": [
+          "wall-of-fire"
+        ]
+      },
+      {
+        "id": "celestial-patron-celestial-spells-level-9-9",
+        "level": 9,
+        "name": "Celestial Spells (level 9)",
+        "description": "Celestial Spells gained at level 9: Greater Restoration, Summon Celestial.",
+        "alwaysPrepared": [
+          "greater-restoration-2024"
+        ]
+      },
+      {
+        "id": "celestial-patron-celestial-resilience-10",
+        "level": 10,
+        "name": "Celestial Resilience",
+        "description": "After a rest or Magical Cunning, gain temporary hit points equal to your warlock level plus Charisma modifier, and give up to five creatures half your level plus Charisma modifier."
+      },
+      {
+        "id": "celestial-patron-searing-vengeance-14",
+        "level": 14,
+        "name": "Searing Vengeance",
+        "description": "When you or an ally within 60 feet makes a death save, the creature instead regains half its hit points and stands up, and creatures within 30 feet of it take 2d8 plus your Charisma modifier radiant damage and are blinded. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fathomless-patron",
+    "classId": "warlock-2024",
+    "name": "Fathomless Patron",
+    "book": "tcoe",
+    "description": "Warlocks pledged to a power of the ocean depths, summoning spectral tentacles.",
+    "features": [
+      {
+        "id": "fathomless-patron-fathomless-expanded-spells-3",
+        "level": 3,
+        "name": "Fathomless Expanded Spells",
+        "description": "Expanded spell list (added to your Warlock list; not always prepared): Create or Destroy Water, Thunderwave; Gust of Wind, Silence; Lightning Bolt, Sleet Storm; Control Water, Summon Elemental (water only); Bigby's Hand, Cone of Cold."
+      },
+      {
+        "id": "fathomless-patron-tentacle-of-the-deeps-3",
+        "level": 3,
+        "name": "Tentacle of the Deeps",
+        "description": "Bonus Action: summon a spectral tentacle for 1 minute that strikes for 1d8 cold damage and reduces speed by 10 feet (2d8 from level 10). Uses equal proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "fathomless-patron-gift-of-the-sea-3",
+        "level": 3,
+        "name": "Gift of the Sea",
+        "description": "You gain a 40-foot swimming speed and can breathe underwater."
+      },
+      {
+        "id": "fathomless-patron-oceanic-soul-6",
+        "level": 6,
+        "name": "Oceanic Soul",
+        "description": "You resist cold damage, and fully submerged creatures can understand your speech."
+      },
+      {
+        "id": "fathomless-patron-guardian-coil-6",
+        "level": 6,
+        "name": "Guardian Coil",
+        "description": "Reaction: your tentacle reduces damage to a creature near it by 1d8 (2d8 from level 10)."
+      },
+      {
+        "id": "fathomless-patron-grasping-tentacles-10",
+        "level": 10,
+        "name": "Grasping Tentacles",
+        "description": "You always have Evard's Black Tentacles prepared and can cast it once per long rest without a slot, gaining temporary hit points equal to your warlock level; damage cannot break your concentration on it.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "fathomless-patron-fathomless-plunge-14",
+        "level": 14,
+        "name": "Fathomless Plunge",
+        "description": "Action: teleport yourself and up to five willing creatures within 30 feet to a body of water you have seen within 1 mile. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fiend-patron-2024",
+    "classId": "warlock-2024",
+    "name": "Fiend Patron",
+    "book": "phb24",
+    "description": "Warlocks bound to a fiend of the Lower Planes who feed on the fall of their enemies.",
+    "features": [
+      {
+        "id": "fiend-patron-2024-fiend-spells-3",
+        "level": 3,
+        "name": "Fiend Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Burning Hands, Command, Scorching Ray, Suggestion (level 3); Fireball, Stinking Cloud (level 5); Fire Shield, Wall of Fire (level 7); Geas, Insect Plague (level 9).",
+        "alwaysPrepared": [
+          "burning-hands-2024",
+          "command",
+          "scorching-ray-2024",
+          "suggestion-2024"
+        ]
+      },
+      {
+        "id": "fiend-patron-2024-dark-one-s-blessing-3",
+        "level": 3,
+        "name": "Dark One's Blessing",
+        "description": "When you reduce an enemy to 0 hit points, or someone else does within 10 feet of you, gain temporary hit points equal to your Charisma modifier plus warlock level (minimum 1)."
+      },
+      {
+        "id": "fiend-patron-2024-fiend-spells-level-5-5",
+        "level": 5,
+        "name": "Fiend Spells (level 5)",
+        "description": "Fiend Spells gained at level 5: Fireball, Stinking Cloud.",
+        "alwaysPrepared": [
+          "fireball-2024"
+        ]
+      },
+      {
+        "id": "fiend-patron-2024-dark-one-s-own-luck-6",
+        "level": 6,
+        "name": "Dark One's Own Luck",
+        "description": "Add 1d10 to an ability check or saving throw after seeing the roll. Uses equal your Charisma modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "cha",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "fiend-patron-2024-fiend-spells-level-7-7",
+        "level": 7,
+        "name": "Fiend Spells (level 7)",
+        "description": "Fiend Spells gained at level 7: Fire Shield, Wall of Fire.",
+        "alwaysPrepared": [
+          "wall-of-fire"
+        ]
+      },
+      {
+        "id": "fiend-patron-2024-fiendish-resilience-10",
+        "level": 10,
+        "name": "Fiendish Resilience",
+        "description": "After a short or long rest, choose a damage type other than force; you resist it until you choose another."
+      },
+      {
+        "id": "fiend-patron-2024-hurl-through-hell-14",
+        "level": 14,
+        "name": "Hurl Through Hell",
+        "description": "Once per turn when you hit, the target makes a Charisma save or vanishes through the Lower Planes, returning at the end of your next turn and taking 8d10 psychic damage. Once per long rest, or by expending a Pact Magic slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "genie-patron",
+    "classId": "warlock-2024",
+    "name": "Genie Patron",
+    "book": "tcoe",
+    "description": "Warlocks bound to a noble genie (dao, djinni, efreeti or marid) who grants elemental gifts and a magic vessel.",
+    "features": [
+      {
+        "id": "genie-patron-genie-expanded-spells-3",
+        "level": 3,
+        "name": "Genie Expanded Spells",
+        "description": "Expanded spell list (added to your Warlock list; not always prepared): Detect Evil and Good plus a kind spell; Phantasmal Force plus a kind spell; Create Food and Water plus a kind spell; Phantasmal Killer plus a kind spell; Creation plus a kind spell; and Wish at level 17 (genie kind decides the extra spells)."
+      },
+      {
+        "id": "genie-patron-genie-s-vessel-3",
+        "level": 3,
+        "name": "Genie's Vessel",
+        "description": "A tiny vessel serves as your focus. Bottled Respite: vanish into it for up to twice your proficiency bonus in hours, once per long rest. Genie's Wrath: once per turn add your proficiency bonus as damage of your genie's type (bludgeoning, thunder, fire or cold).",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "genie-patron-elemental-gift-6",
+        "level": 6,
+        "name": "Elemental Gift",
+        "description": "You resist your genie's damage type, and as a Bonus Action gain a 30-foot flying speed with hover for 10 minutes, a number of times equal to proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "genie-patron-sanctuary-vessel-10",
+        "level": 10,
+        "name": "Sanctuary Vessel",
+        "description": "Bring up to five willing creatures into your vessel; a short rest there lets each add your proficiency bonus to hit points regained from Hit Dice."
+      },
+      {
+        "id": "genie-patron-limited-wish-14",
+        "level": 14,
+        "name": "Limited Wish",
+        "description": "Action: request the effect of any spell of 6th level or lower with a casting time of an action. Then unusable until you finish 1d4 long rests.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "great-old-one-patron",
+    "classId": "warlock-2024",
+    "name": "Great Old One Patron",
+    "book": "phb24",
+    "description": "Warlocks bound to an unknowable entity from the Far Realm, gifting telepathy and psychic power.",
+    "features": [
+      {
+        "id": "great-old-one-patron-great-old-one-spells-3",
+        "level": 3,
+        "name": "Great Old One Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Detect Thoughts, Dissonant Whispers, Phantasmal Force, Tasha's Hideous Laughter (level 3); Clairvoyance, Hunger of Hadar (level 5); Confusion, Summon Aberration (level 7); Modify Memory, Telekinesis (level 9).",
+        "alwaysPrepared": [
+          "dissonant-whispers"
+        ]
+      },
+      {
+        "id": "great-old-one-patron-awakened-mind-3",
+        "level": 3,
+        "name": "Awakened Mind",
+        "description": "Bonus Action: form a telepathic link with a creature within 30 feet for minutes equal to your warlock level, speaking mind to mind within miles equal to your Charisma modifier."
+      },
+      {
+        "id": "great-old-one-patron-psychic-spells-3",
+        "level": 3,
+        "name": "Psychic Spells",
+        "description": "Your Warlock enchantment and illusion spells can deal psychic damage instead of their usual type, and you cast them without verbal or somatic components."
+      },
+      {
+        "id": "great-old-one-patron-clairvoyant-combatant-6",
+        "level": 6,
+        "name": "Clairvoyant Combatant",
+        "description": "When you form a telepathic link, the creature makes a Wisdom save or you have advantage on attacks against it and it has disadvantage against you for 1 minute. Once per short rest, or by expending a Pact Magic slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "great-old-one-patron-great-old-one-spells-level-9-9",
+        "level": 9,
+        "name": "Great Old One Spells (level 9)",
+        "description": "Great Old One Spells gained at level 9: Modify Memory, Telekinesis.",
+        "alwaysPrepared": [
+          "telekinesis"
+        ]
+      },
+      {
+        "id": "great-old-one-patron-eldritch-hex-10",
+        "level": 10,
+        "name": "Eldritch Hex",
+        "description": "You always have Hex prepared; a creature under your Hex has disadvantage on saves of the ability you chose for it.",
+        "alwaysPrepared": [
+          "hex"
+        ]
+      },
+      {
+        "id": "great-old-one-patron-thought-shield-10",
+        "level": 10,
+        "name": "Thought Shield",
+        "description": "Your thoughts cannot be read, you resist psychic damage, and a creature that deals psychic damage to you takes the same amount."
+      },
+      {
+        "id": "great-old-one-patron-create-thrall-14",
+        "level": 14,
+        "name": "Create Thrall",
+        "description": "When you cast Summon Aberration it needs no material component and gains temporary hit points equal to your warlock level plus Charisma modifier, and the first time each turn it hits a creature under your Hex it deals extra psychic damage equal to the Hex."
+      }
+    ]
+  },
+  {
+    "id": "hexblade-patron",
+    "classId": "warlock-2024",
+    "name": "Hexblade Patron",
+    "book": "xgte",
+    "description": "Warlocks bound to a sentient weapon forged in the Shadowfell, cursing foes and fighting in melee.",
+    "features": [
+      {
+        "id": "hexblade-patron-hexblade-expanded-spells-3",
+        "level": 3,
+        "name": "Hexblade Expanded Spells",
+        "description": "Expanded spell list (added to your Warlock list; not always prepared): Shield, Wrathful Smite; Blur, Branding Smite; Blink, Elemental Weapon; Phantasmal Killer, Staggering Smite; Banishing Smite, Cone of Cold."
+      },
+      {
+        "id": "hexblade-patron-hexblade-s-curse-3",
+        "level": 3,
+        "name": "Hexblade's Curse",
+        "description": "Bonus Action: curse a creature within 30 feet for 1 minute: add your proficiency bonus to damage against it, crit it on 19 or 20, and regain warlock level plus Charisma modifier hit points if it dies. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "hexblade-patron-hex-warrior-3",
+        "level": 3,
+        "name": "Hex Warrior",
+        "description": "You gain medium armor, shield and martial weapon proficiency, and can use Charisma for attack and damage rolls with one bonded weapon (or any pact weapon).",
+        "armor": [
+          "medium",
+          "shields"
+        ],
+        "weapons": [
+          "martial"
+        ]
+      },
+      {
+        "id": "hexblade-patron-accursed-specter-6",
+        "level": 6,
+        "name": "Accursed Specter",
+        "description": "When you slay a humanoid, raise its spirit as a specter that serves you until your next long rest, with temporary hit points equal to half your warlock level. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "hexblade-patron-armor-of-hexes-10",
+        "level": 10,
+        "name": "Armor of Hexes",
+        "description": "Reaction: when your cursed target hits you, roll a d6; on a 4 or higher the attack misses."
+      },
+      {
+        "id": "hexblade-patron-master-of-hexes-14",
+        "level": 14,
+        "name": "Master of Hexes",
+        "description": "When your cursed target dies, you can move the curse to another creature within 30 feet (without regaining hit points)."
+      }
+    ]
+  },
+  {
+    "id": "undead-patron",
+    "classId": "warlock-2024",
+    "name": "Undead Patron",
+    "book": "vrgr",
+    "description": "Warlocks bound to a deathless being such as a lich or vampire lord, taking on a dread form.",
+    "features": [
+      {
+        "id": "undead-patron-undead-expanded-spells-3",
+        "level": 3,
+        "name": "Undead Expanded Spells",
+        "description": "Expanded spell list (added to your Warlock list; not always prepared): Bane, False Life; Blindness/Deafness, Phantasmal Force; Phantom Steed, Speak with Dead; Death Ward, Greater Invisibility; Antilife Shell, Cloudkill."
+      },
+      {
+        "id": "undead-patron-form-of-dread-3",
+        "level": 3,
+        "name": "Form of Dread",
+        "description": "Bonus Action: transform for 1 minute, gaining 1d10 plus warlock level temporary hit points, immunity to fear, and once per turn a hit can frighten the target (Wisdom save). Uses equal proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "undead-patron-grave-touched-6",
+        "level": 6,
+        "name": "Grave Touched",
+        "description": "You need not eat, drink or breathe; once per turn you can make an attack deal necrotic damage, rolling one extra damage die while in Form of Dread."
+      },
+      {
+        "id": "undead-patron-necrotic-husk-10",
+        "level": 10,
+        "name": "Necrotic Husk",
+        "description": "You resist necrotic damage (immune in Form of Dread). When reduced to 0 hit points you can drop to 1 instead and burst for 2d10 plus warlock level necrotic damage within 30 feet, then gain exhaustion; recovers after 1d4 long rests.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "undead-patron-spirit-projection-14",
+        "level": 14,
+        "name": "Spirit Projection",
+        "description": "Action: project your spirit for up to 1 hour while your body rests in stasis; the spirit resists weapon damage, casts conjuration and necromancy spells without components, and flies. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "undying-patron",
+    "classId": "warlock-2024",
+    "name": "Undying Patron",
+    "book": "scag",
+    "description": "Warlocks bound to a being that has cheated death, sharing its secrets of endurance.",
+    "features": [
+      {
+        "id": "undying-patron-undying-expanded-spells-3",
+        "level": 3,
+        "name": "Undying Expanded Spells",
+        "description": "Expanded spell list (added to your Warlock list; not always prepared): False Life, Ray of Sickness; Blindness/Deafness, Silence; Feign Death, Speak with Dead; Aura of Life, Death Ward; Contagion, Legend Lore."
+      },
+      {
+        "id": "undying-patron-among-the-dead-3",
+        "level": 3,
+        "name": "Among the Dead",
+        "description": "You learn Spare the Dying, have advantage on saves against disease, and undead must make a Wisdom save before attacking you first.",
+        "alwaysPrepared": [
+          "spare-the-dying"
+        ]
+      },
+      {
+        "id": "undying-patron-defy-death-6",
+        "level": 6,
+        "name": "Defy Death",
+        "description": "When you succeed on a death save or stabilize a creature with Spare the Dying, regain 1d8 plus your Constitution modifier hit points (minimum 1). Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "undying-patron-undying-nature-10",
+        "level": 10,
+        "name": "Undying Nature",
+        "description": "You can hold your breath indefinitely, need no food, water or sleep, and age slowly."
+      },
+      {
+        "id": "undying-patron-indestructible-life-14",
+        "level": 14,
+        "name": "Indestructible Life",
+        "description": "Bonus Action: regain 1d8 plus your warlock level in hit points and reattach a severed body part. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      }
+    ]
+  }
+]

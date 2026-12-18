@@ -81,4 +81,18 @@ CREATE TABLE IF NOT EXISTS combat (
 );
 `);
 
+/** Adds columns introduced after a table was first created. Idempotent: each runs only when its column is missing.
+ *  campaigns.ruleset: rows that predate it were created under SRD 5.1, so they get '2014' (the column default);
+ *  new campaigns always write their ruleset explicitly (server/index.ts POST /api/campaigns). */
+export function migrate(database: Database.Database): string[] {
+  const done: string[] = [];
+  const cols = (database.prepare('PRAGMA table_info(campaigns)').all() as { name: string }[]).map(c => c.name);
+  if (!cols.includes('ruleset')) {
+    database.exec("ALTER TABLE campaigns ADD COLUMN ruleset TEXT NOT NULL DEFAULT '2014'");
+    done.push('campaigns.ruleset');
+  }
+  return done;
+}
+migrate(db);
+
 export const json = <T>(s: string): T => JSON.parse(s) as T;

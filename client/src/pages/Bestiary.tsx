@@ -1,19 +1,23 @@
-// SRD bestiary plus the campaign's custom monsters (created and edited on the Homebrew page). Cards drag onto the
+// SRD and sourcebook bestiary plus the campaign's custom monsters (created and edited on the Homebrew page). Cards drag onto the
 // map; stat blocks roll on click.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AlertTriangle, Plus, SearchX, Skull } from '../ui/icons';
 import { useStore } from '../lib/store';
+import { useRuleset } from '../lib/ruleset';
 import { api } from '../lib/api';
 import { live } from '../lib/socket';
 import { bus } from '../lib/bus';
 import type { MonsterDef } from '../../../shared/types';
+import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, PageBody, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
 import { useWiderThan } from '../lib/useWiderThan';
 
 type Monster = MonsterDef & { id: string; campaignId: number | null };
+/** Custom monsters count as homebrew for the source filter. */
+const sourceOf = (m: Monster) => ({ book: m.book, source: m.campaignId ? 'homebrew' : undefined });
 
 const TYPES = ['', 'beast', 'humanoid', 'undead', 'monstrosity', 'giant', 'construct', 'dragon', 'fiend', 'celestial', 'elemental', 'fey', 'ooze', 'plant', 'aberration'];
 const STANDARD_CRS = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
@@ -28,11 +32,14 @@ export default function Bestiary() {
   const identity = useStore(s => s.identity)!;
   const scene = useStore(s => s.scene);
   const showToast = useStore(s => s.showToast);
+  // The server lists the campaign ruleset's monsters (plus custom ones); a GM switch reloads the list.
+  const ruleset = useRuleset();
   const gm = identity.role === 'gm';
   const [q, setQ] = useState('');
   const [cr, setCr] = useState('');
   const [type, setType] = useState('');
-  const [list, setList] = useState<Monster[]>([]);
+  const [book, setBook] = useState('');
+  const [all, setList] = useState<Monster[]>([]);
   const [sel, setSel] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
@@ -57,17 +64,20 @@ export default function Bestiary() {
       if (n === request.current) setLoading(false);
     }
   };
-  useEffect(() => { const t = setTimeout(() => void reload(), 180); return () => clearTimeout(t); }, [q, cr, type, cid]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const t = setTimeout(() => void reload(), 180); return () => clearTimeout(t); }, [q, cr, type, cid, ruleset]); // eslint-disable-line react-hooks/exhaustive-deps
   // A custom monster created, edited or deleted anywhere at the table.
   useEffect(() => bus.on('content:changed', (p: { type: string }) => { if (p.type === 'monster') void reload(); }), [q, cr, type, cid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Standard CRs plus any other value a custom monster uses, in numeric order.
+  // The server filters by name, CR and type; the source filter applies here.
+  const list = useMemo(() => all.filter(m => matchesBook(sourceOf(m), book)), [all, book]);
+  const bookOptions = useMemo(() => bookFilterOptions(all.map(sourceOf)), [all]);
   const crs = useMemo(() => {
-    const all = new Set([...STANDARD_CRS, ...list.map(m => m.cr), ...(cr ? [cr] : [])]);
-    return [...all].sort((a, b) => crValue(a) - crValue(b));
+    const seen = new Set([...STANDARD_CRS, ...list.map(m => m.cr), ...(cr ? [cr] : [])]);
+    return [...seen].sort((a, b) => crValue(a) - crValue(b));
   }, [list, cr]);
-  const filtered = Boolean(q.trim() || cr || type);
-  const clearFilters = () => { setQ(''); setCr(''); setType(''); };
+  const filtered = Boolean(q.trim() || cr || type || book);
+  const clearFilters = () => { setQ(''); setCr(''); setType(''); setBook(''); };
 
   const selected = useMemo(() => list.find(m => m.id === sel) ?? (wide ? list[0] : undefined) ?? null, [list, sel, wide]);
   const pick = (id: string) => { setSel(id); if (!wide) setSheetOpen(true); };
@@ -114,6 +124,7 @@ export default function Bestiary() {
                 options={[{ value: '', label: 'Any CR' }, ...crs.map(c => ({ value: c, label: `CR ${c}` }))]} />
               <Dropdown value={type} onChange={setType} aria-label="Creature type"
                 options={TYPES.map(t => ({ value: t, label: t ? t[0].toUpperCase() + t.slice(1) : 'Any type' }))} />
+              <Dropdown value={book} onChange={setBook} aria-label="Source" options={bookOptions} />
             </SearchBar>
             {gm && !error && list.length > 0 && <Text size="xs" tone="muted">Drag a monster onto the map, or use Place on map in its stat block.</Text>}
             {error ? (
@@ -149,7 +160,8 @@ export default function Bestiary() {
                             {/* The name wraps rather than truncating; the chip sits beside it so it never gets cut. */}
                             <Row as="span" gap="sm" align="start" justify="space-between">
                               <Text as="span" block tone="parch" leading="snug">{m.name}</Text>
-                              {m.campaignId ? <Chip tone="gold" className="shrink-0">homebrew</Chip> : null}
+                              {m.campaignId ? <Chip tone="gold" className="shrink-0">homebrew</Chip>
+                                : m.book ? <Chip tone="muted" className="shrink-0">{bookAbbr(m.book)}</Chip> : null}
                             </Row>
                             <Text as="span" block size="xs" tone="muted" capitalize>{m.size} {m.type.split(' (')[0]}</Text>
                             <Text as="span" block size="tiny" tone="faint" numeric>AC {m.ac} · {m.hp} HP</Text>

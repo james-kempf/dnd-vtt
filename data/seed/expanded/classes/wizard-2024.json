@@ -1,0 +1,233 @@
+{
+  "id": "wizard-2024",
+  "name": "Wizard (2024)",
+  "hitDie": 6,
+  "primary": [
+    "int"
+  ],
+  "saves": [
+    "int",
+    "wis"
+  ],
+  "caster": "full",
+  "spellAbility": "int",
+  "armor": [],
+  "weapons": [
+    "simple"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "arcana",
+    "history",
+    "insight",
+    "investigation",
+    "medicine",
+    "nature",
+    "religion"
+  ],
+  "startingEquipment": [
+    "2 Daggers",
+    "Arcane focus (quarterstaff)",
+    "Robe",
+    "Spellbook",
+    "Scholar's pack",
+    "5 gp"
+  ],
+  "features": [
+    "Spellcasting (INT)",
+    "Ritual Adept",
+    "Arcane Recovery"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Wizard Subclass",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "spellcasting": {
+    "style": "spellbook",
+    "cantrips": [
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "prepared": [
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      25
+    ]
+  },
+  "spellList": "wizard",
+  "progression": [
+    {
+      "id": "wizard-2024-spellcasting-1",
+      "level": 1,
+      "name": "Spellcasting",
+      "description": "You cast wizard spells with Intelligence from your spellbook, which starts with six level 1 spells and gains two each level. The number you prepare follows the wizard table; change the list after a long rest."
+    },
+    {
+      "id": "wizard-2024-ritual-adept-1",
+      "level": 1,
+      "name": "Ritual Adept",
+      "description": "You can cast any ritual spell in your spellbook as a ritual without preparing it, reading it from the book."
+    },
+    {
+      "id": "wizard-2024-arcane-recovery-1",
+      "level": 1,
+      "name": "Arcane Recovery",
+      "description": "Once per long rest, when you finish a short rest you recover spell slots with a combined level up to half your wizard level (rounded up), none of level 6 or higher.",
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "wizard-2024-scholar-2",
+      "level": 2,
+      "name": "Scholar",
+      "description": "Gain expertise in one skill you are proficient in from Arcana, History, Investigation, Medicine, Nature or Religion.",
+      "expertise": 1
+    },
+    {
+      "id": "wizard-2024-wizard-subclass-3",
+      "level": 3,
+      "name": "Wizard Subclass",
+      "description": "Choose a wizard subclass. It grants features at 3rd, 6th, 10th and 14th level.",
+      "subclass": true
+    },
+    {
+      "id": "wizard-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "wizard-2024-memorize-spell-5",
+      "level": 5,
+      "name": "Memorize Spell",
+      "description": "When you finish a short rest you can swap one prepared wizard spell for another level 1+ spell from your spellbook."
+    },
+    {
+      "id": "wizard-2024-subclass-feature-6",
+      "level": 6,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "wizard-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "wizard-2024-subclass-feature-10",
+      "level": 10,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "wizard-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "wizard-2024-subclass-feature-14",
+      "level": 14,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "wizard-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "wizard-2024-spell-mastery-18",
+      "level": 18,
+      "name": "Spell Mastery",
+      "description": "Choose a level 1 and a level 2 spell in your spellbook that take an action to cast. You always have them prepared and can cast them at their lowest level without a slot. Swap them after a long rest.",
+      "grants": [
+        {
+          "count": 1,
+          "level": 1,
+          "fromKnown": true,
+          "label": "Spell Mastery (level 1)"
+        },
+        {
+          "count": 1,
+          "level": 2,
+          "fromKnown": true,
+          "label": "Spell Mastery (level 2)"
+        }
+      ]
+    },
+    {
+      "id": "wizard-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "wizard-2024-signature-spells-20",
+      "level": 20,
+      "name": "Signature Spells",
+      "description": "Choose two level 3 spells in your spellbook. They are always prepared, and you can cast each once at level 3 without a slot per short or long rest.",
+      "grants": [
+        {
+          "count": 2,
+          "level": 3,
+          "fromKnown": true,
+          "label": "Signature Spells"
+        }
+      ],
+      "uses": {
+        "max": 2,
+        "recharge": "short"
+      }
+    }
+  ],
+  "book": "phb24"
+}

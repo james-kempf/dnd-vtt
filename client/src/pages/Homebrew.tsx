@@ -6,11 +6,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Anvil, Copy, Plus, SearchX, Trash2 } from '../ui/icons';
 import { useStore } from '../lib/store';
+import { useRuleset, useRulesetRefs } from '../lib/ruleset';
 import { api, ApiError } from '../lib/api';
 import { bus } from '../lib/bus';
 import { useWiderThan } from '../lib/useWiderThan';
 import { CONTENT_SCHEMAS, CONTENT_TYPES, blankContent, isContentType, srdContent, validateContent } from '../../../shared/content';
 import { ordinal } from '../../../shared/rules';
+import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ContentEntry, ContentType, MonsterDef, RefData } from '../../../shared/types';
 import {
   Avatar, Box, Button, Card, Chip, Column, ConfirmButton, Dialog, Dropdown, EmptyState, Grid, Heading, ListItem, Page,
@@ -44,10 +46,14 @@ function summaryLine(type: ContentType, d: Rec, refs: RefData | null): string {
   const className = (id: string) => refs?.classes.find(c => c.id === id)?.name ?? `${id} (missing)`;
   switch (type) {
     case 'spell': return Number(d.level) === 0 ? `${s('school')} cantrip` : `${ordinal(Number(d.level) || 1)}-level ${s('school').toLowerCase()}`;
-    case 'feat': { const p = d.prereq as { ability?: string; min?: number } | undefined; return p?.ability ? `Requires ${p.ability.toUpperCase()} ${p.min}` : 'No prerequisite'; }
+    case 'feat': {
+      const p = d.prereq as { ability?: string; min?: number; level?: number } | undefined;
+      const req = [p?.ability ? `${p.ability.toUpperCase()} ${p.min ?? ''}`.trim() : '', p?.level ? `level ${p.level}` : '', s('prereqText')].filter(Boolean);
+      return req.length ? `Requires ${req.join(', ')}` : 'No prerequisite';
+    }
     case 'race': return `${s('size')} · speed ${s('speed')} ft`;
     case 'background': return s('feature');
-    case 'class': return `d${s('hitDie')} · ${d.caster === 'none' ? 'no spellcasting' : `${s('caster')} caster`}`;
+    case 'class': return `d${s('hitDie')} · ${d.caster === 'none' ? 'no spellcasting' : d.caster === 'artificer' ? 'half caster (rounded up)' : `${s('caster')} caster`}`;
     case 'subclass': return className(s('classId'));
     case 'option': {
       const n = Array.isArray(d.options) ? d.options.length : 0;
@@ -58,6 +64,7 @@ function summaryLine(type: ContentType, d: Rec, refs: RefData | null): string {
     case 'weapon': return `${s('damage')} ${s('damageType')} · ${s('category')}`;
     case 'armor': return `AC ${s('ac')} · ${s('type')}`;
     case 'gear': return [s('cost'), d.weight !== undefined ? `${s('weight')} lb` : ''].filter(Boolean).join(' · ');
+    case 'magicItem': return [s('rarity'), s('itemType'), d.attunement ? 'attunement' : ''].filter(Boolean).join(' · ');
     case 'monster': return `CR ${s('cr')} · ${s('size')} ${s('type')}`;
   }
 }
@@ -65,13 +72,19 @@ function summaryLine(type: ContentType, d: Rec, refs: RefData | null): string {
 export default function Homebrew() {
   const { campaignId } = useParams();
   const cid = Number(campaignId);
+  // Full refs for the editor (validation, pickers of what homebrew may attach to); `browse` for the reference list,
+  // which shows only the campaign ruleset's entries. Homebrew itself is listed whatever the ruleset.
   const refs = useStore(s => s.refs);
+  const browse = useRulesetRefs();
+  const ruleset = useRuleset();
   const showToast = useStore(s => s.showToast);
   const [params, setParams] = useSearchParams();
   const type = typeOf(params);
   const schema = CONTENT_SCHEMAS[type];
   const [source, setSource] = useState<Source>('homebrew');
   const [q, setQ] = useState('');
+  // Sourcebook filter for the reference list (SRD 5.1 or one book); reset with the type or source.
+  const [book, setBook] = useState('');
   const [entries, setEntries] = useState<ContentEntry[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -100,6 +113,8 @@ export default function Homebrew() {
   useEffect(() => { void load(); }, [cid]); // eslint-disable-line react-hooks/exhaustive-deps
   // Someone at the table (or this tab) changed homebrew: the list follows.
   useEffect(() => bus.on('content:changed', () => void load()), [cid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The server filters reference monsters by the campaign ruleset: a GM switch drops the cached list.
+  useEffect(() => setSrdMonsters(null), [ruleset]);
   useEffect(() => {
     if (type !== 'monster' || source !== 'srd' || srdMonsters) return;
     api.monsters(cid).then(list => setSrdMonsters(list.filter(m => !m.campaignId))).catch(() => setLoadError(true));
@@ -116,11 +131,13 @@ export default function Homebrew() {
     if (source === 'homebrew') {
       return (entries ?? []).filter(e => e.type === type).map(e => ({ id: e.id, name: e.name, source, data: e.data as unknown as Rec, entry: e }));
     }
-    const list = type === 'monster' ? (srdMonsters ?? []) : refs ? srdContent(type, refs) : [];
+    const list = type === 'monster' ? (srdMonsters ?? []) : browse ? srdContent(type, browse) : [];
     return (list as Rec[]).map(d => ({ id: String(d.id), name: String(d.name), source, data: d }));
-  }, [entries, srdMonsters, refs, type, source]);
+  }, [entries, srdMonsters, browse, type, source]);
   const needle = q.trim().toLowerCase();
-  const shown = useMemo(() => items.filter(i => !needle || i.name.toLowerCase().includes(needle)).sort((a, b) => a.name.localeCompare(b.name)), [items, needle]);
+  const bookOptions = useMemo(() => bookFilterOptions(items.map(i => i.data as { book?: string })), [items]);
+  const bookOn = source === 'srd' && bookOptions.some(o => o.value === book) ? book : '';
+  const shown = useMemo(() => items.filter(i => (!needle || i.name.toLowerCase().includes(needle)) && matchesBook(i.data as { book?: string }, bookOn)).sort((a, b) => a.name.localeCompare(b.name)), [items, needle, bookOn]);
   const counts = useMemo(() => {
     const out = Object.fromEntries(CONTENT_TYPES.map(t => [t, 0])) as Record<ContentType, number>;
     for (const e of entries ?? []) out[e.type]++;
@@ -177,7 +194,7 @@ export default function Homebrew() {
       if (!leave()) return;
       setDirty(false); setSelection(null);
     }
-    setSource(s); setQ('');
+    setSource(s); setQ(''); setBook('');
   };
   const setType = (t: ContentType) => {
     // The blocker asks about unsaved changes; the effect on type closes the form.
@@ -233,9 +250,12 @@ export default function Homebrew() {
               <Dropdown value={type} onChange={setType} aria-label="Content type"
                 options={CONTENT_TYPES.map(t => ({ value: t, label: counts[t] ? `${CONTENT_SCHEMAS[t].plural} (${counts[t]})` : CONTENT_SCHEMAS[t].plural }))} />
               <Dropdown value={source} onChange={changeSource} aria-label="Source"
-                options={[{ value: 'homebrew', label: 'Homebrew' }, { value: 'srd', label: 'SRD' }]} />
+                options={[{ value: 'homebrew', label: 'Homebrew' }, { value: 'srd', label: 'Reference' }]} />
+              {source === 'srd' && bookOptions.length > 2 && (
+                <Dropdown value={bookOn} onChange={setBook} aria-label="Sourcebook" options={bookOptions} />
+              )}
             </SearchBar>
-            {source === 'srd' && <Text size="xs" tone="muted">SRD entries are read-only. Open one and duplicate it to start a homebrew version.</Text>}
+            {source === 'srd' && <Text size="xs" tone="muted">Reference entries (SRD and sourcebooks) are read-only. Open one and duplicate it to start a homebrew version.</Text>}
             {loadError ? (
               <EmptyState icon={<AlertTriangle size={28} />} title="Couldn't load the content">
                 <Column gap="md" align="center">
@@ -246,9 +266,9 @@ export default function Homebrew() {
             ) : !ready ? (
               <Text size="sm" tone="muted" role="status">Loading {schema.plural.toLowerCase()}…</Text>
             ) : shown.length === 0 ? (
-              needle ? (
-                <EmptyState icon={<SearchX size={28} />} title={`No ${schema.plural.toLowerCase()} match “${q.trim()}”`}>
-                  <Button onClick={() => setQ('')}>Clear search</Button>
+              needle || bookOn ? (
+                <EmptyState icon={<SearchX size={28} />} title={needle ? `No ${schema.plural.toLowerCase()} match “${q.trim()}”` : `No ${schema.plural.toLowerCase()} from this source`}>
+                  <Button onClick={() => { setQ(''); setBook(''); }}>Clear filters</Button>
                 </EmptyState>
               ) : (
                 <EmptyState icon={<Anvil size={28} />} title={`No homebrew ${schema.plural.toLowerCase()} yet`}>
@@ -256,7 +276,7 @@ export default function Homebrew() {
                     <span>Create one from scratch, or start from an SRD {schema.label.toLowerCase()}.</span>
                     <Row gap="sm" justify="center" wrap>
                       <Button variant="gold" onClick={startNew}><Plus size={14} /> New {schema.label.toLowerCase()}</Button>
-                      <Button onClick={() => changeSource('srd')}>Browse the SRD</Button>
+                      <Button onClick={() => changeSource('srd')}>Browse reference content</Button>
                     </Row>
                   </Column>
                 </EmptyState>
@@ -276,7 +296,8 @@ export default function Homebrew() {
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
                                 <Text as="span" block tone="parch" leading="snug">{i.name}</Text>
-                                {i.source === 'homebrew' && <Chip tone="gold" className="shrink-0">homebrew</Chip>}
+                                {i.source === 'homebrew' ? <Chip tone="gold" className="shrink-0">homebrew</Chip>
+                                  : typeof i.data.book === 'string' ? <Chip tone="muted" className="shrink-0">{bookAbbr(i.data.book)}</Chip> : null}
                               </Row>
                               <Text as="span" block size="xs" tone="muted">{summary(type, i.data, refs)}</Text>
                             </Column>
@@ -374,14 +395,14 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
       <Column gap="xs">
         <Row gap="sm" justify="space-between" align="start">
           <Heading level={2} size="xl" font="display">{name}</Heading>
-          <Chip tone={readOnly ? 'plain' : 'gold'} className="shrink-0">{readOnly ? 'SRD' : isNew ? 'new' : 'homebrew'}</Chip>
+          <Chip tone={readOnly ? 'plain' : 'gold'} className="shrink-0">{readOnly ? bookAbbr(typeof draft.book === 'string' ? draft.book : undefined) : isNew ? 'new' : 'homebrew'}</Chip>
         </Row>
         <Text size="sm" tone="muted" leading="snug">{summary(type, draft, refs)}</Text>
       </Column>
 
       {readOnly && (
         <Card tone="inset" pad="3" column gap="2">
-          <Text size="sm" tone="parch90">SRD content is read-only. Duplicate it to make your own version; the original stays as it is.</Text>
+          <Text size="sm" tone="parch90">Reference content is read-only. Duplicate it to make your own version; the original stays as it is.</Text>
           <Box><Button variant="gold" onClick={onDuplicate}><Copy size={14} /> Duplicate as homebrew</Button></Box>
         </Card>
       )}

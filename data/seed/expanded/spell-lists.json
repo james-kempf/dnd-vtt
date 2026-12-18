@@ -1,0 +1,33 @@
+{
+  "artificer": [
+    "acid-splash",
+    "booming-blade",
+    "fire-bolt",
+    "guidance",
+    "light",
+    "mage-hand",
+    "mending",
+    "message",
+    "poison-spray",
+    "prestidigitation",
+    "ray-of-frost",
+    "resistance",
+    "shocking-grasp",
+    "spare-the-dying",
+    "cure-wounds",
+    "detect-magic",
+    "identify",
+    "aid",
+    "invisibility",
+    "lesser-restoration",
+    "web",
+    "dispel-magic",
+    "fly",
+    "haste",
+    "protection-from-energy",
+    "revivify",
+    "freedom-of-movement",
+    "stoneskin",
+    "greater-restoration"
+  ]
+}

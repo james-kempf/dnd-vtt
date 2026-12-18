@@ -1,0 +1,438 @@
+[
+  {
+    "id": "arcane-trickster",
+    "classId": "rogue-2024",
+    "name": "Arcane Trickster",
+    "book": "phb24",
+    "description": "Rogues who add illusion and enchantment magic to their stealth and sleight of hand.",
+    "features": [
+      {
+        "id": "arcane-trickster-spellcasting-3",
+        "level": 3,
+        "name": "Spellcasting",
+        "description": "You cast Wizard spells using Intelligence as a one-third caster: Mage Hand plus two more cantrips, then spells mostly from the Enchantment and Illusion schools, with slots rising to 4th level by level 19. (Not automated: this app has no subclass spellcasting yet.)"
+      },
+      {
+        "id": "arcane-trickster-mage-hand-legerdemain-3",
+        "level": 3,
+        "name": "Mage Hand Legerdemain",
+        "description": "Your Mage Hand is invisible, can be controlled as a Bonus Action, and can stow or retrieve objects and pick locks or disarm traps at range using Sleight of Hand."
+      },
+      {
+        "id": "arcane-trickster-magical-ambush-9",
+        "level": 9,
+        "name": "Magical Ambush",
+        "description": "If you are hidden (invisible) when you cast a spell, the target has disadvantage on saves against it this turn."
+      },
+      {
+        "id": "arcane-trickster-versatile-trickster-13",
+        "level": 13,
+        "name": "Versatile Trickster",
+        "description": "When you use Cunning Strike to Trip, you can also target a creature within 5 feet of your spectral hand."
+      },
+      {
+        "id": "arcane-trickster-spell-thief-17",
+        "level": 17,
+        "name": "Spell Thief",
+        "description": "Reaction: when a creature casts a spell targeting or including you, it makes an Intelligence save or the spell fails against you and you steal knowledge of it for 8 hours. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "assassin",
+    "classId": "rogue-2024",
+    "name": "Assassin",
+    "book": "phb24",
+    "description": "Rogues trained in disguise, poison and ambush, striking before the enemy can react.",
+    "features": [
+      {
+        "id": "assassin-assassinate-3",
+        "level": 3,
+        "name": "Assassinate",
+        "description": "Advantage on initiative; in the first round you have advantage on attacks against creatures that have not acted, and your Sneak Attack hits that round deal extra damage equal to your rogue level."
+      },
+      {
+        "id": "assassin-assassin-s-tools-3",
+        "level": 3,
+        "name": "Assassin's Tools",
+        "description": "You gain a Disguise Kit and Poisoner's Kit and proficiency with both."
+      },
+      {
+        "id": "assassin-infiltration-expertise-9",
+        "level": 9,
+        "name": "Infiltration Expertise",
+        "description": "You can mimic another person's speech and handwriting, and Steady Aim no longer reduces your speed to 0."
+      },
+      {
+        "id": "assassin-envenom-weapons-13",
+        "level": 13,
+        "name": "Envenom Weapons",
+        "description": "When you use the Poison option of Cunning Strike, the target also takes 2d6 poison damage that ignores resistance."
+      },
+      {
+        "id": "assassin-death-strike-17",
+        "level": 17,
+        "name": "Death Strike",
+        "description": "When you hit with Sneak Attack in the first round of combat, the target makes a Constitution save or the attack's damage is doubled."
+      }
+    ]
+  },
+  {
+    "id": "inquisitive",
+    "classId": "rogue-2024",
+    "name": "Inquisitive",
+    "book": "xgte",
+    "description": "Rogues who root out secrets and read their opponents like a book.",
+    "features": [
+      {
+        "id": "inquisitive-ear-for-deceit-3",
+        "level": 3,
+        "name": "Ear for Deceit",
+        "description": "When you make an Insight check to tell whether a creature is lying, treat a d20 roll of 7 or lower as an 8."
+      },
+      {
+        "id": "inquisitive-eye-for-detail-3",
+        "level": 3,
+        "name": "Eye for Detail",
+        "description": "Bonus Action: make a Perception check to spot a hidden creature or object, or an Investigation check to find clues."
+      },
+      {
+        "id": "inquisitive-insightful-fighting-3",
+        "level": 3,
+        "name": "Insightful Fighting",
+        "description": "Bonus Action: Insight against a creature's Deception; on success you can Sneak Attack it without advantage for 1 minute."
+      },
+      {
+        "id": "inquisitive-steady-eye-9",
+        "level": 9,
+        "name": "Steady Eye",
+        "description": "Advantage on Perception and Investigation checks if you move no more than half your speed on that turn."
+      },
+      {
+        "id": "inquisitive-unerring-eye-13",
+        "level": 13,
+        "name": "Unerring Eye",
+        "description": "Action: sense illusions, shapechangers and magical deception within 30 feet. Uses equal your Wisdom modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "inquisitive-eye-for-weakness-17",
+        "level": 17,
+        "name": "Eye for Weakness",
+        "description": "Your Sneak Attack deals an extra 3d6 against the creature you are reading with Insightful Fighting."
+      }
+    ]
+  },
+  {
+    "id": "mastermind",
+    "classId": "rogue-2024",
+    "name": "Mastermind",
+    "book": "xgte",
+    "description": "Rogues who manipulate people and events from behind the scenes.",
+    "features": [
+      {
+        "id": "mastermind-master-of-intrigue-3",
+        "level": 3,
+        "name": "Master of Intrigue",
+        "description": "Proficiency with the Disguise Kit, Forgery Kit and one gaming set, two languages, and the ability to mimic speech you have heard."
+      },
+      {
+        "id": "mastermind-master-of-tactics-3",
+        "level": 3,
+        "name": "Master of Tactics",
+        "description": "Take the Help action as a Bonus Action, and when helping an ally attack, the target can be up to 30 feet from you."
+      },
+      {
+        "id": "mastermind-insightful-manipulator-9",
+        "level": 9,
+        "name": "Insightful Manipulator",
+        "description": "Study a creature for 1 minute outside combat to learn how its Intelligence, Wisdom, Charisma or class levels compare to yours."
+      },
+      {
+        "id": "mastermind-misdirection-13",
+        "level": 13,
+        "name": "Misdirection",
+        "description": "Reaction: when an attack targets you while a creature within 5 feet gives you cover, the attack targets that creature instead."
+      },
+      {
+        "id": "mastermind-soul-of-deceit-17",
+        "level": 17,
+        "name": "Soul of Deceit",
+        "description": "Your thoughts cannot be read unless you allow it, you can present false thoughts, and magic cannot force you to tell the truth."
+      }
+    ]
+  },
+  {
+    "id": "phantom",
+    "classId": "rogue-2024",
+    "name": "Phantom",
+    "book": "tcoe",
+    "description": "Rogues tied to death who draw skills and power from the souls of the departed.",
+    "features": [
+      {
+        "id": "phantom-whispers-of-the-dead-3",
+        "level": 3,
+        "name": "Whispers of the Dead",
+        "description": "After a short or long rest, gain proficiency in one skill or tool of your choice until you change it again."
+      },
+      {
+        "id": "phantom-wails-from-the-grave-3",
+        "level": 3,
+        "name": "Wails from the Grave",
+        "description": "After dealing Sneak Attack damage, a second creature within 30 feet takes necrotic damage equal to half your Sneak Attack dice. Uses equal proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "phantom-tokens-of-the-departed-9",
+        "level": 9,
+        "name": "Tokens of the Departed",
+        "description": "Reaction: when a creature dies near you, create a soul trinket (up to your proficiency bonus). Holding one gives advantage on death and Constitution saves; destroy one to use Wails from the Grave without a use or to ask its spirit a question."
+      },
+      {
+        "id": "phantom-ghost-walk-13",
+        "level": 13,
+        "name": "Ghost Walk",
+        "description": "Bonus Action: for 10 minutes become spectral: fly 10 feet and hover, attacks against you have disadvantage, and you can move through objects. Once per long rest, or by destroying a soul trinket.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "phantom-death-s-friend-17",
+        "level": 17,
+        "name": "Death's Friend",
+        "description": "Wails from the Grave also damages the first target, and you gain a soul trinket after a long rest if you have none."
+      }
+    ]
+  },
+  {
+    "id": "scout",
+    "classId": "rogue-2024",
+    "name": "Scout",
+    "book": "xgte",
+    "description": "Rogues skilled in wilderness stealth and skirmishing at the edge of a fight.",
+    "features": [
+      {
+        "id": "scout-skirmisher-3",
+        "level": 3,
+        "name": "Skirmisher",
+        "description": "Reaction: when an enemy ends its turn within 5 feet of you, move up to half your speed without provoking."
+      },
+      {
+        "id": "scout-survivalist-3",
+        "level": 3,
+        "name": "Survivalist",
+        "description": "You gain proficiency, and Expertise, in Nature and Survival."
+      },
+      {
+        "id": "scout-superior-mobility-9",
+        "level": 9,
+        "name": "Superior Mobility",
+        "description": "Your walking speed (and any climbing or swimming speed) increases by 10 feet."
+      },
+      {
+        "id": "scout-ambush-master-13",
+        "level": 13,
+        "name": "Ambush Master",
+        "description": "Advantage on initiative; the first creature you hit in the first round grants advantage to everyone attacking it until your next turn."
+      },
+      {
+        "id": "scout-sudden-strike-17",
+        "level": 17,
+        "name": "Sudden Strike",
+        "description": "When you take the Attack action, make one more attack as a Bonus Action; it can also deal Sneak Attack, but not to the same target in that turn."
+      }
+    ]
+  },
+  {
+    "id": "soulknife",
+    "classId": "rogue-2024",
+    "name": "Soulknife",
+    "book": "phb24",
+    "description": "Rogues who strike with blades of psychic energy and move with telepathic precision.",
+    "features": [
+      {
+        "id": "soulknife-psionic-power-3",
+        "level": 3,
+        "name": "Psionic Power",
+        "description": "You have Psionic Energy Dice (d6, d8 at 5, d10 at 11, d12 at 17), regaining one on a short rest and all on a long rest. Psi-Bolstered Knack: add a die to a failed check with a proficient skill or tool. Psychic Whispers: open telepathy with creatures you can see for a rolled number of hours.",
+        "uses": {
+          "max": [
+            0,
+            0,
+            4,
+            4,
+            6,
+            6,
+            6,
+            6,
+            8,
+            8,
+            8,
+            8,
+            10,
+            10,
+            10,
+            10,
+            12,
+            12,
+            12,
+            12
+          ],
+          "recharge": "long",
+          "kind": "pool",
+          "unit": "Psionic Energy Dice"
+        }
+      },
+      {
+        "id": "soulknife-psychic-blades-3",
+        "level": 3,
+        "name": "Psychic Blades",
+        "description": "Manifest a psychic blade (finesse, thrown 60 feet, 1d6 psychic, Vex mastery) when you attack; after attacking, a Bonus Action can throw a second blade for 1d4."
+      },
+      {
+        "id": "soulknife-soul-blades-9",
+        "level": 9,
+        "name": "Soul Blades",
+        "description": "Homing Strikes: on a miss with a psychic blade, add a Psionic Energy Die roll to the attack. Psychic Teleportation: Bonus Action, spend a die and teleport up to 10 times the roll in feet."
+      },
+      {
+        "id": "soulknife-psychic-veil-13",
+        "level": 13,
+        "name": "Psychic Veil",
+        "description": "Magic action: become invisible for 1 hour or until you deal damage or force a save. Once per long rest, or by spending a Psionic Energy Die.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "soulknife-rend-mind-17",
+        "level": 17,
+        "name": "Rend Mind",
+        "description": "When you deal Sneak Attack with a psychic blade, the target makes a Wisdom save or is stunned for 1 minute. Once per long rest, or by spending 3 Psionic Energy Dice.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "swashbuckler",
+    "classId": "rogue-2024",
+    "name": "Swashbuckler",
+    "book": "xgte",
+    "description": "Rogues who fight with speed, elegance and charm in the style of a duelist.",
+    "features": [
+      {
+        "id": "swashbuckler-fancy-footwork-3",
+        "level": 3,
+        "name": "Fancy Footwork",
+        "description": "A creature you make a melee attack against cannot make Opportunity Attacks against you for the rest of your turn."
+      },
+      {
+        "id": "swashbuckler-rakish-audacity-3",
+        "level": 3,
+        "name": "Rakish Audacity",
+        "description": "Add your Charisma modifier to initiative, and you can Sneak Attack without advantage when the target is the only creature within 5 feet of you."
+      },
+      {
+        "id": "swashbuckler-panache-9",
+        "level": 9,
+        "name": "Panache",
+        "description": "Action: Persuasion against Insight; a hostile target has disadvantage attacking others and cannot make Opportunity Attacks against others, or a nonhostile target is charmed for 1 minute."
+      },
+      {
+        "id": "swashbuckler-elegant-maneuver-13",
+        "level": 13,
+        "name": "Elegant Maneuver",
+        "description": "Bonus Action: gain advantage on your next Acrobatics or Athletics check this turn."
+      },
+      {
+        "id": "swashbuckler-master-duelist-17",
+        "level": 17,
+        "name": "Master Duelist",
+        "description": "When you miss with an attack, reroll it with advantage. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      }
+    ]
+  },
+  {
+    "id": "thief-2024",
+    "classId": "rogue-2024",
+    "name": "Thief",
+    "book": "phb24",
+    "description": "Burglars and treasure hunters skilled at climbing, quick hands and using magic items.",
+    "features": [
+      {
+        "id": "thief-2024-fast-hands-3",
+        "level": 3,
+        "name": "Fast Hands",
+        "description": "As a Bonus Action you can make a Sleight of Hand check, use thieves' tools on a lock or trap, take the Utilize action, or use a magic item that takes a Magic action."
+      },
+      {
+        "id": "thief-2024-second-story-work-3",
+        "level": 3,
+        "name": "Second-Story Work",
+        "description": "You gain a climbing speed equal to your speed and can use Dexterity instead of Strength for jump distance."
+      },
+      {
+        "id": "thief-2024-supreme-sneak-9",
+        "level": 9,
+        "name": "Supreme Sneak",
+        "description": "You gain the Stealth Attack option for Cunning Strike: if you have the Invisible condition from Hide, this attack does not end it as long as you end the turn behind cover."
+      },
+      {
+        "id": "thief-2024-use-magic-device-13",
+        "level": 13,
+        "name": "Use Magic Device",
+        "description": "You can attune to four magic items, may avoid expending a charge on a d6 roll of 6, and can use any spell scroll (with an Intelligence check for spells above cantrip level)."
+      },
+      {
+        "id": "thief-2024-thief-s-reflexes-17",
+        "level": 17,
+        "name": "Thief's Reflexes",
+        "description": "In the first round of combat you take two turns: one at your initiative and one at your initiative minus 10."
+      }
+    ]
+  }
+]

@@ -1,0 +1,527 @@
+[
+  {
+    "id": "arcane-archer-2014",
+    "classId": "fighter",
+    "name": "Arcane Archer",
+    "book": "xgte",
+    "description": "Fighters who weave magic into their arrows.",
+    "features": [
+      {
+        "id": "arcane-archer-2014-arcane-archer-lore-3",
+        "level": 3,
+        "name": "Arcane Archer Lore",
+        "description": "You gain proficiency in Arcana or Nature and learn Prestidigitation or Druidcraft."
+      },
+      {
+        "id": "arcane-archer-2014-arcane-shot-3",
+        "level": 3,
+        "name": "Arcane Shot",
+        "description": "You learn two Arcane Shot options (Banishing, Beguiling, Bursting, Enfeebling, Grasping, Piercing, Seeking, Shadow); once per turn on a hit, apply one. Two uses per short or long rest; you learn another option at 7th, 10th, 15th and 18th level.",
+        "uses": {
+          "max": 2,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "arcane-archer-2014-magic-arrow-7",
+        "level": 7,
+        "name": "Magic Arrow",
+        "description": "Arrows you fire from nonmagical weapons count as magical."
+      },
+      {
+        "id": "arcane-archer-2014-curving-shot-7",
+        "level": 7,
+        "name": "Curving Shot",
+        "description": "When you miss with a magic arrow, use a bonus action to reroll the attack against another target within 60 feet."
+      },
+      {
+        "id": "arcane-archer-2014-ever-ready-shot-15",
+        "level": 15,
+        "name": "Ever-Ready Shot",
+        "description": "If you roll initiative with no Arcane Shot uses, regain one."
+      },
+      {
+        "id": "arcane-archer-2014-improved-shots-18",
+        "level": 18,
+        "name": "Improved Shots",
+        "description": "Arcane Shot damage dice and extra effects are strengthened."
+      }
+    ]
+  },
+  {
+    "id": "battle-master-2014",
+    "classId": "fighter",
+    "name": "Battle Master",
+    "book": "phb14",
+    "description": "Fighters who use martial technique and tactics.",
+    "features": [
+      {
+        "id": "battle-master-2014-combat-superiority-3",
+        "level": 3,
+        "name": "Combat Superiority",
+        "description": "You learn three maneuvers (five at 7th, seven at 10th, nine at 15th level) and gain four d8 superiority dice (five at 7th, six at 15th), regained on a short or long rest.",
+        "uses": {
+          "max": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "short",
+          "kind": "pool",
+          "unit": "superiority dice"
+        }
+      },
+      {
+        "id": "battle-master-2014-student-of-war-3",
+        "level": 3,
+        "name": "Student of War",
+        "description": "You gain proficiency with one type of artisan's tools."
+      },
+      {
+        "id": "battle-master-2014-know-your-enemy-7",
+        "level": 7,
+        "name": "Know Your Enemy",
+        "description": "After observing a creature for a minute outside combat, learn whether it is your equal, superior or inferior in two characteristics of your choice."
+      },
+      {
+        "id": "battle-master-2014-improved-combat-superiority-10",
+        "level": 10,
+        "name": "Improved Combat Superiority",
+        "description": "Your superiority dice become d10s."
+      },
+      {
+        "id": "battle-master-2014-relentless-15",
+        "level": 15,
+        "name": "Relentless",
+        "description": "When you roll initiative with no superiority dice left, you regain one."
+      },
+      {
+        "id": "battle-master-2014-improved-combat-superiority-d12-18",
+        "level": 18,
+        "name": "Improved Combat Superiority (d12)",
+        "description": "Your superiority dice become d12s."
+      }
+    ]
+  },
+  {
+    "id": "cavalier-2014",
+    "classId": "fighter",
+    "name": "Cavalier",
+    "book": "xgte",
+    "description": "Mounted warriors who protect their allies and hold the line.",
+    "features": [
+      {
+        "id": "cavalier-2014-bonus-proficiency-3",
+        "level": 3,
+        "name": "Bonus Proficiency",
+        "description": "You gain proficiency in Animal Handling, History, Insight, Performance or Persuasion, or learn a language."
+      },
+      {
+        "id": "cavalier-2014-born-to-the-saddle-3",
+        "level": 3,
+        "name": "Born to the Saddle",
+        "description": "Advantage on saves to avoid falling off a mount; mounting or dismounting costs 5 feet of movement."
+      },
+      {
+        "id": "cavalier-2014-unwavering-mark-3",
+        "level": 3,
+        "name": "Unwavering Mark",
+        "description": "When you hit a creature, mark it until your next turn; it has disadvantage attacking others near you, and if it damages them you get a bonus action attack with advantage and extra damage. STR modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "str",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "cavalier-2014-warding-maneuver-7",
+        "level": 7,
+        "name": "Warding Maneuver",
+        "description": "When you or a creature within 5 feet is hit, use your reaction to add 1d8 to its AC and grant resistance if it still hits. CON modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "con",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "cavalier-2014-hold-the-line-10",
+        "level": 10,
+        "name": "Hold the Line",
+        "description": "Creatures provoke opportunity attacks by moving 5 feet or more within your reach, and your hit stops their movement."
+      },
+      {
+        "id": "cavalier-2014-ferocious-charger-15",
+        "level": 15,
+        "name": "Ferocious Charger",
+        "description": "After moving 10 feet straight, a hit can knock the target prone (STR save). Once per turn."
+      },
+      {
+        "id": "cavalier-2014-vigilant-defender-18",
+        "level": 18,
+        "name": "Vigilant Defender",
+        "description": "You get a special reaction for opportunity attacks on each creature's turn except yours."
+      }
+    ]
+  },
+  {
+    "id": "echo-knight-2014",
+    "classId": "fighter",
+    "name": "Echo Knight",
+    "book": "egtw",
+    "description": "Fighters who summon echoes of themselves from other timelines.",
+    "features": [
+      {
+        "id": "echo-knight-2014-manifest-echo-3",
+        "level": 3,
+        "name": "Manifest Echo",
+        "description": "As a bonus action, create a gray echo of yourself within 15 feet (AC 14 + prof, 1 HP); you can attack from its space and swap places with it."
+      },
+      {
+        "id": "echo-knight-2014-unleash-incarnation-3",
+        "level": 3,
+        "name": "Unleash Incarnation",
+        "description": "When you take the Attack action, make one extra melee attack from your echo's position. CON modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "con",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "echo-knight-2014-echo-avatar-7",
+        "level": 7,
+        "name": "Echo Avatar",
+        "description": "As an action, see and hear through your echo for up to 10 minutes, and move it up to 1,000 feet away."
+      },
+      {
+        "id": "echo-knight-2014-shadow-martyr-10",
+        "level": 10,
+        "name": "Shadow Martyr",
+        "description": "As a reaction, teleport your echo to a creature to take an attack instead. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "echo-knight-2014-reclaim-potential-15",
+        "level": 15,
+        "name": "Reclaim Potential",
+        "description": "When your echo is destroyed by damage, gain 2d6 + CON modifier temporary hit points. CON modifier times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "con",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "echo-knight-2014-legion-of-one-18",
+        "level": 18,
+        "name": "Legion of One",
+        "description": "You can have two echoes at once, and regain one Unleash Incarnation use when you roll initiative with none left."
+      }
+    ]
+  },
+  {
+    "id": "eldritch-knight-2014",
+    "classId": "fighter",
+    "name": "Eldritch Knight",
+    "book": "phb14",
+    "description": "Fighters who combine martial skill with arcane magic.",
+    "features": [
+      {
+        "id": "eldritch-knight-2014-spellcasting-3",
+        "level": 3,
+        "name": "Spellcasting",
+        "description": "You cast wizard spells (mostly abjuration and evocation) using Intelligence, as a one-third caster: two cantrips and three 1st-level spells known at 3rd level."
+      },
+      {
+        "id": "eldritch-knight-2014-weapon-bond-3",
+        "level": 3,
+        "name": "Weapon Bond",
+        "description": "Bond with up to two weapons in a ritual; you cannot be disarmed of them and can summon one to your hand as a bonus action."
+      },
+      {
+        "id": "eldritch-knight-2014-war-magic-7",
+        "level": 7,
+        "name": "War Magic",
+        "description": "When you use your action to cast a cantrip, you can make one weapon attack as a bonus action."
+      },
+      {
+        "id": "eldritch-knight-2014-eldritch-strike-10",
+        "level": 10,
+        "name": "Eldritch Strike",
+        "description": "A creature you hit with a weapon has disadvantage on its next save against a spell you cast before the end of your next turn."
+      },
+      {
+        "id": "eldritch-knight-2014-arcane-charge-15",
+        "level": 15,
+        "name": "Arcane Charge",
+        "description": "When you use Action Surge, you can teleport up to 30 feet before or after the extra action."
+      },
+      {
+        "id": "eldritch-knight-2014-improved-war-magic-18",
+        "level": 18,
+        "name": "Improved War Magic",
+        "description": "When you use your action to cast a spell, you can make one weapon attack as a bonus action."
+      }
+    ]
+  },
+  {
+    "id": "psi-warrior-2014",
+    "classId": "fighter",
+    "name": "Psi Warrior",
+    "book": "tcoe",
+    "description": "Fighters who augment their prowess with psionic power.",
+    "features": [
+      {
+        "id": "psi-warrior-2014-psionic-power-3",
+        "level": 3,
+        "name": "Psionic Power",
+        "description": "You have Psionic Energy dice (d6; d8 at 5th, d10 at 11th, d12 at 17th) equal to twice your proficiency bonus, regained on a long rest (one regained as a bonus action once per short rest). Use them for Protective Field, Psionic Strike and Telekinetic Movement.",
+        "uses": {
+          "max": [
+            4,
+            4,
+            4,
+            4,
+            6,
+            6,
+            6,
+            6,
+            8,
+            8,
+            8,
+            8,
+            10,
+            10,
+            10,
+            10,
+            12,
+            12,
+            12,
+            12
+          ],
+          "recharge": "long",
+          "kind": "pool",
+          "unit": "psionic energy dice"
+        }
+      },
+      {
+        "id": "psi-warrior-2014-telekinetic-adept-7",
+        "level": 7,
+        "name": "Telekinetic Adept",
+        "description": "Psi-Powered Leap (bonus action, fly speed of twice your walking speed, once per short rest or a die) and Telekinetic Thrust (a Psionic Strike target makes a STR save or is knocked prone or pushed 10 feet)."
+      },
+      {
+        "id": "psi-warrior-2014-guarded-mind-10",
+        "level": 10,
+        "name": "Guarded Mind",
+        "description": "You have resistance to psychic damage; spend a die to end being charmed or frightened."
+      },
+      {
+        "id": "psi-warrior-2014-bulwark-of-force-15",
+        "level": 15,
+        "name": "Bulwark of Force",
+        "description": "As a bonus action, give up to INT modifier creatures half cover for a minute. Once per long rest, or by spending a die.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "psi-warrior-2014-telekinetic-master-18",
+        "level": 18,
+        "name": "Telekinetic Master",
+        "description": "Cast telekinesis without a slot using Intelligence, and make a weapon attack as a bonus action while concentrating on it. Once per long rest, or by spending a die.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rune-knight-2014",
+    "classId": "fighter",
+    "name": "Rune Knight",
+    "book": "tcoe",
+    "description": "Fighters who empower their gear with giant runes.",
+    "features": [
+      {
+        "id": "rune-knight-2014-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "You gain proficiency with smith's tools and learn Giant."
+      },
+      {
+        "id": "rune-knight-2014-rune-carver-3",
+        "level": 3,
+        "name": "Rune Carver",
+        "description": "Learn two runes (Cloud, Fire, Frost, Stone, plus Hill and Storm from 7th level) and inscribe them on your gear; each grants a passive benefit and an effect usable once per short or long rest. You learn another rune at 7th, 10th and 15th level."
+      },
+      {
+        "id": "rune-knight-2014-giants-might-3",
+        "level": 3,
+        "name": "Giant's Might",
+        "description": "As a bonus action, become Large for 1 minute: advantage on STR checks and saves, and +1d6 damage once per turn (1d8 at 10th, 1d10 at 18th level). Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "rune-knight-2014-runic-shield-7",
+        "level": 7,
+        "name": "Runic Shield",
+        "description": "When an ally within 60 feet is hit, use your reaction to force a reroll. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "rune-knight-2014-great-stature-10",
+        "level": 10,
+        "name": "Great Stature",
+        "description": "You grow 3d4 inches, and Giant's Might damage becomes 1d8."
+      },
+      {
+        "id": "rune-knight-2014-master-of-runes-15",
+        "level": 15,
+        "name": "Master of Runes",
+        "description": "Each rune's effect can be used twice per short or long rest."
+      },
+      {
+        "id": "rune-knight-2014-runic-juggernaut-18",
+        "level": 18,
+        "name": "Runic Juggernaut",
+        "description": "Giant's Might damage becomes 1d10, you can become Huge, and your reach grows by 5 feet."
+      }
+    ]
+  },
+  {
+    "id": "samurai-2014",
+    "classId": "fighter",
+    "name": "Samurai",
+    "book": "xgte",
+    "description": "Fighters with unbreakable resolve and courtly grace.",
+    "features": [
+      {
+        "id": "samurai-2014-bonus-proficiency-3",
+        "level": 3,
+        "name": "Bonus Proficiency",
+        "description": "You gain proficiency in History, Insight, Performance or Persuasion, or learn a language."
+      },
+      {
+        "id": "samurai-2014-fighting-spirit-3",
+        "level": 3,
+        "name": "Fighting Spirit",
+        "description": "As a bonus action, gain advantage on weapon attacks this turn and 5 temporary hit points (10 at 10th, 15 at 15th level). Three times per long rest.",
+        "uses": {
+          "max": 3,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "samurai-2014-elegant-courtier-7",
+        "level": 7,
+        "name": "Elegant Courtier",
+        "description": "Add your WIS modifier to CHA (Persuasion) checks; you gain WIS save proficiency (or INT or CHA if you have it).",
+        "saves": [
+          "wis"
+        ]
+      },
+      {
+        "id": "samurai-2014-tireless-spirit-10",
+        "level": 10,
+        "name": "Tireless Spirit",
+        "description": "If you roll initiative with no Fighting Spirit uses, regain one."
+      },
+      {
+        "id": "samurai-2014-rapid-strike-15",
+        "level": 15,
+        "name": "Rapid Strike",
+        "description": "Once per turn, give up advantage on one attack to make an extra attack."
+      },
+      {
+        "id": "samurai-2014-strength-before-death-18",
+        "level": 18,
+        "name": "Strength before Death",
+        "description": "When damage drops you to 0 hit points, use your reaction to take an extra turn before falling. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  }
+]

@@ -75,13 +75,31 @@ const HALF_SLOTS: number[][] = [
   [4, 3, 3, 3, 1], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2],
 ];
 
-export type CasterType = 'full' | 'half' | 'pact' | 'none';
+export type CasterType = 'full' | 'half' | 'artificer' | 'pact' | 'none';
+
+/** Levels a class contributes to a multiclass caster level (pact magic and non-casters contribute none):
+ *  full casters their level, half casters half rounded down, artificers half rounded up. */
+export function casterLevel(caster: CasterType, level: number): number {
+  const lvl = Math.min(20, Math.max(0, level));
+  if (caster === 'full') return lvl;
+  if (caster === 'half') return Math.floor(lvl / 2);
+  if (caster === 'artificer') return Math.ceil(lvl / 2);
+  return 0;
+}
+
+/** Slots of a multiclass spellcaster: the full-caster table at the summed caster level. */
+export function multiclassSlots(classes: { caster: CasterType; level: number }[]): number[] {
+  const total = Math.min(20, classes.reduce((n, c) => n + casterLevel(c.caster, c.level), 0));
+  return total ? pad(FULL_SLOTS[total - 1]) : Array(9).fill(0);
+}
 
 /** Returns max slots for each spell level 1-9 (index 0 = level 1). */
 export function spellSlots(caster: CasterType, level: number): number[] {
   const lvl = Math.min(20, Math.max(1, level));
   if (caster === 'full') return pad(FULL_SLOTS[lvl - 1]);
   if (caster === 'half') return pad(HALF_SLOTS[lvl - 1]);
+  // The artificer table is the full-caster table at half its level, rounded up (two 1st-level slots at level 1).
+  if (caster === 'artificer') return pad(FULL_SLOTS[casterLevel('artificer', lvl) - 1]);
   if (caster === 'pact') {
     // Warlock pact magic: a few slots, all at one level (returned as its spell level).
     const count = lvl === 1 ? 1 : lvl < 11 ? 2 : lvl < 17 ? 3 : 4;

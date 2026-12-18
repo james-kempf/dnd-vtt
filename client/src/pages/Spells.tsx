@@ -1,12 +1,16 @@
-// Spell compendium (SRD plus the campaign's homebrew): filter by class, level and name; the chosen spell's full
-// text sits beside the list.
+// Spell compendium (SRD, sourcebooks and the campaign's homebrew): filter by class, level, source and name; the
+// chosen spell's full text sits beside the list. A class filter shows one of each SRD / 2024 twin (classSpells);
+// without one both show, told apart by their book badge.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AlertTriangle, ScrollText, SearchX } from '../ui/icons';
 import { useStore } from '../lib/store';
+import { useRuleset, useRulesetRefs } from '../lib/ruleset';
 import { api } from '../lib/api';
 import { useWiderThan } from '../lib/useWiderThan';
 import { ordinal } from '../../../shared/rules';
+import { classSpells, spellListId } from '../../../shared/character';
+import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ClassDef, SpellDef } from '../../../shared/types';
 import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, Heading, ListItem, Page, PageHeader, PageBody, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
 
@@ -21,11 +25,14 @@ const typeLine = (s: SpellDef) => (s.level === 0 ? `${s.school} cantrip` : `${or
 export default function Spells() {
   const { campaignId } = useParams();
   const cid = Number(campaignId);
-  const refs = useStore(s => s.refs);
+  // The ruleset's view (plus homebrew): the list, class filter and Source options show only what the table uses.
+  const refs = useRulesetRefs();
+  const ruleset = useRuleset();
   const setRefs = useStore(s => s.setRefs);
   const [q, setQ] = useState('');
   const [cls, setCls] = useState('');
   const [level, setLevel] = useState('');
+  const [book, setBook] = useState('');
   const [sel, setSel] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -43,20 +50,22 @@ export default function Spells() {
   const casters = useMemo<ClassDef[]>(() => {
     if (!refs) return [];
     const used = new Set(refs.spells.flatMap(s => s.classes));
-    return refs.classes.filter(c => used.has(c.id)).sort((a, b) => a.name.localeCompare(b.name));
+    return refs.classes.filter(c => used.has(c.id) || used.has(spellListId(c))).sort((a, b) => a.name.localeCompare(b.name));
   }, [refs]);
   const className = useMemo(() => new Map(refs?.classes.map(c => [c.id, c.name]) ?? []), [refs]);
 
+  const clsDef = useMemo(() => (cls ? refs?.classes.find(c => c.id === cls) : undefined), [refs, cls]);
   const list = useMemo(() => {
     if (!refs) return [];
     const needle = q.trim().toLowerCase();
-    return refs.spells
-      .filter(s => (!cls || s.classes.includes(cls)) && (!level || s.level === Number(level)) && (!needle || s.name.toLowerCase().includes(needle)))
+    return (clsDef ? classSpells(refs.spells, clsDef, undefined, ruleset) : refs.spells)
+      .filter(s => (!level || s.level === Number(level)) && matchesBook(s, book) && (!needle || s.name.toLowerCase().includes(needle)))
       .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
-  }, [refs, q, cls, level]);
+  }, [refs, ruleset, q, clsDef, level, book]);
+  const bookOptions = useMemo(() => bookFilterOptions(refs?.spells ?? []), [refs]);
 
-  const filtered = Boolean(q.trim() || cls || level);
-  const clearFilters = () => { setQ(''); setCls(''); setLevel(''); };
+  const filtered = Boolean(q.trim() || cls || level || book);
+  const clearFilters = () => { setQ(''); setCls(''); setLevel(''); setBook(''); };
   const selected = useMemo(() => list.find(s => s.id === sel) ?? (wide ? list[0] : undefined) ?? null, [list, sel, wide]);
   const pick = (id: string) => { setSel(id); if (!wide) setSheetOpen(true); };
 
@@ -76,6 +85,8 @@ export default function Spells() {
                 options={[{ value: '', label: 'Any class' }, ...casters.map(c => ({ value: c.id, label: c.name }))]} />
               <Dropdown value={level} onChange={setLevel} aria-label="Spell level"
                 options={[{ value: '', label: 'Any level' }, ...LEVELS.map(n => ({ value: String(n), label: levelLabel(n) }))]} />
+              <Dropdown value={book} onChange={setBook} aria-label="Source"
+                options={bookOptions} />
             </SearchBar>
             {!refs && error ? (
               <EmptyState icon={<AlertTriangle size={28} />} title="Couldn't load the spells">
@@ -109,7 +120,8 @@ export default function Spells() {
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
                                 <Text as="span" block tone="parch" leading="snug">{s.name}</Text>
-                                {s.source === 'homebrew' && <Chip tone="gold" className="shrink-0">homebrew</Chip>}
+                                {s.source === 'homebrew' ? <Chip tone="gold" className="shrink-0">homebrew</Chip>
+                                  : s.book ? <Chip tone="muted" className="shrink-0">{bookAbbr(s.book)}</Chip> : null}
                               </Row>
                               <Text as="span" block size="xs" tone="muted">{typeLine(s)}</Text>
                               {(s.ritual || s.concentration) && (
@@ -144,6 +156,7 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
     ['Components', s.components],
     ['Duration', s.concentration ? `Concentration, ${s.duration[0].toLowerCase()}${s.duration.slice(1)}` : s.duration],
     ['Classes', classNames.join(', ')],
+    ['Source', s.source === 'homebrew' ? 'Homebrew' : bookAbbr(s.book)],
   ];
   // The seed has no separate higher-level text; scaling is written into the description.
   const higher = (s as SpellDef & { higherLevels?: string }).higherLevels;

@@ -1,0 +1,26 @@
+{
+  "id": "bastion",
+  "name": "Bastion",
+  "book": "dmg24",
+  "options": [
+    { "id": "bastion-rules", "name": "Bastion Rules Summary", "description": "Reference only. A character gains a Bastion at level 5 with two basic facilities (such as a bedroom or dining room) and two special facilities; more special facilities unlock at levels 9, 13, and 17. Every 7 in-game days is a Bastion turn, when you give each special facility an order; you need not be present.", "book": "dmg24" },
+    { "id": "craft", "name": "Craft", "description": "Bastion order: hirelings make gear, potions of healing, or magic items without spending your downtime.", "book": "dmg24" },
+    { "id": "harvest", "name": "Harvest", "description": "Bastion order: gather raw materials such as magical reagents, venom, spell components, or relics.", "book": "dmg24" },
+    { "id": "recruit", "name": "Recruit", "description": "Bastion order: bring in specialists such as guards, scholars, artisans, or defenders.", "book": "dmg24" },
+    { "id": "research", "name": "Research", "description": "Bastion order: dig up lore, giving advantage on related monster or arcane checks and revealing local secrets.", "book": "dmg24" },
+    { "id": "trade", "name": "Trade", "description": "Bastion order: earn gold through commerce, guild dealings, or a shopfront.", "book": "dmg24" },
+    { "id": "alchemy-lab", "name": "Alchemy Lab", "description": "Special facility for brewing alchemical concoctions and potions (Craft).", "book": "dmg24" },
+    { "id": "arcane-study", "name": "Arcane Study", "description": "Special facility (level 5): a quiet room for magical study that can produce arcane foci and books (Craft).", "book": "dmg24" },
+    { "id": "armory", "name": "Armory", "description": "Special facility (level 5): stocks arms and armor for your Bastion's defenders (Trade).", "book": "dmg24" },
+    { "id": "barracks", "name": "Barracks", "description": "Special facility (level 5): houses and draws in Bastion defenders (Recruit).", "book": "dmg24" },
+    { "id": "demiplane-gate", "name": "Demiplane Gate", "description": "Special facility (level 17): a door to an extradimensional room bound to your Bastion.", "book": "dmg24" },
+    { "id": "garden", "name": "Garden", "description": "Special facility (level 5): grows herbs, food, poisons, or decorative plants (Harvest).", "book": "dmg24" },
+    { "id": "library", "name": "Library", "description": "Special facility (level 5): a book collection that answers questions on a chosen topic (Research).", "book": "dmg24" },
+    { "id": "menagerie", "name": "Menagerie", "description": "Special facility (level 13): enclosures for beasts that can be trained to guard the Bastion (Recruit).", "book": "dmg24" },
+    { "id": "reliquary", "name": "Reliquary", "description": "Special facility (level 13): a vault of sacred objects that can yield talismans and relics (Harvest).", "book": "dmg24" },
+    { "id": "sacristy", "name": "Sacristy", "description": "Special facility (level 9): prepares holy water and divine items for religious casters (Craft).", "book": "dmg24" },
+    { "id": "scriptoria", "name": "Scriptoria", "description": "Special facility (level 9): scribes copy books, documents, and spell scrolls (Craft).", "book": "dmg24" },
+    { "id": "teleportation-circle", "name": "Teleportation Circle", "description": "Special facility (level 9): a permanent teleportation circle; can bring in a visiting spellcaster (Recruit).", "book": "dmg24" },
+    { "id": "workshop", "name": "Workshop", "description": "Special facility (level 5): artisans' tools for crafting mundane goods and gaining inspiration (Craft).", "book": "dmg24" }
+  ]
+}

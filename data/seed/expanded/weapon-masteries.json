@@ -1,0 +1,19 @@
+{
+  "club": "slow",
+  "dagger": "nick",
+  "handaxe": "vex",
+  "javelin": "slow",
+  "mace": "sap",
+  "quarterstaff": "topple",
+  "spear": "sap",
+  "light-crossbow": "slow",
+  "shortbow": "vex",
+  "scimitar": "nick",
+  "shortsword": "vex",
+  "longsword": "sap",
+  "rapier": "vex",
+  "greataxe": "cleave",
+  "greatsword": "graze",
+  "longbow": "slow",
+  "warhammer": "push"
+}

@@ -1,0 +1,607 @@
+[
+  {
+    "id": "school-of-abjuration-2014",
+    "classId": "wizard",
+    "name": "School of Abjuration",
+    "book": "phb14",
+    "description": "Wizards who specialize in protective, warding and banishing magic.",
+    "features": [
+      {
+        "id": "school-of-abjuration-2014-abjuration-savant-2",
+        "level": 2,
+        "name": "Abjuration Savant",
+        "description": "Copying an abjuration spell into your spellbook costs half the gold and time."
+      },
+      {
+        "id": "school-of-abjuration-2014-arcane-ward-2",
+        "level": 2,
+        "name": "Arcane Ward",
+        "description": "When you cast an abjuration spell of 1st level or higher, create a ward with hit points equal to twice your wizard level + INT modifier that absorbs damage; casting more abjuration spells restores it."
+      },
+      {
+        "id": "school-of-abjuration-2014-projected-ward-6",
+        "level": 6,
+        "name": "Projected Ward",
+        "description": "As a reaction, your Arcane Ward absorbs damage dealt to a creature within 30 feet."
+      },
+      {
+        "id": "school-of-abjuration-2014-improved-abjuration-10",
+        "level": 10,
+        "name": "Improved Abjuration",
+        "description": "Add your proficiency bonus to ability checks made as part of an abjuration spell (counterspell, dispel magic)."
+      },
+      {
+        "id": "school-of-abjuration-2014-spell-resistance-14",
+        "level": 14,
+        "name": "Spell Resistance",
+        "description": "You have advantage on saves against spells and resistance to their damage."
+      }
+    ]
+  },
+  {
+    "id": "school-of-bladesinging-2014",
+    "classId": "wizard",
+    "name": "School of Bladesinging",
+    "book": "scag",
+    "description": "Elf-born tradition of wizards who weave sword and spell into a single dance.",
+    "features": [
+      {
+        "id": "school-of-bladesinging-2014-training-in-war-and-song-2",
+        "level": 2,
+        "name": "Training in War and Song",
+        "description": "You gain light armor proficiency, proficiency with one one-handed melee weapon, and the Performance skill.",
+        "armor": [
+          "light"
+        ]
+      },
+      {
+        "id": "school-of-bladesinging-2014-bladesong-2",
+        "level": 2,
+        "name": "Bladesong",
+        "description": "Bonus Action: for 1 minute, while not wearing medium or heavy armor or using a shield, add your Intelligence modifier (minimum +1) to AC and Concentration saves, gain 10 feet of speed and advantage on Acrobatics. Uses equal proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-bladesinging-2014-extra-attack-6",
+        "level": 6,
+        "name": "Extra Attack",
+        "description": "You attack twice when you take the Attack action, and can replace one attack with a cantrip."
+      },
+      {
+        "id": "school-of-bladesinging-2014-song-of-defense-10",
+        "level": 10,
+        "name": "Song of Defense",
+        "description": "Reaction while Bladesong is active: expend a spell slot to reduce damage you take by five times the slot's level."
+      },
+      {
+        "id": "school-of-bladesinging-2014-song-of-victory-14",
+        "level": 14,
+        "name": "Song of Victory",
+        "description": "While Bladesong is active, add your Intelligence modifier (minimum +1) to melee weapon damage."
+      }
+    ]
+  },
+  {
+    "id": "school-of-chronurgy-2014",
+    "classId": "wizard",
+    "name": "School of Chronurgy",
+    "book": "egtw",
+    "description": "Wizards of dunamancy who bend the flow of time to alter outcomes.",
+    "features": [
+      {
+        "id": "school-of-chronurgy-2014-chronal-shift-2",
+        "level": 2,
+        "name": "Chronal Shift",
+        "description": "Reaction: force a creature within 30 feet to reroll an attack, ability check or save and use the new roll. Twice per long rest.",
+        "uses": {
+          "max": 2,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-chronurgy-2014-temporal-awareness-2",
+        "level": 2,
+        "name": "Temporal Awareness",
+        "description": "Add your Intelligence modifier to initiative rolls."
+      },
+      {
+        "id": "school-of-chronurgy-2014-momentary-stasis-6",
+        "level": 6,
+        "name": "Momentary Stasis",
+        "description": "Action: a Large or smaller creature within 60 feet makes a Constitution save or is incapacitated with speed 0 until the end of your next turn. Uses equal your Intelligence modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "int",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-chronurgy-2014-arcane-abeyance-10",
+        "level": 10,
+        "name": "Arcane Abeyance",
+        "description": "When you cast a spell of 4th level or lower with a slot, condense it into a bead for 1 hour that any creature can release. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "school-of-chronurgy-2014-convergent-future-14",
+        "level": 14,
+        "name": "Convergent Future",
+        "description": "Reaction: decide that an attack, check or save you can see succeeds or fails; you gain a level of exhaustion."
+      }
+    ]
+  },
+  {
+    "id": "school-of-conjuration-2014",
+    "classId": "wizard",
+    "name": "School of Conjuration",
+    "book": "phb14",
+    "description": "Legacy conjurers who create objects and creatures and transport themselves across space.",
+    "features": [
+      {
+        "id": "school-of-conjuration-2014-conjuration-savant-2",
+        "level": 2,
+        "name": "Conjuration Savant",
+        "description": "Copying a Conjuration spell into your spellbook costs half the usual gold and time."
+      },
+      {
+        "id": "school-of-conjuration-2014-minor-conjuration-2",
+        "level": 2,
+        "name": "Minor Conjuration",
+        "description": "Action: conjure a nonmagical object up to 3 feet across and 10 pounds for 1 hour."
+      },
+      {
+        "id": "school-of-conjuration-2014-benign-transposition-6",
+        "level": 6,
+        "name": "Benign Transposition",
+        "description": "Action: teleport up to 30 feet, or swap places with a willing Small or Medium creature. Again after a long rest or after casting a conjuration spell of 1st level or higher.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-conjuration-2014-focused-conjuration-10",
+        "level": 10,
+        "name": "Focused Conjuration",
+        "description": "Taking damage cannot break your concentration on a conjuration spell."
+      },
+      {
+        "id": "school-of-conjuration-2014-durable-summons-14",
+        "level": 14,
+        "name": "Durable Summons",
+        "description": "Creatures you summon or create with conjuration spells gain 30 temporary hit points."
+      }
+    ]
+  },
+  {
+    "id": "school-of-divination-2014",
+    "classId": "wizard",
+    "name": "School of Divination",
+    "book": "phb14",
+    "description": "Wizards who peer through time and space to foresee and reshape events.",
+    "features": [
+      {
+        "id": "school-of-divination-2014-divination-savant-2",
+        "level": 2,
+        "name": "Divination Savant",
+        "description": "Copying a divination spell into your spellbook costs half the gold and time."
+      },
+      {
+        "id": "school-of-divination-2014-portent-2",
+        "level": 2,
+        "name": "Portent",
+        "description": "After a long rest, roll two d20s (three from 14th level); replace any attack roll, save or check you can see with one of them.",
+        "uses": {
+          "max": [
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-divination-2014-expert-divination-6",
+        "level": 6,
+        "name": "Expert Divination",
+        "description": "When you cast a divination spell of 2nd level or higher, regain a slot of a lower level (5th or lower)."
+      },
+      {
+        "id": "school-of-divination-2014-the-third-eye-10",
+        "level": 10,
+        "name": "The Third Eye",
+        "description": "As an action, gain darkvision, ethereal sight, the ability to read any language, or see invisibility until you rest. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "school-of-divination-2014-greater-portent-14",
+        "level": 14,
+        "name": "Greater Portent",
+        "description": "You roll three d20s for Portent instead of two."
+      }
+    ]
+  },
+  {
+    "id": "school-of-enchantment-2014",
+    "classId": "wizard",
+    "name": "School of Enchantment",
+    "book": "phb14",
+    "description": "Legacy enchanters who beguile minds and twist loyalties.",
+    "features": [
+      {
+        "id": "school-of-enchantment-2014-enchantment-savant-2",
+        "level": 2,
+        "name": "Enchantment Savant",
+        "description": "Copying a Enchantment spell into your spellbook costs half the usual gold and time."
+      },
+      {
+        "id": "school-of-enchantment-2014-hypnotic-gaze-2",
+        "level": 2,
+        "name": "Hypnotic Gaze",
+        "description": "Action: a creature within 5 feet makes a Wisdom save or is charmed, incapacitated and has speed 0 while you keep using actions to maintain it. A creature that resists or breaks free is immune for a day."
+      },
+      {
+        "id": "school-of-enchantment-2014-instinctive-charm-6",
+        "level": 6,
+        "name": "Instinctive Charm",
+        "description": "Reaction: when a creature within 30 feet attacks you, it makes a Wisdom save or targets another creature instead."
+      },
+      {
+        "id": "school-of-enchantment-2014-split-enchantment-10",
+        "level": 10,
+        "name": "Split Enchantment",
+        "description": "An enchantment spell that targets one creature can target a second creature."
+      },
+      {
+        "id": "school-of-enchantment-2014-alter-memories-14",
+        "level": 14,
+        "name": "Alter Memories",
+        "description": "A creature you charm with a spell does not realize it was charmed and can be made to forget up to hours of the time it was charmed (Intelligence save)."
+      }
+    ]
+  },
+  {
+    "id": "school-of-graviturgy-2014",
+    "classId": "wizard",
+    "name": "School of Graviturgy",
+    "book": "egtw",
+    "description": "Wizards of dunamancy who manipulate gravity, weight and force.",
+    "features": [
+      {
+        "id": "school-of-graviturgy-2014-adjust-density-2",
+        "level": 2,
+        "name": "Adjust Density",
+        "description": "Action: halve or double the weight of a creature or object within 30 feet for up to 1 minute (concentration), changing its speed and its Strength rolls."
+      },
+      {
+        "id": "school-of-graviturgy-2014-gravity-well-6",
+        "level": 6,
+        "name": "Gravity Well",
+        "description": "When you cast a spell on a creature, you can move it 5 feet to an unoccupied space."
+      },
+      {
+        "id": "school-of-graviturgy-2014-violent-attraction-10",
+        "level": 10,
+        "name": "Violent Attraction",
+        "description": "Reaction: add 1d10 to a weapon hit's damage or 2d10 to a creature's falling damage. Uses equal your Intelligence modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "int",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-graviturgy-2014-event-horizon-14",
+        "level": 14,
+        "name": "Event Horizon",
+        "description": "Action: for 1 minute (concentration) hostile creatures near you make a Strength save or take 2d10 force damage and lose their speed. Once per long rest, or by expending a 3rd-level slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "school-of-illusion-2014",
+    "classId": "wizard",
+    "name": "School of Illusion",
+    "book": "phb14",
+    "description": "Wizards who deceive the senses with illusions that can become partly real.",
+    "features": [
+      {
+        "id": "school-of-illusion-2014-illusion-savant-2",
+        "level": 2,
+        "name": "Illusion Savant",
+        "description": "Copying an illusion spell into your spellbook costs half the gold and time."
+      },
+      {
+        "id": "school-of-illusion-2014-improved-minor-illusion-2",
+        "level": 2,
+        "name": "Improved Minor Illusion",
+        "description": "You learn minor illusion (or another cantrip if you know it) and can create both a sound and an image with one casting.",
+        "alwaysPrepared": [
+          "minor-illusion"
+        ]
+      },
+      {
+        "id": "school-of-illusion-2014-malleable-illusions-6",
+        "level": 6,
+        "name": "Malleable Illusions",
+        "description": "As an action, change the nature of an illusion spell you cast that lasts at least a minute."
+      },
+      {
+        "id": "school-of-illusion-2014-illusory-self-10",
+        "level": 10,
+        "name": "Illusory Self",
+        "description": "As a reaction, make an attack against you miss automatically with an illusory duplicate. Once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "school-of-illusion-2014-illusory-reality-14",
+        "level": 14,
+        "name": "Illusory Reality",
+        "description": "As a bonus action, make one inanimate, nonmagical object of an illusion spell real for a minute."
+      }
+    ]
+  },
+  {
+    "id": "school-of-necromancy-2014",
+    "classId": "wizard",
+    "name": "School of Necromancy",
+    "book": "phb14",
+    "description": "Legacy necromancers who study the forces of life and death and raise the undead.",
+    "features": [
+      {
+        "id": "school-of-necromancy-2014-necromancy-savant-2",
+        "level": 2,
+        "name": "Necromancy Savant",
+        "description": "Copying a Necromancy spell into your spellbook costs half the usual gold and time."
+      },
+      {
+        "id": "school-of-necromancy-2014-grim-harvest-2",
+        "level": 2,
+        "name": "Grim Harvest",
+        "description": "Once per turn when a spell you cast kills a creature, regain hit points equal to twice the spell's level (three times for necromancy spells)."
+      },
+      {
+        "id": "school-of-necromancy-2014-undead-thralls-6",
+        "level": 6,
+        "name": "Undead Thralls",
+        "description": "Animate Dead is added to your spellbook and affects one extra corpse; your undead gain hit points equal to your wizard level and add your proficiency bonus to weapon damage."
+      },
+      {
+        "id": "school-of-necromancy-2014-inured-to-undeath-10",
+        "level": 10,
+        "name": "Inured to Undeath",
+        "description": "You resist necrotic damage and your hit point maximum cannot be reduced."
+      },
+      {
+        "id": "school-of-necromancy-2014-command-undead-14",
+        "level": 14,
+        "name": "Command Undead",
+        "description": "Action: an undead within 60 feet makes a Charisma save or becomes friendly and obeys you."
+      }
+    ]
+  },
+  {
+    "id": "school-of-order-of-scribes-2014",
+    "classId": "wizard",
+    "name": "School of Order of Scribes",
+    "book": "tcoe",
+    "description": "Wizards devoted to the spellbook itself, which awakens into a magical companion.",
+    "features": [
+      {
+        "id": "school-of-order-of-scribes-2014-wizardly-quill-2",
+        "level": 2,
+        "name": "Wizardly Quill",
+        "description": "Bonus Action: conjure a magic quill that writes without ink and copies spells into your spellbook in 2 minutes per spell level."
+      },
+      {
+        "id": "school-of-order-of-scribes-2014-awakened-spellbook-2",
+        "level": 2,
+        "name": "Awakened Spellbook",
+        "description": "Your spellbook is a focus; swap a spell's damage type for that of another spell of the same level in the book, and once per long rest cast a ritual at its normal casting time.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-order-of-scribes-2014-manifest-mind-6",
+        "level": 6,
+        "name": "Manifest Mind",
+        "description": "Bonus Action: manifest your spellbook's mind as a spectral object within 60 feet that sees and hears, and cast spells as if from its space. Casting through it: proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "school-of-order-of-scribes-2014-master-scrivener-10",
+        "level": 10,
+        "name": "Master Scrivener",
+        "description": "After a long rest, scribe a scroll of a 1st- or 2nd-level spell from your book that casts one level higher."
+      },
+      {
+        "id": "school-of-order-of-scribes-2014-one-with-the-word-14",
+        "level": 14,
+        "name": "One with the Word",
+        "description": "Advantage on Arcana checks. Reaction: when you take damage, erase spells from your book to prevent it; those spells are unusable for 1d6 long rests. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "school-of-transmutation-2014",
+    "classId": "wizard",
+    "name": "School of Transmutation",
+    "book": "phb14",
+    "description": "Legacy transmuters who change the form and substance of matter.",
+    "features": [
+      {
+        "id": "school-of-transmutation-2014-transmutation-savant-2",
+        "level": 2,
+        "name": "Transmutation Savant",
+        "description": "Copying a Transmutation spell into your spellbook costs half the usual gold and time."
+      },
+      {
+        "id": "school-of-transmutation-2014-minor-alchemy-2",
+        "level": 2,
+        "name": "Minor Alchemy",
+        "description": "Spend 10 minutes to change an object of wood, stone, iron, copper or silver into another of those materials for 1 hour."
+      },
+      {
+        "id": "school-of-transmutation-2014-transmuter-s-stone-6",
+        "level": 6,
+        "name": "Transmuter's Stone",
+        "description": "Spend 8 hours to create a stone that grants darkvision, +10 feet of speed, Constitution save proficiency, or resistance to one of acid, cold, fire, lightning or thunder."
+      },
+      {
+        "id": "school-of-transmutation-2014-shapechanger-10",
+        "level": 10,
+        "name": "Shapechanger",
+        "description": "Polymorph is added to your spellbook; once per short rest cast it on yourself without a slot, becoming a beast of challenge rating 1 or lower.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        },
+        "alwaysPrepared": [
+          "polymorph"
+        ]
+      },
+      {
+        "id": "school-of-transmutation-2014-master-transmuter-14",
+        "level": 14,
+        "name": "Master Transmuter",
+        "description": "Action: destroy your transmuter's stone for a major transformation, a panacea, Raise Dead without a slot, or restored youth."
+      }
+    ]
+  },
+  {
+    "id": "war-magic-2014",
+    "classId": "wizard",
+    "name": "War Magic",
+    "book": "xgte",
+    "description": "Wizards trained for battle who blend evocation and abjuration to win fights.",
+    "features": [
+      {
+        "id": "war-magic-2014-arcane-deflection-2",
+        "level": 2,
+        "name": "Arcane Deflection",
+        "description": "Reaction: when hit or failing a save, gain +2 AC or +4 to the save; you can cast only cantrips until the end of your next turn."
+      },
+      {
+        "id": "war-magic-2014-tactical-wit-2",
+        "level": 2,
+        "name": "Tactical Wit",
+        "description": "Add your Intelligence modifier to initiative rolls."
+      },
+      {
+        "id": "war-magic-2014-power-surge-6",
+        "level": 6,
+        "name": "Power Surge",
+        "description": "Store power surges up to your Intelligence modifier (minimum 1), regaining one after a long rest or when you end a spell with Counterspell or Dispel Magic. Once per turn, spend one to add half your wizard level as force damage to a spell.",
+        "uses": {
+          "max": {
+            "ability": "int",
+            "min": 1
+          },
+          "recharge": "long",
+          "kind": "pool",
+          "unit": "power surges"
+        }
+      },
+      {
+        "id": "war-magic-2014-durable-magic-10",
+        "level": 10,
+        "name": "Durable Magic",
+        "description": "While concentrating on a spell you gain +2 AC and +2 to all saving throws."
+      },
+      {
+        "id": "war-magic-2014-deflecting-shroud-14",
+        "level": 14,
+        "name": "Deflecting Shroud",
+        "description": "When you use Arcane Deflection, up to three creatures within 60 feet take force damage equal to half your wizard level."
+      }
+    ]
+  }
+]

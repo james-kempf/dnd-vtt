@@ -1,0 +1,391 @@
+[
+  {
+    "id": "way-of-mercy-2014",
+    "classId": "monk",
+    "name": "Way of Mercy",
+    "book": "tcoe",
+    "description": "Monks who wield life energy to mend allies or to wound foes, often masked healers who roam in times of plague and war.",
+    "features": [
+      {
+        "id": "way-of-mercy-2014-implements-of-mercy-3",
+        "level": 3,
+        "name": "Implements of Mercy",
+        "description": "You gain proficiency in Insight, Medicine and the herbalism kit, and a special mask."
+      },
+      {
+        "id": "way-of-mercy-2014-hand-of-healing-3",
+        "level": 3,
+        "name": "Hand of Healing",
+        "description": "Spend 1 ki point as an action to restore a martial arts die + WIS modifier hit points; can replace one Flurry of Blows strike."
+      },
+      {
+        "id": "way-of-mercy-2014-hand-of-harm-3",
+        "level": 3,
+        "name": "Hand of Harm",
+        "description": "Once per turn when you hit with an unarmed strike, spend 1 ki point to deal extra martial arts die + WIS modifier necrotic damage."
+      },
+      {
+        "id": "way-of-mercy-2014-physicians-touch-6",
+        "level": 6,
+        "name": "Physician's Touch",
+        "description": "Hand of Healing also ends a disease or one of blinded, deafened, paralyzed, poisoned or stunned; Hand of Harm can poison the target."
+      },
+      {
+        "id": "way-of-mercy-2014-flurry-of-healing-and-harm-11",
+        "level": 11,
+        "name": "Flurry of Healing and Harm",
+        "description": "Replace Flurry of Blows strikes with Hand of Healing without spending ki, and apply Hand of Harm once per turn without ki (WIS modifier times per long rest).",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "way-of-mercy-2014-hand-of-ultimate-mercy-17",
+        "level": 17,
+        "name": "Hand of Ultimate Mercy",
+        "description": "Spend 5 ki points to return a creature that died within 24 hours to life with 4d10 + WIS modifier hit points. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "way-of-shadow-2014",
+    "classId": "monk",
+    "name": "Way of Shadow",
+    "book": "phb14",
+    "description": "Monks who use darkness and stealth, moving like ninjas or shadow dancers between pools of gloom.",
+    "features": [
+      {
+        "id": "way-of-shadow-2014-shadow-arts-3",
+        "level": 3,
+        "name": "Shadow Arts",
+        "description": "Spend 2 ki points to cast darkness, darkvision, pass without trace or silence without components; you also learn the minor illusion cantrip.",
+        "alwaysPrepared": [
+          "minor-illusion"
+        ]
+      },
+      {
+        "id": "way-of-shadow-2014-shadow-step-6",
+        "level": 6,
+        "name": "Shadow Step",
+        "description": "As a bonus action, teleport up to 60 feet from dim light or darkness to another such space, gaining advantage on your next melee attack this turn."
+      },
+      {
+        "id": "way-of-shadow-2014-cloak-of-shadows-11",
+        "level": 11,
+        "name": "Cloak of Shadows",
+        "description": "As an action while in dim light or darkness, become invisible until you attack, cast a spell or enter bright light."
+      },
+      {
+        "id": "way-of-shadow-2014-opportunist-17",
+        "level": 17,
+        "name": "Opportunist",
+        "description": "When a creature within 5 feet is hit by an attack from someone else, use your reaction to make a melee attack against it."
+      }
+    ]
+  },
+  {
+    "id": "way-of-the-ascendant-dragon-2014",
+    "classId": "monk",
+    "name": "Way of the Ascendant Dragon",
+    "book": "ftod",
+    "description": "Monks who emulate dragons, channeling elemental breath and eventually spreading spectral wings.",
+    "features": [
+      {
+        "id": "way-of-the-ascendant-dragon-2014-draconic-disciple-3",
+        "level": 3,
+        "name": "Draconic Disciple",
+        "description": "Your Unarmed Strikes can deal acid, cold, fire, lightning or poison damage instead of bludgeoning. Once per long rest reroll a failed Intimidation or Persuasion check. You learn Draconic."
+      },
+      {
+        "id": "way-of-the-ascendant-dragon-2014-breath-of-the-dragon-3",
+        "level": 3,
+        "name": "Breath of the Dragon",
+        "description": "Replace one attack of the Attack action with an exhalation (20-foot cone or 30-foot line); targets make a Dexterity save, taking two Martial Arts dice of damage of a draconic type, half on success. Uses equal proficiency bonus per long rest, or spend 2 ki points.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "way-of-the-ascendant-dragon-2014-wings-unfurled-6",
+        "level": 6,
+        "name": "Wings Unfurled",
+        "description": "When you use Step of the Wind, spectral wings give you a flying speed equal to your speed until the end of the turn. Uses equal proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "way-of-the-ascendant-dragon-2014-aspect-of-the-wyrm-11",
+        "level": 11,
+        "name": "Aspect of the Wyrm",
+        "description": "Bonus Action: for 1 minute project a 10-foot aura that either frightens chosen creatures (Wisdom save) or grants allies resistance to a chosen draconic damage type. Once per long rest, or spend 3 ki points.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "way-of-the-ascendant-dragon-2014-ascendant-aspect-17",
+        "level": 17,
+        "name": "Ascendant Aspect",
+        "description": "You gain 10-foot blindsight, Breath of the Dragon deals three Martial Arts dice, and starting Aspect of the Wyrm deals 3d10 damage of the chosen type to creatures you pick in the aura."
+      }
+    ]
+  },
+  {
+    "id": "way-of-the-astral-self-2014",
+    "classId": "monk",
+    "name": "Way of the Astral Self",
+    "book": "tcoe",
+    "description": "Monks who manifest their true astral form as spectral arms and a glowing visage.",
+    "features": [
+      {
+        "id": "way-of-the-astral-self-2014-arms-of-the-astral-self-3",
+        "level": 3,
+        "name": "Arms of the Astral Self",
+        "description": "Bonus Action, 1 ki point: summon spectral arms for 10 minutes. Nearby creatures make a Dexterity save or take two Martial Arts dice of force damage. While present you use Wisdom for Strength checks and saves, and arm strikes gain 5 feet of reach and use Wisdom, dealing force damage."
+      },
+      {
+        "id": "way-of-the-astral-self-2014-visage-of-the-astral-self-6",
+        "level": 6,
+        "name": "Visage of the Astral Self",
+        "description": "Bonus Action, 1 ki point: summon a spectral visage for 10 minutes, granting 120-foot sight through magical darkness, advantage on Insight and Intimidation, and the ability to whisper to one creature or boom across 600 feet."
+      },
+      {
+        "id": "way-of-the-astral-self-2014-body-of-the-astral-self-11",
+        "level": 11,
+        "name": "Body of the Astral Self",
+        "description": "With arms and visage both summoned, use a Reaction to reduce acid, cold, fire, force, lightning or thunder damage by 1d10 plus Wisdom, and once per turn add a Martial Arts die to an arm strike."
+      },
+      {
+        "id": "way-of-the-astral-self-2014-awakened-astral-self-17",
+        "level": 17,
+        "name": "Awakened Astral Self",
+        "description": "Bonus Action, 5 ki points: summon arms, visage and armor at once for 10 minutes: +2 AC and three arm strikes when you use Extra Attack."
+      }
+    ]
+  },
+  {
+    "id": "way-of-the-drunken-master-2014",
+    "classId": "monk",
+    "name": "Way of the Drunken Master",
+    "book": "xgte",
+    "description": "Monks whose swaying, stumbling style hides precise and unpredictable martial technique.",
+    "features": [
+      {
+        "id": "way-of-the-drunken-master-2014-bonus-proficiencies-3",
+        "level": 3,
+        "name": "Bonus Proficiencies",
+        "description": "You gain proficiency in Performance and with brewer's supplies."
+      },
+      {
+        "id": "way-of-the-drunken-master-2014-drunken-technique-3",
+        "level": 3,
+        "name": "Drunken Technique",
+        "description": "When you use Flurry of Blows you also gain the benefit of Disengage and your speed rises by 10 feet until the end of the turn."
+      },
+      {
+        "id": "way-of-the-drunken-master-2014-tipsy-sway-6",
+        "level": 6,
+        "name": "Tipsy Sway",
+        "description": "Standing up from prone costs only 5 feet of movement. When a creature misses you with a melee attack, spend 1 ki point as a Reaction to redirect that attack to another creature within 5 feet of you."
+      },
+      {
+        "id": "way-of-the-drunken-master-2014-drunkard-s-luck-11",
+        "level": 11,
+        "name": "Drunkard's Luck",
+        "description": "When you make an ability check, attack roll or saving throw with disadvantage, spend 2 ki points to cancel the disadvantage."
+      },
+      {
+        "id": "way-of-the-drunken-master-2014-intoxicated-frenzy-17",
+        "level": 17,
+        "name": "Intoxicated Frenzy",
+        "description": "Flurry of Blows can make up to three additional strikes, as long as each strike targets a different creature."
+      }
+    ]
+  },
+  {
+    "id": "way-of-the-four-elements-2014",
+    "classId": "monk",
+    "name": "Way of the Four Elements",
+    "book": "phb14",
+    "description": "The legacy elemental monk, who spends ki to cast elemental disciplines modeled on spells.",
+    "features": [
+      {
+        "id": "way-of-the-four-elements-2014-disciple-of-the-elements-3",
+        "level": 3,
+        "name": "Disciple of the Elements",
+        "description": "Learn Elemental Attunement plus one elemental discipline; each discipline lets you spend Focus (ki) Points to produce an elemental effect or cast a listed spell. The most points you can spend on one discipline spell rises from 2 at level 5 up to 6 at level 17."
+      },
+      {
+        "id": "way-of-the-four-elements-2014-elemental-discipline-6",
+        "level": 6,
+        "name": "Elemental Discipline",
+        "description": "Learn one more elemental discipline; you may also replace one you already know."
+      },
+      {
+        "id": "way-of-the-four-elements-2014-elemental-discipline-11",
+        "level": 11,
+        "name": "Elemental Discipline",
+        "description": "Learn one more elemental discipline; you may also replace one you already know."
+      },
+      {
+        "id": "way-of-the-four-elements-2014-elemental-discipline-17",
+        "level": 17,
+        "name": "Elemental Discipline",
+        "description": "Learn one more elemental discipline; you may also replace one you already know."
+      }
+    ]
+  },
+  {
+    "id": "way-of-the-kensei-2014",
+    "classId": "monk",
+    "name": "Way of the Kensei",
+    "book": "xgte",
+    "description": "Monks who treat chosen weapons as extensions of the body, honing them like an art.",
+    "features": [
+      {
+        "id": "way-of-the-kensei-2014-path-of-the-kensei-3",
+        "level": 3,
+        "name": "Path of the Kensei",
+        "description": "Choose two kensei weapons (one melee, one ranged) without the Heavy or Special property; you are proficient and they count as monk weapons. Gain +2 AC after an unarmed strike while holding a melee kensei weapon, a Bonus Action to add 1d4 to ranged kensei damage, and proficiency with calligrapher's or painter's supplies."
+      },
+      {
+        "id": "way-of-the-kensei-2014-one-with-the-blade-6",
+        "level": 6,
+        "name": "One with the Blade",
+        "description": "Kensei weapons count as magical. Once per turn spend 1 ki point when you hit with a kensei weapon to add a Martial Arts die of damage. Choose another kensei weapon."
+      },
+      {
+        "id": "way-of-the-kensei-2014-sharpen-the-blade-11",
+        "level": 11,
+        "name": "Sharpen the Blade",
+        "description": "Bonus Action: spend up to 3 ki points to give a kensei weapon an equal bonus to attack and damage rolls for 1 minute. Choose another kensei weapon."
+      },
+      {
+        "id": "way-of-the-kensei-2014-unerring-accuracy-17",
+        "level": 17,
+        "name": "Unerring Accuracy",
+        "description": "Once on each of your turns, reroll a missed attack with a monk weapon. Choose another kensei weapon."
+      }
+    ]
+  },
+  {
+    "id": "way-of-the-long-death-2014",
+    "classId": "monk",
+    "name": "Way of the Long Death",
+    "book": "scag",
+    "description": "Monks obsessed with the mechanics of dying, who draw vigor from death around them.",
+    "features": [
+      {
+        "id": "way-of-the-long-death-2014-touch-of-death-3",
+        "level": 3,
+        "name": "Touch of Death",
+        "description": "When you reduce a creature within 5 feet to 0 hit points, gain temporary hit points equal to your Wisdom modifier plus monk level (minimum 1)."
+      },
+      {
+        "id": "way-of-the-long-death-2014-hour-of-reaping-6",
+        "level": 6,
+        "name": "Hour of Reaping",
+        "description": "Action: each creature that can see you within 30 feet makes a Wisdom save or is frightened of you until the end of your next turn."
+      },
+      {
+        "id": "way-of-the-long-death-2014-mastery-of-death-11",
+        "level": 11,
+        "name": "Mastery of Death",
+        "description": "When reduced to 0 hit points, spend 1 ki point to drop to 1 hit point instead."
+      },
+      {
+        "id": "way-of-the-long-death-2014-touch-of-the-long-death-17",
+        "level": 17,
+        "name": "Touch of the Long Death",
+        "description": "Action: touch a creature and spend 1 to 10 ki points; it makes a Constitution save, taking 2d10 necrotic damage per point, half on success."
+      }
+    ]
+  },
+  {
+    "id": "way-of-the-sun-soul-2014",
+    "classId": "monk",
+    "name": "Way of the Sun Soul",
+    "book": "scag",
+    "description": "Monks who channel their inner light as searing radiant bolts and bursts.",
+    "features": [
+      {
+        "id": "way-of-the-sun-soul-2014-radiant-sun-bolt-3",
+        "level": 3,
+        "name": "Radiant Sun Bolt",
+        "description": "Make a 30-foot ranged attack using Dexterity that deals radiant damage with your Martial Arts die; it can replace attacks of the Attack action, and after attacking you can spend 1 ki point for two bolts as a Bonus Action."
+      },
+      {
+        "id": "way-of-the-sun-soul-2014-searing-arc-strike-6",
+        "level": 6,
+        "name": "Searing Arc Strike",
+        "description": "After taking the Attack action, spend 2 ki points to cast Burning Hands as a Bonus Action, adding 1 point per higher spell level."
+      },
+      {
+        "id": "way-of-the-sun-soul-2014-searing-sunburst-11",
+        "level": 11,
+        "name": "Searing Sunburst",
+        "description": "Action: a 20-foot-radius burst within 150 feet; creatures make a Constitution save or take 2d6 radiant damage. Spend up to 3 ki points to add 2d6 per point."
+      },
+      {
+        "id": "way-of-the-sun-soul-2014-sun-shield-17",
+        "level": 17,
+        "name": "Sun Shield",
+        "description": "You may shed bright light in a 30-foot radius. When a creature hits you with a melee attack, use a Reaction to deal 5 plus your Wisdom modifier radiant damage to it."
+      }
+    ]
+  }
+]

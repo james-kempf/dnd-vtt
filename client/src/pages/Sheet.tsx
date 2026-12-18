@@ -17,11 +17,14 @@ import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, A
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { deriveCharacter, findSubclass, restFeatureUses } from '../../../shared/character';
-import { removeTopLevel } from '../../../shared/levelup';
+import { deriveCharacter, findSubclass, classSpells, restFeatureUses } from '../../../shared/character';
+import { bookAbbr } from '../../../shared/sources';
+import { removeTopLevel, togglePrepared } from '../../../shared/levelup';
 import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, levelForXp, type Ability } from '../../../shared/rules';
 import { LevelUpDialog } from '../components/LevelUp';
-import type { CharacterData, Derived, FeatureEntry, FeatureUses, SpellDef } from '../../../shared/types';
+import OutsideRulesetBadge from '../components/OutsideRulesetBadge';
+import { useDeriveRefs, useOutsideRuleset, useRulesetRefs } from '../lib/ruleset';
+import type { CharacterData, ClassDef, Derived, FeatureEntry, FeatureUses, Ruleset, SpellDef } from '../../../shared/types';
 import { roll as rollDice } from '../../../shared/dice';
 
 // At most two equal tracks of at least 280px (one when the grid is narrower than 280 + 12 + 280); `min(…, 100%)` keeps a
@@ -62,7 +65,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const id = Number(charId ?? params.charId);
   const openSheetInDock = useStore(s => s.openSheetInDock);
   const identity = useStore(s => s.identity)!;
-  const refs = useStore(s => s.refs);
+  // Full refs for every derived value and lookup (R2); `offers` only for the pickers (spells, items, conditions).
+  const refs = useDeriveRefs();
   const characters = useStore(s => s.characters);
   const scene = useStore(s => s.scene);
   const showToast = useStore(s => s.showToast);
@@ -72,6 +76,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const canEdit = !!rec && (gm || rec.owner === identity.name);
 
   const [draft, setDraft] = useState<CharacterData | null>(rec?.data ?? null);
+  const offers = useRulesetRefs(draft);
+  const { ruleset, outside } = useOutsideRuleset();
   const [mode, setMode] = useState<Mode>('normal');
   const [tab, setTab] = useState<SheetTab>('actions');
   const [spellFilter, setSpellFilter] = useState<'all' | 'prepared'>('all');
@@ -113,7 +119,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   };
   const patch = (p: Partial<CharacterData>) => draft && commit({ ...draft, ...p });
 
-  if (!refs) {
+  if (!refs || !offers) {
     const loading = <Box pad="8"><Text tone="muted">Loading rules…</Text></Box>;
     return variant === 'page'
       ? <Page><PageHeader title="Character" /><PageBody>{loading}</PageBody></Page>
@@ -139,7 +145,14 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const d: Derived = deriveCharacter(draft, refs);
   const cls = refs.classes.find(c => c.id === draft.className) ?? refs.classes[0];
   const background = refs.backgrounds.find(b => b.id === draft.background);
-  const subclassName = findSubclass(cls, draft.subclass)?.name;
+  const subclass = findSubclass(cls, draft.subclass);
+  const subclassName = subclass?.name;
+  // Picks outside the campaign ruleset, named in the header (spells are marked in their own rows).
+  const outsidePicks = ruleset ? [
+    ...[refs.races.find(r => r.id === draft.race), cls, subclass, background].filter(x => x && outside(x.id)).map(x => x!.name),
+    ...[...new Set(draft.levels.flatMap(l => [l.feat, ...Object.values(l.featPicks ?? {})]))].filter(id => outside(id))
+      .map(id => refs.feats.find(f => f.id === id)?.name ?? id!),
+  ] : [];
   const roll = (expression: string, label: string, mm: Mode = mode) => live.roll({ expression, label, mode: mm });
   const check = (ab: Ability, label?: string) => roll(`1d20${fmtMod(d.checks[ab])}`, label ?? `${ABILITY_NAMES[ab]} check`);
   const save = (ab: Ability) => roll(`1d20${fmtMod(d.saves[ab].value)}`, `${ABILITY_NAMES[ab]} save`);
@@ -190,7 +203,12 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   };
 
   // ---- spells -------------------------------------------------------------------------
-  const knownSpells = draft.spellsKnown.map(id => refs.spells.find(s => s.id === id)).filter((s): s is SpellDef => !!s);
+  // Always-prepared spells (FeatureDef.alwaysPrepared) are listed and prepared without being picked;
+  // a feature the character has grants them, so they never get the outside-ruleset badge.
+  const alwaysPrepared = new Set(d.spellcasting?.alwaysPrepared ?? []);
+  const isPrepared = (id: string) => alwaysPrepared.has(id) || draft.spellsPrepared.includes(id);
+  const knownSpells = [...new Set([...draft.spellsKnown, ...alwaysPrepared])].map(id => refs.spells.find(s => s.id === id)).filter((s): s is SpellDef => !!s);
+  const masteryName = (m: string) => refs.options.find(g => g.id === 'weapon-mastery')?.options.find(o => o.id === m)?.name ?? m;
   const slots = d.spellcasting?.slots ?? [];
   const slotsLeft = d.spellcasting?.slotsLeft ?? [];
   const castSpell = (s: SpellDef, level: number) => {
@@ -248,7 +266,9 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                             {a.damage} <Text as="span" size="xs" tone="muted">{a.damageType}</Text>
                           </RollChip>
                         </TableCell>
-                        <TableCell last size="xs" tone="muted">{a.finesse ? 'Finesse' : ''}</TableCell>
+                        <TableCell last size="xs" tone="muted">
+                          {[a.finesse ? 'Finesse' : '', a.mastery ? `Mastery: ${masteryName(a.mastery)}` : ''].filter(Boolean).join(' · ')}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -273,17 +293,17 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   onToggle={(k, wasUsed) => { const u = [...draft.slotsUsed]; u[i] = wasUsed ? k : k + 1; patch({ slotsUsed: u }); }} />
               ))}
             </Row>
-            <SpellPicker known={draft.spellsKnown} classId={cls.id} allSpells={refs.spells} onChange={ids => patch({ spellsKnown: ids, spellsPrepared: ids })} />
+            <SpellPicker known={draft.spellsKnown} cls={cls} allSpells={offers.spells} ruleset={ruleset} onChange={ids => patch({ spellsKnown: ids, spellsPrepared: ids })} />
             <List gap="1.5">
               {knownSpells
-                .filter(s => spellFilter === 'all' || draft.spellsPrepared.includes(s.id))
+                .filter(s => spellFilter === 'all' || isPrepared(s.id))
                 .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
                 .map(s => (
                   <SpellRow key={s.id} spell={s} mod={d.spellcasting!.attack} dc={d.spellcasting!.saveDc} slotsLeft={slotsLeft}
                     onCast={(lvl) => castSpell(s, lvl)} onRoll={(expr, label) => roll(expr, label)}
                     onRemove={() => patch({ spellsKnown: draft.spellsKnown.filter(x => x !== s.id), spellsPrepared: draft.spellsPrepared.filter(x => x !== s.id) })}
-                    prepared={draft.spellsPrepared.includes(s.id)}
-                    onPrepare={() => patch({ spellsPrepared: draft.spellsPrepared.includes(s.id) ? draft.spellsPrepared.filter(x => x !== s.id) : [...draft.spellsPrepared, s.id] })} />
+                    prepared={isPrepared(s.id)} outsideOf={outside(s.id) && !alwaysPrepared.has(s.id) ? ruleset : undefined}
+                    onPrepare={() => patch({ spellsPrepared: togglePrepared(draft, refs, s.id) })} />
                 ))}
             </List>
           </Box>
@@ -323,7 +343,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                 </InventoryRow>
               ))}
             </List>
-            <AddItem onAdd={addFromCatalogue} onCustom={(name) => setInv([...inv, { uid: uid(), name, kind: 'custom', qty: 1, weight: 0, equipped: false }])} refs={refs} />
+            <AddItem onAdd={addFromCatalogue} onCustom={(name) => setInv([...inv, { uid: uid(), name, kind: 'custom', qty: 1, weight: 0, equipped: false }])} refs={offers} />
           </Box>
         );
 
@@ -396,6 +416,9 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           <Column grow basis="12rem" gap="0.5">
             <Input tone="title" value={draft.name} onChange={e => patch({ name: e.target.value })} aria-label="Character name" maxLength={60} />
             <Text size="sm" tone="muted" capitalize>{draft.race} · {cls.name} {draft.level}{subclassName ? ` (${subclassName})` : ''}{background ? ` · ${background.name}` : ''}</Text>
+            {ruleset && outsidePicks.length > 0 && (
+              <Row wrap gap="xs">{outsidePicks.map(n => <OutsideRulesetBadge key={n} ruleset={ruleset} name={n} />)}</Row>
+            )}
           </Column>
           <Row wrap gap="md" align="center">
             <Field label="Level" group>
@@ -557,7 +580,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   </ConditionList>
                   {condOpen && (
                     <ConditionPopover label="Conditions">
-                      {refs.conditions.map(c => {
+                      {offers.conditions.map(c => {
                         const on = draft.conditions.includes(c.id);
                         return <Chip key={c.id} as="button" type="button" aria-pressed={on} title={c.description} onClick={() => patch({ conditions: on ? draft.conditions.filter(x => x !== c.id) : [...draft.conditions, c.id] })} tone={on ? 'selected' : 'plain'} interactive={!on}>{c.name}</Chip>;
                       })}
@@ -645,15 +668,14 @@ function HitPoints({ current, max, temp, onChange }: { current: number; max: num
   );
 }
 
-function SpellPicker({ known, classId, allSpells, onChange }: { known: string[]; classId: string; allSpells: SpellDef[]; onChange: (ids: string[]) => void }) {
+function SpellPicker({ known, cls, allSpells, ruleset, onChange }: { known: string[]; cls: ClassDef; allSpells: SpellDef[]; ruleset?: Ruleset; onChange: (ids: string[]) => void }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [level, setLevel] = useState<number | 'all'>('all');
-  const list = useMemo(() => allSpells
-    .filter(s => s.classes.includes(classId))
+  const list = useMemo(() => classSpells(allSpells, cls, undefined, ruleset)
     .filter(s => (level === 'all' ? true : s.level === level))
     .filter(s => s.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [allSpells, classId, q, level]);
+    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [allSpells, cls, ruleset, q, level]);
   if (!open) return <Button size="sm" block onClick={() => setOpen(true)}><Plus size={13} /> Add spells to your list</Button>;
   return (
     <Card tone="inset" pad="3" column gap="2">
@@ -670,7 +692,7 @@ function SpellPicker({ known, classId, allSpells, onChange }: { known: string[];
             return (
               <ListItem key={s.id}>
                 <PickerOption on={on} onClick={() => onChange(on ? known.filter(x => x !== s.id) : [...known, s.id])}>
-                  {s.name} <Text as="span" size="xs" tone="muted">{s.level === 0 ? '· cantrip' : `· L${s.level}`}</Text>
+                  {s.name} <Text as="span" size="xs" tone="muted">{s.level === 0 ? '· cantrip' : `· L${s.level}`}{s.book ? ` · ${bookAbbr(s.book)}` : ''}</Text>
                 </PickerOption>
               </ListItem>
             );
@@ -681,9 +703,11 @@ function SpellPicker({ known, classId, allSpells, onChange }: { known: string[];
   );
 }
 
-function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prepared, onPrepare }: {
+function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prepared, onPrepare, outsideOf }: {
   spell: SpellDef; mod: number; dc: number; slotsLeft: number[]; onCast: (lvl: number) => void;
   onRoll: (expr: string, label: string) => void; onRemove: () => void; prepared: boolean; onPrepare: () => void;
+  /** The campaign ruleset this spell is outside of, if it is. */
+  outsideOf?: Ruleset;
 }) {
   const [open, setOpen] = useState(false);
   const castLevels = [s.level, ...Array.from({ length: 9 - s.level }, (_, i) => s.level + 1 + i)].filter(l => l >= 1 && (slotsLeft[l - 1] ?? 0) > 0);
@@ -696,6 +720,7 @@ function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prep
           <Text as="span" tone="parch">{s.name}</Text>
           <Text as="span" size="xs" tone="muted"> · {s.level === 0 ? 'cantrip' : `L${s.level}`} {s.school}{s.concentration ? ' · conc.' : ''}</Text>
         </SpellDisclosure>
+        {outsideOf && <OutsideRulesetBadge ruleset={outsideOf} />}
         {s.damage && <Button size="sm" onClick={() => onRoll(s.damage!, `${s.name} (${s.damageType})`)} aria-label={`Roll ${s.name} damage`}>{s.damage}</Button>}
         {s.healing && <Button size="sm" onClick={() => onRoll(`${s.healing}${fmtMod(mod)}`, `${s.name} healing`)} aria-label={`Roll ${s.name} healing`}>{s.healing}{fmtMod(mod)}</Button>}
         {s.attack && <Button size="sm" onClick={() => onRoll(`1d20${fmtMod(mod)}`, `${s.name} spell attack`)} aria-label={`${s.name} spell attack`}>hit {fmtMod(mod)}</Button>}

@@ -1,0 +1,506 @@
+[
+  {
+    "id": "aberrant-mind",
+    "classId": "sorcerer-2024",
+    "name": "Aberrant Mind",
+    "book": "phb24",
+    "description": "Sorcerers whose power comes from an alien influence, granting psionic spells and telepathy.",
+    "features": [
+      {
+        "id": "aberrant-mind-psionic-spells-3",
+        "level": 3,
+        "name": "Psionic Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Arms of Hadar, Calm Emotions, Detect Thoughts, Dissonant Whispers, Mind Sliver (level 3); Hunger of Hadar, Sending (level 5); Evard's Black Tentacles, Summon Aberration (level 7); Rary's Telepathic Bond, Telekinesis (level 9).",
+        "alwaysPrepared": [
+          "dissonant-whispers",
+          "mind-sliver"
+        ]
+      },
+      {
+        "id": "aberrant-mind-telepathic-speech-3",
+        "level": 3,
+        "name": "Telepathic Speech",
+        "description": "Bonus Action: form a telepathic link with a creature within 30 feet for minutes equal to your sorcerer level; you can speak mind to mind within miles equal to your Charisma modifier."
+      },
+      {
+        "id": "aberrant-mind-psionic-sorcery-6",
+        "level": 6,
+        "name": "Psionic Sorcery",
+        "description": "Cast any of your Psionic Spells by spending Sorcery Points equal to its level instead of a slot, needing no verbal or somatic components."
+      },
+      {
+        "id": "aberrant-mind-psychic-defenses-6",
+        "level": 6,
+        "name": "Psychic Defenses",
+        "description": "You resist psychic damage and have advantage on saves against being charmed or frightened."
+      },
+      {
+        "id": "aberrant-mind-psionic-spells-level-9-9",
+        "level": 9,
+        "name": "Psionic Spells (level 9)",
+        "description": "Psionic Spells gained at level 9: Rary's Telepathic Bond, Telekinesis.",
+        "alwaysPrepared": [
+          "telekinesis"
+        ]
+      },
+      {
+        "id": "aberrant-mind-revelation-in-flesh-14",
+        "level": 14,
+        "name": "Revelation in Flesh",
+        "description": "Bonus Action: spend Sorcery Points to gain one benefit per point for 10 minutes: see invisible creatures within 60 feet, fly at your speed and hover, swim at double speed and breathe water, or squeeze through 1-inch gaps."
+      },
+      {
+        "id": "aberrant-mind-warping-implosion-18",
+        "level": 18,
+        "name": "Warping Implosion",
+        "description": "Magic action: teleport up to 120 feet; creatures within 30 feet of the space you left make a Strength save, taking 3d10 force damage and being pulled toward it, half on success. Once per long rest, or by spending 5 Sorcery Points.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "clockwork-soul",
+    "classId": "sorcerer-2024",
+    "name": "Clockwork Soul",
+    "book": "phb24",
+    "description": "Sorcerers infused with the cosmic order of Mechanus, who restore balance and impose structure.",
+    "features": [
+      {
+        "id": "clockwork-soul-clockwork-spells-3",
+        "level": 3,
+        "name": "Clockwork Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Aid, Alarm, Lesser Restoration, Protection from Evil and Good (level 3); Dispel Magic, Protection from Energy (level 5); Freedom of Movement, Summon Construct (level 7); Greater Restoration, Wall of Force (level 9).",
+        "alwaysPrepared": [
+          "aid-2024",
+          "lesser-restoration-2024",
+          "protection-from-evil-and-good"
+        ]
+      },
+      {
+        "id": "clockwork-soul-restore-balance-3",
+        "level": 3,
+        "name": "Restore Balance",
+        "description": "Reaction: when a creature within 60 feet is about to roll a d20 with advantage or disadvantage, cancel it. Uses equal your Charisma modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "cha",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "clockwork-soul-clockwork-spells-level-5-5",
+        "level": 5,
+        "name": "Clockwork Spells (level 5)",
+        "description": "Clockwork Spells gained at level 5: Dispel Magic, Protection from Energy.",
+        "alwaysPrepared": [
+          "dispel-magic-2024",
+          "protection-from-energy"
+        ]
+      },
+      {
+        "id": "clockwork-soul-bastion-of-law-6",
+        "level": 6,
+        "name": "Bastion of Law",
+        "description": "Magic action: spend 1 to 5 Sorcery Points to ward a creature with that many d8s; when it takes damage it can roll some of them to reduce the damage."
+      },
+      {
+        "id": "clockwork-soul-clockwork-spells-level-7-7",
+        "level": 7,
+        "name": "Clockwork Spells (level 7)",
+        "description": "Clockwork Spells gained at level 7: Freedom of Movement, Summon Construct.",
+        "alwaysPrepared": [
+          "freedom-of-movement"
+        ]
+      },
+      {
+        "id": "clockwork-soul-clockwork-spells-level-9-9",
+        "level": 9,
+        "name": "Clockwork Spells (level 9)",
+        "description": "Clockwork Spells gained at level 9: Greater Restoration, Wall of Force.",
+        "alwaysPrepared": [
+          "greater-restoration-2024",
+          "wall-of-force"
+        ]
+      },
+      {
+        "id": "clockwork-soul-trance-of-order-14",
+        "level": 14,
+        "name": "Trance of Order",
+        "description": "Bonus Action: for 1 minute attack rolls against you cannot have advantage and your d20 rolls of 9 or lower count as 10. Once per long rest, or by spending 5 Sorcery Points.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "clockwork-soul-clockwork-cavalcade-18",
+        "level": 18,
+        "name": "Clockwork Cavalcade",
+        "description": "Magic action: in a 30-foot cube, restore up to 100 hit points split among creatures, repair damaged objects, and end spells of 6th level or lower. Once per long rest, or by spending 7 Sorcery Points.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "divine-soul",
+    "classId": "sorcerer-2024",
+    "name": "Divine Soul",
+    "book": "xgte",
+    "description": "Sorcerers with a divine spark in their bloodline, able to draw on clerical magic.",
+    "features": [
+      {
+        "id": "divine-soul-divine-magic-3",
+        "level": 3,
+        "name": "Divine Magic",
+        "description": "You can choose Cleric spells as well as Sorcerer spells when you learn or prepare spells. You also gain an affinity spell by alignment (Cure Wounds, Inflict Wounds, Bless, Bane or Protection from Evil and Good), always prepared.",
+        "spellLists": [
+          "cleric"
+        ]
+      },
+      {
+        "id": "divine-soul-favored-by-the-gods-3",
+        "level": 3,
+        "name": "Favored by the Gods",
+        "description": "When you fail a save or miss with an attack, add 2d4 to the roll. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "divine-soul-empowered-healing-6",
+        "level": 6,
+        "name": "Empowered Healing",
+        "description": "When you or an ally within 5 feet rolls dice to restore hit points, spend 1 Sorcery Point to reroll any of them, once per turn."
+      },
+      {
+        "id": "divine-soul-otherworldly-wings-14",
+        "level": 14,
+        "name": "Otherworldly Wings",
+        "description": "Bonus Action: manifest spectral wings that grant a 30-foot flying speed until you dismiss them."
+      },
+      {
+        "id": "divine-soul-unearthly-recovery-18",
+        "level": 18,
+        "name": "Unearthly Recovery",
+        "description": "Bonus Action: if you have fewer than half your hit points, regain hit points equal to half your maximum. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "draconic-sorcery-2024",
+    "classId": "sorcerer-2024",
+    "name": "Draconic Sorcery",
+    "book": "phb24",
+    "description": "Sorcerers whose magic flows from a draconic ancestor, toughening their body and shaping their spells.",
+    "features": [
+      {
+        "id": "draconic-sorcery-2024-draconic-spells-3",
+        "level": 3,
+        "name": "Draconic Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Alter Self, Chromatic Orb, Command, Dragon's Breath (level 3); Fear, Fly (level 5); Arcane Eye, Charm Monster (level 7); Legend Lore, Summon Dragon (level 9).",
+        "alwaysPrepared": [
+          "command"
+        ]
+      },
+      {
+        "id": "draconic-sorcery-2024-draconic-resilience-3",
+        "level": 3,
+        "name": "Draconic Resilience",
+        "description": "Your hit point maximum rises by 1 per sorcerer level, and while not wearing armor your AC equals 10 plus your Dexterity and Charisma modifiers.",
+        "effect": "draconic-resilience"
+      },
+      {
+        "id": "draconic-sorcery-2024-draconic-spells-level-5-5",
+        "level": 5,
+        "name": "Draconic Spells (level 5)",
+        "description": "Draconic Spells gained at level 5: Fear, Fly.",
+        "alwaysPrepared": [
+          "fly-2024"
+        ]
+      },
+      {
+        "id": "draconic-sorcery-2024-elemental-affinity-6",
+        "level": 6,
+        "name": "Elemental Affinity",
+        "description": "Choose acid, cold, fire, lightning or poison: you resist that damage and add your Charisma modifier to one damage roll of spells that deal it."
+      },
+      {
+        "id": "draconic-sorcery-2024-dragon-wings-14",
+        "level": 14,
+        "name": "Dragon Wings",
+        "description": "Bonus Action: sprout draconic wings for 1 hour, gaining a 60-foot flying speed. Once per long rest, or by spending 3 Sorcery Points.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "draconic-sorcery-2024-dragon-companion-18",
+        "level": 18,
+        "name": "Dragon Companion",
+        "description": "You can cast Summon Dragon without a material component, once per long rest without a slot, and choose to have it last 1 minute without concentration.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lunar-sorcery",
+    "classId": "sorcerer-2024",
+    "name": "Lunar Sorcery",
+    "book": "sotdq",
+    "description": "Sorcerers empowered by the moon, shifting between full, new and crescent phases.",
+    "features": [
+      {
+        "id": "lunar-sorcery-lunar-spells-3",
+        "level": 3,
+        "name": "Lunar Spells",
+        "description": "Always prepared (the phase spells of Full, New and Crescent Moon), not counting against your spells: Sacred Flame, Shield, Ray of Sickness, Color Spray, Lesser Restoration, Blindness/Deafness, Alter Self (level 3); Dispel Magic, Vampiric Touch, Phantom Steed (level 5); Death Ward, Confusion, Hallucinatory Terrain (level 7); Rary's Telepathic Bond, Hold Monster, Mislead (level 9).",
+        "alwaysPrepared": [
+          "sacred-flame-2024",
+          "shield-2024",
+          "lesser-restoration-2024"
+        ]
+      },
+      {
+        "id": "lunar-sorcery-lunar-embodiment-3",
+        "level": 3,
+        "name": "Lunar Embodiment",
+        "description": "After a long rest choose a lunar phase (Full, New or Crescent Moon); once per long rest you can cast that phase's 1st-level spell without a slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "lunar-sorcery-moon-fire-3",
+        "level": 3,
+        "name": "Moon Fire",
+        "description": "When you cast Sacred Flame, you can target two creatures within range."
+      },
+      {
+        "id": "lunar-sorcery-lunar-spells-level-5-5",
+        "level": 5,
+        "name": "Lunar Spells (level 5)",
+        "description": "Lunar Spells gained at level 5: Dispel Magic, Vampiric Touch, Phantom Steed.",
+        "alwaysPrepared": [
+          "dispel-magic-2024",
+          "vampiric-touch"
+        ]
+      },
+      {
+        "id": "lunar-sorcery-lunar-boons-6",
+        "level": 6,
+        "name": "Lunar Boons",
+        "description": "The phase's schools of magic cost 1 fewer Sorcery Point for Metamagic (Full: abjuration and divination; New: enchantment and necromancy; Crescent: illusion and transmutation). Uses equal proficiency bonus per long rest; spend 1 Sorcery Point to change phase as a Bonus Action.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "lunar-sorcery-lunar-spells-level-9-9",
+        "level": 9,
+        "name": "Lunar Spells (level 9)",
+        "description": "Lunar Spells gained at level 9: Rary's Telepathic Bond, Hold Monster, Mislead.",
+        "alwaysPrepared": [
+          "hold-monster-2024"
+        ]
+      },
+      {
+        "id": "lunar-sorcery-lunar-empowerment-14",
+        "level": 14,
+        "name": "Lunar Empowerment",
+        "description": "Your phase grants a lasting benefit: Full Moon sheds light and sharpens Investigation and Perception, New Moon aids Stealth, and Crescent Moon grants resistance to necrotic and radiant damage."
+      },
+      {
+        "id": "lunar-sorcery-lunar-phenomenon-18",
+        "level": 18,
+        "name": "Lunar Phenomenon",
+        "description": "Bonus Action: unleash your phase's burst (Full Moon blinds foes and heals an ally, New Moon deals necrotic damage and slows, Crescent Moon teleports you and grants resistance). Once per long rest, or by spending 5 Sorcery Points.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "shadow-magic",
+    "classId": "sorcerer-2024",
+    "name": "Shadow Magic",
+    "book": "xgte",
+    "description": "Sorcerers touched by the Shadowfell, who see in darkness and cheat death.",
+    "features": [
+      {
+        "id": "shadow-magic-eyes-of-the-dark-3",
+        "level": 3,
+        "name": "Eyes of the Dark",
+        "description": "You gain 120 feet of darkvision, and you can cast Darkness by spending 2 Sorcery Points, seeing through it yourself.",
+        "alwaysPrepared": [
+          "darkness"
+        ]
+      },
+      {
+        "id": "shadow-magic-strength-of-the-grave-3",
+        "level": 3,
+        "name": "Strength of the Grave",
+        "description": "When damage reduces you to 0 hit points (but not radiant damage or a critical hit), make a Charisma save (DC 5 + damage) to drop to 1 hit point instead. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "shadow-magic-hound-of-ill-omen-6",
+        "level": 6,
+        "name": "Hound of Ill Omen",
+        "description": "Bonus Action, 3 Sorcery Points: summon a shadowy hound to hunt a creature within 120 feet; while the hound is near it, the target has disadvantage on saves against your spells."
+      },
+      {
+        "id": "shadow-magic-shadow-walk-14",
+        "level": 14,
+        "name": "Shadow Walk",
+        "description": "While in dim light or darkness, take a Bonus Action to teleport up to 120 feet to another dim or dark space you can see."
+      },
+      {
+        "id": "shadow-magic-umbral-form-18",
+        "level": 18,
+        "name": "Umbral Form",
+        "description": "Bonus Action, 6 Sorcery Points: for 1 minute become a shadow, resisting all damage except force and radiant and moving through creatures and objects."
+      }
+    ]
+  },
+  {
+    "id": "storm-sorcery",
+    "classId": "sorcerer-2024",
+    "name": "Storm Sorcery",
+    "book": "xgte",
+    "description": "Sorcerers whose magic comes from elemental air and storms, riding the wind as they cast.",
+    "features": [
+      {
+        "id": "storm-sorcery-wind-speaker-3",
+        "level": 3,
+        "name": "Wind Speaker",
+        "description": "You can speak, read and write Primordial and understand its dialects."
+      },
+      {
+        "id": "storm-sorcery-tempestuous-magic-3",
+        "level": 3,
+        "name": "Tempestuous Magic",
+        "description": "Right before or after casting a leveled spell, use a Bonus Action to fly up to 10 feet without provoking Opportunity Attacks."
+      },
+      {
+        "id": "storm-sorcery-heart-of-the-storm-6",
+        "level": 6,
+        "name": "Heart of the Storm",
+        "description": "You resist lightning and thunder damage; when you cast a leveled lightning or thunder spell, chosen creatures within 10 feet take lightning or thunder damage equal to half your sorcerer level."
+      },
+      {
+        "id": "storm-sorcery-storm-guide-6",
+        "level": 6,
+        "name": "Storm Guide",
+        "description": "Stop rain falling around you or set the wind direction near you."
+      },
+      {
+        "id": "storm-sorcery-storm-s-fury-14",
+        "level": 14,
+        "name": "Storm's Fury",
+        "description": "Reaction: when a melee attack hits you, deal lightning damage equal to your sorcerer level to the attacker, which makes a Strength save or is pushed up to 20 feet."
+      },
+      {
+        "id": "storm-sorcery-wind-soul-18",
+        "level": 18,
+        "name": "Wind Soul",
+        "description": "You are immune to lightning and thunder damage and gain a 60-foot flying speed; you can share a 30-foot flying speed with up to 3 + Charisma modifier creatures for 1 hour. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wild-magic",
+    "classId": "sorcerer-2024",
+    "name": "Wild Magic",
+    "book": "phb24",
+    "description": "Sorcerers whose magic springs from raw chaos and can surge in unpredictable ways.",
+    "features": [
+      {
+        "id": "wild-magic-wild-magic-surge-3",
+        "level": 3,
+        "name": "Wild Magic Surge",
+        "description": "Once per turn, when you cast a Sorcerer spell with a slot, roll a d20; on a 20 roll on the Wild Magic Surge table."
+      },
+      {
+        "id": "wild-magic-tides-of-chaos-3",
+        "level": 3,
+        "name": "Tides of Chaos",
+        "description": "Give yourself advantage on one d20 test. You regain this after a long rest or when a Wild Magic Surge occurs.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "wild-magic-bend-luck-6",
+        "level": 6,
+        "name": "Bend Luck",
+        "description": "Reaction: spend 1 Sorcery Point to add or subtract 1d4 from another creature's d20 test."
+      },
+      {
+        "id": "wild-magic-controlled-chaos-14",
+        "level": 14,
+        "name": "Controlled Chaos",
+        "description": "When you roll on the Wild Magic Surge table, roll twice and use either result."
+      },
+      {
+        "id": "wild-magic-tamed-surge-18",
+        "level": 18,
+        "name": "Tamed Surge",
+        "description": "Right after casting a spell with a slot, choose an effect from the Wild Magic Surge table (other than the last row) instead of rolling. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  }
+]

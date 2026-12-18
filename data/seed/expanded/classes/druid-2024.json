@@ -1,0 +1,241 @@
+{
+  "id": "druid-2024",
+  "name": "Druid (2024)",
+  "hitDie": 8,
+  "primary": [
+    "wis"
+  ],
+  "saves": [
+    "int",
+    "wis"
+  ],
+  "caster": "full",
+  "spellAbility": "wis",
+  "armor": [
+    "light",
+    "shields"
+  ],
+  "weapons": [
+    "simple"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "arcana",
+    "animal-handling",
+    "insight",
+    "medicine",
+    "nature",
+    "perception",
+    "religion",
+    "survival"
+  ],
+  "startingEquipment": [
+    "Leather armor",
+    "Shield",
+    "Sickle",
+    "Druidic focus (Quarterstaff)",
+    "Explorer's pack",
+    "Herbalism kit",
+    "9 gp"
+  ],
+  "features": [
+    "Druidic",
+    "Primal Order",
+    "Spellcasting (WIS)"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Druid Subclass",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "spellcasting": {
+    "style": "prepared",
+    "cantrips": [
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "prepared": [
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      16,
+      17,
+      17,
+      18,
+      18,
+      19,
+      20,
+      21,
+      22
+    ]
+  },
+  "spellList": "druid",
+  "progression": [
+    {
+      "id": "druid-2024-spellcasting-1",
+      "level": 1,
+      "name": "Spellcasting",
+      "description": "You cast druid spells with Wisdom, using a druidic focus. Each long rest you prepare spells from the druid list up to the number on the druid table."
+    },
+    {
+      "id": "druid-2024-druidic-1",
+      "level": 1,
+      "name": "Druidic",
+      "description": "You know Druidic, the secret druid language, and can leave hidden messages in it. Speak with Animals is always prepared for you.",
+      "alwaysPrepared": ["speak-with-animals"]
+    },
+    {
+      "id": "druid-2024-primal-order-1",
+      "level": 1,
+      "name": "Primal Order",
+      "description": "Choose a sacred role: Magician (an extra druid cantrip and a WIS bonus to Arcana or Nature checks) or Warden (medium armor and martial weapon training).",
+      "choice": {
+        "group": "primal-order",
+        "count": 1
+      }
+    },
+    {
+      "id": "druid-2024-wild-shape-2",
+      "level": 2,
+      "name": "Wild Shape",
+      "description": "As a bonus action, take the form of a beast you have learned, for hours equal to half your druid level. Two uses, three from 6th and four from 17th; a short rest restores one, a long rest all.",
+      "uses": {
+        "max": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4
+        ],
+        "recharge": "short"
+      }
+    },
+    {
+      "id": "druid-2024-wild-companion-2",
+      "level": 2,
+      "name": "Wild Companion",
+      "description": "Spend a spell slot or a Wild Shape use to cast Find Familiar without material components; the familiar is a Fey and lasts until your next long rest."
+    },
+    {
+      "id": "druid-2024-druid-subclass-3",
+      "level": 3,
+      "name": "Druid Subclass",
+      "description": "Choose a Druid subclass; it grants features at this and later levels.",
+      "subclass": true
+    },
+    {
+      "id": "druid-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "druid-2024-wild-resurgence-5",
+      "level": 5,
+      "name": "Wild Resurgence",
+      "description": "Once per turn, with no Wild Shape uses left, spend a spell slot to regain one. Once per long rest you can spend a Wild Shape use to regain a 1st-level slot."
+    },
+    {
+      "id": "druid-2024-elemental-fury-7",
+      "level": 7,
+      "name": "Elemental Fury",
+      "description": "Choose Potent Spellcasting (add your WIS modifier to druid cantrip damage) or Primal Strike (once per turn, an extra 1d8 cold, fire, lightning or thunder damage on a weapon or beast-form hit).",
+      "choice": {
+        "group": "elemental-fury",
+        "count": 1
+      }
+    },
+    {
+      "id": "druid-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "druid-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "druid-2024-improved-elemental-fury-15",
+      "level": 15,
+      "name": "Improved Elemental Fury",
+      "description": "Potent Spellcasting extends the range of your 10-foot-or-more cantrips by 300 feet, or Primal Strike damage rises to 2d8."
+    },
+    {
+      "id": "druid-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "druid-2024-beast-spells-18",
+      "level": 18,
+      "name": "Beast Spells",
+      "description": "You can cast spells while in Wild Shape, except spells with costly or consumed material components."
+    },
+    {
+      "id": "druid-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "druid-2024-archdruid-20",
+      "level": 20,
+      "name": "Archdruid",
+      "description": "When you roll Initiative with no Wild Shape uses, regain one. You can turn spell slots into Wild Shape uses, and you age far more slowly."
+    }
+  ],
+  "book": "phb24"
+}

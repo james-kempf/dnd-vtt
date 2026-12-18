@@ -1,0 +1,19 @@
+{
+  "id": "blessed-strikes",
+  "name": "Blessed Strikes",
+  "book": "phb24",
+  "options": [
+    {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "description": "Once on each of your turns, a weapon hit deals an extra 1d8 necrotic or radiant damage (2d8 from 14th level).",
+      "book": "phb24"
+    },
+    {
+      "id": "potent-spellcasting",
+      "name": "Potent Spellcasting",
+      "description": "Add your WIS modifier to the damage of cleric cantrips (from 14th level, also grant temporary hit points).",
+      "book": "phb24"
+    }
+  ]
+}

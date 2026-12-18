@@ -9,7 +9,9 @@
     "build": "vite build --config client/vite.config.ts && tsc -p server/tsconfig.json --noEmit",
     "start": "tsx server/index.ts",
     "seed": "tsx server/seed.ts",
-    "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit"
+    "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit",
+    "content-check": "tsx tools/content-check.ts",
+    "coverage": "tsx tools/compendium-coverage.ts"
   },
   "engines": {
     "node": ">=22"

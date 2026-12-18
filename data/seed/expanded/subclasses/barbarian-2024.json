@@ -1,0 +1,499 @@
+[
+  {
+    "id": "path-of-the-ancestral-guardian",
+    "classId": "barbarian-2024",
+    "name": "Path of the Ancestral Guardian",
+    "book": "xgte",
+    "description": "Barbarians whose ancestor spirits shield their allies and punish foes.",
+    "features": [
+      {
+        "id": "path-of-the-ancestral-guardian-ancestral-protectors-3",
+        "level": 3,
+        "name": "Ancestral Protectors",
+        "description": "While raging, the first creature you hit on your turn is hounded by spirits until your next turn: it has disadvantage on attacks that do not target you, and creatures other than you resist its attack damage."
+      },
+      {
+        "id": "path-of-the-ancestral-guardian-spirit-shield-6",
+        "level": 6,
+        "name": "Spirit Shield",
+        "description": "While raging, when an ally you can see within 30 feet takes damage, use your reaction to reduce it by 2d6 (3d6 at 10th, 4d6 at 14th level)."
+      },
+      {
+        "id": "path-of-the-ancestral-guardian-consult-the-spirits-10",
+        "level": 10,
+        "name": "Consult the Spirits",
+        "description": "Cast Augury or Clairvoyance without a slot or material components, using Wisdom; once per short or long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "path-of-the-ancestral-guardian-vengeful-ancestors-14",
+        "level": 14,
+        "name": "Vengeful Ancestors",
+        "description": "When Spirit Shield reduces damage from an attack, the attacker takes force damage equal to the damage prevented."
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-battlerager",
+    "classId": "barbarian-2024",
+    "name": "Path of the Battlerager",
+    "book": "scag",
+    "description": "Dwarven warriors who fight in spiked armor and throw themselves into the fray.",
+    "features": [
+      {
+        "id": "path-of-the-battlerager-battlerager-armor-3",
+        "level": 3,
+        "name": "Battlerager Armor",
+        "description": "You can use spiked armor as a weapon. While raging in it, a bonus action attack with the spikes deals 1d4 piercing (STR), and a successful grapple deals 3 piercing damage."
+      },
+      {
+        "id": "path-of-the-battlerager-reckless-abandon-6",
+        "level": 6,
+        "name": "Reckless Abandon",
+        "description": "When you use Reckless Attack while raging, gain temporary hit points equal to your CON modifier (minimum 1)."
+      },
+      {
+        "id": "path-of-the-battlerager-battlerager-charge-10",
+        "level": 10,
+        "name": "Battlerager Charge",
+        "description": "While raging, you can take the Dash action as a bonus action."
+      },
+      {
+        "id": "path-of-the-battlerager-spiked-retribution-14",
+        "level": 14,
+        "name": "Spiked Retribution",
+        "description": "While raging in spiked armor, a creature within 5 feet that hits you with a melee attack takes 3 piercing damage."
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-beast",
+    "classId": "barbarian-2024",
+    "name": "Path of the Beast",
+    "book": "tcoe",
+    "description": "Barbarians whose rage unleashes a bestial transformation.",
+    "features": [
+      {
+        "id": "path-of-the-beast-form-of-the-beast-3",
+        "level": 3,
+        "name": "Form of the Beast",
+        "description": "When you rage, grow a natural weapon: Bite (1d8 piercing; once per turn heal your proficiency bonus when below half HP), Claws (1d6 slashing; one extra claw attack when you attack with them) or Tail (1d8 piercing, reach; reaction to add 1d8 to AC against a hit)."
+      },
+      {
+        "id": "path-of-the-beast-bestial-soul-6",
+        "level": 6,
+        "name": "Bestial Soul",
+        "description": "Your natural weapons are magical. After each short or long rest, choose a swim speed with water breathing, a climb speed that works on ceilings, or longer jumps."
+      },
+      {
+        "id": "path-of-the-beast-infectious-fury-10",
+        "level": 10,
+        "name": "Infectious Fury",
+        "description": "When you hit with a natural weapon while raging, the target makes a WIS save (DC 8 + prof + CON) or attacks a creature you choose with its reaction, or takes 2d12 psychic damage. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "path-of-the-beast-call-the-hunt-14",
+        "level": 14,
+        "name": "Call the Hunt",
+        "description": "When you rage, up to CON modifier willing creatures within 30 feet deal +1d6 damage once per turn; you gain 5 temporary hit points per creature. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-berserker",
+    "classId": "barbarian-2024",
+    "name": "Path of the Berserker",
+    "book": "phb24",
+    "description": "Barbarians who channel rage into raw, violent fury.",
+    "features": [
+      {
+        "id": "path-of-the-berserker-frenzy-3",
+        "level": 3,
+        "name": "Frenzy",
+        "description": "If you use Reckless Attack while raging, the first target you hit on your turn takes extra damage: a number of d6s equal to your Rage Damage bonus."
+      },
+      {
+        "id": "path-of-the-berserker-mindless-rage-6",
+        "level": 6,
+        "name": "Mindless Rage",
+        "description": "You are immune to the Charmed and Frightened conditions while raging; entering a rage ends those conditions on you."
+      },
+      {
+        "id": "path-of-the-berserker-retaliation-10",
+        "level": 10,
+        "name": "Retaliation",
+        "description": "When a creature within 5 feet damages you, you can use your reaction to make a melee attack against it."
+      },
+      {
+        "id": "path-of-the-berserker-intimidating-presence-14",
+        "level": 14,
+        "name": "Intimidating Presence",
+        "description": "As a bonus action, creatures of your choice in a 30-foot emanation make a WIS save (DC 8 + STR + prof) or are Frightened for 1 minute, repeating the save each turn. Once per long rest, or by expending a Rage use.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-giant",
+    "classId": "barbarian-2024",
+    "name": "Path of the Giant",
+    "book": "bgg",
+    "description": "Barbarians who draw on the primal might of giants.",
+    "features": [
+      {
+        "id": "path-of-the-giant-giants-power-3",
+        "level": 3,
+        "name": "Giant's Power",
+        "description": "You learn Giant (or another language) and the Druidcraft or Thaumaturgy cantrip, using WIS."
+      },
+      {
+        "id": "path-of-the-giant-giants-havoc-3",
+        "level": 3,
+        "name": "Giant's Havoc",
+        "description": "While raging, your reach grows by 5 feet, you can become Large if there is room, and your Rage damage applies to thrown weapon attacks using STR."
+      },
+      {
+        "id": "path-of-the-giant-elemental-cleaver-6",
+        "level": 6,
+        "name": "Elemental Cleaver",
+        "description": "While raging, infuse a weapon with acid, cold, fire, lightning or thunder: +1d6 damage of that type, it gains Thrown (20/60) and returns to your hand."
+      },
+      {
+        "id": "path-of-the-giant-mighty-impel-10",
+        "level": 10,
+        "name": "Mighty Impel",
+        "description": "As a bonus action while raging, hurl a Medium or smaller creature you hold or that fails a STR save up to 30 feet; it takes 1d6 bludgeoning per 10 feet if it hits something."
+      },
+      {
+        "id": "path-of-the-giant-demiurgic-colossus-14",
+        "level": 14,
+        "name": "Demiurgic Colossus",
+        "description": "While raging your reach grows by 10 feet and you can become Large or Huge; Elemental Cleaver deals 2d6 and Mighty Impel works on Large creatures."
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-storm-herald",
+    "classId": "barbarian-2024",
+    "name": "Path of the Storm Herald",
+    "book": "xgte",
+    "description": "Barbarians whose rage becomes a storm of desert heat, sea lightning or tundra cold.",
+    "features": [
+      {
+        "id": "path-of-the-storm-herald-storm-aura-3",
+        "level": 3,
+        "name": "Storm Aura",
+        "description": "While raging you emanate a 10-foot aura tied to a chosen environment (desert, sea or tundra), activated as a bonus action: fire damage to others, a lightning strike, or temporary hit points for allies, all growing with level."
+      },
+      {
+        "id": "path-of-the-storm-herald-storm-soul-6",
+        "level": 6,
+        "name": "Storm Soul",
+        "description": "Desert: fire resistance, ignore extreme heat. Sea: lightning resistance, breathe water, 30-foot swim speed. Tundra: cold resistance, ignore extreme cold."
+      },
+      {
+        "id": "path-of-the-storm-herald-shielding-storm-10",
+        "level": 10,
+        "name": "Shielding Storm",
+        "description": "Creatures of your choice in your aura gain the damage resistance from your Storm Soul."
+      },
+      {
+        "id": "path-of-the-storm-herald-raging-storm-14",
+        "level": 14,
+        "name": "Raging Storm",
+        "description": "Desert: reaction fire damage (half your level) to a creature that hits you. Sea: your aura strike can knock a creature prone. Tundra: your aura can reduce a creature's speed to 0."
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-wild-heart",
+    "classId": "barbarian-2024",
+    "name": "Path of the Wild Heart",
+    "book": "phb24",
+    "description": "Barbarians who rage with the spirit of animals.",
+    "features": [
+      {
+        "id": "path-of-the-wild-heart-animal-speaker-3",
+        "level": 3,
+        "name": "Animal Speaker",
+        "description": "You can cast Beast Sense and Speak with Animals as rituals, using WIS."
+      },
+      {
+        "id": "path-of-the-wild-heart-rage-of-the-wilds-3",
+        "level": 3,
+        "name": "Rage of the Wilds",
+        "description": "When you rage, choose Bear (resist all damage but force, necrotic, psychic and radiant), Eagle (Dash and Disengage as part of the bonus action, then as bonus actions) or Wolf (allies have advantage on attacks against enemies within 5 feet of you)."
+      },
+      {
+        "id": "path-of-the-wild-heart-aspect-of-the-wilds-6",
+        "level": 6,
+        "name": "Aspect of the Wilds",
+        "description": "After a long rest choose Owl (60-foot darkvision), Panther (climb speed equal to your speed) or Salmon (swim speed equal to your speed)."
+      },
+      {
+        "id": "path-of-the-wild-heart-nature-speaker-10",
+        "level": 10,
+        "name": "Nature Speaker",
+        "description": "You can cast Commune with Nature as a ritual, using WIS."
+      },
+      {
+        "id": "path-of-the-wild-heart-power-of-the-wilds-14",
+        "level": 14,
+        "name": "Power of the Wilds",
+        "description": "When you rage, choose Falcon (fly speed while unarmored), Lion (nearby enemies have disadvantage attacking others) or Ram (your melee hits can knock Large or smaller creatures prone)."
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-world-tree",
+    "classId": "barbarian-2024",
+    "name": "Path of the World Tree",
+    "book": "phb24",
+    "description": "Barbarians who tap the cosmic tree Yggdrasil that binds the planes.",
+    "features": [
+      {
+        "id": "path-of-the-world-tree-vitality-of-the-tree-3",
+        "level": 3,
+        "name": "Vitality of the Tree",
+        "description": "When you rage, gain temporary hit points equal to your barbarian level. While raging, at the start of each turn give an ally within 10 feet temporary hit points: d6s equal to your Rage Damage bonus."
+      },
+      {
+        "id": "path-of-the-world-tree-branches-of-the-tree-6",
+        "level": 6,
+        "name": "Branches of the Tree",
+        "description": "While raging, when a creature you can see starts its turn within 30 feet, use your reaction to force a STR save or teleport it next to you; its speed becomes 0 until the end of the turn."
+      },
+      {
+        "id": "path-of-the-world-tree-battering-roots-10",
+        "level": 10,
+        "name": "Battering Roots",
+        "description": "Your reach is 10 feet greater with heavy or versatile melee weapons, and when you hit with such a weapon you can apply Push or Topple in addition to its own mastery."
+      },
+      {
+        "id": "path-of-the-world-tree-travel-along-the-tree-14",
+        "level": 14,
+        "name": "Travel Along the Tree",
+        "description": "When you rage and as a bonus action while raging, teleport up to 60 feet. Once per rage, the teleport can cover 150 feet and bring up to six willing creatures."
+      }
+    ]
+  },
+  {
+    "id": "path-of-wild-magic",
+    "classId": "barbarian-2024",
+    "name": "Path of Wild Magic",
+    "book": "tcoe",
+    "description": "Barbarians whose rage releases unpredictable surges of magic.",
+    "features": [
+      {
+        "id": "path-of-wild-magic-magic-awareness-3",
+        "level": 3,
+        "name": "Magic Awareness",
+        "description": "As an action, sense spells and magic items within 60 feet until the end of your next turn. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "path-of-wild-magic-wild-surge-3",
+        "level": 3,
+        "name": "Wild Surge",
+        "description": "When you rage, roll on the Wild Magic table (d8) for an effect such as a necrotic burst, teleporting, a spirit, retributive force, an AC aura or a blinding beam."
+      },
+      {
+        "id": "path-of-wild-magic-bolstering-presence-6",
+        "level": 6,
+        "name": "Bolstering Presence",
+        "description": "As an action, touch a creature: it adds 1d3 to attacks and checks for 10 minutes, or regains one spell slot of level up to 1d3. Proficiency bonus times per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "path-of-wild-magic-unstable-backlash-10",
+        "level": 10,
+        "name": "Unstable Backlash",
+        "description": "While raging, when you take damage or fail a save, use your reaction to roll on the Wild Magic table, replacing your current effect."
+      },
+      {
+        "id": "path-of-wild-magic-controlled-surge-14",
+        "level": 14,
+        "name": "Controlled Surge",
+        "description": "When you roll on the Wild Magic table, roll twice and pick; on doubles, pick any effect."
+      }
+    ]
+  },
+  {
+    "id": "path-of-the-zealot",
+    "classId": "barbarian-2024",
+    "name": "Path of the Zealot",
+    "book": "phb24",
+    "description": "Barbarians fueled by divine fury.",
+    "features": [
+      {
+        "id": "path-of-the-zealot-divine-fury-3",
+        "level": 3,
+        "name": "Divine Fury",
+        "description": "While raging, the first creature you hit on each turn takes extra 1d6 + half your barbarian level necrotic or radiant damage (your choice)."
+      },
+      {
+        "id": "path-of-the-zealot-warrior-of-the-gods-3",
+        "level": 3,
+        "name": "Warrior of the Gods",
+        "description": "A pool of d12s (4 at 3rd, 5 at 6th, 6 at 12th, 7 at 17th level) you can spend as a bonus action to heal yourself; regained on a long rest.",
+        "uses": {
+          "max": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7
+          ],
+          "recharge": "long",
+          "kind": "pool",
+          "unit": "d12s"
+        }
+      },
+      {
+        "id": "path-of-the-zealot-fanatical-focus-6",
+        "level": 6,
+        "name": "Fanatical Focus",
+        "description": "Once per rage, when you fail a save, reroll it with a bonus equal to your Rage Damage bonus."
+      },
+      {
+        "id": "path-of-the-zealot-zealous-presence-10",
+        "level": 10,
+        "name": "Zealous Presence",
+        "description": "As a bonus action, up to ten creatures within 60 feet gain advantage on attacks and saves until your next turn. Once per long rest, or by expending a Rage use.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "path-of-the-zealot-rage-of-the-gods-14",
+        "level": 14,
+        "name": "Rage of the Gods",
+        "description": "When you rage you can take a divine form for 1 minute: fly speed, resistance to necrotic, psychic and radiant damage, and a reaction to save a creature from dropping to 0 HP by spending a Rage use. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  }
+]

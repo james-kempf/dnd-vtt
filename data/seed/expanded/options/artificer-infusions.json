@@ -1,0 +1,124 @@
+{
+  "id": "artificer-infusions",
+  "name": "Artificer Infusions",
+  "book": "tcoe",
+  "options": [
+    {
+      "id": "arcane-propulsion-armor",
+      "name": "Arcane Propulsion Armor",
+      "description": "Infused armor: +5 ft walking speed, gauntlets become magic weapons (1d8 force, thrown and return), the armor cannot be removed against your will and replaces missing limbs.",
+      "prereq": {
+        "level": 14
+      },
+      "book": "tcoe"
+    },
+    {
+      "id": "armor-of-magical-strength",
+      "name": "Armor of Magical Strength",
+      "description": "Infused armor holds charges equal to your INT modifier; spend one as a reaction to avoid being knocked prone, or to add your INT modifier to a Strength check or save. Requires attunement.",
+      "book": "tcoe"
+    },
+    {
+      "id": "boots-of-the-winding-path",
+      "name": "Boots of the Winding Path",
+      "description": "Infused boots let the wearer, as a bonus action, teleport back to a space it occupied within the last turn, up to 15 feet away. Requires attunement.",
+      "prereq": {
+        "level": 6
+      },
+      "book": "tcoe"
+    },
+    {
+      "id": "enhanced-arcane-focus",
+      "name": "Enhanced Arcane Focus",
+      "description": "An infused rod, staff or wand gives +1 to spell attack rolls (+2 from 10th level) and lets spell attacks ignore half cover. Requires attunement.",
+      "book": "tcoe"
+    },
+    {
+      "id": "enhanced-defense",
+      "name": "Enhanced Defense",
+      "description": "Infused armor or shield gives +1 to AC (+2 from 10th level).",
+      "book": "tcoe"
+    },
+    {
+      "id": "enhanced-weapon",
+      "name": "Enhanced Weapon",
+      "description": "Infused simple or martial weapon gives +1 to attack and damage rolls (+2 from 10th level).",
+      "book": "tcoe"
+    },
+    {
+      "id": "helm-of-awareness",
+      "name": "Helm of Awareness",
+      "description": "Infused helmet grants advantage on initiative rolls, and the wearer cannot be surprised while not incapacitated. Requires attunement.",
+      "prereq": {
+        "level": 10
+      },
+      "book": "tcoe"
+    },
+    {
+      "id": "homunculus-servant",
+      "name": "Homunculus Servant",
+      "description": "Craft a Tiny construct companion bound to a gem or crystal. It acts on your initiative, can deliver your touch spells, and has a ranged force attack.",
+      "book": "tcoe"
+    },
+    {
+      "id": "mind-sharpener",
+      "name": "Mind Sharpener",
+      "description": "Infused armor or robes hold four charges; when the wearer fails a Constitution save to keep concentration, a charge turns it into a success. Regains 1d4 charges at dawn. Requires attunement.",
+      "book": "tcoe"
+    },
+    {
+      "id": "radiant-weapon",
+      "name": "Radiant Weapon",
+      "description": "Infused weapon gives +1 to attack and damage, sheds light on command, and holds four charges to blind an attacker as a reaction (Con save). Requires attunement.",
+      "prereq": {
+        "level": 6
+      },
+      "book": "tcoe"
+    },
+    {
+      "id": "repeating-shot",
+      "name": "Repeating Shot",
+      "description": "Infused ammunition weapon gives +1 to attack and damage, ignores the loading property, and makes its own magic ammunition. Requires attunement.",
+      "book": "tcoe"
+    },
+    {
+      "id": "replicate-magic-item",
+      "name": "Replicate Magic Item",
+      "description": "Learn the recipe for one common or uncommon magic item from the artificer replication list (more options unlock at 6th, 10th and 14th level) and create it as an infusion. Can be learned more than once.",
+      "book": "tcoe"
+    },
+    {
+      "id": "repulsion-shield",
+      "name": "Repulsion Shield",
+      "description": "Infused shield gives +1 to AC and holds four charges; as a reaction when hit by a melee attack, push the attacker up to 15 feet. Requires attunement.",
+      "prereq": {
+        "level": 6
+      },
+      "book": "tcoe"
+    },
+    {
+      "id": "resistant-armor",
+      "name": "Resistant Armor",
+      "description": "Infused armor grants resistance to one damage type you choose when infusing it. Requires attunement.",
+      "prereq": {
+        "level": 6
+      },
+      "book": "tcoe"
+    },
+    {
+      "id": "returning-weapon",
+      "name": "Returning Weapon",
+      "description": "Infused thrown weapon gives +1 to attack and damage and flies back to the thrower's hand right after a ranged attack.",
+      "book": "tcoe"
+    },
+    {
+      "id": "spell-refueling-ring",
+      "name": "Spell-Refueling Ring",
+      "description": "Infused ring lets the wearer, as an action, recover one expended spell slot of 3rd level or lower, once per dawn. Requires attunement.",
+      "prereq": {
+        "level": 6
+      },
+      "book": "tcoe"
+    }
+  ]
+}

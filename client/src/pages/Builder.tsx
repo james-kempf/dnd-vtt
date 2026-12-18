@@ -6,13 +6,28 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Plus, Minus, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
-import { emptyCharacter, deriveCharacter, findSubclass } from '../../../shared/character';
+import { bookAbbr } from '../../../shared/sources';
+import { backgroundIncrease, defaultBackgroundIncrease, emptyCharacter, deriveCharacter, findSubclass, classSpells, flexibleIncrease, type BackgroundIncrease, type FlexibleIncrease } from '../../../shared/character';
+import { backgroundAsiOffered, flexibleRaceAsi, levelUpRefs, raceAsiIgnored } from '../../../shared/ruleset';
+import { TWIN_SUFFIX } from '../../../shared/sources';
+import { useDeriveRefs, useRuleset, useRulesetRefs } from '../lib/ruleset';
 import { commitFirstLevel, emptyDraft, missingChoices, planLevel, type LevelDraft } from '../../../shared/levelup';
 import { FirstLevelChoices } from '../components/LevelUp';
 import { ABILITIES, ABILITY_NAMES, POINT_BUY_BUDGET, POINT_BUY_COST, SKILLS, STANDARD_ARRAY, type Ability, fmtMod, abilityMod } from '../../../shared/rules';
-import type { CharacterData, ClassDef, RefData } from '../../../shared/types';
+import type { CharacterData, ClassDef, RefData, Ruleset } from '../../../shared/types';
 import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Page, PageHeader, PageBody, Row, Segmented, Dropdown, Text } from '../ui';
 import { classStartingItems, matchEquipment } from '../lib/rules-ui';
+
+/** Picker options by name with the sourcebook after non-SRD entries, so an SRD entry and its 2024 twin
+ *  ("Dwarf", "Dwarf (2024) · PHB '24") sit together and read apart. */
+const sourced = (xs: readonly { id: string; name: string; book?: string; source?: string }[]) => [...xs]
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map(x => ({ value: x.id, label: x.source === 'homebrew' ? `${x.name} · Homebrew` : x.book ? `${x.name} · ${bookAbbr(x.book)}` : x.name }));
+
+/** `id` when the view offers it, else its `-2024` twin, else the view's first entry: the default picks (human,
+ *  fighter, soldier) follow the campaign ruleset. */
+const offered = (xs: readonly { id: string }[], id: string) =>
+  xs.some(x => x.id === id) ? id : xs.some(x => x.id === id + TWIN_SUFFIX) ? id + TWIN_SUFFIX : xs[0]?.id ?? id;
 
 const STEPS = ['Concept', 'Abilities', 'Proficiencies', 'Features', 'Equipment', 'Spells', 'Review'];
 
@@ -20,7 +35,11 @@ export default function Builder() {
   const { campaignId } = useParams();
   const cid = Number(campaignId);
   const identity = useStore(s => s.identity)!;
-  const refs = useStore(s => s.refs);
+  // Full refs (stamped with the ruleset) for every derived value; `offers` for every list the player picks from (R2).
+  // No keep set: a new character has no earlier picks to preserve.
+  const refs = useDeriveRefs();
+  const offers = useRulesetRefs();
+  const ruleset = useRuleset();
   const navigate = useNavigate();
   const showToast = useStore(s => s.showToast);
   const [step, setStep] = useState(0);
@@ -33,22 +52,46 @@ export default function Builder() {
   const [classPicks, setClassPicks] = useState<string[]>([]);
   const [racePicks, setRacePicks] = useState<string[]>([]);
   const [racePair, setRacePair] = useState<[Ability, Ability]>(['str', 'dex']);
+  // 2024 backgrounds: +2/+1 or +1/+1/+1 among the background's three abilities (reset when the background changes).
+  const [bgPick, setBgPick] = useState<BackgroundIncrease | null>(null);
+  // 2014-era races without fixed increases ("customizing your origin"): a free +2/+1 or +1/+1/+1 (flexibleRaceAsi).
+  const [flexPick, setFlexPick] = useState<FlexibleIncrease>({ mode: '2-1', plus2: 'str', plus1: 'dex' });
   const [extraLangs, setExtraLangs] = useState('');
   const [levelDraft, setLevelDraft] = useState<LevelDraft>(emptyDraft);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  // Seed the default class kit once the catalogue is in (the first class is preselected).
+  // Keep the race, class and background within the ruleset's offers (the defaults, and after a GM switch), and seed
+  // the class kit once the catalogue is in.
   useEffect(() => {
-    if (!refs || draft.inventory.length) return;
-    const first = refs.classes.find(c => c.id === draft.className) ?? refs.classes[0];
-    setDraft(d => ({ ...d, inventory: classStartingItems(first, refs.equipment) }));
-  }, [refs]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!offers) return;
+    const race = offered(offers.races, draft.race);
+    const className = offered(offers.classes, draft.className);
+    const background = offered(offers.backgrounds, draft.background);
+    const classChanged = className !== draft.className;
+    if (!classChanged && race === draft.race && background === draft.background && draft.inventory.length) return;
+    const c = offers.classes.find(x => x.id === className);
+    if (classChanged) { setClassPicks([]); setLevelDraft(emptyDraft()); }
+    if (background !== draft.background) setBgPick(defaultBackgroundIncrease(offers.backgrounds.find(b => b.id === background)));
+    setDraft(d => ({
+      ...d, race, className, background,
+      ...(c && (classChanged || !d.inventory.length) ? { inventory: classStartingItems(c, offers.equipment), slotsUsed: Array(9).fill(0) } : {}),
+    }));
+  }, [offers]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const cls = refs?.classes.find(c => c.id === draft.className) ?? refs?.classes[0];
+  const cls = refs?.classes.find(c => c.id === draft.className) ?? offers?.classes[0];
   const race = refs?.races.find(r => r.id === draft.race);
   const bg = refs?.backgrounds.find(b => b.id === draft.background);
   const isHalfElf = draft.race === 'half-elf';
+  // R4: under 2024 rules a background with ability options replaces the race's fixed increases (the half-elf's free
+  // +1/+1 included); the background increase is offered only where the ruleset grants it.
+  const raceIgnored = raceAsiIgnored(bg, ruleset);
+  const halfElfAsi = isHalfElf && !raceIgnored;
+  const bgOffered = backgroundAsiOffered(bg, ruleset);
+  const flexOffered = flexibleRaceAsi(race, bg, ruleset);
+  const flexBonus = useMemo(() => (flexOffered ? flexibleIncrease(flexPick) : {}), [flexOffered, flexPick]);
+  const bgChoice = useMemo(() => bgPick ?? defaultBackgroundIncrease(bg), [bgPick, bg]);
+  const bgBonus = useMemo(() => (bgOffered ? backgroundIncrease(bg, bgChoice) : {}), [bgOffered, bg, bgChoice]);
 
   const update = (patch: Partial<CharacterData>) => setDraft(d => ({ ...d, ...patch }));
 
@@ -57,9 +100,12 @@ export default function Builder() {
     const skills = new Set<string>([...(bg?.skills ?? []), ...classPicks, ...racePicks]);
     const langs = new Set<string>(['Common', ...(race?.languages ?? []).filter(l => !/one extra/i.test(l))]);
     extraLangs.split(',').map(s => s.trim()).filter(Boolean).forEach(l => langs.add(l));
-    const racialChoices: Partial<Record<Ability, number>> = draft.race === 'half-elf'
+    const racialChoices: Partial<Record<Ability, number>> = halfElfAsi
       ? (racePair[0] === racePair[1] ? { [racePair[0]]: 2 } : { [racePair[0]]: 1, [racePair[1]]: 1 })
       : {};
+    // The flexible racial increase and the background increase are stored with the free racial choices
+    // (racialChoices), added to any there.
+    for (const [a, n] of [...Object.entries(flexBonus), ...Object.entries(bgBonus)] as [Ability, number][]) racialChoices[a] = (racialChoices[a] ?? 0) + n;
     return {
       ...draft,
       skillProfs: [...skills],
@@ -69,17 +115,20 @@ export default function Builder() {
       scoreMethod: method,
       hpCurrent: 0,
     };
-  }, [draft, bg, race, classPicks, racePicks, extraLangs, racePair, method]);
+  }, [draft, bg, race, classPicks, racePicks, extraLangs, racePair, method, halfElfAsi, flexBonus, bgBonus]);
+
+  // Level-1 choices are offered as Level Up offers them (levelUpRefs, stamped with the campaign ruleset).
+  const levelOffers = useMemo(() => (refs ? levelUpRefs(refs, ruleset, finalDraft, finalDraft.className) : null), [refs, ruleset, finalDraft]);
 
   // The level-1 choices (Draconic Resilience, Defense, ...) change HP and AC; until they are complete the
   // Review falls back to the character without them.
   const reviewed = useMemo<CharacterData>(() => {
-    if (!refs) return finalDraft;
-    try { return commitFirstLevel(finalDraft, refs, levelDraft); } catch { return finalDraft; }
-  }, [finalDraft, refs, levelDraft]);
+    if (!levelOffers) return finalDraft;
+    try { return commitFirstLevel(finalDraft, levelOffers, levelDraft); } catch { return finalDraft; }
+  }, [finalDraft, levelOffers, levelDraft]);
   const derived = useMemo(() => (refs ? deriveCharacter({ ...reviewed, hpCurrent: 1 }, refs) : null), [reviewed, refs]);
 
-  if (!refs || !derived || !cls) return <Box pad="8"><Text tone="muted">Loading rules…</Text></Box>;
+  if (!refs || !offers || !levelOffers || !derived || !cls) return <Box pad="8"><Text tone="muted">Loading rules…</Text></Box>;
   const maxHp = derived.maxHp;
 
   const setMethodAndScores = (m: typeof method) => {
@@ -94,16 +143,16 @@ export default function Builder() {
 
   const canNext = (() => {
     if (step === 0) return draft.name.trim().length > 0;
-    if (step === 1) return method !== 'pointbuy' || pointsSpent <= POINT_BUY_BUDGET;
+    if (step === 1) return (method !== 'pointbuy' || pointsSpent <= POINT_BUY_BUDGET) && (!flexOffered || Object.keys(flexBonus).length > 0);
     if (step === 2) return classPicks.length === cls.skillChoices && (!isHalfElf || racePicks.length === 2);
-    if (step === 3) return missingChoices(finalDraft, refs, planLevel(finalDraft, refs, 1, levelDraft), levelDraft, { needHp: false }).length === 0;
+    if (step === 3) return missingChoices(finalDraft, levelOffers, planLevel(finalDraft, levelOffers, 1, levelDraft), levelDraft, { needHp: false }).length === 0;
     return true;
   })();
 
   const create = async () => {
     setBusy(true); setErr('');
     try {
-      const data: CharacterData = commitFirstLevel({ ...finalDraft, hpCurrent: maxHp }, refs, levelDraft);
+      const data: CharacterData = commitFirstLevel({ ...finalDraft, hpCurrent: maxHp }, levelOffers, levelDraft);
       const rec = await api.createCharacter(cid, data, identity.name);
       showToast(`${data.name} is ready.`);
       navigate(`/c/${cid}/characters/${rec.id}`);
@@ -117,7 +166,7 @@ export default function Builder() {
   const pickClass = (c: ClassDef) => {
     setClassPicks([]);
     setLevelDraft(emptyDraft());
-    setDraft(d => ({ ...d, className: c.id, slotsUsed: Array(9).fill(0), inventory: classStartingItems(c, refs.equipment) }));
+    setDraft(d => ({ ...d, className: c.id, slotsUsed: Array(9).fill(0), inventory: classStartingItems(c, offers.equipment) }));
   };
 
   return (
@@ -146,13 +195,13 @@ export default function Builder() {
               <Input scale="base" value={draft.name} onChange={e => update({ name: e.target.value })} maxLength={60} placeholder="Name your hero" aria-label="Character name" />
             </Field>
             <Field label="Race" hint={race?.traits.join(' · ')}>
-              <Dropdown value={draft.race} onChange={race => update({ race })} options={refs.races.map(r => ({ value: r.id, label: r.name }))} />
+              <Dropdown value={draft.race} onChange={race => update({ race })} options={sourced(offers.races)} />
             </Field>
             <Field label="Class" hint={`d${cls.hitDie} hit die · saves: ${cls.saves.map(s => s.toUpperCase()).join(', ')}`}>
-              <Dropdown value={draft.className} onChange={id => pickClass(refs.classes.find(c => c.id === id)!)} options={refs.classes.map(c => ({ value: c.id, label: c.name }))} />
+              <Dropdown value={draft.className} onChange={id => pickClass(offers.classes.find(c => c.id === id)!)} options={sourced(offers.classes)} />
             </Field>
             <Field label="Background" hint={bg?.feature}>
-              <Dropdown value={draft.background} onChange={background => update({ background })} options={refs.backgrounds.map(b => ({ value: b.id, label: b.name }))} />
+              <Dropdown value={draft.background} onChange={background => { update({ background }); setBgPick(defaultBackgroundIncrease(offers.backgrounds.find(b => b.id === background))); }} options={sourced(offers.backgrounds)} />
             </Field>
             <Field label="Alignment">
               <Input value={draft.alignment} onChange={e => update({ alignment: e.target.value })} placeholder="e.g. Chaotic good" maxLength={40} />
@@ -178,14 +227,15 @@ export default function Builder() {
             <Grid columns={{ xs: 1, sm: 2 }} gap="md">
               {ABILITIES.map(a => {
                 const base = draft.baseScores[a];
-                const racial = (race?.asi[a] ?? 0) + (draft.race === 'half-elf' ? (racePair[0] === a ? 1 : 0) + (racePair[1] === a ? 1 : 0) : 0);
-                const final = Math.min(20, base + racial);
+                const racial = (raceIgnored ? 0 : race?.asi[a] ?? 0) + (halfElfAsi ? (racePair[0] === a ? 1 : 0) + (racePair[1] === a ? 1 : 0) : 0) + (flexBonus[a] ?? 0);
+                const fromBg = bgBonus[a] ?? 0;
+                const final = Math.min(20, base + racial + fromBg);
                 return (
                   <Card key={a} tone="inset" pad="3">
                     <Row gap="md" align="center">
                       <Column grow gap="none">
                         <Text size="sm" tone="parch">{ABILITY_NAMES[a]} <Text as="span" size="xs" tone="muted" uppercase>{a}</Text></Text>
-                        <Text size="xs" tone="muted" numeric>{racial ? `base ${base} + ${racial} racial` : ''}</Text>
+                        <Text size="xs" tone="muted" numeric>{racial || fromBg ? [`base ${base}`, racial ? `${racial} racial` : '', fromBg ? `${fromBg} background` : ''].filter(Boolean).join(' + ') : ''}</Text>
                       </Column>
                       {method === 'standard' && (
                         <Dropdown width="20" value={base} aria-label={`${ABILITY_NAMES[a]} base score`} onChange={v => update({ baseScores: { ...draft.baseScores, [a]: v } })}
@@ -208,7 +258,37 @@ export default function Builder() {
                 );
               })}
             </Grid>
-            {isHalfElf && (
+            {raceIgnored && race && Object.values(race.asi).some(Boolean) && (
+              <Text size="xs" tone="muted">Under 2024 rules your background's increases replace the {race.name}'s fixed increases.</Text>
+            )}
+            {flexOffered && <FlexibleRacePicker race={race!.name} pick={flexPick} onChange={setFlexPick} />}
+            {bgOffered && bgChoice && (
+              <Card tone="inset" pad="4" column gap="2">
+                <Label as="p">{bg!.name}: increase {bg!.abilityOptions!.map(a => ABILITY_NAMES[a]).join(', ')}</Label>
+                <Box measure="lg">
+                  <Segmented size="sm" label="Background increase" value={bgChoice.mode}
+                    onChange={mode => setBgPick(mode === '1-1-1' ? { mode } : defaultBackgroundIncrease(bg))} options={[
+                      { value: '2-1', label: '+2 and +1' },
+                      { value: '1-1-1', label: '+1 to all three' },
+                    ]} />
+                </Box>
+                {bgChoice.mode === '2-1' && (
+                  <Row gap="md" align="stretch">
+                    {(['plus2', 'plus1'] as const).map(k => (
+                      <Dropdown key={k} value={bgChoice[k]} aria-label={k === 'plus2' ? 'Background +2' : 'Background +1'}
+                        onChange={(v: Ability) => {
+                          const other = k === 'plus2' ? bgChoice.plus1 : bgChoice.plus2;
+                          // Picking the other slot's ability swaps the two, so the pick stays valid.
+                          const swapped = v === other ? (k === 'plus2' ? bgChoice.plus2 : bgChoice.plus1) : other;
+                          setBgPick(k === 'plus2' ? { mode: '2-1', plus2: v, plus1: swapped } : { mode: '2-1', plus2: swapped, plus1: v });
+                        }}
+                        options={bg!.abilityOptions!.map(a => ({ value: a, label: `${k === 'plus2' ? '+2' : '+1'} ${ABILITY_NAMES[a]}` }))} />
+                    ))}
+                  </Row>
+                )}
+              </Card>
+            )}
+            {halfElfAsi && (
               <Card tone="inset" pad="4" column gap="2">
                 <Label as="p">Half-elf: +1 to two abilities other than Charisma</Label>
                 <Row gap="md" align="stretch">
@@ -268,16 +348,16 @@ export default function Builder() {
         {step === 3 && (
           <Box column gap="4">
             <Text size="sm" tone="muted">What a level-1 {cls.name.toLowerCase()} gains. Later levels are added with Level up on the sheet.</Text>
-            <FirstLevelChoices character={finalDraft} refs={refs} draft={levelDraft} onChange={setLevelDraft} />
+            <FirstLevelChoices character={finalDraft} refs={levelOffers} draft={levelDraft} onChange={setLevelDraft} />
           </Box>
         )}
 
         {step === 4 && (
-          <EquipmentStep draft={draft} update={update} refs={refs} cls={cls} />
+          <EquipmentStep draft={draft} update={update} refs={offers} cls={cls} />
         )}
 
         {step === 5 && (
-          <SpellStep draft={draft} update={update} refs={refs} cls={cls} />
+          <SpellStep draft={draft} update={update} refs={offers} cls={cls} ruleset={ruleset} />
         )}
 
         {step === 6 && (
@@ -386,13 +466,12 @@ function EquipmentStep({ draft, update, refs, cls }: { draft: CharacterData; upd
   );
 }
 
-function SpellStep({ draft, update, refs, cls }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef }) {
+function SpellStep({ draft, update, refs, cls, ruleset }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef; ruleset?: Ruleset }) {
   const [q, setQ] = useState('');
   if (cls.caster === 'none') {
     return <Text size="sm" tone="muted">The {cls.name.toLowerCase()} does not cast spells at level one. Nothing to choose here.</Text>;
   }
-  const list = refs.spells
-    .filter(s => s.classes.includes(cls.id))
+  const list = classSpells(refs.spells, cls, undefined, ruleset)
     .filter(s => s.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
   const known = new Set(draft.spellsKnown);
@@ -421,5 +500,52 @@ function SpellStep({ draft, update, refs, cls }: { draft: CharacterData; update:
         </Grid>
       </Box>
     </Box>
+  );
+}
+
+/** The free racial increase of a 2014-era race without fixed increases: +2 and +1 to two different abilities, or +1
+ *  to three. Picking the other slot's ability swaps the two, so a 2/1 pick stays valid. */
+function FlexibleRacePicker({ race, pick, onChange }: { race: string; pick: FlexibleIncrease; onChange: (p: FlexibleIncrease) => void }) {
+  const three = pick.mode === '1-1-1' ? pick.abilities : [];
+  return (
+    <Card tone="inset" pad="4" column gap="2">
+      <Label as="p">{race}: increase one ability by 2 and another by 1, or three abilities by 1</Label>
+      <Box measure="lg">
+        <Segmented size="sm" label="Racial increase" value={pick.mode}
+          onChange={mode => onChange(mode === '1-1-1' ? { mode, abilities: ['str', 'dex', 'con'] } : { mode, plus2: 'str', plus1: 'dex' })} options={[
+            { value: '2-1', label: '+2 and +1' },
+            { value: '1-1-1', label: '+1 to three' },
+          ]} />
+      </Box>
+      {pick.mode === '2-1' ? (
+        <Row gap="md" align="stretch">
+          {(['plus2', 'plus1'] as const).map(k => (
+            <Dropdown key={k} value={pick[k]} aria-label={k === 'plus2' ? 'Racial +2' : 'Racial +1'}
+              onChange={(v: Ability) => {
+                const other = k === 'plus2' ? pick.plus1 : pick.plus2;
+                const swapped = v === other ? pick[k] : other;
+                onChange(k === 'plus2' ? { mode: '2-1', plus2: v, plus1: swapped } : { mode: '2-1', plus2: swapped, plus1: v });
+              }}
+              options={ABILITIES.map(a => ({ value: a, label: `${k === 'plus2' ? '+2' : '+1'} ${ABILITY_NAMES[a]}` }))} />
+          ))}
+        </Row>
+      ) : (
+        <Column gap="xs">
+          <Row wrap gap="1.5" role="group" aria-label="Abilities to increase by 1">
+            {ABILITIES.map(a => {
+              const on = three.includes(a);
+              return (
+                <Chip key={a} as="button" type="button" size="sm" tone={on ? 'selected' : 'plain'} interactive={!on} aria-pressed={on}
+                  disabled={!on && three.length >= 3}
+                  onClick={() => onChange({ mode: '1-1-1', abilities: on ? three.filter(x => x !== a) : [...three, a] })}>
+                  +1 {ABILITY_NAMES[a]}
+                </Chip>
+              );
+            })}
+          </Row>
+          <Text size="xs" tone={three.length === 3 ? 'muted' : 'gold'} numeric>{three.length} / 3 chosen</Text>
+        </Column>
+      )}
+    </Card>
   );
 }

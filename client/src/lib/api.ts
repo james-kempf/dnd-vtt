@@ -1,6 +1,6 @@
 // Thin fetch helpers for the REST half of the server (reference data, campaigns, uploads). Changes that need
 // the caller's role (scenes, deleting characters, sounds) go through the socket instead: see live in socket.ts.
-import type { CampaignSummary, CharacterRecord, ContentEntry, ContentType, MonsterDef, RefData, SceneSummary, SoundAsset } from '../../../shared/types';
+import type { CampaignSummary, CharacterRecord, ContentEntry, ContentType, MonsterDef, RefData, Ruleset, SceneSummary, SoundAsset } from '../../../shared/types';
 
 /** A refused request. `fields` holds the server's per-field messages when it validated a form (path -> message). */
 export class ApiError extends Error {
@@ -25,7 +25,7 @@ export const api = {
   /** SRD reference data with the campaign's homebrew merged in. */
   refs: (campaignId: number) => req<RefData>('GET', `/api/ref?campaignId=${campaignId}`),
   campaigns: () => req<CampaignSummary[]>('GET', '/api/campaigns'),
-  createCampaign: (name: string) => req<CampaignSummary>('POST', '/api/campaigns', { name }),
+  createCampaign: (name: string, ruleset: Ruleset) => req<CampaignSummary>('POST', '/api/campaigns', { name, ruleset }),
   deleteCampaign: (id: number) => req<{ ok: boolean }>('DELETE', `/api/campaigns/${id}`),
   campaign: (id: number) => req<{ campaign: CampaignSummary; scenes: SceneSummary[]; characters: CharacterRecord[]; sounds: SoundAsset[] }>('GET', `/api/campaigns/${id}`),
   createCharacter: (campaignId: number, data: unknown, owner: string) => req<CharacterRecord>('POST', `/api/campaigns/${campaignId}/characters`, { data, owner }),

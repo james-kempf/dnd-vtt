@@ -1,0 +1,32 @@
+{
+  "id": "primal-order",
+  "name": "Primal Order",
+  "book": "phb24",
+  "options": [
+    {
+      "id": "magician",
+      "name": "Magician",
+      "description": "One extra druid cantrip, and add your WIS modifier (at least +1) to Intelligence (Arcana or Nature) checks.",
+      "grants": [
+        {
+          "label": "Magician cantrip",
+          "count": 1,
+          "cantrip": true
+        }
+      ],
+      "book": "phb24"
+    },
+    {
+      "id": "warden",
+      "name": "Warden",
+      "description": "Trained for battle: medium armor and martial weapon training.",
+      "armor": [
+        "medium"
+      ],
+      "weapons": [
+        "martial"
+      ],
+      "book": "phb24"
+    }
+  ]
+}

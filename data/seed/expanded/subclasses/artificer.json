@@ -1,0 +1,244 @@
+[
+  {
+    "id": "alchemist",
+    "classId": "artificer",
+    "name": "Alchemist",
+    "book": "tcoe",
+    "description": "An expert at mixing reagents into healing draughts and corrosive or toxic magic.",
+    "features": [
+      {
+        "id": "alchemist-tool-proficiency-3",
+        "level": 3,
+        "name": "Tool Proficiency",
+        "description": "You gain proficiency with alchemist's supplies (or another artisan's tool if you already have it)."
+      },
+      {
+        "id": "alchemist-alchemist-spells-3",
+        "level": 3,
+        "name": "Alchemist Spells",
+        "description": "Always prepared: healing word, ray of sickness (3rd); flaming sphere, Melf's acid arrow (5th); gaseous form, mass healing word (9th); blight, death ward (13th); cloudkill, raise dead (17th)."
+      },
+      {
+        "id": "alchemist-experimental-elixir-3",
+        "level": 3,
+        "name": "Experimental Elixir",
+        "description": "After a long rest, produce an elixir in an empty flask with a random effect (roll 1d6): Healing, Swiftness, Resilience, Boldness, Flight or Transformation. You can make more by spending a spell slot and choosing the effect. Free elixirs per long rest: 1, rising to 2 at 6th and 3 at 15th level.",
+        "uses": {
+          "max": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "alchemist-alchemical-savant-5",
+        "level": 5,
+        "name": "Alchemical Savant",
+        "description": "When you cast a spell using alchemist's supplies as the focus, add your INT modifier (minimum +1) to one roll that restores hit points or deals acid, fire, necrotic or poison damage."
+      },
+      {
+        "id": "alchemist-restorative-reagents-9",
+        "level": 9,
+        "name": "Restorative Reagents",
+        "description": "Your elixirs also grant 2d6 + INT modifier temporary hit points. You can cast lesser restoration without a slot or prepared spell, INT modifier (minimum one) times per long rest.",
+        "uses": {
+          "max": {
+            "ability": "int",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "alchemist-chemical-mastery-15",
+        "level": 15,
+        "name": "Chemical Mastery",
+        "description": "You resist acid and poison damage and are immune to the poisoned condition. Once each per long rest, cast greater restoration and heal without a slot, preparation or material components."
+      }
+    ]
+  },
+  {
+    "id": "armorer",
+    "classId": "artificer",
+    "name": "Armorer",
+    "book": "tcoe",
+    "description": "An artificer who rebuilds a suit of armor into a second skin of magical weapons and defenses.",
+    "features": [
+      {
+        "id": "armorer-armorer-spells-3",
+        "level": 3,
+        "name": "Armorer Spells",
+        "description": "Always prepared: magic missile, thunderwave (3rd); mirror image, shatter (5th); hypnotic pattern, lightning bolt (9th); fire shield, greater invisibility (13th); passwall, wall of force (17th)."
+      },
+      {
+        "id": "armorer-tools-of-the-trade-3",
+        "level": 3,
+        "name": "Tools of the Trade",
+        "description": "You gain proficiency with heavy armor and smith's tools.",
+        "armor": [
+          "heavy"
+        ]
+      },
+      {
+        "id": "armorer-arcane-armor-3",
+        "level": 3,
+        "name": "Arcane Armor",
+        "description": "Turn a suit of armor you wear into Arcane Armor: it can be your spellcasting focus, ignores Strength requirements, cannot be removed against your will, replaces missing limbs, and can be donned or doffed as an action."
+      },
+      {
+        "id": "armorer-armor-model-3",
+        "level": 3,
+        "name": "Armor Model",
+        "description": "Choose a model for your Arcane Armor, which grants a special weapon and benefits. You can switch models after a short or long rest with smith's tools.",
+        "choice": {
+          "group": "artificer-armor-model",
+          "count": 1
+        }
+      },
+      {
+        "id": "armorer-extra-attack-5",
+        "level": 5,
+        "name": "Extra Attack",
+        "description": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+      },
+      {
+        "id": "armorer-armor-modifications-9",
+        "level": 9,
+        "name": "Armor Modifications",
+        "description": "The armor's chest, boots, helmet and special weapon each count as a separate item for infusions, and you can have two more items infused at once if they are part of the armor."
+      },
+      {
+        "id": "armorer-perfected-armor-15",
+        "level": 15,
+        "name": "Perfected Armor",
+        "description": "Guardian: as a reaction, pull a Large or smaller creature within 30 feet up to 25 feet toward you (Str save) and attack it if it ends within 5 feet. Infiltrator: creatures hit by the Lightning Launcher glow, granting the next attack against them advantage and 1d6 extra lightning damage."
+      }
+    ]
+  },
+  {
+    "id": "artillerist",
+    "classId": "artificer",
+    "name": "Artillerist",
+    "book": "tcoe",
+    "description": "A specialist in explosive magic and conjured siege engines.",
+    "features": [
+      {
+        "id": "artillerist-tool-proficiency-3",
+        "level": 3,
+        "name": "Tool Proficiency",
+        "description": "You gain proficiency with woodcarver's tools (or another artisan's tool if you already have it)."
+      },
+      {
+        "id": "artillerist-artillerist-spells-3",
+        "level": 3,
+        "name": "Artillerist Spells",
+        "description": "Always prepared: shield, thunderwave (3rd); scorching ray, shatter (5th); fireball, wind wall (9th); ice storm, wall of fire (13th); cone of cold, wall of force (17th)."
+      },
+      {
+        "id": "artillerist-eldritch-cannon-3",
+        "level": 3,
+        "name": "Eldritch Cannon",
+        "description": "As an action, create a Small or Tiny magic cannon for 1 hour. Activate it with a bonus action: Flamethrower (15-ft cone, 2d8 fire, Dex save), Force Ballista (ranged spell attack, 2d8 force and 5-ft push) or Protector (1d8 + INT modifier temporary hit points to creatures within 10 ft). Free once per long rest; otherwise spend a spell slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "artillerist-arcane-firearm-5",
+        "level": 5,
+        "name": "Arcane Firearm",
+        "description": "Carve a wand, staff or rod into an arcane firearm; artificer spells cast through it add 1d8 to one damage roll."
+      },
+      {
+        "id": "artillerist-explosive-cannon-9",
+        "level": 9,
+        "name": "Explosive Cannon",
+        "description": "Cannon damage rolls rise by 1d8, and as an action you can detonate the cannon for 3d8 force damage in a 20-ft radius (Dex save for half)."
+      },
+      {
+        "id": "artillerist-fortified-position-15",
+        "level": 15,
+        "name": "Fortified Position",
+        "description": "You can have two cannons at once and activate both with one bonus action, and allies within 10 feet of a cannon have half cover."
+      }
+    ]
+  },
+  {
+    "id": "battle-smith",
+    "classId": "artificer",
+    "name": "Battle Smith",
+    "book": "tcoe",
+    "description": "A protector and medic who fights alongside a loyal construct, the steel defender.",
+    "features": [
+      {
+        "id": "battle-smith-tool-proficiency-3",
+        "level": 3,
+        "name": "Tool Proficiency",
+        "description": "You gain proficiency with smith's tools (or another artisan's tool if you already have it)."
+      },
+      {
+        "id": "battle-smith-battle-smith-spells-3",
+        "level": 3,
+        "name": "Battle Smith Spells",
+        "description": "Always prepared: heroism, shield (3rd); branding smite, warding bond (5th); aura of vitality, conjure barrage (9th); aura of purity, fire shield (13th); banishing smite, mass cure wounds (17th)."
+      },
+      {
+        "id": "battle-smith-battle-ready-3",
+        "level": 3,
+        "name": "Battle Ready",
+        "description": "You gain proficiency with martial weapons, and you can use your INT modifier for attack and damage rolls with magic weapons."
+      },
+      {
+        "id": "battle-smith-steel-defender-3",
+        "level": 3,
+        "name": "Steel Defender",
+        "description": "You build a Medium construct companion that acts on your initiative and obeys your commands. It can repair itself or another construct, rend with force damage, and use its reaction to impose disadvantage on an attack against a nearby creature. Mending heals it; it can be rebuilt after death."
+      },
+      {
+        "id": "battle-smith-extra-attack-5",
+        "level": 5,
+        "name": "Extra Attack",
+        "description": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+      },
+      {
+        "id": "battle-smith-arcane-jolt-9",
+        "level": 9,
+        "name": "Arcane Jolt",
+        "description": "Once per turn when you or your steel defender hits with a magic weapon attack, deal an extra 2d6 force damage or heal a creature within 30 feet of the target for 2d6. Uses: INT modifier (minimum one) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "int",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "battle-smith-improved-defender-15",
+        "level": 15,
+        "name": "Improved Defender",
+        "description": "Arcane Jolt deals or restores 4d6, the steel defender gains +2 AC, and its deflecting reaction also deals 1d4 + INT modifier force damage to the attacker."
+      }
+    ]
+  }
+]

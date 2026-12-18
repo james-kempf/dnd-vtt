@@ -3,7 +3,11 @@
 // Class features that change numbers (ASIs, Fighting Style, Draconic Resilience, Jack of All Trades,
 // Aura of Protection and so on) are applied here by feature id; the rest are listed in `features`.
 import { ABILITIES, type Ability, SKILLS, abilityMod, profBonus, spellSlots, fmtMod } from './rules';
-import type { CharacterData, ClassDef, Derived, FeatureDef, FeatureEntry, FeatureUses, RefData, InventoryItem, SubclassDef, UsesDef } from './types';
+import { dropTwins } from './sources';
+import { prefer2024, raceAsiIgnored } from './ruleset';
+import type {
+  BackgroundDef, CharacterData, ClassDef, Derived, FeatDef, FeatureDef, FeatureEffect, FeatureEntry, FeatureUses, LevelRecord, OptionDef, RefData, InventoryItem, SubclassDef, UsesDef, WeaponDef,
+} from './types';
 
 export const DEFAULT_SCORES: Record<Ability, number> = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
 
@@ -16,7 +20,7 @@ export function emptyCharacter(): CharacterData {
     spellsKnown: [], spellsPrepared: [], slotsUsed: Array(9).fill(0), hpGains: [],
     hpCurrent: 0, hpTemp: 0, hitDiceUsed: 0, conditions: [], exhaustion: 0,
     deathSaves: { successes: 0, failures: 0 }, inspiration: false, xp: 0, portrait: null,
-    personality: { traits: '', ideals: '', bonds: '', flaws: '' }, notes: '', levels: [], featureUses: {},
+    personality: { traits: '', ideals: '', bonds: '', flaws: '' }, notes: '', levels: [], featureUses: {}, masteries: [],
   };
 }
 
@@ -25,6 +29,7 @@ export function normalizeCharacter(data: Partial<CharacterData>): CharacterData 
   const c = { ...emptyCharacter(), ...data };
   if (!Array.isArray(c.levels)) c.levels = [];
   if (!Array.isArray(c.hpGains)) c.hpGains = [];
+  if (!Array.isArray(c.masteries)) c.masteries = [];
   // Spent feature uses: keep whole, non-negative counts only.
   const uses = c.featureUses && typeof c.featureUses === 'object' && !Array.isArray(c.featureUses) ? c.featureUses : {};
   c.featureUses = Object.fromEntries(Object.entries(uses)
@@ -35,6 +40,25 @@ export function normalizeCharacter(data: Partial<CharacterData>): CharacterData 
 
 export function findClass(refs: RefData, id: string): ClassDef {
   return refs.classes.find(c => c.id === id) ?? refs.classes[0];
+}
+
+/** The id of the spell list a class uses (`spellList`, e.g. a 2024 class on its SRD class's list), else its own. */
+export const spellListId = (cls: Pick<ClassDef, 'id' | 'spellList'>): string => cls.spellList ?? cls.id;
+
+/** True when the spell is on the class's list: its own id, or the list it uses. */
+export const onClassList = (s: { classes: string[] }, cls: Pick<ClassDef, 'id' | 'spellList'>): boolean =>
+  s.classes.includes(cls.id) || s.classes.includes(spellListId(cls));
+
+/**
+ * The class's spells as a picker shows them: on its list (or `onList`, e.g. with Magical Secrets lists), with one of
+ * each SRD / `-2024` twin pair. With a campaign `ruleset` its edition picks the twin; without one a 2024 class (book of
+ * the 2024 rules) gets the `-2024` spell, any other class the SRD one.
+ */
+export function classSpells<S extends { id: string; classes: string[] }>(
+  spells: readonly S[], cls: Pick<ClassDef, 'id' | 'spellList' | 'book'>, onList: (s: S) => boolean = s => onClassList(s, cls),
+  ruleset?: RefData['ruleset'],
+): S[] {
+  return dropTwins(spells.filter(onList), prefer2024(ruleset, cls));
 }
 
 /** The character's subclass, matched by id or (for older free-text values) by name. */
@@ -64,6 +88,90 @@ export function chosenOptions(c: CharacterData, cls: ClassDef, group: string): s
   return out;
 }
 
+/** Every option chosen so far, for any feature (with the option's armor, weapons and skills). */
+export function chosenOptionDefs(c: CharacterData, refs: RefData, cls: ClassDef): OptionDef[] {
+  const groupOf = new Map<string, string>();
+  for (const f of [...(cls.progression ?? []), ...(cls.subclasses ?? []).flatMap(s => s.features)]) if (f.choice) groupOf.set(f.id, f.choice.group);
+  const out: OptionDef[] = [];
+  for (const rec of c.levels ?? []) {
+    for (const [fid, ids] of Object.entries(rec.options ?? {})) {
+      const group = refs.options.find(g => g.id === groupOf.get(fid));
+      for (const id of ids) { const o = group?.options.find(x => x.id === id); if (o) out.push(o); }
+    }
+  }
+  return out;
+}
+
+/** Feats taken so far: at Ability Score Improvements and through feat-granting features (featPicks). */
+export function takenFeats(c: CharacterData, refs: RefData): { feat: FeatDef; level: number }[] {
+  const out: { feat: FeatDef; level: number }[] = [];
+  for (const rec of c.levels ?? []) {
+    for (const id of [...(rec.feat ? [rec.feat] : []), ...Object.values(rec.featPicks ?? {})]) {
+      const feat = refs.feats.find(f => f.id === id);
+      if (feat) out.push({ feat, level: rec.level });
+    }
+  }
+  return out;
+}
+
+/** The ability a taken feat raises: its only ability, or the one chosen when it was taken (none if unset). */
+export function featAsiAbility(feat: FeatDef, chosen: Ability | undefined): Ability | undefined {
+  const abilities = feat.asi?.abilities ?? [];
+  if (abilities.length === 1) return abilities[0];
+  return chosen && abilities.includes(chosen) ? chosen : undefined;
+}
+
+/** Ability increases from feats taken (FeatDef.asi), in level order. */
+export function featIncreases(c: CharacterData, refs: RefData): { feat: FeatDef; ability: Ability; amount: number; max: number }[] {
+  const out: { feat: FeatDef; ability: Ability; amount: number; max: number }[] = [];
+  for (const rec of c.levels ?? []) {
+    for (const id of [...(rec.feat ? [rec.feat] : []), ...Object.values(rec.featPicks ?? {})]) {
+      const feat = refs.feats.find(f => f.id === id);
+      const ability = feat?.asi && featAsiAbility(feat, rec.featAsi?.[id]);
+      if (feat?.asi && ability) out.push({ feat, ability, amount: feat.asi.amount ?? 1, max: feat.asi.max ?? 20 });
+    }
+  }
+  return out;
+}
+
+/** "Feat: Athlete (DEX +1)" for the sheet. */
+function featLabel(feat: FeatDef, rec: LevelRecord | undefined): string {
+  const a = feat.asi && featAsiAbility(feat, rec?.featAsi?.[feat.id]);
+  return `Feat: ${feat.name}${a ? ` (${a.toUpperCase()} +${feat.asi!.amount ?? 1})` : ''}`;
+}
+
+/** Whether a weapon proficiency list ('simple', 'martial', weapon names) covers the weapon. */
+export const weaponProficient = (profs: string[], w: WeaponDef): boolean =>
+  profs.some(p => w.category.startsWith(p.split(' ')[0]) || p === w.name.toLowerCase() || p.includes(w.id));
+
+/** A 2024 background's ability increase: +2 to one and +1 to another of its three abilities, or +1 to all three. */
+export type BackgroundIncrease = { mode: '2-1'; plus2: Ability; plus1: Ability } | { mode: '1-1-1' };
+
+/** The increase as score bonuses; none for a background without `abilityOptions` or a pick outside them. */
+export function backgroundIncrease(bg: BackgroundDef | undefined, pick: BackgroundIncrease | null | undefined): Partial<Record<Ability, number>> {
+  const opts = bg?.abilityOptions;
+  if (!opts?.length || !pick) return {};
+  if (pick.mode === '1-1-1') return Object.fromEntries(opts.map(a => [a, 1]));
+  if (pick.plus2 === pick.plus1 || !opts.includes(pick.plus2) || !opts.includes(pick.plus1)) return {};
+  return { [pick.plus2]: 2, [pick.plus1]: 1 };
+}
+
+/** The starting pick for a background: +2 to its first ability, +1 to its second (null without ability options). */
+export const defaultBackgroundIncrease = (bg: BackgroundDef | undefined): BackgroundIncrease | null =>
+  bg?.abilityOptions?.length ? { mode: '2-1', plus2: bg.abilityOptions[0], plus1: bg.abilityOptions[1] } : null;
+
+/** A free racial increase (shared/ruleset.ts flexibleRaceAsi): +2 and +1 to two different abilities, or +1 to three. */
+export type FlexibleIncrease = { mode: '2-1'; plus2: Ability; plus1: Ability } | { mode: '1-1-1'; abilities: Ability[] };
+
+/** The free racial increase as score bonuses; none for an invalid pick (same ability twice, not three distinct). */
+export function flexibleIncrease(pick: FlexibleIncrease | null | undefined): Partial<Record<Ability, number>> {
+  if (!pick) return {};
+  const valid = (a: unknown): a is Ability => (ABILITIES as readonly unknown[]).includes(a);
+  if (pick.mode === '2-1') return valid(pick.plus2) && valid(pick.plus1) && pick.plus2 !== pick.plus1 ? { [pick.plus2]: 2, [pick.plus1]: 1 } : {};
+  const abs = pick.abilities ?? [];
+  return abs.length === 3 && abs.every(valid) && new Set(abs).size === 3 ? Object.fromEntries(abs.map(a => [a, 1])) : {};
+}
+
 /** Ability score increases from Ability Score Improvements, summed over every level. */
 export function asiTotals(c: CharacterData): Partial<Record<Ability, number>> {
   const out: Partial<Record<Ability, number>> = {};
@@ -71,17 +179,46 @@ export function asiTotals(c: CharacterData): Partial<Record<Ability, number>> {
   return out;
 }
 
-/** Final ability scores: base + racial bonuses + free choices + ASIs (never above 20; Primal Champion lifts STR and CON to 24). */
+/** SRD features whose rules the sheet applies; the SRD seed predates FeatureDef.effect and scoreBonus. */
+const SRD_EFFECTS: Record<string, Pick<FeatureDef, 'effect' | 'scoreBonus' | 'saves'>> = {
+  'barbarian-unarmored-defense-1': { effect: 'unarmored-defense-con' },
+  'monk-unarmored-defense-1': { effect: 'unarmored-defense-wis' },
+  'barbarian-fast-movement-5': { effect: 'fast-movement' },
+  'monk-unarmored-movement-2': { effect: 'unarmored-movement' },
+  'monk-diamond-soul-14': { effect: 'all-saves' },
+  'bard-jack-of-all-trades-2': { effect: 'jack-of-all-trades' },
+  'rogue-slippery-mind-15': { saves: ['wis'] },
+  'paladin-aura-of-protection-6': { effect: 'aura-of-protection' },
+  'barbarian-primal-champion-20': { scoreBonus: { abilities: ['str', 'con'], amount: 4, max: 24 } },
+};
+/** Class and subclass features gained by the character, with SRD features' effects filled in. */
+function gainedFeatures(c: CharacterData, cls: ClassDef): FeatureDef[] {
+  return featuresUpTo(cls, findSubclass(cls, c.subclass), c.level).map(({ def }) => (SRD_EFFECTS[def.id] ? { ...def, ...SRD_EFFECTS[def.id] } : def));
+}
+
+/** Spell ids the character's gained features keep always prepared (FeatureDef.alwaysPrepared), outside the prepared limit. */
+export function alwaysPreparedSpells(c: CharacterData, refs: RefData): string[] {
+  const cls = findClass(refs, c.className);
+  return [...new Set(gainedFeatures(c, cls).flatMap(f => f.alwaysPrepared ?? []))];
+}
+
+/** Final ability scores: base + racial bonuses + free choices + ASIs (never above 20), then feat increases (up to
+ *  the feat's maximum: 20, or 30 for Epic Boons), then feature score bonuses (Primal Champion: STR and CON +4 up
+ *  to 24, or 25 in 2024). */
 export function finalScores(c: CharacterData, refs: RefData): Record<Ability, number> {
-  const race = refs.races.find(r => r.id === c.race);
+  // R4: under 2024 rules a background with ability options replaces the race's fixed increases.
+  const race = raceAsiIgnored(refs.backgrounds.find(b => b.id === c.background), refs.ruleset) ? undefined : refs.races.find(r => r.id === c.race);
   const asi = asiTotals(c);
-  const primalChampion = c.className === 'barbarian' && c.level >= 20;
+  const cls = refs.classes.find(x => x.id === c.className);
+  const bonuses = cls ? gainedFeatures(c, cls).flatMap(f => (f.scoreBonus ? [f.scoreBonus] : [])) : [];
+  const feats = featIncreases(c, refs);
   const out = { ...c.baseScores } as Record<Ability, number>;
   for (const a of ABILITIES) {
-    const champion = primalChampion && (a === 'str' || a === 'con');
     out[a] = (c.baseScores[a] ?? 10) + (race?.asi[a] ?? 0) + (c.racialChoices[a] ?? 0) + (asi[a] ?? 0);
     out[a] = Math.min(20, out[a]);
-    if (champion) out[a] = Math.min(24, out[a] + 4);
+    // max() keeps a score already above a feat's cap (never lowered by a +1 that cannot apply).
+    for (const f of feats) if (f.ability === a) out[a] = Math.max(out[a], Math.min(f.max, out[a] + f.amount));
+    for (const b of bonuses) if (b.abilities.includes(a)) out[a] = Math.min(b.max, out[a] + b.amount);
   }
   return out;
 }
@@ -105,7 +242,7 @@ function wornArmor(c: CharacterData, refs: RefData) {
   return { body, shield };
 }
 
-function armorValue(c: CharacterData, refs: RefData, mods: Record<Ability, number>, cls: ClassDef, has: (id: string) => boolean, styles: string[]) {
+function armorValue(c: CharacterData, refs: RefData, mods: Record<Ability, number>, effects: Set<FeatureEffect | undefined>, has: (id: string) => boolean, styles: string[]) {
   const { body, shield } = wornArmor(c, refs);
   let ac: number;
   let source: string;
@@ -114,12 +251,16 @@ function armorValue(c: CharacterData, refs: RefData, mods: Record<Ability, numbe
     ac = body.ac + dexPart;
     source = body.name;
     if (styles.includes('defense')) { ac += 1; source += ' + Defense'; }
-  } else if (cls.id === 'monk') {
+  } else if (effects.has('unarmored-defense-wis')) {
     ac = 10 + mods.dex + mods.wis; source = 'Unarmored Defense';
-  } else if (cls.id === 'barbarian') {
+  } else if (effects.has('unarmored-defense-cha')) {
+    ac = 10 + mods.dex + mods.cha; source = 'Unarmored Defense';
+  } else if (effects.has('unarmored-defense-con')) {
     ac = 10 + mods.dex + mods.con; source = 'Unarmored Defense';
   } else if (has('draconic-draconic-resilience-1')) {
     ac = 13 + mods.dex; source = 'Draconic Resilience';
+  } else if (effects.has('draconic-resilience')) {
+    ac = 10 + mods.dex + mods.cha; source = 'Draconic Resilience';
   } else {
     ac = 10 + mods.dex; source = 'Unarmored';
   }
@@ -221,10 +362,15 @@ function featureEntries(c: CharacterData, refs: RefData, cls: ClassDef, sub: Sub
         if (key.startsWith(`${f.id}:`) && !key.slice(f.id.length + 1).includes(':')) ids.forEach(s => choices.push({ name: spellName(s), description: 'Spell' }));
       }
     }
+    if (f.featChoice) {
+      asks = true;
+      const feat = rec?.featPicks?.[f.id] ? refs.feats.find(x => x.id === rec.featPicks![f.id]) : undefined;
+      if (feat) choices.push({ name: featLabel(feat, rec), description: feat.description });
+    }
     if (f.asi) {
       asks = true;
       const feat = rec?.feat ? refs.feats.find(x => x.id === rec.feat) : undefined;
-      if (feat) choices.push({ name: `Feat: ${feat.name}`, description: feat.description });
+      if (feat) choices.push({ name: featLabel(feat, rec), description: feat.description });
       const parts = Object.entries(rec?.asi ?? {}).filter(([, n]) => n).map(([a, n]) => `${a.toUpperCase()} +${n}`);
       if (parts.length) choices.push({ name: parts.join(', '), description: 'Ability scores' });
     }
@@ -243,22 +389,31 @@ export function deriveCharacter(c: CharacterData, refs: RefData): Derived {
   const scores = finalScores(c, refs);
   const mods = Object.fromEntries(ABILITIES.map(a => [a, abilityMod(scores[a])])) as Record<Ability, number>;
   const prof = profBonus(c.level);
-  const gained = featuresUpTo(cls, sub, c.level).map(f => f.def);
+  const gained = gainedFeatures(c, cls);
   const featureIds = new Set(gained.map(f => f.id));
+  const effects = new Set(gained.map(f => f.effect));
   const has = (id: string) => featureIds.has(id);
-  const styles = chosenOptions(c, cls, 'fighting-style');
+  // Fighting styles: SRD options, plus 2024 fighting-style feats (ids with or without the -2024 suffix).
+  const styles = [
+    ...chosenOptions(c, cls, 'fighting-style'),
+    ...takenFeats(c, refs).filter(t => t.feat.category === 'fighting-style').map(t => t.feat.id.replace(/-2024$/, '')),
+  ];
+  const options = chosenOptionDefs(c, refs, cls);
+  const weaponProfs = [...new Set([...cls.weapons, ...gained.flatMap(f => f.weapons ?? []), ...options.flatMap(o => o.weapons ?? [])])];
+  const masteries = new Set(c.masteries ?? []);
   const { body, shield } = wornArmor(c, refs);
 
-  // Saves: Diamond Soul (all), Slippery Mind (WIS), Aura of Protection (+CHA, min +1, to every save).
-  const aura = has('paladin-aura-of-protection-6') ? Math.max(1, mods.cha) : 0;
+  // Saves: Diamond Soul (all), feature save proficiencies (Slippery Mind), Aura of Protection (+CHA, min +1, to every save).
+  const aura = effects.has('aura-of-protection') ? Math.max(1, mods.cha) : 0;
+  const featSaves = new Set(featIncreases(c, refs).filter(f => f.feat.asi?.save).map(f => f.ability));
   const saves = Object.fromEntries(ABILITIES.map(a => {
-    const proficient = cls.saves.includes(a) || has('monk-diamond-soul-14') || (a === 'wis' && has('rogue-slippery-mind-15'));
+    const proficient = cls.saves.includes(a) || effects.has('all-saves') || gained.some(f => f.saves?.includes(a)) || featSaves.has(a);
     return [a, { value: mods[a] + (proficient ? prof : 0) + aura, proficient }];
   })) as Derived['saves'];
 
   // Checks without proficiency: Jack of All Trades (half, rounded down, any ability) or
   // Remarkable Athlete (half, rounded up, STR/DEX/CON). Initiative is a DEX check, so it gets them too.
-  const halfProf = (ab: Ability) => has('bard-jack-of-all-trades-2') ? Math.floor(prof / 2)
+  const halfProf = (ab: Ability) => effects.has('jack-of-all-trades') ? Math.floor(prof / 2)
     : has('champion-remarkable-athlete-7') && (ab === 'str' || ab === 'dex' || ab === 'con') ? Math.ceil(prof / 2) : 0;
   const checks = Object.fromEntries(ABILITIES.map(a => [a, mods[a] + halfProf(a)])) as Record<Ability, number>;
   const skills: Derived['skills'] = {};
@@ -271,13 +426,13 @@ export function deriveCharacter(c: CharacterData, refs: RefData): Derived {
     };
   }
 
-  const { ac, source } = armorValue(c, refs, mods, cls, has, styles);
+  const { ac, source } = armorValue(c, refs, mods, effects, has, styles);
   const passivePerception = 10 + skills['perception'].value;
-  const maxHp = hpForLevel(c, cls.hitDie, mods.con) + (has('draconic-draconic-resilience-1') ? c.level : 0);
+  const maxHp = hpForLevel(c, cls.hitDie, mods.con) + (has('draconic-draconic-resilience-1') || effects.has('draconic-resilience') ? c.level : 0);
 
   let speed = race?.speed ?? 30;
-  if (has('barbarian-fast-movement-5') && body?.type !== 'heavy') speed += 10;
-  if (has('monk-unarmored-movement-2') && !body && !shield) speed += c.level >= 18 ? 30 : c.level >= 14 ? 25 : c.level >= 10 ? 20 : c.level >= 6 ? 15 : 10;
+  if (effects.has('fast-movement') && body?.type !== 'heavy') speed += 10;
+  if (effects.has('unarmored-movement') && !body && !shield) speed += c.level >= 18 ? 30 : c.level >= 14 ? 25 : c.level >= 10 ? 20 : c.level >= 6 ? 15 : 10;
 
   let spellcasting: Derived['spellcasting'] = null;
   if (cls.caster !== 'none' && cls.spellAbility) {
@@ -290,6 +445,7 @@ export function deriveCharacter(c: CharacterData, refs: RefData): Derived {
       saveDc: 8 + prof + mods[ab],
       slots,
       slotsLeft,
+      alwaysPrepared: [...new Set(gained.flatMap(f => f.alwaysPrepared ?? []))],
     };
   }
 
@@ -307,17 +463,17 @@ export function deriveCharacter(c: CharacterData, refs: RefData): Derived {
     const finesse = w.properties.includes('finesse');
     const ranged = w.category.includes('ranged');
     const useAbility: Ability = ranged ? 'dex' : finesse ? (mods.dex >= mods.str ? 'dex' : 'str') : 'str';
-    const proficient = cls.weapons.some(p => w.category.startsWith(p.split(' ')[0]) || p === w.name.toLowerCase() || p.includes(w.id));
+    const proficient = weaponProficient(weaponProfs, w);
     const bonus = mods[useAbility] + (proficient ? prof : 0) + (ranged && styles.includes('archery') ? 2 : 0);
     const range = w.properties.find(p => p.startsWith('ammunition') || p.startsWith('thrown'))?.replace(/^(ammunition|thrown) /, '') ?? 'melee';
-    attacks.push({ id: it.uid, name: w.name, bonus, damage: `${w.damage}${mods[useAbility] ? (mods[useAbility] > 0 ? '+' : '') + mods[useAbility] : ''}`, damageType: w.damageType, range: ranged ? `ammo ${range}` : range === 'melee' ? '5 ft.' : `${range} ft.`, finesse });
+    attacks.push({ id: it.uid, name: w.name, bonus, damage: `${w.damage}${mods[useAbility] ? (mods[useAbility] > 0 ? '+' : '') + mods[useAbility] : ''}`, damageType: w.damageType, range: ranged ? `ammo ${range}` : range === 'melee' ? '5 ft.' : `${range} ft.`, finesse,
+      ...(w.mastery && masteries.has(w.id) ? { mastery: w.mastery } : {}) });
   }
 
-  const armorProfs = [...new Set([...cls.armor, ...gained.flatMap(f => f.armor ?? [])])];
+  const armorProfs = [...new Set([...cls.armor, ...gained.flatMap(f => f.armor ?? []), ...options.flatMap(o => o.armor ?? [])])];
   const features = featureEntries(c, refs, cls, sub, mods);
-  for (const rec of c.levels ?? []) {
-    const feat = rec.feat ? refs.feats.find(f => f.id === rec.feat) : undefined;
-    if (feat) features.push({ id: `feat-${feat.id}-${rec.level}`, level: rec.level, name: feat.name, description: feat.description, source: 'Feat', kind: 'feat', choices: [], pending: false });
+  for (const { feat, level } of takenFeats(c, refs)) {
+    features.push({ id: `feat-${feat.id}-${level}`, level, name: feat.name, description: feat.description, source: 'Feat', kind: 'feat', choices: [], pending: false });
   }
   // Racial traits (by character level) and the background feature, after the class features.
   // An older seed without trait descriptions lists the trait names alone.
@@ -345,6 +501,7 @@ export function deriveCharacter(c: CharacterData, refs: RefData): Derived {
     encumbrance,
     attacks,
     armorProfs,
+    weaponProfs,
     features,
   };
 }

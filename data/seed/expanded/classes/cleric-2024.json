@@ -1,0 +1,228 @@
+{
+  "id": "cleric-2024",
+  "name": "Cleric (2024)",
+  "hitDie": 8,
+  "primary": [
+    "wis"
+  ],
+  "saves": [
+    "wis",
+    "cha"
+  ],
+  "caster": "full",
+  "spellAbility": "wis",
+  "armor": [
+    "light",
+    "medium",
+    "shields"
+  ],
+  "weapons": [
+    "simple"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "history",
+    "insight",
+    "medicine",
+    "persuasion",
+    "religion"
+  ],
+  "startingEquipment": [
+    "Chain shirt",
+    "Shield",
+    "Mace",
+    "Holy symbol",
+    "Priest's pack",
+    "7 gp"
+  ],
+  "features": [
+    "Divine Order",
+    "Spellcasting (WIS)"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Cleric Subclass",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "spellcasting": {
+    "style": "prepared",
+    "cantrips": [
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "prepared": [
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      16,
+      17,
+      17,
+      18,
+      18,
+      19,
+      20,
+      21,
+      22
+    ]
+  },
+  "spellList": "cleric",
+  "progression": [
+    {
+      "id": "cleric-2024-spellcasting-1",
+      "level": 1,
+      "name": "Spellcasting",
+      "description": "You cast cleric spells with Wisdom, using a holy symbol as a focus. Each long rest you prepare spells from the cleric list up to the number on the cleric table."
+    },
+    {
+      "id": "cleric-2024-divine-order-1",
+      "level": 1,
+      "name": "Divine Order",
+      "description": "Choose a sacred role: Protector (heavy armor and martial weapon training) or Thaumaturge (an extra cleric cantrip and a WIS bonus to Arcana or Religion checks).",
+      "choice": {
+        "group": "divine-order",
+        "count": 1
+      }
+    },
+    {
+      "id": "cleric-2024-channel-divinity-2",
+      "level": 2,
+      "name": "Channel Divinity",
+      "description": "Channel divine power for Divine Spark (heal or deal radiant/necrotic damage of 1d8 plus WIS modifier, more dice at higher levels) or Turn Undead (undead within 30 feet that fail a WIS save are Frightened and Incapacitated for a minute). Two uses, three from 6th and four from 18th; a short rest restores one, a long rest all.",
+      "uses": {
+        "max": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4
+        ],
+        "recharge": "short"
+      }
+    },
+    {
+      "id": "cleric-2024-cleric-subclass-3",
+      "level": 3,
+      "name": "Cleric Subclass",
+      "description": "Choose a Cleric subclass; it grants features at this and later levels.",
+      "subclass": true
+    },
+    {
+      "id": "cleric-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "cleric-2024-sear-undead-5",
+      "level": 5,
+      "name": "Sear Undead",
+      "description": "When you Turn Undead, roll a number of d8s equal to your WIS modifier and deal that much radiant damage to each creature that fails the save."
+    },
+    {
+      "id": "cleric-2024-blessed-strikes-7",
+      "level": 7,
+      "name": "Blessed Strikes",
+      "description": "Choose Divine Strike (once per turn, an extra 1d8 necrotic or radiant on a weapon hit) or Potent Spellcasting (add your WIS modifier to cleric cantrip damage).",
+      "choice": {
+        "group": "blessed-strikes",
+        "count": 1
+      }
+    },
+    {
+      "id": "cleric-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "cleric-2024-divine-intervention-10",
+      "level": 10,
+      "name": "Divine Intervention",
+      "description": "As a Magic action, cast any cleric spell of 5th level or lower that needs no reaction, without a slot or material components. Once per long rest.",
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "cleric-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "cleric-2024-improved-blessed-strikes-14",
+      "level": 14,
+      "name": "Improved Blessed Strikes",
+      "description": "Divine Strike deals 2d8 instead, or Potent Spellcasting also grants temporary hit points when you deal cantrip damage."
+    },
+    {
+      "id": "cleric-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "cleric-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "cleric-2024-greater-divine-intervention-20",
+      "level": 20,
+      "name": "Greater Divine Intervention",
+      "description": "Divine Intervention can now cast Wish; afterwards you cannot use Divine Intervention again for 2d4 long rests."
+    }
+  ],
+  "book": "phb24"
+}

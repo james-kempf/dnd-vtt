@@ -1,0 +1,290 @@
+{
+  "id": "fighter-2024",
+  "name": "Fighter (2024)",
+  "hitDie": 10,
+  "primary": [
+    "str",
+    "dex"
+  ],
+  "saves": [
+    "str",
+    "con"
+  ],
+  "caster": "none",
+  "spellAbility": null,
+  "armor": [
+    "light",
+    "medium",
+    "heavy",
+    "shields"
+  ],
+  "weapons": [
+    "simple",
+    "martial"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "acrobatics",
+    "animal-handling",
+    "athletics",
+    "history",
+    "insight",
+    "intimidation",
+    "perception",
+    "persuasion",
+    "survival"
+  ],
+  "startingEquipment": [
+    "Chain mail",
+    "Greatsword",
+    "Flail",
+    "8 Javelins",
+    "Dungeoneer's pack",
+    "4 GP"
+  ],
+  "features": [
+    "Fighting Style (feat)",
+    "Second Wind (1d10 + level, 2 uses)",
+    "Weapon Mastery (3 weapons)"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Fighter Subclass",
+  "asiLevels": [
+    4,
+    6,
+    8,
+    12,
+    14,
+    16
+  ],
+  "spellcasting": null,
+  "progression": [
+    {
+      "id": "fighter-2024-fighting-style-1",
+      "level": 1,
+      "name": "Fighting Style",
+      "description": "Gain a Fighting Style feat of your choice; you can swap it when you gain a Fighter level.",
+      "featChoice": "fighting-style"
+    },
+    {
+      "id": "fighter-2024-second-wind-1",
+      "level": 1,
+      "name": "Second Wind",
+      "description": "Bonus Action: regain 1d10 + Fighter level HP. One use returns on a Short Rest, all on a Long Rest.",
+      "uses": {
+        "max": [
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "recharge": "short"
+      }
+    },
+    {
+      "id": "fighter-2024-weapon-mastery-1",
+      "level": 1,
+      "name": "Weapon Mastery",
+      "description": "You use the mastery properties of three kinds of Simple or Martial weapons, rising to six by 16th level; you can change one choice after a Long Rest."
+    },
+    {
+      "id": "fighter-2024-action-surge-2",
+      "level": 2,
+      "name": "Action Surge",
+      "description": "Once per turn, take one extra action (not Magic). Two uses from 17th level, but only one per turn.",
+      "uses": {
+        "max": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "recharge": "short"
+      }
+    },
+    {
+      "id": "fighter-2024-tactical-mind-2",
+      "level": 2,
+      "name": "Tactical Mind",
+      "description": "When you fail an ability check, spend a Second Wind use to add 1d10 to it; the use is kept if the check still fails."
+    },
+    {
+      "id": "fighter-2024-fighter-subclass-3",
+      "level": 3,
+      "name": "Fighter Subclass",
+      "description": "Choose a Fighter subclass; it grants features at this and later levels.",
+      "subclass": true
+    },
+    {
+      "id": "fighter-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "fighter-2024-extra-attack-5",
+      "level": 5,
+      "name": "Extra Attack",
+      "description": "Attack twice when you take the Attack action."
+    },
+    {
+      "id": "fighter-2024-tactical-shift-5",
+      "level": 5,
+      "name": "Tactical Shift",
+      "description": "Using Second Wind also lets you move up to half your Speed without provoking Opportunity Attacks."
+    },
+    {
+      "id": "fighter-2024-ability-score-improvement-6",
+      "level": 6,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "fighter-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "fighter-2024-indomitable-9",
+      "level": 9,
+      "name": "Indomitable",
+      "description": "Reroll a failed saving throw with a bonus equal to your Fighter level; two uses at 13th level, three at 17th.",
+      "uses": {
+        "max": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3
+        ],
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "fighter-2024-tactical-master-9",
+      "level": 9,
+      "name": "Tactical Master",
+      "description": "When you attack with a weapon whose mastery you know, you can use Push, Sap or Slow instead of its own property."
+    },
+    {
+      "id": "fighter-2024-two-extra-attacks-11",
+      "level": 11,
+      "name": "Two Extra Attacks",
+      "description": "Attack three times when you take the Attack action."
+    },
+    {
+      "id": "fighter-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "fighter-2024-studied-attacks-13",
+      "level": 13,
+      "name": "Studied Attacks",
+      "description": "After missing a creature, you have Advantage on your next attack roll against it before the end of your next turn."
+    },
+    {
+      "id": "fighter-2024-ability-score-improvement-14",
+      "level": 14,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "fighter-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (none above 20), or take a feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "fighter-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "fighter-2024-three-extra-attacks-20",
+      "level": 20,
+      "name": "Three Extra Attacks",
+      "description": "Attack four times when you take the Attack action."
+    }
+  ],
+  "masteries": [
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "book": "phb24"
+}

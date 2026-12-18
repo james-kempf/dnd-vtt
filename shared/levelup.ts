@@ -2,9 +2,13 @@
 // to apply (or undo) them. Pure functions over CharacterData + RefData, shared by the client's Level Up
 // flow, the builder's level-1 choices, and tools/levelup-check.ts. Single class only.
 import { ABILITIES, SKILLS, type Ability, spellSlots } from './rules';
-import { chosenOptions, clampFeatureUses, deriveCharacter, featuresUpTo, findClass, findSubclass, finalScores } from './character';
+import {
+  alwaysPreparedSpells, chosenOptions, clampFeatureUses, deriveCharacter, featAsiAbility, featuresUpTo, findClass, findSubclass, finalScores, onClassList, classSpells, takenFeats, weaponProficient,
+} from './character';
+import { dropTwins } from './sources';
+import { prefer2024 } from './ruleset';
 import type {
-  CharacterData, ClassDef, FeatDef, FeatureDef, LevelRecord, OptionDef, OptionGroupDef, RefData, SpellDef, SpellGrant, SubclassDef,
+  CharacterData, ClassDef, FeatDef, FeatureDef, LevelRecord, OptionDef, OptionGroupDef, RefData, SpellDef, SpellGrant, SubclassDef, WeaponDef,
 } from './types';
 
 /** Choices in progress for one level. `hp` is the hit die result (rolled, or the average). */
@@ -19,10 +23,16 @@ export interface LevelDraft {
   skills: string[];
   spells: Record<string, string[]>;
   swap?: { from: string; to: string };
+  /** Weapon ids whose mastery is learned at this level. */
+  masteries?: string[];
+  /** Feature id -> feat id, for features with `featChoice`. */
+  featPicks?: Record<string, string>;
+  /** Feat id -> ability for a feat whose increase offers a choice (FeatDef.asi). */
+  featAsi?: Partial<Record<string, Ability>>;
 }
 
 export function emptyDraft(): LevelDraft {
-  return { asiMode: 'asi', asi: {}, options: {}, expertise: [], skills: [], spells: {} };
+  return { asiMode: 'asi', asi: {}, options: {}, expertise: [], skills: [], spells: {}, masteries: [], featPicks: {} };
 }
 
 export interface OptionPick {
@@ -34,6 +44,10 @@ export interface SpellPick {
   learn: boolean;
 }
 export interface SkillPick { count: number; required: number; pool: string[] }
+/** Weapons whose mastery can be learned: proficient, with a mastery property, not mastered yet. */
+export interface MasteryPick { count: number; required: number; pool: WeaponDef[] }
+/** A feature granting a feat of one category (featChoice). `feats` are those whose prerequisites are met. */
+export interface FeatPick { feature: FeatureDef; category: NonNullable<FeatureDef['featChoice']>; required: number; feats: FeatDef[] }
 
 export interface LevelPlan {
   level: number;
@@ -51,6 +65,8 @@ export interface LevelPlan {
   expertise: SkillPick | null;
   skills: SkillPick | null;
   spellPicks: SpellPick[];
+  masteryPick: MasteryPick | null;
+  featPicks: FeatPick[];
   /** Known casters may replace one known spell: candidates to drop and to learn. */
   swap: { from: SpellDef[]; to: SpellDef[] } | null;
   slotsBefore: number[];
@@ -78,18 +94,40 @@ function pactOf(c: CharacterData, cls: ClassDef, draft: LevelDraft, features: Fe
   return f ? draft.options[f.id]?.[0] : undefined;
 }
 
-function meetsPrereq(o: OptionDef, level: number, pact: string | undefined, known: Set<string>): boolean {
+/** `chosen`: option ids chosen at earlier levels or in this draft, for any feature (2024 pacts are invocations). */
+function meetsPrereq(o: OptionDef, level: number, pact: string | undefined, known: Set<string>, chosen: Set<string>): boolean {
   const p = o.prereq;
   if (!p) return true;
   if (p.level && level < p.level) return false;
-  if (p.pact && pact !== p.pact) return false;
+  if (p.pact && pact !== p.pact && !chosen.has(p.pact)) return false;
+  if (p.option && !chosen.has(p.option)) return false;
   if (p.spell && !known.has(p.spell)) return false;
   return true;
 }
 
-export function featAllowed(f: FeatDef, c: CharacterData, refs: RefData): boolean {
-  if ((c.levels ?? []).some(r => r.feat === f.id)) return false;
-  return !f.prereq || finalScores(c, refs)[f.prereq.ability] >= f.prereq.min;
+/** Whether the character meets the feat's prerequisites (not taken yet, ability minimum, character level) at
+ *  `level`, the level being taken (default the next one). */
+export function featAllowed(f: FeatDef, c: CharacterData, refs: RefData, level = c.level + 1): boolean {
+  if (takenFeats(c, refs).some(t => t.feat.id === f.id)) return false;
+  const p = f.prereq;
+  if (!p) return true;
+  if (p.level && level < p.level) return false;
+  if (p.ability && p.min !== undefined && finalScores(c, refs)[p.ability] < p.min) return false;
+  return true;
+}
+
+/** Feats an Ability Score Improvement may offer at `level`: never origin feats, epic boons from level 19,
+ *  fighting-style feats only to a class (or subclass) with a Fighting Style feature. Prerequisites are
+ *  checked separately (featAllowed), so unmet feats still show with their requirement. */
+export function asiFeats(refs: RefData, cls: ClassDef, subclass: SubclassDef | undefined, level: number): FeatDef[] {
+  const fightingStyle = [...(cls.progression ?? []), ...(subclass?.features ?? [])]
+    .some(f => f.level <= level && (f.choice?.group === 'fighting-style' || f.featChoice === 'fighting-style'));
+  return dropTwins(refs.feats, prefer2024(refs.ruleset, cls)).filter(f => {
+    if (f.category === 'origin') return false;
+    if (f.category === 'epic-boon' && level < Math.max(19, f.prereq?.level ?? 0)) return false;
+    if (f.category === 'fighting-style' && !fightingStyle) return false;
+    return true;
+  });
 }
 
 /**
@@ -116,6 +154,10 @@ function grantedSpells(c: CharacterData, cls: ClassDef, refs: RefData): { outsid
   }
   return { outside, asKnown };
 }
+
+/** Whether the feat's ability increase is settled: fixed, none, or a valid choice in the draft. */
+const featAsiChosen = (feat: FeatDef, draft: LevelDraft): boolean =>
+  (feat.asi?.abilities.length ?? 0) <= 1 || !!featAsiAbility(feat, draft.featAsi?.[feat.id]);
 
 /** Score points an ASI can still add: up to +2 per ability, never above 20. */
 function asiHeadroom(c: CharacterData, refs: RefData): number {
@@ -146,6 +188,7 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
 
   // ---- class options (fighting style, invocations, metamagic, ...)
   const pact = pactOf(c, cls, draft, defs);
+  const chosen = new Set([...(c.levels ?? []).flatMap(r => Object.values(r.options ?? {}).flat()), ...Object.values(draft.options).flat()]);
   const optionPicks: OptionPick[] = [];
   for (const f of defs) {
     if (!f.choice) continue;
@@ -156,7 +199,7 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
       ...defs.filter(o => o.id !== f.id && o.choice?.group === group.id).flatMap(o => draft.options[o.id] ?? []),
     ]);
     const available = group.options.filter(o =>
-      (!f.choice!.options || f.choice!.options.includes(o.id)) && !taken.has(o.id) && meetsPrereq(o, level, pact, knownNow));
+      (!f.choice!.options || f.choice!.options.includes(o.id)) && (o.repeatable || !taken.has(o.id)) && meetsPrereq(o, level, pact, knownNow, chosen));
     optionPicks.push({ feature: f, group, count: f.choice.count, required: Math.min(f.choice.count, available.length), available });
   }
 
@@ -176,7 +219,10 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
   // ---- spells
   const maxSpellLevel = maxSlotLevel(cls, level);
   const spellPicks: SpellPick[] = [];
-  const classList = refs.spells.filter(s => s.classes.includes(cls.id));
+  // Magical Secrets (FeatureDef.spellLists): other classes' lists join the class list from the feature's level.
+  const extraLists = new Set(featuresUpTo(cls, subclass, level).flatMap(f => f.def.spellLists ?? []));
+  const onList = (s: SpellDef) => onClassList(s, cls) || s.classes.some(x => extraLists.has(x));
+  const classList = classSpells(refs.spells, cls, onList, refs.ruleset);
   const byName = (a: SpellDef, b: SpellDef) => a.level - b.level || a.name.localeCompare(b.name);
   const addPick = (key: string, label: string, count: number, candidates: SpellDef[], learn = true) => {
     if (count <= 0) return;
@@ -205,15 +251,37 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
       addPick(key, g.label, g.count, refs.spells.filter(s => c.spellsKnown.includes(s.id) && (g.level === undefined || s.level === g.level)), false);
       continue;
     }
-    const list = g.anyClass ? refs.spells : classList;
+    const list = g.anyClass ? dropTwins(refs.spells, prefer2024(refs.ruleset, cls)) : classList;
     const fits = (s: SpellDef) => g.cantrip ? s.level === 0 : g.level !== undefined ? s.level === g.level : s.level <= maxSpellLevel;
     addPick(key, g.label, g.count, list.filter(fits));
+  }
+
+  // ---- weapon mastery (2024): the class table's increase at this level
+  const mTable = cls.masteries;
+  const mCount = mTable ? Math.max(0, (mTable[level - 1] ?? 0) - (level >= 2 ? mTable[level - 2] ?? 0 : 0)) : 0;
+  let masteryPick: MasteryPick | null = null;
+  if (mCount) {
+    // Weapon proficiencies so far plus any an option picked in this draft adds (Divine Order: Protector).
+    const draftWeapons = optionPicks.flatMap(p => (draft.options[p.feature.id] ?? []).flatMap(id => p.available.find(o => o.id === id)?.weapons ?? []));
+    const profs = [...deriveCharacter(c, refs).weaponProfs, ...draftWeapons];
+    const mastered = new Set(c.masteries ?? []);
+    const pool = refs.equipment.weapons.filter(w => w.mastery && !mastered.has(w.id) && weaponProficient(profs, w) && (!cls.masteryMelee || w.category.endsWith('melee'))).sort((a, b) => a.name.localeCompare(b.name));
+    masteryPick = { count: mCount, required: Math.min(mCount, pool.length), pool };
+  }
+
+  // ---- feats granted by features (2024 Fighting Style, Epic Boon); a feat is taken once, here or at the ASI
+  const featPicks: FeatPick[] = [];
+  for (const f of defs) {
+    if (!f.featChoice) continue;
+    const otherPicks = new Set([...Object.entries(draft.featPicks ?? {}).filter(([k]) => k !== f.id).map(([, v]) => v), ...(draft.asiMode === 'feat' && draft.feat ? [draft.feat] : [])]);
+    const feats = dropTwins(refs.feats, prefer2024(refs.ruleset, cls)).filter(x => x.category === f.featChoice && !otherPicks.has(x.id) && featAllowed(x, c, refs, level));
+    featPicks.push({ feature: f, category: f.featChoice, required: Math.min(1, feats.length), feats });
   }
 
   const granted = sc?.swap && level >= 2 ? grantedSpells(c, cls, refs) : { outside: new Set<string>(), asKnown: new Set<string>() };
   const swap = sc?.swap && level >= 2 ? {
     from: refs.spells.filter(s => s.level >= 1 && s.level <= maxSpellLevel && c.spellsKnown.includes(s.id) && !granted.outside.has(s.id)
-      && (s.classes.includes(cls.id) || granted.asKnown.has(s.id))).sort(byName),
+      && (onList(s) || granted.asKnown.has(s.id))).sort(byName),
     to: classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel && !knownNow.has(s.id)).sort(byName),
   } : null;
 
@@ -221,8 +289,8 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
     level, cls, subclass, needsSubclass, features,
     hitDie: cls.hitDie, avgHp,
     asi: defs.some(f => f.asi),
-    feats: refs.feats,
-    optionPicks, expertise, skills, spellPicks,
+    feats: asiFeats(refs, cls, subclass, level),
+    optionPicks, expertise, skills, spellPicks, masteryPick, featPicks,
     swap: swap && swap.from.length ? swap : null,
     slotsBefore: spellSlots(cls.caster, Math.max(1, level - 1)),
     slotsAfter: spellSlots(cls.caster, level),
@@ -237,8 +305,9 @@ export function missingChoices(c: CharacterData, refs: RefData, plan: LevelPlan,
   if (plan.needsSubclass && !plan.subclass) out.push(plan.cls.subclassLabel ?? 'Subclass');
   if (plan.asi) {
     if (draft.asiMode === 'feat') {
-      const feat = refs.feats.find(f => f.id === draft.feat);
-      if (!feat || !featAllowed(feat, c, refs)) out.push('Feat');
+      const feat = plan.feats.find(f => f.id === draft.feat);
+      if (!feat || !featAllowed(feat, c, refs, plan.level) || Object.values(draft.featPicks ?? {}).includes(feat.id)) out.push('Feat');
+      else if (!featAsiChosen(feat, draft)) out.push('Feat ability');
     } else {
       const scores = finalScores(c, refs);
       const entries = Object.entries(draft.asi).filter(([, n]) => n) as [Ability, number][];
@@ -250,6 +319,16 @@ export function missingChoices(c: CharacterData, refs: RefData, plan: LevelPlan,
   for (const p of plan.optionPicks) {
     const ids = draft.options[p.feature.id] ?? [];
     if (ids.length !== p.required || !ids.every(id => p.available.some(o => o.id === id))) out.push(p.feature.name);
+  }
+  if (plan.masteryPick) {
+    const ids = draft.masteries ?? [];
+    if (ids.length !== plan.masteryPick.required || new Set(ids).size !== ids.length || !ids.every(id => plan.masteryPick!.pool.some(w => w.id === id))) out.push('Weapon Mastery');
+  }
+  for (const p of plan.featPicks) {
+    const id = draft.featPicks?.[p.feature.id];
+    const feat = p.feats.find(f => f.id === id);
+    if (p.required && !feat) out.push(p.feature.name);
+    else if (feat && !featAsiChosen(feat, draft)) out.push(`${p.feature.name} ability`);
   }
   if (plan.skills && (draft.skills.length !== plan.skills.required || !draft.skills.every(s => plan.skills!.pool.includes(s)))) out.push('Skill proficiencies');
   if (plan.expertise && (draft.expertise.length !== plan.expertise.required || !draft.expertise.every(s => plan.expertise!.pool.includes(s)))) out.push('Expertise');
@@ -285,10 +364,13 @@ export function commitLevel(c: CharacterData, refs: RefData, draft: LevelDraft):
 
 /** Builder: records level-1 choices without changing level or HP. */
 export function commitFirstLevel(c: CharacterData, refs: RefData, draft: LevelDraft): CharacterData {
-  const plan = planLevel(c, refs, 1, draft);
-  const missing = missingChoices(c, refs, plan, draft, { needHp: false });
+  // Re-recording level 1 first drops what an earlier level-1 record added, so its picks are open again.
+  const old = new Set((c.levels ?? []).find(r => r.level === 1)?.masteries ?? []);
+  const base = { ...c, levels: (c.levels ?? []).filter(r => r.level !== 1), masteries: (c.masteries ?? []).filter(id => !old.has(id)) };
+  const plan = planLevel(base, refs, 1, draft);
+  const missing = missingChoices(base, refs, plan, draft, { needHp: false });
   if (missing.length) throw new Error(`Missing: ${missing.join(', ')}`);
-  return recordChoices({ ...c, levels: (c.levels ?? []).filter(r => r.level !== 1) }, refs, plan, draft);
+  return recordChoices(base, refs, plan, draft);
 }
 
 function recordChoices(c: CharacterData, refs: RefData, plan: LevelPlan, draft: LevelDraft): CharacterData {
@@ -318,6 +400,18 @@ function recordChoices(c: CharacterData, refs: RefData, plan: LevelPlan, draft: 
   const learned = [...new Set(plan.spellPicks.filter(p => p.learn).flatMap(p => spells[p.key] ?? []))].filter(id => !c.spellsKnown.includes(id));
   if (learned.length) rec.learned = learned;
   if (draft.swap && plan.swap) rec.swap = { ...draft.swap };
+  const masteries = plan.masteryPick ? (draft.masteries ?? []).filter(id => !(c.masteries ?? []).includes(id)) : [];
+  if (masteries.length) rec.masteries = masteries;
+  const featPicks: Record<string, string> = {};
+  for (const p of plan.featPicks) if (p.required && draft.featPicks?.[p.feature.id]) featPicks[p.feature.id] = draft.featPicks[p.feature.id];
+  if (Object.keys(featPicks).length) rec.featPicks = featPicks;
+  const featAsi: Record<string, Ability> = {};
+  for (const id of [...(rec.feat ? [rec.feat] : []), ...Object.values(featPicks)]) {
+    const feat = refs.feats.find(f => f.id === id);
+    const a = draft.featAsi?.[id];
+    if (feat && (feat.asi?.abilities.length ?? 0) > 1 && a && featAsiAbility(feat, a)) featAsi[id] = a;
+  }
+  if (Object.keys(featAsi).length) rec.featAsi = featAsi;
 
   // Wizard spellbook additions are learned but not prepared; everything else is ready to cast.
   const unprepared = new Set(spells.spellbook ?? []);
@@ -335,6 +429,7 @@ function recordChoices(c: CharacterData, refs: RefData, plan: LevelPlan, draft: 
     skillExpertise: [...new Set([...c.skillExpertise, ...(rec.expertise ?? [])])],
     spellsKnown: [...new Set(known)],
     spellsPrepared: [...new Set(prepared)],
+    masteries: [...(c.masteries ?? []), ...masteries],
     levels: [...(c.levels ?? []).filter(r => r.level !== plan.level), rec].sort((a, b) => a.level - b.level),
   };
 }
@@ -348,7 +443,10 @@ export function removeTopLevel(c: CharacterData, refs: RefData): CharacterData {
   let skillProfs = c.skillProfs;
   let skillExpertise = c.skillExpertise;
   let subclass = c.subclass;
+  let masteries = c.masteries ?? [];
   if (rec) {
+    const dropMastery = new Set(rec.masteries ?? []);
+    masteries = masteries.filter(id => !dropMastery.has(id));
     const drop = new Set(rec.learned ?? []);
     if (rec.swap) {
       drop.add(rec.swap.to);
@@ -373,6 +471,7 @@ export function removeTopLevel(c: CharacterData, refs: RefData): CharacterData {
     spellsPrepared: prepared,
     skillProfs,
     skillExpertise,
+    masteries,
     levels: (c.levels ?? []).filter(r => r.level < c.level),
   };
   next.hpCurrent = Math.min(c.hpCurrent, deriveCharacter(next, refs).maxHp);
@@ -383,8 +482,29 @@ export function removeTopLevel(c: CharacterData, refs: RefData): CharacterData {
 /** Spells a prepared caster can prepare each day at a level (info only on the Level Up summary). */
 export function preparedCount(c: CharacterData, refs: RefData, level: number): number | null {
   const cls = findClass(refs, c.className);
+  const table = cls.spellcasting?.prepared;
+  if (table) return table[Math.max(0, Math.min(table.length, level) - 1)] ?? 0;
   if (cls.spellcasting?.style === 'known' || !cls.spellAbility) return null;
   const mod = deriveCharacter({ ...c, level }, refs).mods[cls.spellAbility];
-  const lvl = cls.caster === 'half' ? Math.floor(level / 2) : level;
+  // Half casters and artificers prepare half their level, rounded down.
+  const lvl = cls.caster === 'half' || cls.caster === 'artificer' ? Math.floor(level / 2) : level;
   return Math.max(1, mod + lvl);
+}
+
+/**
+ * The prepared list after toggling one spell. Classes with a 2024 prepared table (ClassSpellcasting.prepared) may
+ * not prepare more leveled spells than the table allows (cantrips do not count); others are unlimited, as before.
+ */
+export function togglePrepared(c: CharacterData, refs: RefData, spellId: string): string[] {
+  // Always-prepared spells (FeatureDef.alwaysPrepared) stay prepared and never count toward the limit.
+  const always = new Set(alwaysPreparedSpells(c, refs));
+  if (always.has(spellId)) return c.spellsPrepared;
+  if (c.spellsPrepared.includes(spellId)) return c.spellsPrepared.filter(id => id !== spellId);
+  const cls = findClass(refs, c.className);
+  if (cls.spellcasting?.prepared) {
+    const limit = preparedCount(c, refs, c.level) ?? 0;
+    const leveled = (id: string) => !always.has(id) && (refs.spells.find(s => s.id === id)?.level ?? 0) > 0;
+    if (leveled(spellId) && c.spellsPrepared.filter(leveled).length >= limit) return c.spellsPrepared;
+  }
+  return [...c.spellsPrepared, spellId];
 }

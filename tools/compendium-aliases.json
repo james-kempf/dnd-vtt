@@ -1,0 +1,16 @@
+{
+  "spells": {
+    "Feeblemind / Befuddle": ["Befuddlement", "Befuddle", "Feeblemind"]
+  },
+  "monsters": {
+    "The Tarrasque": ["Tarrasque"]
+  },
+  "magic-items": {
+    "Enspelled Armor / Weapon (Level 0)": ["Enspelled Armor (Level 0)", "Enspelled Weapon (Level 0)", "Enspelled Armor", "Enspelled Weapon"],
+    "Weapon, +2": ["+2 Weapon", "Weapon +2"],
+    "Eye and Hand of Vecna": ["Eye of Vecna", "Hand of Vecna"]
+  },
+  "feats": {
+    "Speedy (Mobile)": ["Mobile"]
+  }
+}

@@ -13,6 +13,7 @@ import { campaignRefs, forgetCampaignRefs, getHomebrew, listCustomMonsters, list
 import * as game from './game';
 import { roll, describe, isValidExpression, type RollMode, type RollResult } from '../shared/dice';
 import { deriveCharacter, normalizeCharacter } from '../shared/character';
+import { isRuleset, monstersForRuleset, withRuleset } from '../shared/ruleset';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import { CONTENT_SCHEMAS, isContentType, newHomebrewId, validateContent } from '../shared/content';
 import type {
@@ -28,8 +29,9 @@ const io = new Server(server, { maxHttpBufferSize: 5e6, cors: { origin: true } }
 // First-run: populate reference tables from data/seed/*.json.
 seedReference(false);
 const refs = loadRefs();
-/** The reference data a campaign plays with: the SRD plus its homebrew. */
-const refsOf = (campaignId: number | null) => campaignRefs(refs, campaignId);
+/** The reference data a campaign plays with: the SRD plus its homebrew, FULL (never the ruleset view: derivation must
+ *  not change when the ruleset does) and stamped with the campaign's ruleset for the engine's rule switches. */
+const refsOf = (campaignId: number | null) => withRuleset(campaignRefs(refs, campaignId), campaignId ? campaignSummary(campaignId)?.ruleset : undefined);
 
 app.use(express.json({ limit: '5mb' }));
 
@@ -52,7 +54,8 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 // With ?campaignId, that campaign's homebrew is merged in (marked source: 'homebrew').
 app.get('/api/ref', (req, res) => {
   const cid = Number(req.query.campaignId) || null;
-  res.json(refsOf(cid && campaignSummary(cid) ? cid : null));
+  // Full refs without the ruleset stamp: the client stamps from its campaign, so campaign:updated never leaves it stale.
+  res.json(campaignRefs(refs, cid && campaignSummary(cid) ? cid : null));
 });
 app.get('/api/derive/:id', (req, res) => {
   const rec = game.getCharacter(Number(req.params.id));
@@ -66,7 +69,9 @@ app.get('/api/monsters', (req, res) => {
   const q = String(req.query.q ?? '').toLowerCase();
   const cr = req.query.cr ? String(req.query.cr) : '';
   const type = String(req.query.type ?? '').toLowerCase();
-  const list = rows.map(r => ({ ...json<MonsterDef>(r.data), id: r.id, campaignId: r.campaign_id }))
+  // The campaign's ruleset decides which seed monsters are listed (2014: no 2024 books; 2024: -2024 twins); custom ones always are.
+  const ruleset = campaignId ? campaignSummary(campaignId)?.ruleset : undefined;
+  const list = monstersForRuleset(rows.map(r => ({ ...json<MonsterDef>(r.data), id: r.id, campaignId: r.campaign_id })), ruleset)
     .filter(m => !q || m.name.toLowerCase().includes(q))
     .filter(m => !cr || m.cr === cr)
     .filter(m => !type || m.type.toLowerCase().startsWith(type))
@@ -245,9 +250,9 @@ app.delete('/api/campaigns/:id/content/:eid', (req, res) => {
 
 // ----- campaigns -----
 function campaignSummary(id: number): CampaignSummary | null {
-  const r = db.prepare('SELECT id, name, created_at, active_scene_id FROM campaigns WHERE id = ?')
-    .get(id) as { id: number; name: string; created_at: number; active_scene_id: number | null } | undefined;
-  return r ? { id: r.id, name: r.name, createdAt: r.created_at, activeSceneId: r.active_scene_id } : null;
+  const r = db.prepare('SELECT id, name, created_at, active_scene_id, ruleset FROM campaigns WHERE id = ?')
+    .get(id) as { id: number; name: string; created_at: number; active_scene_id: number | null; ruleset: string } | undefined;
+  return r ? { id: r.id, name: r.name, createdAt: r.created_at, activeSceneId: r.active_scene_id, ruleset: isRuleset(r.ruleset) ? r.ruleset : '2014' } : null;
 }
 app.get('/api/campaigns', (_req, res) => {
   const rows = db.prepare('SELECT id FROM campaigns ORDER BY created_at DESC').all() as { id: number }[];
@@ -255,7 +260,10 @@ app.get('/api/campaigns', (_req, res) => {
 });
 app.post('/api/campaigns', (req, res) => {
   const name = String(req.body?.name ?? '').trim().slice(0, 80) || 'New Campaign';
-  const info = db.prepare('INSERT INTO campaigns (name, created_at) VALUES (?, ?)').run(name, Date.now());
+  // New campaigns default to the 2024 rules; the column default '2014' is only for rows that predate the column.
+  const ruleset = req.body?.ruleset ?? '2024';
+  if (!isRuleset(ruleset)) return res.status(400).json({ error: "Ruleset must be '2014' or '2024'." });
+  const info = db.prepare('INSERT INTO campaigns (name, created_at, ruleset) VALUES (?, ?, ?)').run(name, Date.now(), ruleset);
   const id = Number(info.lastInsertRowid);
   const scene = game.createScene(id, 'Opening Scene', null);
   db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(scene.id, id);
@@ -896,6 +904,34 @@ io.on('connection', (socket) => {
     db.prepare('DELETE FROM characters WHERE id = ?').run(rec.id);
     ack?.({ ok: true });
     broadcastCharacters(cid);
+  }, ack));
+
+  // ----- campaign settings -----
+  on('campaign:update', (p, ack) => withCampaign((cid) => {
+    if (!gmOnly(sess)) return refuse(ack, 'Only the GM changes the ruleset.');
+    if (!isRuleset(p.ruleset)) return refuse(ack, "Ruleset must be '2014' or '2024'.");
+    // The new ruleset can change max HP (R4): clamp current HP and resync tokens in the same transaction.
+    const { clamped, scenes } = db.transaction(() => {
+      db.prepare('UPDATE campaigns SET ruleset = ? WHERE id = ?').run(p.ruleset, cid);
+      forgetCampaignRefs(cid);
+      const r = refsOf(cid);
+      let clamped = false;
+      const scenes = new Set<number>();
+      for (const rec of game.getCharacters(cid)) {
+        const max = deriveCharacter(rec.data, r).maxHp;
+        if (rec.data.hpCurrent > max) {
+          rec.data.hpCurrent = Math.max(0, max);
+          game.saveCharacter(rec.id, rec.data);
+          clamped = true;
+        }
+        for (const id of game.syncCharacterTokens(rec, r)) scenes.add(id);
+      }
+      return { clamped, scenes };
+    })();
+    ack?.({ ok: true });
+    io.to(`campaign:${cid}`).emit('campaign:updated', { campaign: campaignSummary(cid)! });
+    if (clamped) broadcastCharacters(cid);
+    for (const sceneId of scenes) broadcastScene(cid, sceneId);
   }, ack));
 
   // ----- sound -----

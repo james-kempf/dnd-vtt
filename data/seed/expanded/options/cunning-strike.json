@@ -1,0 +1,61 @@
+{
+  "id": "cunning-strike",
+  "name": "Cunning Strike",
+  "book": "phb24",
+  "options": [
+    {
+      "id": "poison",
+      "name": "Poison (1d6)",
+      "description": "The target makes a Constitution save or is Poisoned for a minute, repeating the save at the end of each of its turns. Needs a poisoner's kit.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "trip",
+      "name": "Trip (1d6)",
+      "description": "A Large or smaller target makes a Dexterity save or falls Prone.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "withdraw",
+      "name": "Withdraw (1d6)",
+      "description": "After the attack you move up to half your speed without provoking opportunity attacks.",
+      "prereq": {
+        "level": 5
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "daze",
+      "name": "Daze (2d6)",
+      "description": "The target makes a Constitution save or, on its next turn, can take only one of a move, an action or a bonus action.",
+      "prereq": {
+        "level": 14
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "knock-out",
+      "name": "Knock Out (6d6)",
+      "description": "The target makes a Constitution save or is Unconscious for a minute or until it takes damage, repeating the save at the end of each of its turns.",
+      "prereq": {
+        "level": 14
+      },
+      "book": "phb24"
+    },
+    {
+      "id": "obscure",
+      "name": "Obscure (3d6)",
+      "description": "The target makes a Dexterity save or is Blinded until the end of its next turn.",
+      "prereq": {
+        "level": 14
+      },
+      "book": "phb24"
+    }
+  ]
+}

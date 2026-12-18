@@ -1,0 +1,714 @@
+[
+  {
+    "id": "oath-of-the-ancients",
+    "classId": "paladin-2024",
+    "name": "Oath of the Ancients",
+    "book": "phb24",
+    "description": "Paladins sworn to preserve light, life and beauty against the darkness, often allied with fey and nature.",
+    "features": [
+      {
+        "id": "oath-of-the-ancients-oath-of-the-ancients-spells-3",
+        "level": 3,
+        "name": "Oath of the Ancients Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Ensnaring Strike, Speak with Animals (level 3); Misty Step, Moonbeam (level 5); Plant Growth, Protection from Energy (level 9); Ice Storm, Stoneskin (level 13); Commune with Nature, Tree Stride (level 17).",
+        "alwaysPrepared": [
+          "speak-with-animals"
+        ]
+      },
+      {
+        "id": "oath-of-the-ancients-nature-s-wrath-3",
+        "level": 3,
+        "name": "Nature's Wrath",
+        "description": "Channel Divinity option: spectral vines rise around you; each creature you choose within 15 feet makes a Strength save or is restrained for 1 minute, repeating the save each turn."
+      },
+      {
+        "id": "oath-of-the-ancients-oath-of-the-ancients-spells-level-5-5",
+        "level": 5,
+        "name": "Oath of the Ancients Spells (level 5)",
+        "description": "Oath of the Ancients Spells gained at level 5: Misty Step, Moonbeam.",
+        "alwaysPrepared": [
+          "misty-step-2024",
+          "moonbeam"
+        ]
+      },
+      {
+        "id": "oath-of-the-ancients-aura-of-warding-7",
+        "level": 7,
+        "name": "Aura of Warding",
+        "description": "You and allies in your Aura of Protection have resistance to necrotic, psychic and radiant damage."
+      },
+      {
+        "id": "oath-of-the-ancients-oath-of-the-ancients-spells-level-9-9",
+        "level": 9,
+        "name": "Oath of the Ancients Spells (level 9)",
+        "description": "Oath of the Ancients Spells gained at level 9: Plant Growth, Protection from Energy.",
+        "alwaysPrepared": [
+          "protection-from-energy"
+        ]
+      },
+      {
+        "id": "oath-of-the-ancients-oath-of-the-ancients-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of the Ancients Spells (level 13)",
+        "description": "Oath of the Ancients Spells gained at level 13: Ice Storm, Stoneskin.",
+        "alwaysPrepared": [
+          "stoneskin"
+        ]
+      },
+      {
+        "id": "oath-of-the-ancients-undying-sentinel-15",
+        "level": 15,
+        "name": "Undying Sentinel",
+        "description": "When reduced to 0 hit points without dying, drop to 1 hit point and regain hit points equal to three times your paladin level. Once per long rest. You also cannot be aged magically.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "oath-of-the-ancients-oath-of-the-ancients-spells-level-17-17",
+        "level": 17,
+        "name": "Oath of the Ancients Spells (level 17)",
+        "description": "Oath of the Ancients Spells gained at level 17: Commune with Nature, Tree Stride.",
+        "alwaysPrepared": [
+          "tree-stride"
+        ]
+      },
+      {
+        "id": "oath-of-the-ancients-elder-champion-20",
+        "level": 20,
+        "name": "Elder Champion",
+        "description": "Bonus Action: for 1 minute regain 10 hit points at the start of each turn, and enemies in your aura have disadvantage on saves against your spells and Channel Divinity. Once per long rest, or by spending a 5th-level slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oath-of-conquest",
+    "classId": "paladin-2024",
+    "name": "Oath of Conquest",
+    "book": "xgte",
+    "description": "Paladins who seek glory by crushing the forces of chaos and ruling through fear.",
+    "features": [
+      {
+        "id": "oath-of-conquest-oath-of-conquest-spells-3",
+        "level": 3,
+        "name": "Oath of Conquest Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Armor of Agathys, Command (level 3); Hold Person, Spiritual Weapon (level 5); Bestow Curse, Fear (level 9); Dominate Beast, Stoneskin (level 13); Cloudkill, Dominate Person (level 17).",
+        "alwaysPrepared": [
+          "armor-of-agathys",
+          "command"
+        ]
+      },
+      {
+        "id": "oath-of-conquest-conquering-presence-3",
+        "level": 3,
+        "name": "Conquering Presence",
+        "description": "Channel Divinity option: each creature you choose within 30 feet makes a Wisdom save or is frightened of you for 1 minute."
+      },
+      {
+        "id": "oath-of-conquest-guided-strike-3",
+        "level": 3,
+        "name": "Guided Strike",
+        "description": "Channel Divinity option: add +10 to an attack roll you make, after seeing the roll."
+      },
+      {
+        "id": "oath-of-conquest-oath-of-conquest-spells-level-5-5",
+        "level": 5,
+        "name": "Oath of Conquest Spells (level 5)",
+        "description": "Oath of Conquest Spells gained at level 5: Hold Person, Spiritual Weapon.",
+        "alwaysPrepared": [
+          "hold-person-2024",
+          "spiritual-weapon-2024"
+        ]
+      },
+      {
+        "id": "oath-of-conquest-aura-of-conquest-7",
+        "level": 7,
+        "name": "Aura of Conquest",
+        "description": "Creatures frightened of you have speed 0 while in your aura and take psychic damage equal to half your paladin level when they start their turn there."
+      },
+      {
+        "id": "oath-of-conquest-oath-of-conquest-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of Conquest Spells (level 13)",
+        "description": "Oath of Conquest Spells gained at level 13: Dominate Beast, Stoneskin.",
+        "alwaysPrepared": [
+          "stoneskin"
+        ]
+      },
+      {
+        "id": "oath-of-conquest-scornful-rebuke-15",
+        "level": 15,
+        "name": "Scornful Rebuke",
+        "description": "A creature that hits you with an attack takes psychic damage equal to your Charisma modifier (minimum 1), if you are not incapacitated."
+      },
+      {
+        "id": "oath-of-conquest-invincible-conqueror-20",
+        "level": 20,
+        "name": "Invincible Conqueror",
+        "description": "Action: for 1 minute gain resistance to all damage, one extra attack when you take the Attack action, and critical hits on 19 or 20. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oath-of-crown",
+    "classId": "paladin-2024",
+    "name": "Oath of Crown",
+    "book": "scag",
+    "description": "Paladins sworn to civilization and the rule of law, guarding their sovereign and the people.",
+    "features": [
+      {
+        "id": "oath-of-crown-oath-of-the-crown-spells-3",
+        "level": 3,
+        "name": "Oath of the Crown Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Command, Compelled Duel (level 3); Warding Bond, Zone of Truth (level 5); Aura of Vitality, Spirit Guardians (level 9); Banishment, Guardian of Faith (level 13); Circle of Power, Geas (level 17).",
+        "alwaysPrepared": [
+          "command"
+        ]
+      },
+      {
+        "id": "oath-of-crown-champion-challenge-3",
+        "level": 3,
+        "name": "Champion Challenge",
+        "description": "Channel Divinity option: each creature you choose within 30 feet makes a Wisdom save or cannot willingly move more than 30 feet away from you."
+      },
+      {
+        "id": "oath-of-crown-turn-the-tide-3",
+        "level": 3,
+        "name": "Turn the Tide",
+        "description": "Channel Divinity option: Bonus Action: each creature within 30 feet that can hear you and is at half hit points or fewer regains 1d6 plus your Charisma modifier."
+      },
+      {
+        "id": "oath-of-crown-divine-allegiance-7",
+        "level": 7,
+        "name": "Divine Allegiance",
+        "description": "Reaction: when a creature within 5 feet takes damage, take that damage instead of it."
+      },
+      {
+        "id": "oath-of-crown-oath-of-the-crown-spells-level-9-9",
+        "level": 9,
+        "name": "Oath of the Crown Spells (level 9)",
+        "description": "Oath of the Crown Spells gained at level 9: Aura of Vitality, Spirit Guardians.",
+        "alwaysPrepared": [
+          "spirit-guardians-2024"
+        ]
+      },
+      {
+        "id": "oath-of-crown-oath-of-the-crown-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of the Crown Spells (level 13)",
+        "description": "Oath of the Crown Spells gained at level 13: Banishment, Guardian of Faith.",
+        "alwaysPrepared": [
+          "banishment-2024"
+        ]
+      },
+      {
+        "id": "oath-of-crown-unyielding-spirit-15",
+        "level": 15,
+        "name": "Unyielding Spirit",
+        "description": "You have advantage on saving throws against being paralyzed or stunned."
+      },
+      {
+        "id": "oath-of-crown-exalted-champion-20",
+        "level": 20,
+        "name": "Exalted Champion",
+        "description": "Action: for 1 hour resist bludgeoning, piercing and slashing from nonmagical weapons, and you and allies within 30 feet have advantage on death saves and Wisdom saves. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oath-of-devotion-2024",
+    "classId": "paladin-2024",
+    "name": "Oath of Devotion",
+    "book": "phb24",
+    "description": "Paladins bound to the ideals of justice, honesty and order, the classic shining knight.",
+    "features": [
+      {
+        "id": "oath-of-devotion-2024-oath-of-devotion-spells-3",
+        "level": 3,
+        "name": "Oath of Devotion Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Protection from Evil and Good, Shield of Faith (level 3); Aid, Zone of Truth (level 5); Beacon of Hope, Dispel Magic (level 9); Freedom of Movement, Guardian of Faith (level 13); Commune, Flame Strike (level 17).",
+        "alwaysPrepared": [
+          "protection-from-evil-and-good"
+        ]
+      },
+      {
+        "id": "oath-of-devotion-2024-sacred-weapon-3",
+        "level": 3,
+        "name": "Sacred Weapon",
+        "description": "Channel Divinity option: when you take the Attack action, empower one weapon for 10 minutes: add your Charisma modifier to its attack rolls, it sheds light, and it can deal radiant damage."
+      },
+      {
+        "id": "oath-of-devotion-2024-oath-of-devotion-spells-level-5-5",
+        "level": 5,
+        "name": "Oath of Devotion Spells (level 5)",
+        "description": "Oath of Devotion Spells gained at level 5: Aid, Zone of Truth.",
+        "alwaysPrepared": [
+          "aid-2024"
+        ]
+      },
+      {
+        "id": "oath-of-devotion-2024-aura-of-devotion-7",
+        "level": 7,
+        "name": "Aura of Devotion",
+        "description": "You and allies in your Aura of Protection are immune to the charmed condition; a charm on an ally ends when it enters the aura."
+      },
+      {
+        "id": "oath-of-devotion-2024-oath-of-devotion-spells-level-9-9",
+        "level": 9,
+        "name": "Oath of Devotion Spells (level 9)",
+        "description": "Oath of Devotion Spells gained at level 9: Beacon of Hope, Dispel Magic.",
+        "alwaysPrepared": [
+          "dispel-magic-2024"
+        ]
+      },
+      {
+        "id": "oath-of-devotion-2024-oath-of-devotion-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of Devotion Spells (level 13)",
+        "description": "Oath of Devotion Spells gained at level 13: Freedom of Movement, Guardian of Faith.",
+        "alwaysPrepared": [
+          "freedom-of-movement"
+        ]
+      },
+      {
+        "id": "oath-of-devotion-2024-smite-of-protection-15",
+        "level": 15,
+        "name": "Smite of Protection",
+        "description": "When you cast Divine Smite, you and allies in your aura gain half cover until the start of your next turn."
+      },
+      {
+        "id": "oath-of-devotion-2024-holy-nimbus-20",
+        "level": 20,
+        "name": "Holy Nimbus",
+        "description": "Bonus Action: for 10 minutes enemies starting their turn in your aura take radiant damage equal to your Charisma modifier plus proficiency bonus, you have advantage on saves against fiends and undead, and you shed bright light. Once per long rest, or by spending a 5th-level slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oath-of-glory",
+    "classId": "paladin-2024",
+    "name": "Oath of Glory",
+    "book": "phb24",
+    "description": "Paladins who believe they and their companions are destined for heroic deeds, training as peerless athletes.",
+    "features": [
+      {
+        "id": "oath-of-glory-oath-of-glory-spells-3",
+        "level": 3,
+        "name": "Oath of Glory Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Guiding Bolt, Heroism (level 3); Enhance Ability, Magic Weapon (level 5); Haste, Protection from Energy (level 9); Compulsion, Freedom of Movement (level 13); Legend Lore, Yolande's Regal Presence (level 17).",
+        "alwaysPrepared": [
+          "guiding-bolt-2024"
+        ]
+      },
+      {
+        "id": "oath-of-glory-inspiring-smite-3",
+        "level": 3,
+        "name": "Inspiring Smite",
+        "description": "Right after casting Divine Smite, expend a Channel Divinity use to share 2d8 plus your paladin level temporary hit points among creatures you choose within 30 feet."
+      },
+      {
+        "id": "oath-of-glory-peerless-athlete-3",
+        "level": 3,
+        "name": "Peerless Athlete",
+        "description": "Channel Divinity option: Bonus Action: for 1 hour gain advantage on Athletics and Acrobatics checks and jump 10 feet farther."
+      },
+      {
+        "id": "oath-of-glory-aura-of-alacrity-7",
+        "level": 7,
+        "name": "Aura of Alacrity",
+        "description": "Your speed increases by 10 feet, and allies who start their turn in or enter your aura gain 10 feet of speed until the end of their turn."
+      },
+      {
+        "id": "oath-of-glory-oath-of-glory-spells-level-9-9",
+        "level": 9,
+        "name": "Oath of Glory Spells (level 9)",
+        "description": "Oath of Glory Spells gained at level 9: Haste, Protection from Energy.",
+        "alwaysPrepared": [
+          "haste-2024",
+          "protection-from-energy"
+        ]
+      },
+      {
+        "id": "oath-of-glory-oath-of-glory-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of Glory Spells (level 13)",
+        "description": "Oath of Glory Spells gained at level 13: Compulsion, Freedom of Movement.",
+        "alwaysPrepared": [
+          "freedom-of-movement"
+        ]
+      },
+      {
+        "id": "oath-of-glory-glorious-defense-15",
+        "level": 15,
+        "name": "Glorious Defense",
+        "description": "Reaction: when you or a creature within 10 feet is hit, add your Charisma modifier (minimum +1) to the target's AC; if the attack then misses, you can attack the attacker. Uses equal your Charisma modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "cha",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "oath-of-glory-oath-of-glory-spells-level-17-17",
+        "level": 17,
+        "name": "Oath of Glory Spells (level 17)",
+        "description": "Oath of Glory Spells gained at level 17: Legend Lore, Yolande's Regal Presence.",
+        "alwaysPrepared": [
+          "yolandes-regal-presence"
+        ]
+      },
+      {
+        "id": "oath-of-glory-living-legend-20",
+        "level": 20,
+        "name": "Living Legend",
+        "description": "Bonus Action: for 10 minutes gain advantage on Charisma checks, turn one missed attack per turn into a hit, and reroll a failed save. Once per long rest, or by spending a 5th-level slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oath-of-redemption",
+    "classId": "paladin-2024",
+    "name": "Oath of Redemption",
+    "book": "xgte",
+    "description": "Paladins who offer even their enemies a chance at redemption, using violence only as a last resort.",
+    "features": [
+      {
+        "id": "oath-of-redemption-oath-of-redemption-spells-3",
+        "level": 3,
+        "name": "Oath of Redemption Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Sanctuary, Sleep (level 3); Calm Emotions, Hold Person (level 5); Counterspell, Hypnotic Pattern (level 9); Otiluke's Resilient Sphere, Stoneskin (level 13); Hold Monster, Wall of Force (level 17).",
+        "alwaysPrepared": [
+          "sleep"
+        ]
+      },
+      {
+        "id": "oath-of-redemption-emissary-of-peace-3",
+        "level": 3,
+        "name": "Emissary of Peace",
+        "description": "Channel Divinity option: Bonus Action: gain +5 to Persuasion checks for 10 minutes."
+      },
+      {
+        "id": "oath-of-redemption-rebuke-the-violent-3",
+        "level": 3,
+        "name": "Rebuke the Violent",
+        "description": "Channel Divinity option: Reaction: when an attacker within 30 feet damages another creature, the attacker makes a Wisdom save, taking radiant damage equal to the damage it dealt, half on success."
+      },
+      {
+        "id": "oath-of-redemption-oath-of-redemption-spells-level-5-5",
+        "level": 5,
+        "name": "Oath of Redemption Spells (level 5)",
+        "description": "Oath of Redemption Spells gained at level 5: Calm Emotions, Hold Person.",
+        "alwaysPrepared": [
+          "hold-person-2024"
+        ]
+      },
+      {
+        "id": "oath-of-redemption-aura-of-the-guardian-7",
+        "level": 7,
+        "name": "Aura of the Guardian",
+        "description": "Reaction: when a creature in your aura takes damage, take that damage instead; it cannot be reduced or prevented."
+      },
+      {
+        "id": "oath-of-redemption-oath-of-redemption-spells-level-9-9",
+        "level": 9,
+        "name": "Oath of Redemption Spells (level 9)",
+        "description": "Oath of Redemption Spells gained at level 9: Counterspell, Hypnotic Pattern.",
+        "alwaysPrepared": [
+          "counterspell-2024",
+          "hypnotic-pattern-2024"
+        ]
+      },
+      {
+        "id": "oath-of-redemption-oath-of-redemption-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of Redemption Spells (level 13)",
+        "description": "Oath of Redemption Spells gained at level 13: Otiluke's Resilient Sphere, Stoneskin.",
+        "alwaysPrepared": [
+          "stoneskin"
+        ]
+      },
+      {
+        "id": "oath-of-redemption-protective-spirit-15",
+        "level": 15,
+        "name": "Protective Spirit",
+        "description": "At the end of your turn, if you are below half your hit points and not incapacitated, regain 1d6 plus half your paladin level."
+      },
+      {
+        "id": "oath-of-redemption-oath-of-redemption-spells-level-17-17",
+        "level": 17,
+        "name": "Oath of Redemption Spells (level 17)",
+        "description": "Oath of Redemption Spells gained at level 17: Hold Monster, Wall of Force.",
+        "alwaysPrepared": [
+          "hold-monster-2024",
+          "wall-of-force"
+        ]
+      },
+      {
+        "id": "oath-of-redemption-emissary-of-redemption-20",
+        "level": 20,
+        "name": "Emissary of Redemption",
+        "description": "You resist all damage dealt by creatures, and when a creature damages you it takes radiant damage equal to half of what it dealt. Both benefits end against a creature you attack or harm until you finish a long rest."
+      }
+    ]
+  },
+  {
+    "id": "oath-of-vengeance",
+    "classId": "paladin-2024",
+    "name": "Oath of Vengeance",
+    "book": "phb24",
+    "description": "Paladins sworn to punish grievous wrongdoing at any cost.",
+    "features": [
+      {
+        "id": "oath-of-vengeance-oath-of-vengeance-spells-3",
+        "level": 3,
+        "name": "Oath of Vengeance Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Bane, Hunter's Mark (level 3); Hold Person, Misty Step (level 5); Haste, Protection from Energy (level 9); Banishment, Dimension Door (level 13); Hold Monster, Scrying (level 17).",
+        "alwaysPrepared": [
+          "bane",
+          "hunters-mark-2024"
+        ]
+      },
+      {
+        "id": "oath-of-vengeance-vow-of-enmity-3",
+        "level": 3,
+        "name": "Vow of Enmity",
+        "description": "When you take the Attack action, expend a Channel Divinity use to vow enmity against a creature within 30 feet: advantage on attack rolls against it for 1 minute. If it drops to 0 hit points you can move the vow to another creature."
+      },
+      {
+        "id": "oath-of-vengeance-oath-of-vengeance-spells-level-5-5",
+        "level": 5,
+        "name": "Oath of Vengeance Spells (level 5)",
+        "description": "Oath of Vengeance Spells gained at level 5: Hold Person, Misty Step.",
+        "alwaysPrepared": [
+          "hold-person-2024",
+          "misty-step-2024"
+        ]
+      },
+      {
+        "id": "oath-of-vengeance-relentless-avenger-7",
+        "level": 7,
+        "name": "Relentless Avenger",
+        "description": "When you hit with an Opportunity Attack, reduce the target's speed to 0 until the end of the turn and move up to half your speed without provoking."
+      },
+      {
+        "id": "oath-of-vengeance-oath-of-vengeance-spells-level-9-9",
+        "level": 9,
+        "name": "Oath of Vengeance Spells (level 9)",
+        "description": "Oath of Vengeance Spells gained at level 9: Haste, Protection from Energy.",
+        "alwaysPrepared": [
+          "haste-2024",
+          "protection-from-energy"
+        ]
+      },
+      {
+        "id": "oath-of-vengeance-oath-of-vengeance-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of Vengeance Spells (level 13)",
+        "description": "Oath of Vengeance Spells gained at level 13: Banishment, Dimension Door.",
+        "alwaysPrepared": [
+          "banishment-2024",
+          "dimension-door-2024"
+        ]
+      },
+      {
+        "id": "oath-of-vengeance-soul-of-vengeance-15",
+        "level": 15,
+        "name": "Soul of Vengeance",
+        "description": "Reaction: when the target of your Vow of Enmity attacks, make a melee attack against it."
+      },
+      {
+        "id": "oath-of-vengeance-oath-of-vengeance-spells-level-17-17",
+        "level": 17,
+        "name": "Oath of Vengeance Spells (level 17)",
+        "description": "Oath of Vengeance Spells gained at level 17: Hold Monster, Scrying.",
+        "alwaysPrepared": [
+          "hold-monster-2024",
+          "scrying"
+        ]
+      },
+      {
+        "id": "oath-of-vengeance-avenging-angel-20",
+        "level": 20,
+        "name": "Avenging Angel",
+        "description": "Bonus Action: for 10 minutes gain a 60-foot flying speed and hover, and enemies that start their turn in your aura make a Wisdom save or are frightened, with attacks against them having advantage. Once per long rest, or by spending a 5th-level slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oath-of-the-watchers",
+    "classId": "paladin-2024",
+    "name": "Oath of the Watchers",
+    "book": "tcoe",
+    "description": "Paladins who guard the mortal world against extraplanar threats.",
+    "features": [
+      {
+        "id": "oath-of-the-watchers-oath-of-the-watchers-spells-3",
+        "level": 3,
+        "name": "Oath of the Watchers Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Alarm, Detect Magic (level 3); Moonbeam, See Invisibility (level 5); Counterspell, Nondetection (level 9); Aura of Purity, Banishment (level 13); Hold Monster, Scrying (level 17).",
+        "alwaysPrepared": [
+          "detect-magic-2024"
+        ]
+      },
+      {
+        "id": "oath-of-the-watchers-watcher-s-will-3",
+        "level": 3,
+        "name": "Watcher's Will",
+        "description": "Channel Divinity option: choose creatures within 30 feet, up to your Charisma modifier (minimum 1); for 1 minute they have advantage on Intelligence, Wisdom and Charisma saves."
+      },
+      {
+        "id": "oath-of-the-watchers-abjure-the-extraplanar-3",
+        "level": 3,
+        "name": "Abjure the Extraplanar",
+        "description": "Channel Divinity option: each aberration, celestial, elemental, fey or fiend within 30 feet makes a Wisdom save or is turned for 1 minute."
+      },
+      {
+        "id": "oath-of-the-watchers-oath-of-the-watchers-spells-level-5-5",
+        "level": 5,
+        "name": "Oath of the Watchers Spells (level 5)",
+        "description": "Oath of the Watchers Spells gained at level 5: Moonbeam, See Invisibility.",
+        "alwaysPrepared": [
+          "moonbeam"
+        ]
+      },
+      {
+        "id": "oath-of-the-watchers-aura-of-the-sentinel-7",
+        "level": 7,
+        "name": "Aura of the Sentinel",
+        "description": "You and creatures you choose in your aura add your proficiency bonus to initiative rolls."
+      },
+      {
+        "id": "oath-of-the-watchers-oath-of-the-watchers-spells-level-9-9",
+        "level": 9,
+        "name": "Oath of the Watchers Spells (level 9)",
+        "description": "Oath of the Watchers Spells gained at level 9: Counterspell, Nondetection.",
+        "alwaysPrepared": [
+          "counterspell-2024"
+        ]
+      },
+      {
+        "id": "oath-of-the-watchers-oath-of-the-watchers-spells-level-13-13",
+        "level": 13,
+        "name": "Oath of the Watchers Spells (level 13)",
+        "description": "Oath of the Watchers Spells gained at level 13: Aura of Purity, Banishment.",
+        "alwaysPrepared": [
+          "banishment-2024"
+        ]
+      },
+      {
+        "id": "oath-of-the-watchers-vigilant-rebuke-15",
+        "level": 15,
+        "name": "Vigilant Rebuke",
+        "description": "Reaction: when you or a creature within 30 feet succeeds on an Intelligence, Wisdom or Charisma save, deal 2d8 plus your Charisma modifier force damage to the creature that forced the save."
+      },
+      {
+        "id": "oath-of-the-watchers-oath-of-the-watchers-spells-level-17-17",
+        "level": 17,
+        "name": "Oath of the Watchers Spells (level 17)",
+        "description": "Oath of the Watchers Spells gained at level 17: Hold Monster, Scrying.",
+        "alwaysPrepared": [
+          "hold-monster-2024",
+          "scrying"
+        ]
+      },
+      {
+        "id": "oath-of-the-watchers-mortal-bulwark-20",
+        "level": 20,
+        "name": "Mortal Bulwark",
+        "description": "Bonus Action: for 1 minute gain truesight to 120 feet and advantage on attacks against aberrations, celestials, elementals, fey and fiends, and your hits can banish them (Charisma save). Once per long rest, or by spending a 5th-level slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oathbreaker",
+    "classId": "paladin-2024",
+    "name": "Oathbreaker",
+    "book": "dmg14",
+    "description": "A paladin who broke their sacred oath to serve dark ambition or an evil power.",
+    "features": [
+      {
+        "id": "oathbreaker-oathbreaker-spells-3",
+        "level": 3,
+        "name": "Oathbreaker Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Hellish Rebuke, Inflict Wounds (level 3); Crown of Madness, Darkness (level 5); Animate Dead, Bestow Curse (level 9); Blight, Confusion (level 13); Contagion, Dominate Person (level 17).",
+        "alwaysPrepared": [
+          "hellish-rebuke"
+        ]
+      },
+      {
+        "id": "oathbreaker-control-undead-3",
+        "level": 3,
+        "name": "Control Undead",
+        "description": "Channel Divinity option: one undead within 30 feet makes a Wisdom save or obeys your commands for 24 hours (its challenge rating must not exceed your paladin level)."
+      },
+      {
+        "id": "oathbreaker-dreadful-aspect-3",
+        "level": 3,
+        "name": "Dreadful Aspect",
+        "description": "Channel Divinity option: each creature you choose within 30 feet makes a Wisdom save or is frightened of you for 1 minute."
+      },
+      {
+        "id": "oathbreaker-oathbreaker-spells-level-5-5",
+        "level": 5,
+        "name": "Oathbreaker Spells (level 5)",
+        "description": "Oathbreaker Spells gained at level 5: Crown of Madness, Darkness.",
+        "alwaysPrepared": [
+          "darkness"
+        ]
+      },
+      {
+        "id": "oathbreaker-aura-of-hate-7",
+        "level": 7,
+        "name": "Aura of Hate",
+        "description": "You and fiends and undead within your aura add your Charisma modifier to melee weapon damage rolls."
+      },
+      {
+        "id": "oathbreaker-supernatural-resistance-15",
+        "level": 15,
+        "name": "Supernatural Resistance",
+        "description": "You resist bludgeoning, piercing and slashing damage from nonmagical weapons."
+      },
+      {
+        "id": "oathbreaker-dread-lord-20",
+        "level": 20,
+        "name": "Dread Lord",
+        "description": "Action: for 1 minute an aura of gloom dims bright light around you, enemies frightened of you take 4d10 psychic damage at the start of their turns, and as a Bonus Action you can strike with shadows for 3d10 necrotic damage. Once per long rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      }
+    ]
+  }
+]

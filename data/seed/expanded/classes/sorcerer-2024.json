@@ -1,0 +1,262 @@
+{
+  "id": "sorcerer-2024",
+  "name": "Sorcerer (2024)",
+  "hitDie": 6,
+  "primary": [
+    "cha"
+  ],
+  "saves": [
+    "con",
+    "cha"
+  ],
+  "caster": "full",
+  "spellAbility": "cha",
+  "armor": [],
+  "weapons": [
+    "simple"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "arcana",
+    "deception",
+    "insight",
+    "intimidation",
+    "persuasion",
+    "religion"
+  ],
+  "startingEquipment": [
+    "Spear",
+    "2 Daggers",
+    "Arcane focus (crystal)",
+    "Dungeoneer's pack",
+    "28 gp"
+  ],
+  "features": [
+    "Spellcasting (CHA)",
+    "Innate Sorcery"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Sorcerer Subclass",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "spellcasting": {
+    "style": "known",
+    "cantrips": [
+      4,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "known": [
+      2,
+      4,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      16,
+      17,
+      17,
+      18,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "swap": true,
+    "prepared": [
+      2,
+      4,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      16,
+      17,
+      17,
+      18,
+      18,
+      19,
+      20,
+      21,
+      22
+    ]
+  },
+  "spellList": "sorcerer",
+  "progression": [
+    {
+      "id": "sorcerer-2024-spellcasting-1",
+      "level": 1,
+      "name": "Spellcasting",
+      "description": "You cast sorcerer spells with Charisma, using an arcane focus. The spells you have ready follow the sorcerer table; when you gain a level you can replace one of them."
+    },
+    {
+      "id": "sorcerer-2024-innate-sorcery-1",
+      "level": 1,
+      "name": "Innate Sorcery",
+      "description": "As a bonus action you unleash your inner magic for 1 minute: your sorcerer spell save DC rises by 1 and you have advantage on sorcerer spell attack rolls. Twice per long rest.",
+      "uses": {
+        "max": 2,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "sorcerer-2024-font-of-magic-2",
+      "level": 2,
+      "name": "Font of Magic",
+      "description": "You have sorcery points equal to your sorcerer level, regained on a long rest. Spend them to create spell slots or turn spell slots into points.",
+      "uses": {
+        "max": {
+          "level": 1
+        },
+        "recharge": "long",
+        "kind": "pool",
+        "unit": "sorcery points"
+      }
+    },
+    {
+      "id": "sorcerer-2024-metamagic-2",
+      "level": 2,
+      "name": "Metamagic",
+      "description": "Choose two Metamagic options; each lets you alter a spell by spending sorcery points. You can swap one option when you gain a level.",
+      "choice": {
+        "group": "metamagic-2024",
+        "count": 2
+      }
+    },
+    {
+      "id": "sorcerer-2024-sorcerer-subclass-3",
+      "level": 3,
+      "name": "Sorcerer Subclass",
+      "description": "Choose a sorcerer subclass. It grants features at 3rd, 6th, 14th and 18th level.",
+      "subclass": true
+    },
+    {
+      "id": "sorcerer-2024-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "sorcerer-2024-sorcerous-restoration-5",
+      "level": 5,
+      "name": "Sorcerous Restoration",
+      "description": "Once per long rest, when you finish a short rest you regain sorcery points up to half your sorcerer level (rounded down).",
+      "uses": {
+        "max": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "sorcerer-2024-subclass-feature-6",
+      "level": 6,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "sorcerer-2024-sorcery-incarnate-7",
+      "level": 7,
+      "name": "Sorcery Incarnate",
+      "description": "With no Innate Sorcery uses left you can spend 2 sorcery points to activate it. While it is active you can apply up to two Metamagic options to each spell."
+    },
+    {
+      "id": "sorcerer-2024-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "sorcerer-2024-metamagic-10",
+      "level": 10,
+      "name": "Metamagic",
+      "description": "Choose two more Metamagic options.",
+      "choice": {
+        "group": "metamagic-2024",
+        "count": 2
+      }
+    },
+    {
+      "id": "sorcerer-2024-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "sorcerer-2024-subclass-feature-14",
+      "level": 14,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "sorcerer-2024-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Gain the Ability Score Improvement feat or another feat you qualify for.",
+      "asi": true
+    },
+    {
+      "id": "sorcerer-2024-metamagic-17",
+      "level": 17,
+      "name": "Metamagic",
+      "description": "Choose two more Metamagic options.",
+      "choice": {
+        "group": "metamagic-2024",
+        "count": 2
+      }
+    },
+    {
+      "id": "sorcerer-2024-subclass-feature-18",
+      "level": 18,
+      "name": "Subclass Feature",
+      "description": "You gain a feature from your subclass."
+    },
+    {
+      "id": "sorcerer-2024-epic-boon-19",
+      "level": 19,
+      "name": "Epic Boon",
+      "description": "Gain an Epic Boon feat of your choice (or another feat you qualify for).",
+      "featChoice": "epic-boon"
+    },
+    {
+      "id": "sorcerer-2024-arcane-apotheosis-20",
+      "level": 20,
+      "name": "Arcane Apotheosis",
+      "description": "While Innate Sorcery is active, once on each of your turns you can apply one Metamagic option without spending sorcery points."
+    }
+  ],
+  "book": "phb24"
+}

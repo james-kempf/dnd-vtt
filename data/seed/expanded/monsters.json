@@ -1,0 +1,997 @@
+{
+  "monsters": [
+    {
+      "portrait": null,
+      "id": "flumph",
+      "name": "Flumph",
+      "size": "Small",
+      "type": "aberration",
+      "alignment": "lawful good",
+      "cr": "1/8",
+      "ac": 12,
+      "acNote": "",
+      "hp": 7,
+      "hpFormula": "2d6",
+      "speed": "5 ft., fly 30 ft.",
+      "abilities": {
+        "str": 6,
+        "dex": 15,
+        "con": 10,
+        "int": 14,
+        "wis": 14,
+        "cha": 11
+      },
+      "senses": "darkvision 60 ft., passive Perception 12",
+      "languages": "understands Undercommon but can't speak, telepathy 60 ft.",
+      "damageVulnerabilities": "psychic",
+      "traits": [
+        {
+          "name": "Telepathic Shroud",
+          "desc": "Its mind is veiled against telepathy and magic that would read its thoughts."
+        },
+        {
+          "name": "Upside-Down Vulnerability",
+          "desc": "Flipped onto its back, the flumph is helpless until it rights itself."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Tentacles",
+          "kind": "attack",
+          "attackBonus": 4,
+          "reach": "5 ft.",
+          "damage": "1d4+2",
+          "damageType": "piercing",
+          "desc": "Melee attack: +4 to hit, reach 5 ft.. Hit: 1d4+2 piercing damage. Stinging tentacles that also burn with acid."
+        },
+        {
+          "name": "Stench Spray",
+          "kind": "other",
+          "desc": "Sprays a foul-smelling liquid on nearby creatures, leaving them sickened by the reek."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "goblin-boss",
+      "name": "Goblin Boss",
+      "size": "Small",
+      "type": "humanoid (goblinoid)",
+      "alignment": "neutral evil",
+      "cr": "1",
+      "ac": 17,
+      "acNote": "chain shirt, shield",
+      "hp": 21,
+      "hpFormula": "6d6",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 10,
+        "int": 10,
+        "wis": 8,
+        "cha": 10
+      },
+      "senses": "darkvision 60 ft., passive Perception 9",
+      "languages": "Common, Goblin",
+      "traits": [],
+      "actions": [
+        {
+          "name": "Scimitar",
+          "kind": "attack",
+          "attackBonus": 4,
+          "reach": "5 ft.",
+          "damage": "1d6+2",
+          "damageType": "slashing",
+          "desc": "Melee attack: +4 to hit, reach 5 ft.. Hit: 1d6+2 slashing damage."
+        },
+        {
+          "name": "Redirect Attack (Reaction)",
+          "kind": "other",
+          "desc": "When targeted by an attack, the boss trades places with a goblin underling next to it, and the underling becomes the target."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "intellect-devourer",
+      "name": "Intellect Devourer",
+      "size": "Tiny",
+      "type": "aberration",
+      "alignment": "lawful evil",
+      "cr": "2",
+      "ac": 12,
+      "acNote": "",
+      "hp": 21,
+      "hpFormula": "6d4+6",
+      "speed": "40 ft.",
+      "abilities": {
+        "str": 6,
+        "dex": 14,
+        "con": 13,
+        "int": 12,
+        "wis": 11,
+        "cha": 10
+      },
+      "senses": "blindsight 60 ft. (blind beyond this radius), passive Perception 12",
+      "languages": "understands Deep Speech but can't speak, telepathy 60 ft.",
+      "damageResistances": "bludgeoning, piercing, and slashing from nonmagical attacks",
+      "conditionImmunities": "blinded",
+      "traits": [],
+      "actions": [
+        {
+          "name": "Claws",
+          "kind": "attack",
+          "attackBonus": 4,
+          "reach": "5 ft.",
+          "damage": "2d4+2",
+          "damageType": "slashing",
+          "desc": "Melee attack: +4 to hit, reach 5 ft.. Hit: 2d4+2 slashing damage."
+        },
+        {
+          "name": "Devour Intellect",
+          "kind": "other",
+          "desc": "Attacks a creature's mind and drains its Intelligence; a mind drained far enough is left senseless."
+        },
+        {
+          "name": "Body Thief",
+          "kind": "other",
+          "desc": "Takes over the brain of a senseless creature and controls its body from inside."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "beholder-zombie",
+      "name": "Beholder Zombie",
+      "size": "Large",
+      "type": "undead",
+      "alignment": "neutral evil",
+      "cr": "5",
+      "ac": 15,
+      "acNote": "natural armor",
+      "hp": 93,
+      "hpFormula": "11d10+33",
+      "speed": "0 ft., fly 20 ft. (hover)",
+      "abilities": {
+        "str": 10,
+        "dex": 8,
+        "con": 16,
+        "int": 3,
+        "wis": 8,
+        "cha": 5
+      },
+      "senses": "darkvision 60 ft., passive Perception 9",
+      "languages": "understands Deep Speech and Undercommon but can't speak",
+      "damageImmunities": "poison",
+      "conditionImmunities": "poisoned, prone",
+      "traits": [
+        {
+          "name": "Undead Fortitude",
+          "desc": "Damage that would drop it to 0 hit points may fail to destroy it, leaving it at 1 hit point instead."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "kind": "attack",
+          "attackBonus": 3,
+          "reach": "5 ft.",
+          "damage": "4d6",
+          "damageType": "piercing",
+          "desc": "Melee attack: +3 to hit, reach 5 ft.. Hit: 4d6 piercing damage."
+        },
+        {
+          "name": "Eye Ray",
+          "kind": "other",
+          "desc": "Fires one of four remaining magical eye rays, chosen at random."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "mind-flayer",
+      "name": "Mind Flayer",
+      "size": "Medium",
+      "type": "aberration",
+      "alignment": "lawful evil",
+      "cr": "7",
+      "ac": 15,
+      "acNote": "breastplate",
+      "hp": 71,
+      "hpFormula": "13d8+13",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 11,
+        "dex": 12,
+        "con": 12,
+        "int": 19,
+        "wis": 17,
+        "cha": 17
+      },
+      "senses": "darkvision 120 ft., passive Perception 16",
+      "languages": "Deep Speech, Undercommon, telepathy 120 ft.",
+      "traits": [],
+      "actions": [
+        {
+          "name": "Tentacles",
+          "kind": "attack",
+          "attackBonus": 7,
+          "reach": "5 ft.",
+          "damage": "2d10+4",
+          "damageType": "psychic",
+          "desc": "Melee attack: +7 to hit, reach 5 ft.. Hit: 2d10+4 psychic damage. Grabs a creature's head with its tentacles."
+        },
+        {
+          "name": "Extract Brain",
+          "kind": "attack",
+          "attackBonus": 7,
+          "reach": "5 ft.",
+          "damage": "10d10",
+          "damageType": "piercing",
+          "desc": "Melee attack: +7 to hit, reach 5 ft.. Hit: 10d10 piercing damage. Against a creature held in its tentacles: pulls out the brain, which can kill outright."
+        },
+        {
+          "name": "Mind Blast (Recharge 5-6)",
+          "kind": "other",
+          "desc": "A cone of psychic force that stuns the creatures caught in it."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "arch-hag",
+      "name": "Arch-Hag",
+      "size": "Medium",
+      "type": "fey",
+      "alignment": "neutral evil",
+      "cr": "11",
+      "ac": 17,
+      "acNote": "natural armor",
+      "hp": 187,
+      "hpFormula": "22d8+88",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 20,
+        "dex": 14,
+        "con": 18,
+        "int": 18,
+        "wis": 18,
+        "cha": 20
+      },
+      "senses": "darkvision 120 ft., passive Perception 18",
+      "languages": "Common, Elvish, Sylvan, and three other languages",
+      "traits": [
+        {
+          "name": "Master Coven Magic",
+          "desc": "Commands the magic of a hag coven on its own, without needing other hags beside it."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Claw",
+          "kind": "attack",
+          "attackBonus": 9,
+          "reach": "5 ft.",
+          "damage": "3d8+5",
+          "damageType": "slashing",
+          "desc": "Melee attack: +9 to hit, reach 5 ft.. Hit: 3d8+5 slashing damage."
+        },
+        {
+          "name": "Nightmare Stride",
+          "kind": "other",
+          "desc": "Steps through the dreams of others to reappear somewhere else."
+        },
+        {
+          "name": "Curse Inversion",
+          "kind": "other",
+          "desc": "Turns a curse back on whoever laid it, or twists a blessing into a curse."
+        }
+      ],
+      "book": "mm25"
+    },
+    {
+      "portrait": null,
+      "id": "beholder",
+      "name": "Beholder",
+      "size": "Large",
+      "type": "aberration",
+      "alignment": "lawful evil",
+      "cr": "13",
+      "ac": 16,
+      "acNote": "natural armor",
+      "hp": 180,
+      "hpFormula": "19d10+76",
+      "speed": "0 ft., fly 20 ft. (hover)",
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 18,
+        "int": 17,
+        "wis": 15,
+        "cha": 17
+      },
+      "senses": "darkvision 120 ft., passive Perception 22",
+      "languages": "Deep Speech, Undercommon",
+      "conditionImmunities": "prone",
+      "traits": [
+        {
+          "name": "Antimagic Cone",
+          "desc": "Its central eye projects a 150-foot cone in which all magic is suppressed."
+        },
+        {
+          "name": "Legendary Actions",
+          "desc": "Takes 3 legendary actions per round, each one an Eye Ray."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "kind": "attack",
+          "attackBonus": 5,
+          "reach": "5 ft.",
+          "damage": "4d6",
+          "damageType": "piercing",
+          "desc": "Melee attack: +5 to hit, reach 5 ft.. Hit: 4d6 piercing damage."
+        },
+        {
+          "name": "Eye Rays",
+          "kind": "other",
+          "desc": "Fires 3 random eye rays (save DC 16), drawn from: charm, paralyzing, fear, slowing, enervation, telekinetic, sleep, petrification, disintegration and death."
+        },
+        {
+          "name": "Legendary: Eye Ray",
+          "kind": "other",
+          "desc": "Fires one random eye ray."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "death-tyrant",
+      "name": "Death Tyrant",
+      "size": "Large",
+      "type": "undead",
+      "alignment": "lawful evil",
+      "cr": "14",
+      "ac": 19,
+      "acNote": "natural armor",
+      "hp": 187,
+      "hpFormula": "25d10+50",
+      "speed": "0 ft., fly 20 ft. (hover)",
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 14,
+        "int": 19,
+        "wis": 15,
+        "cha": 19
+      },
+      "senses": "darkvision 120 ft., passive Perception 20",
+      "languages": "Deep Speech, Undercommon",
+      "damageImmunities": "poison",
+      "conditionImmunities": "charmed, exhaustion, paralyzed, petrified, poisoned, prone",
+      "traits": [
+        {
+          "name": "Negative Energy Cone",
+          "desc": "Its central eye casts a cone of negative energy: creatures in it cannot regain hit points, and humanoids that die there rise as zombies."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "kind": "attack",
+          "attackBonus": 5,
+          "reach": "5 ft.",
+          "damage": "4d6",
+          "damageType": "piercing",
+          "desc": "Melee attack: +5 to hit, reach 5 ft.. Hit: 4d6 piercing damage."
+        },
+        {
+          "name": "Eye Rays",
+          "kind": "other",
+          "desc": "Fires random magical eye rays at creatures it can see."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "strahd-von-zarovich",
+      "name": "Strahd von Zarovich",
+      "size": "Medium",
+      "type": "undead (shapechanger)",
+      "alignment": "lawful evil",
+      "cr": "15",
+      "ac": 16,
+      "acNote": "natural armor",
+      "hp": 144,
+      "hpFormula": "17d8+68",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 18,
+        "dex": 18,
+        "con": 18,
+        "int": 20,
+        "wis": 15,
+        "cha": 18
+      },
+      "senses": "darkvision 120 ft., passive Perception 22",
+      "languages": "Abyssal, Common, Draconic, Elvish, Giant, Infernal",
+      "damageResistances": "necrotic; bludgeoning, piercing, and slashing from nonmagical attacks",
+      "traits": [
+        {
+          "name": "Master Vampire",
+          "desc": "An ancient and powerful vampire lord with all the strengths of his kind."
+        },
+        {
+          "name": "Shapechanger",
+          "desc": "Can take the form of a bat, a wolf or a cloud of mist."
+        },
+        {
+          "name": "Heart of Sorrow",
+          "desc": "A crystal heart in his castle absorbs damage meant for him while it survives."
+        },
+        {
+          "name": "Lair Magic",
+          "desc": "In his castle he can call on its magic to work wonders."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Unarmed Strike",
+          "kind": "attack",
+          "attackBonus": 9,
+          "reach": "5 ft.",
+          "damage": "1d8+4",
+          "damageType": "bludgeoning",
+          "desc": "Melee attack: +9 to hit, reach 5 ft.. Hit: 1d8+4 bludgeoning damage."
+        },
+        {
+          "name": "Bite",
+          "kind": "attack",
+          "attackBonus": 9,
+          "reach": "5 ft.",
+          "damage": "1d6+4",
+          "damageType": "piercing",
+          "desc": "Melee attack: +9 to hit, reach 5 ft.. Hit: 1d6+4 piercing damage."
+        }
+      ],
+      "book": "cos"
+    },
+    {
+      "portrait": null,
+      "id": "demilich",
+      "name": "Demilich",
+      "size": "Tiny",
+      "type": "undead",
+      "alignment": "neutral evil",
+      "cr": "18",
+      "ac": 20,
+      "acNote": "natural armor",
+      "hp": 80,
+      "hpFormula": "20d4",
+      "speed": "0 ft., fly 30 ft. (hover)",
+      "abilities": {
+        "str": 1,
+        "dex": 20,
+        "con": 10,
+        "int": 20,
+        "wis": 17,
+        "cha": 20
+      },
+      "senses": "truesight 120 ft., passive Perception 13",
+      "languages": "—",
+      "damageResistances": "bludgeoning, piercing, and slashing from magic weapons",
+      "damageImmunities": "necrotic, poison, psychic; bludgeoning, piercing, and slashing from nonmagical attacks",
+      "conditionImmunities": "charmed, deafened, exhaustion, frightened, paralyzed, petrified, poisoned, prone, stunned",
+      "traits": [],
+      "actions": [
+        {
+          "name": "Howl (Recharge 5-6)",
+          "kind": "other",
+          "desc": "An awful howl that can drop creatures that hear it to 0 hit points."
+        },
+        {
+          "name": "Life Drain",
+          "kind": "other",
+          "desc": "Drains the life force of several nearby creatures at once."
+        },
+        {
+          "name": "Trap Soul",
+          "kind": "other",
+          "desc": "Pulls a creature's soul into one of the gems set in its skull."
+        }
+      ],
+      "book": "mm14"
+    },
+    {
+      "portrait": null,
+      "id": "blob-of-annihilation",
+      "name": "Blob of Annihilation",
+      "size": "Gargantuan",
+      "type": "ooze",
+      "alignment": "unaligned",
+      "cr": "22",
+      "ac": 8,
+      "acNote": "",
+      "hp": 362,
+      "hpFormula": "25d20+100",
+      "speed": "40 ft., climb 40 ft.",
+      "abilities": {
+        "str": 24,
+        "dex": 6,
+        "con": 20,
+        "int": 1,
+        "wis": 6,
+        "cha": 1
+      },
+      "senses": "blindsight 120 ft. (blind beyond this radius), passive Perception 8",
+      "languages": "—",
+      "damageImmunities": "acid",
+      "conditionImmunities": "blinded, charmed, deafened, exhaustion, frightened, prone",
+      "traits": [
+        {
+          "name": "Absolute Dissolution",
+          "desc": "Whatever it absorbs is dissolved completely."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Disintegration Engulf",
+          "kind": "other",
+          "desc": "Flows over creatures and objects, swallowing and disintegrating them."
+        },
+        {
+          "name": "Acid Burst",
+          "kind": "other",
+          "desc": "Bursts acid over the area around it."
+        }
+      ],
+      "book": "mm25"
+    },
+    {
+      "portrait": null,
+      "id": "elder-tempest",
+      "name": "Elder Tempest",
+      "size": "Gargantuan",
+      "type": "elemental",
+      "alignment": "neutral",
+      "cr": "23",
+      "ac": 19,
+      "acNote": "",
+      "hp": 264,
+      "hpFormula": "16d20+96",
+      "speed": "0 ft., fly 120 ft. (hover)",
+      "abilities": {
+        "str": 23,
+        "dex": 28,
+        "con": 23,
+        "int": 2,
+        "wis": 21,
+        "cha": 18
+      },
+      "senses": "blindsight 60 ft., passive Perception 15",
+      "languages": "—",
+      "damageImmunities": "lightning, poison, thunder",
+      "conditionImmunities": "exhaustion, grappled, paralyzed, petrified, poisoned, prone, restrained, stunned",
+      "traits": [
+        {
+          "name": "Living Hurricane",
+          "desc": "A raging storm surrounds it as an aura."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Screaming Gale",
+          "kind": "other",
+          "desc": "A blast of howling wind that hurls creatures away."
+        },
+        {
+          "name": "Lightning Storm",
+          "kind": "other",
+          "desc": "Calls down lightning on creatures around it."
+        }
+      ],
+      "book": "mtof"
+    },
+    {
+      "portrait": null,
+      "id": "marut",
+      "name": "Marut",
+      "size": "Large",
+      "type": "construct (inevitable)",
+      "alignment": "lawful neutral",
+      "cr": "25",
+      "ac": 22,
+      "acNote": "natural armor",
+      "hp": 432,
+      "hpFormula": "32d10+256",
+      "speed": "40 ft., fly 30 ft. (hover)",
+      "abilities": {
+        "str": 28,
+        "dex": 12,
+        "con": 26,
+        "int": 19,
+        "wis": 15,
+        "cha": 18
+      },
+      "senses": "darkvision 60 ft., passive Perception 20",
+      "languages": "all but rarely speaks",
+      "damageResistances": "thunder; bludgeoning, piercing, and slashing from nonmagical attacks",
+      "damageImmunities": "poison",
+      "conditionImmunities": "charmed, frightened, paralyzed, poisoned, unconscious",
+      "traits": [],
+      "actions": [
+        {
+          "name": "Bludgeon",
+          "kind": "other",
+          "desc": "A blow that hits without an attack roll for 60 force damage."
+        },
+        {
+          "name": "Justify",
+          "kind": "other",
+          "desc": "Teleports itself, and those it chooses, across the planes."
+        }
+      ],
+      "book": "mtof"
+    },
+    {
+      "portrait": null,
+      "id": "demogorgon",
+      "name": "Demogorgon",
+      "size": "Huge",
+      "type": "fiend (demon)",
+      "alignment": "chaotic evil",
+      "cr": "26",
+      "ac": 22,
+      "acNote": "natural armor",
+      "hp": 406,
+      "hpFormula": "28d12+224",
+      "speed": "50 ft., swim 50 ft.",
+      "abilities": {
+        "str": 29,
+        "dex": 14,
+        "con": 26,
+        "int": 20,
+        "wis": 17,
+        "cha": 25
+      },
+      "senses": "truesight 120 ft., passive Perception 13",
+      "languages": "all, telepathy 120 ft.",
+      "damageResistances": "cold, fire, lightning",
+      "damageImmunities": "poison; bludgeoning, piercing, and slashing that is nonmagical",
+      "conditionImmunities": "charmed, exhaustion, frightened, poisoned",
+      "traits": [
+        {
+          "name": "Madness Aura",
+          "desc": "Creatures near it are driven toward madness."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Tentacle",
+          "kind": "attack",
+          "attackBonus": 17,
+          "reach": "10 ft.",
+          "damage": "3d12+9",
+          "damageType": "bludgeoning",
+          "desc": "Melee attack: +17 to hit, reach 10 ft.. Hit: 3d12+9 bludgeoning damage. Its touch rots flesh and lowers the target's hit point maximum."
+        },
+        {
+          "name": "Gaze",
+          "kind": "other",
+          "desc": "Its two heads gaze with hypnotic power."
+        }
+      ],
+      "book": "mtof"
+    },
+    {
+      "portrait": null,
+      "id": "sul-khatesh",
+      "name": "Sul Khatesh",
+      "size": "Huge",
+      "type": "fiend (overlord)",
+      "alignment": "lawful evil",
+      "cr": "28",
+      "ac": 22,
+      "acNote": "natural armor",
+      "hp": 475,
+      "hpFormula": "25d12+250",
+      "speed": "30 ft., fly 60 ft. (hover)",
+      "abilities": {
+        "str": 20,
+        "dex": 18,
+        "con": 30,
+        "int": 30,
+        "wis": 24,
+        "cha": 26
+      },
+      "senses": "truesight 120 ft., passive Perception 17",
+      "languages": "all, telepathy 120 ft.",
+      "traits": [
+        {
+          "name": "Invulnerable Spheres",
+          "desc": "Protective arcane spheres shield her."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Arcane Cataclysm",
+          "kind": "other",
+          "desc": "Unleashes a devastating storm of raw arcane power."
+        },
+        {
+          "name": "Maddening Secrets",
+          "kind": "other",
+          "desc": "Whispers forbidden secrets that unhinge the minds of those who hear them."
+        }
+      ],
+      "book": "erftlw"
+    },
+    {
+      "portrait": null,
+      "id": "niv-mizzet",
+      "name": "Niv-Mizzet",
+      "size": "Huge",
+      "type": "dragon",
+      "alignment": "chaotic neutral",
+      "cr": "26",
+      "ac": 22,
+      "acNote": "natural armor",
+      "hp": 507,
+      "hpFormula": "26d20+234",
+      "speed": "40 ft., fly 80 ft.",
+      "abilities": {
+        "str": 27,
+        "dex": 14,
+        "con": 29,
+        "int": 30,
+        "wis": 17,
+        "cha": 25
+      },
+      "senses": "blindsight 60 ft., darkvision 120 ft., passive Perception 23",
+      "languages": "all, telepathy 120 ft.",
+      "damageImmunities": "fire",
+      "traits": [
+        {
+          "name": "Draconic Omniscience",
+          "desc": "A vast mind that knows a great deal about the world around it."
+        },
+        {
+          "name": "Legendary Spell Concentration",
+          "desc": "Can hold concentration on more than one spell at a time."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "kind": "attack",
+          "attackBonus": 17,
+          "reach": "15 ft.",
+          "damage": "2d10+8",
+          "damageType": "piercing",
+          "desc": "Melee attack: +17 to hit, reach 15 ft.. Hit: 2d10+8 piercing damage."
+        }
+      ],
+      "book": "ggr"
+    },
+    {
+      "portrait": null,
+      "id": "zariel",
+      "name": "Zariel",
+      "size": "Large",
+      "type": "fiend (devil)",
+      "alignment": "lawful evil",
+      "cr": "26",
+      "ac": 21,
+      "acNote": "natural armor",
+      "hp": 580,
+      "hpFormula": "40d10+360",
+      "speed": "50 ft., fly 150 ft.",
+      "abilities": {
+        "str": 27,
+        "dex": 24,
+        "con": 28,
+        "int": 26,
+        "wis": 27,
+        "cha": 30
+      },
+      "senses": "darkvision 120 ft., passive Perception 26",
+      "languages": "all, telepathy 120 ft.",
+      "damageResistances": "cold, radiant; bludgeoning, piercing, and slashing that is nonmagical",
+      "damageImmunities": "fire, poison",
+      "conditionImmunities": "charmed, exhaustion, frightened, poisoned",
+      "traits": [],
+      "actions": [
+        {
+          "name": "Flail of Fire",
+          "kind": "other",
+          "desc": "A blazing flail strike."
+        },
+        {
+          "name": "Searing Burst",
+          "kind": "other",
+          "desc": "Releases a burst of searing fire around her."
+        },
+        {
+          "name": "Horrid Touch",
+          "kind": "other",
+          "desc": "A touch that wracks a creature with infernal corruption."
+        },
+        {
+          "name": "Teleport",
+          "kind": "other",
+          "desc": "Teleports to a spot she can see."
+        }
+      ],
+      "book": "bgdia"
+    },
+    {
+      "portrait": null,
+      "id": "orcus",
+      "name": "Orcus",
+      "size": "Huge",
+      "type": "fiend (demon)",
+      "alignment": "chaotic evil",
+      "cr": "26",
+      "ac": 17,
+      "acNote": "natural armor",
+      "hp": 405,
+      "hpFormula": "30d12+210",
+      "speed": "40 ft., fly 60 ft.",
+      "abilities": {
+        "str": 27,
+        "dex": 14,
+        "con": 25,
+        "int": 20,
+        "wis": 20,
+        "cha": 25
+      },
+      "senses": "truesight 120 ft., passive Perception 22",
+      "languages": "all, telepathy 120 ft.",
+      "damageResistances": "cold, fire, lightning",
+      "damageImmunities": "necrotic, poison; bludgeoning, piercing, and slashing that is nonmagical",
+      "conditionImmunities": "charmed, exhaustion, frightened, poisoned",
+      "traits": [
+        {
+          "name": "Wand of Orcus",
+          "desc": "His wand can summon undead totalling up to 500 hit points."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Wand of Orcus",
+          "kind": "attack",
+          "attackBonus": 19,
+          "reach": "10 ft.",
+          "damage": "3d8+8",
+          "damageType": "bludgeoning",
+          "desc": "Melee attack: +19 to hit, reach 10 ft.. Hit: 3d8+8 bludgeoning damage."
+        },
+        {
+          "name": "Creeping Doom",
+          "kind": "other",
+          "desc": "A creeping, deathly effect that spreads among his foes."
+        }
+      ],
+      "book": "mtof"
+    },
+    {
+      "portrait": null,
+      "id": "aspect-of-bahamut",
+      "name": "Aspect of Bahamut",
+      "size": "Gargantuan",
+      "type": "dragon (celestial)",
+      "alignment": "lawful good",
+      "cr": "30",
+      "ac": 22,
+      "acNote": "natural armor",
+      "hp": 507,
+      "hpFormula": "26d20+234",
+      "speed": "60 ft., fly 120 ft., swim 60 ft.",
+      "abilities": {
+        "str": 30,
+        "dex": 10,
+        "con": 29,
+        "int": 23,
+        "wis": 27,
+        "cha": 26
+      },
+      "senses": "blindsight 60 ft., darkvision 120 ft., passive Perception 28",
+      "languages": "all",
+      "damageImmunities": "cold, radiant",
+      "conditionImmunities": "charmed, frightened, poisoned",
+      "traits": [
+        {
+          "name": "Platinum Shield",
+          "desc": "Shields allies with his platinum radiance."
+        },
+        {
+          "name": "Mythic Form",
+          "desc": "When first reduced to 0 hit points he rises again in a mythic form with new power."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Exhalation of Calamity",
+          "kind": "other",
+          "desc": "A breath of devastating force."
+        }
+      ],
+      "book": "ftod"
+    },
+    {
+      "portrait": null,
+      "id": "aspect-of-tiamat",
+      "name": "Aspect of Tiamat",
+      "size": "Gargantuan",
+      "type": "dragon (fiend)",
+      "alignment": "chaotic evil",
+      "cr": "30",
+      "ac": 22,
+      "acNote": "natural armor",
+      "hp": 574,
+      "hpFormula": "28d20+280",
+      "speed": "60 ft., fly 120 ft.",
+      "abilities": {
+        "str": 30,
+        "dex": 10,
+        "con": 30,
+        "int": 26,
+        "wis": 26,
+        "cha": 28
+      },
+      "senses": "blindsight 60 ft., darkvision 120 ft., passive Perception 28",
+      "languages": "all",
+      "damageImmunities": "acid, cold, fire, lightning, poison",
+      "conditionImmunities": "charmed, frightened, poisoned",
+      "traits": [
+        {
+          "name": "Chromatic Radiance",
+          "desc": "Glows with the colours of her five heads."
+        },
+        {
+          "name": "Mythic Actions",
+          "desc": "Once her mythic power awakens she gains further actions each round."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Five Draconic Breaths",
+          "kind": "other",
+          "desc": "Each of her five heads exhales its own breath: acid, cold, fire, lightning or poison."
+        }
+      ],
+      "book": "ftod"
+    }
+  ],
+  "approximate": [
+    "flumph",
+    "goblin-boss",
+    "intellect-devourer",
+    "beholder-zombie",
+    "mind-flayer",
+    "arch-hag",
+    "beholder",
+    "death-tyrant",
+    "strahd-von-zarovich",
+    "demilich",
+    "blob-of-annihilation",
+    "elder-tempest",
+    "marut",
+    "demogorgon",
+    "sul-khatesh",
+    "niv-mizzet",
+    "zariel",
+    "orcus",
+    "aspect-of-bahamut",
+    "aspect-of-tiamat"
+  ]
+}

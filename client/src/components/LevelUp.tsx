@@ -5,9 +5,14 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Dices } from '../ui/icons';
 import { deriveCharacter, finalScores } from '../../../shared/character';
 import { emptyDraft, featAllowed, missingChoices, planLevel, preparedCount, commitLevel, type LevelDraft, type LevelPlan, type SpellPick } from '../../../shared/levelup';
-import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, ordinal } from '../../../shared/rules';
+import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, ordinal, type Ability } from '../../../shared/rules';
 import { roll as rollDice } from '../../../shared/dice';
-import type { CharacterData, RefData } from '../../../shared/types';
+import { bookAbbr } from '../../../shared/sources';
+import { levelUpRefs } from '../../../shared/ruleset';
+
+/** " · PHB '24" after a sourcebook entry's name; nothing for SRD. */
+const bookTag = (book?: string) => (book ? ` · ${bookAbbr(book)}` : '');
+import type { CharacterData, FeatDef, RefData } from '../../../shared/types';
 import { Box, Button, Card, Chip, Column, Dialog, Dropdown, Grid, Input, Label, List, ListItem, NumberStepper, PickerOption, Row, Segmented, Text } from '../ui';
 
 type StepId = 'hp' | 'subclass' | 'features' | 'asi' | 'spells' | 'summary';
@@ -21,11 +26,14 @@ const skillName = (id: string) => SKILLS.find(s => s.id === id)?.name ?? id;
 function stepOf(item: string, plan: LevelPlan): StepId {
   if (item === 'Hit points') return 'hp';
   if (item === (plan.cls.subclassLabel ?? 'Subclass')) return 'subclass';
-  if (item === 'Ability Score Improvement' || item === 'Feat') return 'asi';
+  if (item === 'Ability Score Improvement' || item === 'Feat' || item === 'Feat ability') return 'asi';
   if (item === 'Spell swap' || plan.spellPicks.some(p => p.label === item)) return 'spells';
   return 'features';
 }
 
+/** `refs`: FULL reference data stamped with the campaign ruleset (useDeriveRefs). The choices are offered from
+ *  levelUpRefs (R3: a class outside the campaign ruleset levels with its own edition's content); every derived value
+ *  shown here (CON modifier, scores, summary) comes from the full refs, as on the sheet (R2). */
 export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
   character: CharacterData; refs: RefData; onConfirm: (next: CharacterData) => void; onClose: () => void;
 }) {
@@ -33,10 +41,11 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
   const [draft, setDraft] = useState<LevelDraft>(emptyDraft);
   const [hpMode, setHpMode] = useState<'average' | 'roll' | 'manual'>('average');
   const [rolled, setRolled] = useState<number | null>(null);
-  const plan = useMemo(() => planLevel(c, refs, level, draft), [c, refs, level, draft]);
+  const offers = useMemo(() => levelUpRefs(refs, refs.ruleset, c, c.className), [refs, c]);
+  const plan = useMemo(() => planLevel(c, offers, level, draft), [c, offers, level, draft]);
   const hp = hpMode === 'average' ? plan.avgHp : hpMode === 'roll' ? rolled ?? undefined : draft.hp;
   const full = { ...draft, hp };
-  const missing = missingChoices(c, refs, plan, full);
+  const missing = missingChoices(c, offers, plan, full);
   const hasSpells = plan.spellPicks.length > 0 || !!plan.swap || plan.slotsAfter.some(n => n > 0);
   const steps: StepId[] = ['hp', ...(plan.needsSubclass ? ['subclass' as const] : []), 'features', ...(plan.asi ? ['asi' as const] : []), ...(hasSpells ? ['spells' as const] : []), 'summary'];
   const [stepId, setStepId] = useState<StepId>('hp');
@@ -46,7 +55,7 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
   // The confirmed result, once every required choice is made (also drives the summary).
   let preview: CharacterData | null = null;
   if (!missing.length) {
-    try { preview = commitLevel(c, refs, full); } catch { preview = null; }
+    try { preview = commitLevel(c, offers, full); } catch { preview = null; }
   }
 
   const set = (patch: Partial<LevelDraft>) => setDraft(d => ({ ...d, ...patch }));
@@ -96,7 +105,7 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
 
         {step === 'features' && <FeatureChoices character={c} plan={plan} draft={draft} set={set} />}
 
-        {step === 'asi' && <AsiStep character={c} refs={refs} draft={draft} set={set} />}
+        {step === 'asi' && <AsiStep character={c} refs={refs} plan={plan} draft={draft} set={set} />}
 
         {step === 'spells' && <SpellsStep character={c} refs={refs} plan={plan} draft={draft} set={set} />}
 
@@ -145,14 +154,14 @@ function SubclassPicker({ plan, value, onChange }: { plan: LevelPlan; value?: st
           <ListItem key={s.id}>
             {/* Picking the chosen subclass again changes nothing: onChange clears the picks that depend on it. */}
             <Card as="button" type="button" tone={value === s.id ? 'choiceOn' : 'choice'} pad="3" block textLeft aria-pressed={value === s.id} onClick={() => value !== s.id && onChange(s.id)}>
-              <Text as="span" block tone="parch">{s.name}</Text>
+              <Text as="span" block tone="parch">{s.name}{s.book && <Text as="span" size="xs" tone="muted">{bookTag(s.book)}</Text>}</Text>
               <Text as="span" block size="xs" tone="muted" mt="0.5">{s.description}</Text>
               <Text as="span" block size="xs" tone="muted" mt="1">{s.features.map(f => `${ordinal(f.level)}: ${f.name}`).join(' · ')}</Text>
             </Card>
           </ListItem>
         ))}
       </Grid>
-      <Text size="xs" tone="muted">The SRD includes one {(plan.cls.subclassLabel ?? 'subclass').toLowerCase()} per class.</Text>
+      <Text size="xs" tone="muted">The {(plan.cls.subclassLabel ?? 'subclass').toLowerCase()} options follow the campaign ruleset.</Text>
     </Column>
   );
 }
@@ -162,11 +171,12 @@ function FeatureChoices({ character: c, plan, draft, set }: {
   character: CharacterData; plan: LevelPlan; draft: LevelDraft; set: (p: Partial<LevelDraft>) => void;
 }) {
   const toggle = (list: string[], id: string, max: number) => list.includes(id) ? list.filter(x => x !== id) : list.length < max ? [...list, id] : list;
-  if (!plan.features.length) return <Text size="sm" tone="muted">No new features at this level.</Text>;
+  if (!plan.features.length && !plan.masteryPick) return <Text size="sm" tone="muted">No new features at this level.</Text>;
   return (
     <List gap="4">
       {plan.features.map(({ def: f, source }) => {
         const pick = plan.optionPicks.find(p => p.feature.id === f.id);
+        const featPick = plan.featPicks.find(p => p.feature.id === f.id);
         const chosen = draft.options[f.id] ?? [];
         return (
           <ListItem key={f.id}>
@@ -178,6 +188,27 @@ function FeatureChoices({ character: c, plan, draft, set }: {
               <Text size="sm" tone="parch85" leading="relaxed">{f.description}</Text>
               {f.subclass && plan.subclass && <Text size="sm" tone="gold">{plan.subclass.name}</Text>}
               {f.asi && <Text size="xs" tone="muted">Choose it in the Ability scores step.</Text>}
+              {featPick && (
+                <Column gap="xs">
+                  <Label as="p">Choose a {featPick.category === 'epic-boon' ? 'Epic Boon' : 'Fighting Style'} feat</Label>
+                  {!featPick.feats.length && <Text size="xs" tone="muted">No feat of this kind is open to you right now.</Text>}
+                  <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
+                    {featPick.feats.map(x => (
+                      <ListItem key={x.id}>
+                        <PickerOption on={draft.featPicks?.[f.id] === x.id} onClick={() => set({ featPicks: { ...draft.featPicks, [f.id]: x.id } })}>
+                          {x.name}{x.book && <Text as="span" size="xs" tone="muted">{bookTag(x.book)}</Text>}
+                          {x.prereqText && <Text as="span" block size="xs" tone="muted">Requires {x.prereqText}</Text>}
+                          <Text as="span" block size="xs" tone="muted">{x.description}</Text>
+                        </PickerOption>
+                      </ListItem>
+                    ))}
+                  </Grid>
+                  {(() => {
+                    const picked = featPick.feats.find(x => x.id === draft.featPicks?.[f.id]);
+                    return picked && <FeatAbilityPick feat={picked} draft={draft} set={set} />;
+                  })()}
+                </Column>
+              )}
               {pick && (
                 <Column gap="xs">
                   <Label as="p">Choose {pick.required} · {chosen.length} / {pick.required}</Label>
@@ -201,6 +232,11 @@ function FeatureChoices({ character: c, plan, draft, set }: {
           </ListItem>
         );
       })}
+      {plan.masteryPick && (
+        <ListItem>
+          <MasteryPicks pick={plan.masteryPick} chosen={draft.masteries ?? []} onChange={masteries => set({ masteries })} />
+        </ListItem>
+      )}
       {plan.skills && (
         <ListItem>
           <SkillChips label={`Skill proficiencies · choose ${plan.skills.required}`} pool={plan.skills.pool} chosen={draft.skills} max={plan.skills.required}
@@ -214,6 +250,26 @@ function FeatureChoices({ character: c, plan, draft, set }: {
         </ListItem>
       )}
     </List>
+  );
+}
+
+function MasteryPicks({ pick, chosen, onChange }: { pick: NonNullable<LevelPlan['masteryPick']>; chosen: string[]; onChange: (ids: string[]) => void }) {
+  return (
+    <Column gap="sm">
+      <Label as="p">Weapon Mastery · choose {pick.required} · {chosen.length} / {pick.required}</Label>
+      {pick.required < pick.count && <Text size="xs" tone="muted">Only {pick.pool.length} weapon(s) you are proficient with have a mastery you lack.</Text>}
+      <Row wrap gap="1.5">
+        {pick.pool.map(w => {
+          const on = chosen.includes(w.id);
+          return (
+            <Chip key={w.id} as="button" type="button" size="sm" tone={on ? 'selected' : 'plain'} interactive={!on} aria-pressed={on} disabled={!on && chosen.length >= pick.required}
+              onClick={() => onChange(on ? chosen.filter(x => x !== w.id) : [...chosen, w.id])}>
+              {w.name} <Text as="span" size="xs" tone="muted">· {w.mastery}</Text>
+            </Chip>
+          );
+        })}
+      </Row>
+    </Column>
   );
 }
 
@@ -235,7 +291,40 @@ function SkillChips({ label, pool, chosen, max, onChange }: { label: string; poo
   );
 }
 
-function AsiStep({ character: c, refs, draft, set }: { character: CharacterData; refs: RefData; draft: LevelDraft; set: (p: Partial<LevelDraft>) => void }) {
+/** The ability a feat raises, when its increase offers a choice (FeatDef.asi); nothing for fixed or no increase. */
+function FeatAbilityPick({ feat, scores, draft, set }: { feat: FeatDef; scores?: Record<Ability, number>; draft: LevelDraft; set: (p: Partial<LevelDraft>) => void }) {
+  const asi = feat.asi;
+  if (!asi || asi.abilities.length < 2) return null;
+  const amount = asi.amount ?? 1, max = asi.max ?? 20;
+  return (
+    <Column gap="xs">
+      <Label as="p">{feat.name}: raise one ability by {amount} (maximum {max})</Label>
+      <Grid as="ul" columns={{ xs: 2, sm: 3 }} gap="xs">
+        {asi.abilities.map(a => (
+          <ListItem key={a}>
+            <PickerOption on={draft.featAsi?.[feat.id] === a} onClick={() => set({ featAsi: { ...draft.featAsi, [feat.id]: a } })}>
+              {ABILITY_NAMES[a]}
+              {scores && <Text as="span" block size="xs" tone="muted" numeric>{scores[a]} → {Math.max(scores[a], Math.min(max, scores[a] + amount))}</Text>}
+            </PickerOption>
+          </ListItem>
+        ))}
+      </Grid>
+    </Column>
+  );
+}
+
+/** "Requires Strength 13, level 4, Spellcasting feature", or '' when the feat has no prerequisite. */
+function featRequirement(f: FeatDef): string {
+  const p = f.prereq;
+  const parts = [
+    p?.ability && p.min !== undefined ? `${ABILITY_NAMES[p.ability]} ${p.min}` : '',
+    p?.level ? `level ${p.level}` : '',
+    f.prereqText ?? '',
+  ].filter(Boolean);
+  return parts.length ? `Requires ${parts.join(', ')}` : '';
+}
+
+function AsiStep({ character: c, refs, plan, draft, set }: { character: CharacterData; refs: RefData; plan: LevelPlan; draft: LevelDraft; set: (p: Partial<LevelDraft>) => void }) {
   const scores = finalScores(c, refs);
   const spent = ABILITIES.reduce((n, a) => n + (draft.asi[a] ?? 0), 0);
   return (
@@ -269,14 +358,15 @@ function AsiStep({ character: c, refs, draft, set }: { character: CharacterData;
         </>
       ) : (
         <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="sm">
-          {refs.feats.map(f => {
-            const ok = featAllowed(f, c, refs);
+          {plan.feats.map(f => {
+            const ok = featAllowed(f, c, refs, plan.level);
+            const req = featRequirement(f);
             const on = draft.feat === f.id;
             return (
               <ListItem key={f.id}>
                 <Card as="button" type="button" tone={on ? 'choiceOn' : 'choice'} pad="3" block textLeft aria-pressed={on} aria-disabled={!ok} onClick={() => ok && set({ feat: f.id })}>
-                  <Text as="span" block tone="parch">{f.name}</Text>
-                  {f.prereq && <Text as="span" block size="xs" tone={ok ? 'muted' : 'enemy'}>Requires {ABILITY_NAMES[f.prereq.ability]} {f.prereq.min}{ok ? '' : ' (not met, or already taken)'}</Text>}
+                  <Text as="span" block tone="parch">{f.name}{f.book && <Text as="span" size="xs" tone="muted">{bookTag(f.book)}</Text>}</Text>
+                  {(req || !ok) && <Text as="span" block size="xs" tone={ok ? 'muted' : 'enemy'}>{req || 'Already taken'}{ok || !req ? '' : ' (not met, or already taken)'}</Text>}
                   <Text as="span" block size="xs" tone="muted" mt="0.5">{f.description}</Text>
                 </Card>
               </ListItem>
@@ -284,6 +374,10 @@ function AsiStep({ character: c, refs, draft, set }: { character: CharacterData;
           })}
         </Grid>
       )}
+      {draft.asiMode === 'feat' && (() => {
+        const picked = plan.feats.find(f => f.id === draft.feat);
+        return picked && <FeatAbilityPick feat={picked} scores={scores} draft={draft} set={set} />;
+      })()}
     </Column>
   );
 }
@@ -342,7 +436,7 @@ function SpellPicks({ pick, chosen, onChange }: { pick: SpellPick; chosen: strin
             return (
               <ListItem key={s.id}>
                 <PickerOption on={on} onClick={() => onChange(on ? chosen.filter(x => x !== s.id) : chosen.length < pick.required ? [...chosen, s.id] : chosen)}>
-                  {s.name} <Text as="span" size="xs" tone="muted">{s.level === 0 ? '· cantrip' : `· L${s.level}`} · {s.school}</Text>
+                  {s.name} <Text as="span" size="xs" tone="muted">{s.level === 0 ? '· cantrip' : `· L${s.level}`} · {s.school}{bookTag(s.book)}</Text>
                 </PickerOption>
               </ListItem>
             );
@@ -367,6 +461,8 @@ function Summary({ before, after, plan, refs }: { before: CharacterData; after: 
   if (rec?.asi) rows.push(['Ability scores', Object.entries(rec.asi).map(([a, n]) => `${a.toUpperCase()} +${n}`).join(', ')]);
   if (rec?.feat) rows.push(['Feat', refs.feats.find(f => f.id === rec.feat)?.name ?? rec.feat]);
   for (const p of plan.optionPicks) if (rec?.options?.[p.feature.id]?.length) rows.push([p.feature.name, rec.options[p.feature.id].map(id => p.available.find(o => o.id === id)?.name ?? id).join(', ')]);
+  for (const p of plan.featPicks) if (rec?.featPicks?.[p.feature.id]) rows.push([p.feature.name, refs.feats.find(f => f.id === rec.featPicks![p.feature.id])?.name ?? rec.featPicks[p.feature.id]]);
+  if (rec?.masteries?.length) rows.push(['Weapon Mastery', rec.masteries.map(id => refs.equipment.weapons.find(w => w.id === id)?.name ?? id).join(', ')]);
   if (rec?.skills?.length) rows.push(['Skill proficiencies', rec.skills.map(skillName).join(', ')]);
   if (rec?.expertise?.length) rows.push(['Expertise', rec.expertise.map(skillName).join(', ')]);
   if (rec?.learned?.length) rows.push(['Spells learned', rec.learned.map(spell).join(', ')]);

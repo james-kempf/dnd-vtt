@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { Flag, ListOrdered, Play, Swords, X } from '../ui/icons';
 import { useStore } from '../lib/store';
+import { useDeriveRefs } from '../lib/ruleset';
 import { live } from '../lib/socket';
 import { deriveCharacter } from '../../../shared/character';
 import type { Combat, Token, MonsterDef } from '../../../shared/types';
@@ -12,7 +13,7 @@ export default function Initiative({ gm, selectedTokens, monsters, collapsed, on
 }) {
   const combat: Combat = useStore(s => s.combat);
   const characters = useStore(s => s.characters);
-  const refs = useStore(s => s.refs);
+  const refs = useDeriveRefs(); // full refs stamped with the ruleset: derived values match the sheet (R2)
   const scene = useStore(s => s.scene);
   const showToast = useStore(s => s.showToast);
 

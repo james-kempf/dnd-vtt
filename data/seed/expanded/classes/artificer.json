@@ -1,0 +1,241 @@
+{
+  "id": "artificer",
+  "name": "Artificer",
+  "hitDie": 8,
+  "primary": [
+    "int"
+  ],
+  "saves": [
+    "con",
+    "int"
+  ],
+  "caster": "artificer",
+  "spellAbility": "int",
+  "armor": [
+    "light",
+    "medium",
+    "shields"
+  ],
+  "weapons": [
+    "simple"
+  ],
+  "skillChoices": 2,
+  "skills": [
+    "arcana",
+    "history",
+    "investigation",
+    "medicine",
+    "nature",
+    "perception",
+    "sleight-of-hand"
+  ],
+  "startingEquipment": [
+    "Light crossbow + 20 bolts",
+    "Studded leather",
+    "2 Daggers",
+    "Thieves' tools",
+    "Dungeoneer's pack"
+  ],
+  "features": [
+    "Magical Tinkering",
+    "Spellcasting (INT)",
+    "Infuse Item (level 2)"
+  ],
+  "subclassLevel": 3,
+  "subclassLabel": "Artificer Specialist",
+  "asiLevels": [
+    4,
+    8,
+    12,
+    16,
+    19
+  ],
+  "spellcasting": {
+    "style": "prepared",
+    "cantrips": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "progression": [
+    {
+      "id": "artificer-magical-tinkering-1",
+      "level": 1,
+      "name": "Magical Tinkering",
+      "description": "With tinker's tools in hand, give a Tiny nonmagical object one minor magical trait: it sheds dim light, plays a short recorded message, gives off a sound or smell, or shows a still image. You can keep this up on a number of objects equal to your INT modifier (minimum one)."
+    },
+    {
+      "id": "artificer-spellcasting-1",
+      "level": 1,
+      "name": "Spellcasting",
+      "description": "You cast artificer spells using Intelligence, channeling them through tools or an infused item. Each day you prepare INT modifier + half your artificer level (rounded down, minimum one) spells from the artificer list. Ritual casting of prepared ritual spells."
+    },
+    {
+      "id": "artificer-infuse-item-2",
+      "level": 2,
+      "name": "Infuse Item",
+      "description": "You learn magical infusions and, after a long rest, can place them into nonmagical objects, turning them into magic items. You know 4 infusions at 2nd level, rising to 12 by 18th; you can keep 2 infused items active at once, rising to 6.",
+      "choice": {
+        "group": "artificer-infusions",
+        "count": 4
+      }
+    },
+    {
+      "id": "artificer-artificer-specialist-3",
+      "level": 3,
+      "name": "Artificer Specialist",
+      "description": "Choose the kind of specialist you become; your choice grants features at 3rd, 5th, 9th and 15th level.",
+      "subclass": true
+    },
+    {
+      "id": "artificer-the-right-tool-for-the-job-3",
+      "level": 3,
+      "name": "The Right Tool for the Job",
+      "description": "Spend an hour with tinker's tools to craft any one set of artisan's tools, which lasts until you make another."
+    },
+    {
+      "id": "artificer-ability-score-improvement-4",
+      "level": 4,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20), or take a feat.",
+      "asi": true
+    },
+    {
+      "id": "artificer-tool-expertise-6",
+      "level": 6,
+      "name": "Tool Expertise",
+      "description": "Your proficiency bonus is doubled on any ability check that uses a tool you are proficient with."
+    },
+    {
+      "id": "artificer-additional-infusions-6",
+      "level": 6,
+      "name": "Additional Infusions",
+      "description": "You learn two more infusions (6 known); you can keep 3 infused items active.",
+      "choice": {
+        "group": "artificer-infusions",
+        "count": 2
+      }
+    },
+    {
+      "id": "artificer-flash-of-genius-7",
+      "level": 7,
+      "name": "Flash of Genius",
+      "description": "As a reaction when you or a creature you can see within 30 feet makes an ability check or saving throw, add your INT modifier to the roll. Uses: INT modifier (minimum one) per long rest.",
+      "uses": {
+        "max": {
+          "ability": "int",
+          "min": 1
+        },
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "artificer-ability-score-improvement-8",
+      "level": 8,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20), or take a feat.",
+      "asi": true
+    },
+    {
+      "id": "artificer-magic-item-adept-10",
+      "level": 10,
+      "name": "Magic Item Adept",
+      "description": "You can attune to up to four magic items, and crafting common or uncommon magic items takes you a quarter of the time and half the gold."
+    },
+    {
+      "id": "artificer-additional-infusions-10",
+      "level": 10,
+      "name": "Additional Infusions",
+      "description": "You learn two more infusions (8 known); you can keep 4 infused items active.",
+      "choice": {
+        "group": "artificer-infusions",
+        "count": 2
+      }
+    },
+    {
+      "id": "artificer-spell-storing-item-11",
+      "level": 11,
+      "name": "Spell-Storing Item",
+      "description": "After a long rest, store a 1st- or 2nd-level artificer spell with a casting time of one action in a simple weapon or focus. Whoever holds it can cast the spell with your ability modifier, up to twice your INT modifier times (minimum twice)."
+    },
+    {
+      "id": "artificer-ability-score-improvement-12",
+      "level": 12,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20), or take a feat.",
+      "asi": true
+    },
+    {
+      "id": "artificer-magic-item-savant-14",
+      "level": 14,
+      "name": "Magic Item Savant",
+      "description": "You can attune to up to five magic items and ignore all class, race, spell and level requirements for attuning to or using magic items."
+    },
+    {
+      "id": "artificer-additional-infusions-14",
+      "level": 14,
+      "name": "Additional Infusions",
+      "description": "You learn two more infusions (10 known); you can keep 5 infused items active.",
+      "choice": {
+        "group": "artificer-infusions",
+        "count": 2
+      }
+    },
+    {
+      "id": "artificer-ability-score-improvement-16",
+      "level": 16,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20), or take a feat.",
+      "asi": true
+    },
+    {
+      "id": "artificer-magic-item-master-18",
+      "level": 18,
+      "name": "Magic Item Master",
+      "description": "You can attune to up to six magic items."
+    },
+    {
+      "id": "artificer-additional-infusions-18",
+      "level": 18,
+      "name": "Additional Infusions",
+      "description": "You learn two more infusions (12 known); you can keep 6 infused items active.",
+      "choice": {
+        "group": "artificer-infusions",
+        "count": 2
+      }
+    },
+    {
+      "id": "artificer-ability-score-improvement-19",
+      "level": 19,
+      "name": "Ability Score Improvement",
+      "description": "Raise one ability score by 2 or two scores by 1 (maximum 20), or take a feat.",
+      "asi": true
+    },
+    {
+      "id": "artificer-soul-of-artifice-20",
+      "level": 20,
+      "name": "Soul of Artifice",
+      "description": "You gain +1 to all saving throws for each magic item you are attuned to. When reduced to 0 hit points but not killed outright, you can use your reaction to end one of your infusions and drop to 1 hit point instead."
+    }
+  ],
+  "subclasses": [],
+  "book": "tcoe"
+}

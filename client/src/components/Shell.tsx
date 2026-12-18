@@ -8,7 +8,7 @@ import { useStore } from '../lib/store';
 import Dock from './Dock';
 import { Button, Toast } from '../ui';
 import DiceOverlay from './DiceOverlay';
-
+import RulesetControl from './RulesetControl';
 export default function Shell() {
   const campaign = useStore(s => s.campaign);
   const identity = useStore(s => s.identity);
@@ -56,6 +56,7 @@ export default function Shell() {
               <span className="font-display text-sm text-parch truncate min-w-0 flex-1" title={identity?.role === 'gm' ? 'Game Master' : identity?.name}>
                 {campaign?.name ?? '…'}
               </span>
+              <RulesetControl />
               {/* Live only once the server has this tab back in the campaign, not merely when the socket is up. */}
               <span role="status" title={connected && joined ? 'Live' : connected ? 'Connected, rejoining the table…' : 'Reconnecting…'}
                 className={`shrink-0 inline-flex items-center text-xs ${connected && joined ? 'text-ally' : 'text-enemy'}`}>

@@ -1,0 +1,67 @@
+{
+  "id": "metamagic-2024",
+  "name": "Metamagic (2024)",
+  "book": "phb24",
+  "options": [
+    {
+      "id": "careful-spell",
+      "name": "Careful Spell",
+      "description": "1 point: up to CHA modifier (min 1) creatures you choose automatically succeed on the spell's save and take no damage on a success.",
+      "book": "phb24"
+    },
+    {
+      "id": "distant-spell",
+      "name": "Distant Spell",
+      "description": "1 point: double a spell's range of 5 feet or more, or give a touch spell a 30-foot range.",
+      "book": "phb24"
+    },
+    {
+      "id": "empowered-spell",
+      "name": "Empowered Spell",
+      "description": "1 point: reroll up to CHA modifier (min 1) damage dice; can combine with another option.",
+      "book": "phb24"
+    },
+    {
+      "id": "extended-spell",
+      "name": "Extended Spell",
+      "description": "1 point: double a spell's duration (to 24 hours at most) and gain advantage on Concentration saves for it.",
+      "book": "phb24"
+    },
+    {
+      "id": "heightened-spell",
+      "name": "Heightened Spell",
+      "description": "2 points: one target has disadvantage on its saves against the spell.",
+      "book": "phb24"
+    },
+    {
+      "id": "quickened-spell",
+      "name": "Quickened Spell",
+      "description": "2 points: cast a one-action spell as a bonus action, unless you already cast a level 1+ spell this turn.",
+      "book": "phb24"
+    },
+    {
+      "id": "seeking-spell",
+      "name": "Seeking Spell",
+      "description": "1 point: reroll a missed spell attack roll; can combine with another option.",
+      "book": "phb24"
+    },
+    {
+      "id": "subtle-spell",
+      "name": "Subtle Spell",
+      "description": "1 point: cast without verbal, somatic or material (non-consumed, unpriced) components.",
+      "book": "phb24"
+    },
+    {
+      "id": "transmuted-spell",
+      "name": "Transmuted Spell",
+      "description": "1 point: change the spell's damage to acid, cold, fire, lightning, poison or thunder.",
+      "book": "phb24"
+    },
+    {
+      "id": "twinned-spell",
+      "name": "Twinned Spell",
+      "description": "1 point: a spell that can target an extra creature when cast at a higher level counts as one level higher.",
+      "book": "phb24"
+    }
+  ]
+}

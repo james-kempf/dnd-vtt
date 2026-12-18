@@ -1,0 +1,552 @@
+[
+  {
+    "id": "beast-master",
+    "classId": "ranger-2024",
+    "name": "Beast Master",
+    "book": "phb24",
+    "description": "Rangers bonded to a primal beast companion that fights at their side.",
+    "features": [
+      {
+        "id": "beast-master-primal-companion-3",
+        "level": 3,
+        "name": "Primal Companion",
+        "description": "Summon a primal beast (Beast of the Land, Sea or Sky) whose statistics scale with your level and proficiency bonus. It acts on your turn and takes the Dodge action unless you command it with a Bonus Action or by giving up one of your attacks. You can revive it by expending a spell slot."
+      },
+      {
+        "id": "beast-master-exceptional-training-7",
+        "level": 7,
+        "name": "Exceptional Training",
+        "description": "When you command your beast with a Bonus Action, it can also Dash, Disengage, Dodge or Help as a Bonus Action, and its strikes can deal force damage."
+      },
+      {
+        "id": "beast-master-bestial-fury-11",
+        "level": 11,
+        "name": "Bestial Fury",
+        "description": "Your beast makes two attacks when commanded to strike, and the first time each turn it hits the target of your Hunter's Mark it deals the spell's extra damage."
+      },
+      {
+        "id": "beast-master-share-spells-15",
+        "level": 15,
+        "name": "Share Spells",
+        "description": "When you cast a spell that targets only you, it can also affect your beast if it is within 30 feet."
+      }
+    ]
+  },
+  {
+    "id": "fey-wanderer",
+    "classId": "ranger-2024",
+    "name": "Fey Wanderer",
+    "book": "phb24",
+    "description": "Rangers touched by the Feywild who blend mortal skill with fey charm and dread.",
+    "features": [
+      {
+        "id": "fey-wanderer-fey-wanderer-spells-3",
+        "level": 3,
+        "name": "Fey Wanderer Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Charm Person (level 3); Misty Step (level 5); Summon Fey (level 9); Dimension Door (level 13); Mislead (level 17).",
+        "alwaysPrepared": [
+          "charm-person"
+        ]
+      },
+      {
+        "id": "fey-wanderer-dreadful-strikes-3",
+        "level": 3,
+        "name": "Dreadful Strikes",
+        "description": "Once per turn when you hit a creature with a weapon, deal an extra 1d4 psychic damage (1d6 from level 11)."
+      },
+      {
+        "id": "fey-wanderer-otherworldly-glamour-3",
+        "level": 3,
+        "name": "Otherworldly Glamour",
+        "description": "Add your Wisdom modifier (minimum +1) to Charisma checks, and gain proficiency in Deception, Performance or Persuasion."
+      },
+      {
+        "id": "fey-wanderer-fey-wanderer-spells-level-5-5",
+        "level": 5,
+        "name": "Fey Wanderer Spells (level 5)",
+        "description": "Fey Wanderer Spells gained at level 5: Misty Step.",
+        "alwaysPrepared": [
+          "misty-step-2024"
+        ]
+      },
+      {
+        "id": "fey-wanderer-beguiling-twist-7",
+        "level": 7,
+        "name": "Beguiling Twist",
+        "description": "Advantage on saves against being charmed or frightened. When you or a creature within 120 feet succeeds on such a save, use a Reaction to force another creature to make a Wisdom save or be charmed or frightened for 1 minute."
+      },
+      {
+        "id": "fey-wanderer-fey-reinforcements-11",
+        "level": 11,
+        "name": "Fey Reinforcements",
+        "description": "You can cast Summon Fey without a material component, once per long rest without a slot, and choose to have it last 1 minute without concentration.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "fey-wanderer-fey-wanderer-spells-level-13-13",
+        "level": 13,
+        "name": "Fey Wanderer Spells (level 13)",
+        "description": "Fey Wanderer Spells gained at level 13: Dimension Door.",
+        "alwaysPrepared": [
+          "dimension-door-2024"
+        ]
+      },
+      {
+        "id": "fey-wanderer-misty-wanderer-15",
+        "level": 15,
+        "name": "Misty Wanderer",
+        "description": "Cast Misty Step without a slot a number of times equal to your Wisdom modifier (minimum 1) per long rest, and bring along a willing creature within 5 feet.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "gloom-stalker",
+    "classId": "ranger-2024",
+    "name": "Gloom Stalker",
+    "book": "phb24",
+    "description": "Rangers at home in the darkest places, striking from shadow before foes can react.",
+    "features": [
+      {
+        "id": "gloom-stalker-gloom-stalker-spells-3",
+        "level": 3,
+        "name": "Gloom Stalker Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Disguise Self (level 3); Rope Trick (level 5); Fear (level 9); Greater Invisibility (level 13); Seeming (level 17)."
+      },
+      {
+        "id": "gloom-stalker-dread-ambusher-3",
+        "level": 3,
+        "name": "Dread Ambusher",
+        "description": "Add your Wisdom modifier to initiative and gain 10 feet of speed on your first turn of combat. Once per turn on a weapon hit you can deal an extra 2d6 psychic damage (Dreadful Strike), a number of times equal to your Wisdom modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "gloom-stalker-umbral-sight-3",
+        "level": 3,
+        "name": "Umbral Sight",
+        "description": "You gain 60 feet of darkvision (or 60 more), and while in darkness you are invisible to creatures relying on darkvision to see you."
+      },
+      {
+        "id": "gloom-stalker-iron-mind-7",
+        "level": 7,
+        "name": "Iron Mind",
+        "description": "You gain proficiency in Wisdom saving throws (or Intelligence or Charisma if you already have it).",
+        "saves": [
+          "wis"
+        ]
+      },
+      {
+        "id": "gloom-stalker-stalker-s-flurry-11",
+        "level": 11,
+        "name": "Stalker's Flurry",
+        "description": "Dreadful Strike deals 2d8, and when you use it you can add Sudden Strike (another attack against a different nearby creature) or Mass Fear (nearby creatures make a Wisdom save or are frightened)."
+      },
+      {
+        "id": "gloom-stalker-gloom-stalker-spells-level-13-13",
+        "level": 13,
+        "name": "Gloom Stalker Spells (level 13)",
+        "description": "Gloom Stalker Spells gained at level 13: Greater Invisibility.",
+        "alwaysPrepared": [
+          "greater-invisibility-2024"
+        ]
+      },
+      {
+        "id": "gloom-stalker-shadowy-dodge-15",
+        "level": 15,
+        "name": "Shadowy Dodge",
+        "description": "Reaction: when a creature attacks you without advantage, impose disadvantage on the roll, then teleport up to 30 feet."
+      }
+    ]
+  },
+  {
+    "id": "horizon-walker",
+    "classId": "ranger-2024",
+    "name": "Horizon Walker",
+    "book": "xgte",
+    "description": "Rangers who guard the world against planar threats and find their way between the planes.",
+    "features": [
+      {
+        "id": "horizon-walker-horizon-walker-spells-3",
+        "level": 3,
+        "name": "Horizon Walker Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Protection from Evil and Good (level 3); Misty Step (level 5); Haste (level 9); Banishment (level 13); Teleportation Circle (level 17).",
+        "alwaysPrepared": [
+          "protection-from-evil-and-good"
+        ]
+      },
+      {
+        "id": "horizon-walker-detect-portal-3",
+        "level": 3,
+        "name": "Detect Portal",
+        "description": "Action: sense the distance and direction of the nearest planar portal within 1 mile. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "horizon-walker-planar-warrior-3",
+        "level": 3,
+        "name": "Planar Warrior",
+        "description": "Bonus Action: choose a creature within 30 feet; your next hit on it this turn deals force damage and an extra 1d8 force (2d8 from level 11)."
+      },
+      {
+        "id": "horizon-walker-horizon-walker-spells-level-5-5",
+        "level": 5,
+        "name": "Horizon Walker Spells (level 5)",
+        "description": "Horizon Walker Spells gained at level 5: Misty Step.",
+        "alwaysPrepared": [
+          "misty-step-2024"
+        ]
+      },
+      {
+        "id": "horizon-walker-ethereal-step-7",
+        "level": 7,
+        "name": "Ethereal Step",
+        "description": "Bonus Action: step into the Ethereal Plane until the end of your turn. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "horizon-walker-horizon-walker-spells-level-9-9",
+        "level": 9,
+        "name": "Horizon Walker Spells (level 9)",
+        "description": "Horizon Walker Spells gained at level 9: Haste.",
+        "alwaysPrepared": [
+          "haste-2024"
+        ]
+      },
+      {
+        "id": "horizon-walker-distant-strike-11",
+        "level": 11,
+        "name": "Distant Strike",
+        "description": "When you take the Attack action, teleport up to 10 feet before each attack; if you attack two different creatures, make one more attack against a third."
+      },
+      {
+        "id": "horizon-walker-horizon-walker-spells-level-13-13",
+        "level": 13,
+        "name": "Horizon Walker Spells (level 13)",
+        "description": "Horizon Walker Spells gained at level 13: Banishment.",
+        "alwaysPrepared": [
+          "banishment-2024"
+        ]
+      },
+      {
+        "id": "horizon-walker-spectral-defense-15",
+        "level": 15,
+        "name": "Spectral Defense",
+        "description": "Reaction: when an attack damages you, gain resistance to that attack's damage."
+      }
+    ]
+  },
+  {
+    "id": "hunter-2024",
+    "classId": "ranger-2024",
+    "name": "Hunter",
+    "book": "phb24",
+    "description": "Rangers who stalk the most dangerous prey, adapting their tactics to giants and hordes alike.",
+    "features": [
+      {
+        "id": "hunter-2024-hunter-s-lore-3",
+        "level": 3,
+        "name": "Hunter's Lore",
+        "description": "While a creature is marked by your Hunter's Mark, you know whether it has immunities, resistances or vulnerabilities and what they are."
+      },
+      {
+        "id": "hunter-2024-hunter-s-prey-3",
+        "level": 3,
+        "name": "Hunter's Prey",
+        "description": "Choose Colossus Slayer (once per turn an extra 1d8 against a creature missing hit points) or Horde Breaker (once per turn an extra attack against another creature within 5 feet of your target). You can switch after a rest."
+      },
+      {
+        "id": "hunter-2024-defensive-tactics-7",
+        "level": 7,
+        "name": "Defensive Tactics",
+        "description": "Choose Escape the Horde (Opportunity Attacks against you have disadvantage) or Multiattack Defense (after a creature hits you, its other attacks this turn have disadvantage). You can switch after a rest."
+      },
+      {
+        "id": "hunter-2024-superior-hunter-s-prey-11",
+        "level": 11,
+        "name": "Superior Hunter's Prey",
+        "description": "Once per turn when you deal Hunter's Mark damage, deal the same extra damage to another creature you can see within 30 feet of the first."
+      },
+      {
+        "id": "hunter-2024-superior-hunter-s-defense-15",
+        "level": 15,
+        "name": "Superior Hunter's Defense",
+        "description": "Reaction: when you take damage, gain resistance to that damage and any other damage of the same type until the end of the turn."
+      }
+    ]
+  },
+  {
+    "id": "monster-slayer",
+    "classId": "ranger-2024",
+    "name": "Monster Slayer",
+    "book": "xgte",
+    "description": "Rangers who hunt vampires, dragons, fiends and other supernatural menaces.",
+    "features": [
+      {
+        "id": "monster-slayer-monster-slayer-spells-3",
+        "level": 3,
+        "name": "Monster Slayer Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Protection from Evil and Good (level 3); Zone of Truth (level 5); Magic Circle (level 9); Banishment (level 13); Hold Monster (level 17).",
+        "alwaysPrepared": [
+          "protection-from-evil-and-good"
+        ]
+      },
+      {
+        "id": "monster-slayer-hunter-s-sense-3",
+        "level": 3,
+        "name": "Hunter's Sense",
+        "description": "Action: learn a creature's damage immunities, resistances and vulnerabilities. Uses equal your Wisdom modifier (minimum 1) per long rest.",
+        "uses": {
+          "max": {
+            "ability": "wis",
+            "min": 1
+          },
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "monster-slayer-slayer-s-prey-3",
+        "level": 3,
+        "name": "Slayer's Prey",
+        "description": "Bonus Action: designate a creature within 60 feet; the first time each turn you hit it, deal an extra 1d6 damage. Lasts until you rest or pick another target."
+      },
+      {
+        "id": "monster-slayer-supernatural-defense-7",
+        "level": 7,
+        "name": "Supernatural Defense",
+        "description": "When your Slayer's Prey forces you to make a save or you try to escape its grapple, add 1d6 to the roll."
+      },
+      {
+        "id": "monster-slayer-magic-user-s-nemesis-11",
+        "level": 11,
+        "name": "Magic-User's Nemesis",
+        "description": "Reaction: when a creature you can see casts a spell or teleports, it makes a Wisdom save or the spell or teleport fails. Once per short rest.",
+        "uses": {
+          "max": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "id": "monster-slayer-monster-slayer-spells-level-13-13",
+        "level": 13,
+        "name": "Monster Slayer Spells (level 13)",
+        "description": "Monster Slayer Spells gained at level 13: Banishment.",
+        "alwaysPrepared": [
+          "banishment-2024"
+        ]
+      },
+      {
+        "id": "monster-slayer-slayer-s-counter-15",
+        "level": 15,
+        "name": "Slayer's Counter",
+        "description": "Reaction: when your Slayer's Prey forces you to save, attack it; on a hit, you also succeed on the save."
+      },
+      {
+        "id": "monster-slayer-monster-slayer-spells-level-17-17",
+        "level": 17,
+        "name": "Monster Slayer Spells (level 17)",
+        "description": "Monster Slayer Spells gained at level 17: Hold Monster.",
+        "alwaysPrepared": [
+          "hold-monster-2024"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "swarmkeeper",
+    "classId": "ranger-2024",
+    "name": "Swarmkeeper",
+    "book": "tcoe",
+    "description": "Rangers linked to a swarm of nature spirits in the form of insects, birds or pixies.",
+    "features": [
+      {
+        "id": "swarmkeeper-swarmkeeper-spells-3",
+        "level": 3,
+        "name": "Swarmkeeper Spells",
+        "description": "These spells are always prepared for you and do not count against your prepared spells: Faerie Fire, Mage Hand (level 3); Web (level 5); Gaseous Form (level 9); Arcane Eye (level 13); Insect Plague (level 17).",
+        "alwaysPrepared": [
+          "faerie-fire",
+          "mage-hand"
+        ]
+      },
+      {
+        "id": "swarmkeeper-gathered-swarm-3",
+        "level": 3,
+        "name": "Gathered Swarm",
+        "description": "Once per turn after you hit, your swarm either deals an extra 1d6 piercing damage, pushes the target 15 feet (Strength save) or moves you 5 feet without provoking."
+      },
+      {
+        "id": "swarmkeeper-swarmkeeper-spells-level-5-5",
+        "level": 5,
+        "name": "Swarmkeeper Spells (level 5)",
+        "description": "Swarmkeeper Spells gained at level 5: Web.",
+        "alwaysPrepared": [
+          "web-2024"
+        ]
+      },
+      {
+        "id": "swarmkeeper-writhing-tide-7",
+        "level": 7,
+        "name": "Writhing Tide",
+        "description": "Bonus Action: for 1 minute gain a 10-foot flying speed and hover. Uses equal proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "swarmkeeper-mighty-swarm-11",
+        "level": 11,
+        "name": "Mighty Swarm",
+        "description": "Gathered Swarm damage becomes 1d8, a pushed creature can also be knocked prone, and moving you grants half cover until your next turn."
+      },
+      {
+        "id": "swarmkeeper-swarming-dispersal-15",
+        "level": 15,
+        "name": "Swarming Dispersal",
+        "description": "Reaction: when you take damage, gain resistance to it and teleport up to 30 feet. Uses equal proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ]
+  },
+  {
+    "id": "drakewarden",
+    "classId": "ranger-2024",
+    "name": "Drakewarden",
+    "book": "ftod",
+    "description": "Rangers bonded to a drake that grows from a small companion into a flying mount.",
+    "features": [
+      {
+        "id": "drakewarden-draconic-gift-3",
+        "level": 3,
+        "name": "Draconic Gift",
+        "description": "You learn the Thaumaturgy cantrip and can speak, read and write Draconic.",
+        "alwaysPrepared": [
+          "thaumaturgy-2024"
+        ]
+      },
+      {
+        "id": "drakewarden-drake-companion-3",
+        "level": 3,
+        "name": "Drake Companion",
+        "description": "Action: summon a drake of a chosen draconic damage type that obeys your commands (Bonus Action to command). Once per long rest, or by expending a spell slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "drakewarden-bond-of-fang-and-scale-7",
+        "level": 7,
+        "name": "Bond of Fang and Scale",
+        "description": "Your drake grows to Medium, can be ridden and flies; its bite deals an extra 1d6 of its type, and you resist that damage type."
+      },
+      {
+        "id": "drakewarden-drake-s-breath-11",
+        "level": 11,
+        "name": "Drake's Breath",
+        "description": "Action: exhale a 30-foot cone, 8d6 damage of the drake's type on a failed Dexterity save, half on success (10d6 at level 15). Once per long rest, or by expending a 3rd-level slot.",
+        "uses": {
+          "max": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "id": "drakewarden-perfected-bond-15",
+        "level": 15,
+        "name": "Perfected Bond",
+        "description": "Your drake becomes Large, its bite deals 2d6 extra damage, and you can use a Reaction to halve damage dealt to you or the drake, a number of times equal to proficiency bonus per long rest.",
+        "uses": {
+          "max": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6
+          ],
+          "recharge": "long"
+        }
+      }
+    ]
+  }
+]

@@ -1,15 +1,17 @@
 // Content registry: one schema per kind of reference content (spells, feats, races, backgrounds, classes,
-// subclasses, class options, conditions, weapons, armor, gear, monsters). A schema lists the fields of the shape in shared/types.ts that the
+// subclasses, class options, conditions, weapons, armor, gear, magic items, monsters). A schema lists the fields of the shape in shared/types.ts that the
 // existing consumers read (Spells tab, builder, level-up, sheet derivation, stat block), so the homebrew form
 // is generated from it and `validateContent` turns form input into exactly that shape. The server validates every
 // homebrew write with the same function; tools/content-check.ts checks that every SRD seed entry passes and comes
 // back unchanged. `mergeHomebrew` adds a campaign's homebrew to the SRD RefData.
 import { ABILITIES, ABILITY_NAMES, SKILLS, type Ability } from './rules';
+import { SOURCES, TWIN_SUFFIX } from './sources';
+import { MAGIC_ITEM_RARITIES, WEAPON_MASTERIES } from './types';
 import type {
   ContentDataMap, ContentEntry, ContentType, FeatureDef, HomebrewSubclass, OptionGroupDef, RefData, SubclassDef, UsesDef,
 } from './types';
 
-export const CONTENT_TYPES: readonly ContentType[] = ['spell', 'feat', 'race', 'background', 'class', 'subclass', 'option', 'condition', 'weapon', 'armor', 'gear', 'monster'];
+export const CONTENT_TYPES: readonly ContentType[] = ['spell', 'feat', 'race', 'background', 'class', 'subclass', 'option', 'condition', 'weapon', 'armor', 'gear', 'magicItem', 'monster'];
 /** Homebrew ids start with this (custom monsters keep their `custom-` prefix); no SRD id does. */
 export const HOMEBREW_PREFIX = 'hb-';
 
@@ -31,7 +33,7 @@ export type FieldKind =
 export interface FieldOption { value: string; label: string }
 /** Options read from the reference data at hand (SRD plus the campaign's homebrew). `groupOptions` lists the
  *  options of the group named by the record's own `group` field (a feature choice). */
-export type OptionSource = 'classes' | 'optionGroups' | 'groupOptions';
+export type OptionSource = 'classes' | 'optionGroups' | 'groupOptions' | 'feats' | 'spells';
 
 export interface FieldDef {
   key: string; label: string; kind: FieldKind;
@@ -97,6 +99,8 @@ export function fieldOptions(f: FieldDef, refs?: RefData | null, record?: Record
   if (!refs) return null;
   if (f.options === 'classes') return refs.classes.map(c => ({ value: c.id, label: c.name }));
   if (f.options === 'optionGroups') return refs.options.map(g => ({ value: g.id, label: g.name }));
+  if (f.options === 'feats') return refs.feats.map(x => ({ value: x.id, label: x.name }));
+  if (f.options === 'spells') return refs.spells.map(x => ({ value: x.id, label: x.name }));
   if (f.options === 'groupOptions') return (refs.options.find(g => g.id === record?.group)?.options ?? []).map(o => ({ value: o.id, label: o.name }));
   return null;
 }
@@ -104,6 +108,9 @@ export function fieldOptions(f: FieldDef, refs?: RefData | null, record?: Record
 // ---------- shared field sets ----------
 const NAME: FieldDef = { key: 'name', label: 'Name', kind: 'text', required: true, maxLength: 80 };
 const FEATURE_ID: FieldDef = { key: 'id', label: 'Id', kind: 'text', optional: true, hidden: true };
+/** The sourcebook (shared/sources.ts). Blank: SRD 5.1, or homebrew. */
+export const BOOK_OPTIONS: FieldOption[] = SOURCES.map(b => ({ value: b.id, label: `${b.name} (${b.abbr})` }));
+const BOOK: FieldDef = { key: 'book', label: 'Sourcebook', kind: 'select', optional: true, options: BOOK_OPTIONS };
 
 const GRANT_FIELDS: FieldDef[] = [
   { key: 'label', label: 'Pick label', kind: 'text', required: true, maxLength: 80, placeholder: 'Bonus cantrip' },
@@ -133,6 +140,31 @@ const CLASS_FEATURE_FIELDS: FieldDef[] = [
   { key: 'asi', label: 'Ability Score Improvement (or a feat)', kind: 'boolean', optional: true },
   { key: 'subclass', label: 'Subclass is chosen here', kind: 'boolean', optional: true },
   { key: 'armor', label: 'Armor proficiencies gained', kind: 'tags', optional: true },
+  { key: 'weapons', label: 'Weapon proficiencies gained', kind: 'tags', optional: true, help: 'simple, martial, or weapon names' },
+  { key: 'featChoice', label: 'Grants a feat', kind: 'select', optional: true, help: 'Choose a feat of this category (2024 Fighting Style, Epic Boon).',
+    options: [{ value: 'fighting-style', label: 'Fighting Style feat' }, { value: 'epic-boon', label: 'Epic Boon feat' }] },
+  { key: 'effect', label: 'Sheet effect', kind: 'select', optional: true, help: 'A rule the sheet applies once the feature is gained.',
+    options: [
+      { value: 'unarmored-defense-con', label: 'Unarmored Defense (10 + DEX + CON)' },
+      { value: 'unarmored-defense-wis', label: 'Unarmored Defense (10 + DEX + WIS)' },
+      { value: 'unarmored-defense-cha', label: 'Unarmored Defense (10 + DEX + CHA)' },
+      { value: 'fast-movement', label: 'Fast Movement (+10 ft, not in heavy armor)' },
+      { value: 'unarmored-movement', label: 'Unarmored Movement (+10 to +30 ft)' },
+      { value: 'all-saves', label: 'Proficient in all saving throws' },
+      { value: 'jack-of-all-trades', label: 'Jack of All Trades (half proficiency on other checks)' },
+      { value: 'draconic-resilience', label: 'Draconic Resilience (10 + DEX + CHA, +1 HP per level)' },
+      { value: 'aura-of-protection', label: 'Aura of Protection (+CHA to saves)' },
+    ] },
+  { key: 'scoreBonus', label: 'Ability score bonus', kind: 'group', optional: true, help: 'Raises abilities past 20 (Primal Champion).', fields: [
+    { key: 'abilities', label: 'Abilities', kind: 'multiselect', required: true, options: ABILITY_OPTIONS },
+    { key: 'amount', label: 'Increase', kind: 'number', min: 1, max: 10, default: 4 },
+    { key: 'max', label: 'New maximum', kind: 'number', min: 1, max: 30, default: 24 },
+  ] },
+  { key: 'saves', label: 'Saving throw proficiencies gained', kind: 'multiselect', optional: true, options: ABILITY_OPTIONS },
+  { key: 'alwaysPrepared', label: 'Always-prepared spells', kind: 'multiselect', optional: true, options: 'spells',
+    help: 'Always prepared once the feature is gained; they do not count against the prepared limit.' },
+  { key: 'spellLists', label: 'Extra spell lists', kind: 'multiselect', optional: true, options: 'classes',
+    help: "Other classes' lists this class may also learn and prepare from (Magical Secrets)." },
 ];
 
 /** A racial trait (FeatureDef without choices). `level` is the character level it needs. */
@@ -149,6 +181,7 @@ const SUBCLASS_FIELDS: FieldDef[] = [
   NAME,
   { key: 'description', label: 'Description', kind: 'longtext', maxLength: 4000 },
   { key: 'features', label: 'Features', kind: 'list', itemLabel: 'feature', maxItems: 60, fields: CLASS_FEATURE_FIELDS },
+  BOOK,
 ];
 
 // ---------- feature ids ----------
@@ -198,6 +231,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
         { key: 'size', label: 'Size (ft)', kind: 'number', min: 1, max: 1000, default: 15 },
         { key: 'width', label: 'Width (ft, lines)', kind: 'number', optional: true, min: 1, max: 100 },
       ] },
+      BOOK,
     ],
   },
   feat: {
@@ -205,11 +239,30 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
     fields: [
       NAME,
       { key: 'description', label: 'Description', kind: 'longtext', required: true, maxLength: 8000 },
-      { key: 'prereq', label: 'Ability prerequisite', kind: 'group', optional: true, fields: [
-        { key: 'ability', label: 'Ability', kind: 'select', required: true, options: ABILITY_OPTIONS },
-        { key: 'min', label: 'Minimum score', kind: 'number', min: 1, max: 30, default: 13 },
+      { key: 'category', label: 'Category', kind: 'select', optional: true, help: 'Blank: offered at any Ability Score Improvement.',
+        options: [{ value: 'origin', label: 'Origin (from a background)' }, { value: 'general', label: 'General' },
+          { value: 'fighting-style', label: 'Fighting Style' }, { value: 'epic-boon', label: 'Epic Boon (level 19+)' }] },
+      { key: 'prereq', label: 'Prerequisite', kind: 'group', optional: true, fields: [
+        { key: 'ability', label: 'Ability', kind: 'select', optional: true, options: ABILITY_OPTIONS },
+        { key: 'min', label: 'Minimum score', kind: 'number', optional: true, min: 1, max: 30 },
+        { key: 'level', label: 'Character level', kind: 'number', optional: true, min: 1, max: 20 },
       ] },
+      { key: 'prereqText', label: 'Other prerequisite', kind: 'text', optional: true, maxLength: 200, placeholder: 'Spellcasting feature' },
+      { key: 'asi', label: 'Ability increase', kind: 'group', optional: true, help: 'One ability is fixed; several are a choice when the feat is taken.', fields: [
+        { key: 'abilities', label: 'Abilities', kind: 'multiselect', required: true, options: ABILITY_OPTIONS },
+        { key: 'amount', label: 'Increase', kind: 'number', optional: true, min: 1, max: 2, placeholder: '1' },
+        { key: 'max', label: 'Maximum score', kind: 'number', optional: true, min: 1, max: 30, placeholder: '20 (Epic Boons 30)' },
+        { key: 'save', label: 'Also grants that saving throw', kind: 'boolean', optional: true },
+      ] },
+      BOOK,
     ],
+    finalize: (v, ctx) => {
+      const p = v.prereq as { ability?: string; min?: number; level?: number } | undefined;
+      if (!p) return;
+      if (p.ability && p.min === undefined) ctx.errors['prereq.min'] ??= 'Enter the minimum score.';
+      if (p.min !== undefined && !p.ability) ctx.errors['prereq.ability'] ??= 'Choose the ability.';
+      if (!Object.keys(p).length) delete v.prereq;
+    },
   },
   race: {
     type: 'race', label: 'Race', plural: 'Races',
@@ -223,6 +276,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'languages', label: 'Languages', kind: 'tags', default: ['Common'] },
       { key: 'traits', label: 'Trait summary', kind: 'tags', help: 'Short lines shown in the builder.' },
       { key: 'features', label: 'Traits', kind: 'list', optional: true, itemLabel: 'trait', maxItems: 40, fields: TRAIT_FIELDS },
+      BOOK,
     ],
     finalize: (v, ctx) => fillFeatureIds(v.id, v.features, 'features', ctx, false),
   },
@@ -235,7 +289,14 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'languages', label: 'Extra languages', kind: 'number', min: 0, max: 10, default: 0 },
       { key: 'feature', label: 'Feature name', kind: 'text', required: true, maxLength: 80 },
       { key: 'featureDescription', label: 'Feature description', kind: 'longtext', optional: true, maxLength: 4000 },
+      { key: 'abilityOptions', label: 'Ability score options', kind: 'multiselect', optional: true, options: ABILITY_OPTIONS,
+        help: '2024 backgrounds: three abilities that take +2/+1 or +1/+1/+1.' },
+      { key: 'originFeat', label: 'Origin feat', kind: 'multiselect', optional: true, options: 'feats', help: 'Two or more: the player chooses one.' },
+      BOOK,
     ],
+    finalize: (v, ctx) => {
+      if (v.abilityOptions && v.abilityOptions.length !== 3) ctx.errors.abilityOptions ??= 'Choose exactly three abilities.';
+    },
   },
   class: {
     type: 'class', label: 'Class', plural: 'Classes',
@@ -245,7 +306,9 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'primary', label: 'Primary abilities', kind: 'multiselect', required: true, options: ABILITY_OPTIONS },
       { key: 'saves', label: 'Saving throw proficiencies', kind: 'multiselect', options: ABILITY_OPTIONS },
       { key: 'caster', label: 'Spellcaster', kind: 'select', required: true, default: 'none',
-        options: [{ value: 'full', label: 'Full caster' }, { value: 'half', label: 'Half caster' }, { value: 'pact', label: 'Pact magic' }, { value: 'none', label: 'None' }] },
+        options: [{ value: 'full', label: 'Full caster' }, { value: 'half', label: 'Half caster' }, { value: 'artificer', label: 'Half caster, rounded up (artificer)' },
+          { value: 'pact', label: 'Pact magic' }, { value: 'none', label: 'None' }] },
+      { key: 'spellList', label: 'Uses the spell list of', kind: 'select', optional: true, options: 'classes', help: 'Blank: its own list.' },
       { key: 'spellAbility', label: 'Spellcasting ability', kind: 'select', nullable: true, options: ABILITY_OPTIONS },
       { key: 'armor', label: 'Armor proficiencies', kind: 'tags', help: 'light, medium, heavy, shields' },
       { key: 'weapons', label: 'Weapon proficiencies', kind: 'tags', help: 'simple, martial, or weapon names' },
@@ -262,12 +325,17 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
         { key: 'cantrips', label: 'Cantrips known', kind: 'levels', optional: true, min: 0, max: 20 },
         { key: 'known', label: 'Spells known', kind: 'levels', optional: true, min: 0, max: 50 },
         { key: 'swap', label: 'May replace one known spell on level-up', kind: 'boolean', optional: true },
+        { key: 'prepared', label: 'Prepared spells (2024 table)', kind: 'levels', optional: true, min: 0, max: 50, help: 'Most leveled spells prepared at once.' },
       ] },
+      { key: 'masteries', label: 'Weapon masteries', kind: 'levels', optional: true, min: 0, max: 20, help: 'Weapon kinds whose mastery property is known (2024).' },
+      { key: 'masteryMelee', label: 'Melee weapons only for mastery', kind: 'boolean', optional: true },
       { key: 'progression', label: 'Features by level', kind: 'list', itemLabel: 'feature', maxItems: 120, fields: CLASS_FEATURE_FIELDS },
       // Homebrew subclasses are their own entries (type subclass); this keeps a seed class's own list intact.
       { key: 'subclasses', label: 'Subclasses', kind: 'list', optional: true, hidden: true, fields: SUBCLASS_FIELDS },
+      BOOK,
     ],
     finalize: (v, ctx) => {
+      if (v.spellList && v.spellList === v.id) delete v.spellList;
       if (v.caster !== 'none' && !v.spellAbility) ctx.errors.spellAbility ??= 'A spellcaster needs a spellcasting ability.';
       if (v.spellcasting?.style === 'known' && !v.spellcasting.known) ctx.errors['spellcasting.known'] ??= 'A known-spells caster needs the spells known table.';
       // Level Up offers a subclass only from `subclassLevel`: take it from the feature where it is chosen.
@@ -285,6 +353,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'classId', label: 'Class', kind: 'select', required: true, options: 'classes' },
       { key: 'description', label: 'Description', kind: 'longtext', maxLength: 4000 },
       { key: 'features', label: 'Features by level', kind: 'list', itemLabel: 'feature', maxItems: 60, fields: CLASS_FEATURE_FIELDS },
+      BOOK,
     ],
     finalize: (v, ctx) => fillFeatureIds(v.id, v.features, 'features', ctx),
   },
@@ -302,11 +371,17 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
           { key: 'level', label: 'Class level', kind: 'number', optional: true, min: 1, max: 20 },
           { key: 'pact', label: 'Pact boon id', kind: 'text', optional: true, maxLength: 80, placeholder: 'pact-of-the-blade' },
           { key: 'spell', label: 'Spell known (id)', kind: 'text', optional: true, maxLength: 80, placeholder: 'eldritch-blast' },
+          { key: 'option', label: 'Option chosen (id)', kind: 'text', optional: true, maxLength: 80, placeholder: 'thirsting-blade' },
         ] },
+        { key: 'repeatable', label: 'Can be chosen more than once', kind: 'boolean', optional: true },
         { key: 'grants', label: 'Spell picks', kind: 'list', optional: true, itemLabel: 'spell pick', maxItems: 10, fields: GRANT_FIELDS },
         { key: 'skills', label: 'Skill proficiencies gained', kind: 'multiselect', optional: true, options: SKILL_OPTIONS },
+        { key: 'armor', label: 'Armor proficiencies gained', kind: 'tags', optional: true, help: 'light, medium, heavy, shields' },
+        { key: 'weapons', label: 'Weapon proficiencies gained', kind: 'tags', optional: true, help: 'simple, martial, or weapon names' },
         { key: 'damageType', label: 'Damage type', kind: 'select', optional: true, options: DAMAGE_TYPES },
+        BOOK,
       ] },
+      BOOK,
     ],
     finalize: (v, ctx) => {
       fillFeatureIds(v.id, v.options, 'options', ctx, false, new Set(), 'option');
@@ -325,6 +400,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       NAME,
       { key: 'short', label: 'Short label', kind: 'text', required: true, maxLength: 3, placeholder: 'BLI', help: 'Up to 3 letters, shown on token badges.' },
       { key: 'description', label: 'Description', kind: 'longtext', required: true, maxLength: 4000 },
+      BOOK,
     ],
     // The badge is the only sign of a condition on the map, so two conditions must not share one.
     finalize: (v, ctx) => {
@@ -343,6 +419,8 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'cost', label: 'Cost', kind: 'text', maxLength: 20, default: '1 gp' },
       { key: 'weight', label: 'Weight (lb)', kind: 'number', integer: false, min: 0, max: 1000, default: 1 },
       { key: 'properties', label: 'Properties', kind: 'tags', help: 'finesse, light, thrown (20/60), versatile (1d8)…' },
+      { key: 'mastery', label: 'Mastery property', kind: 'select', optional: true, options: opts(WEAPON_MASTERIES, cap), help: '2024 Weapon Mastery.' },
+      BOOK,
     ],
   },
   armor: {
@@ -356,6 +434,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'stealthDisadv', label: 'Disadvantage on Stealth', kind: 'boolean' },
       { key: 'cost', label: 'Cost', kind: 'text', maxLength: 20, default: '10 gp' },
       { key: 'weight', label: 'Weight (lb)', kind: 'number', integer: false, min: 0, max: 1000, default: 10 },
+      BOOK,
     ],
   },
   gear: {
@@ -364,7 +443,23 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       NAME,
       { key: 'cost', label: 'Cost', kind: 'text', maxLength: 20, default: '1 gp' },
       { key: 'weight', label: 'Weight (lb)', kind: 'number', integer: false, min: 0, max: 1000, default: 1 },
+      BOOK,
     ],
+  },
+  magicItem: {
+    type: 'magicItem', label: 'Magic item', plural: 'Magic items',
+    fields: [
+      NAME,
+      { key: 'rarity', label: 'Rarity', kind: 'select', required: true, default: 'uncommon', options: opts(MAGIC_ITEM_RARITIES, cap) },
+      { key: 'itemType', label: 'Item type', kind: 'text', required: true, maxLength: 80, default: 'Wondrous item', placeholder: 'Weapon (longsword)' },
+      { key: 'attunement', label: 'Requires attunement', kind: 'boolean' },
+      { key: 'attunementReq', label: 'Attunement by', kind: 'text', optional: true, maxLength: 120, placeholder: 'a wizard' },
+      { key: 'description', label: 'Description', kind: 'longtext', required: true, maxLength: 8000 },
+      BOOK,
+    ],
+    finalize: (v, ctx) => {
+      if (v.attunementReq && !v.attunement) ctx.errors.attunement ??= 'An attunement requirement needs attunement.';
+    },
   },
   monster: {
     type: 'monster', label: 'Monster', plural: 'Monsters',
@@ -401,6 +496,7 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
         { key: 'damageType', label: 'Damage type', kind: 'text', optional: true, maxLength: 40 },
         { key: 'desc', label: 'Description', kind: 'longtext', maxLength: 4000, help: 'Blank on an attack: written from the numbers.' },
       ] },
+      BOOK,
     ],
     finalize: (v) => {
       // As the old creator did: an attack without text gets one from its numbers.
@@ -641,15 +737,16 @@ export function srdContent(type: ContentType, refs: RefData): unknown[] {
     case 'weapon': return srd(refs.equipment.weapons);
     case 'armor': return srd(refs.equipment.armor);
     case 'gear': return srd(refs.equipment.gear);
+    case 'magicItem': return srd(refs.magicItems ?? []);
     case 'monster': return [];
   }
 }
 
 /**
  * The reference data with a campaign's homebrew added, each entry marked `source: 'homebrew'`. Homebrew ids never
- * match SRD ids, so entries are appended. A subclass joins its class (SRD or homebrew); one whose class is gone is
- * left out. An option entry with a `group` adds its options (each marked homebrew) to that group, skipping ids the
- * group already has; without one it is a group of its own. `base` is not changed. Monsters are served by
+ * match SRD ids, so entries are appended. A subclass joins its class (SRD or homebrew; an SRD class's `-2024` twin
+ * too); one whose class is gone is left out. An option entry with a `group` adds its options (each marked homebrew)
+ * to that group, skipping ids the group already has; without one it is a group of its own. `base` is not changed. Monsters are served by
  * /api/monsters, not here.
  */
 export function mergeHomebrew(base: RefData, entries: ContentEntry[]): RefData {
@@ -660,6 +757,12 @@ export function mergeHomebrew(base: RefData, entries: ContentEntry[]): RefData {
     if (i < 0) continue;
     const { classId: _parent, ...sub } = s as HomebrewSubclass; // eslint-disable-line @typescript-eslint/no-unused-vars
     classes[i] = { ...classes[i], subclasses: [...(classes[i].subclasses ?? []), sub] };
+    // A subclass of an SRD class is also offered on its `-2024` twin, so 2024 tables (which show only the twin) can
+    // pick it and derivation (full refs) finds it there. Stored data keeps the SRD classId.
+    const t = classes[i].book || classes[i].source === 'homebrew' ? -1 : classes.findIndex(c => c.id === s.classId + TWIN_SUFFIX);
+    if (t >= 0 && !classes[t].subclasses?.some(x => x.id === sub.id || x.name.toLowerCase() === sub.name.toLowerCase())) {
+      classes[t] = { ...classes[t], subclasses: [...(classes[t].subclasses ?? []), sub] };
+    }
   }
   const optionEntries = of('option');
   const options: OptionGroupDef[] = [...base.options, ...optionEntries.filter(g => !g.group).map(({ group: _g, ...g }) => g)]; // eslint-disable-line @typescript-eslint/no-unused-vars
@@ -678,6 +781,7 @@ export function mergeHomebrew(base: RefData, entries: ContentEntry[]): RefData {
     feats: [...base.feats, ...of('feat')],
     options,
     conditions: [...base.conditions, ...of('condition')],
+    magicItems: [...(base.magicItems ?? []), ...of('magicItem')],
     equipment: {
       weapons: [...base.equipment.weapons, ...of('weapon')],
       armor: [...base.equipment.armor, ...of('armor')],
