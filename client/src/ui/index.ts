@@ -18,7 +18,7 @@ export { Dialog, type DialogSize } from './Dialog';
 export { EmptyState } from './EmptyState';
 export { StatTile, type StatTileProps } from './StatTile';
 export { Toast, type ToastTone } from './Toast';
-export { Page, PageHeader, Toolbar, Section, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX, SearchBar, FieldAndAction, Divider, Centered, Overlay, Floating } from './Layout';
+export { Page, PageHeader, PageBody, Toolbar, Section, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX, SearchBar, FieldAndAction, Divider, Centered, Overlay, Floating } from './Layout';
 export { Row, Column, type RowProps, type ColumnProps, type FlexTag, type Grow } from './Flex';
 export { Grid, GridItem, type GridProps, type GridItemProps, type Responsive, type ResponsiveKey, type ContainerBreakpoint } from './Grid';
 export { Text, Label, Heading, LineBreak, textClass, type TextProps, type LabelProps, type HeadingProps, type TextStyle, type TextSize, type TextTone } from './Text';

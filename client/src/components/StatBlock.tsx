@@ -1,6 +1,6 @@
 // Classic parchment stat block. Attack bonuses and damage expressions are buttons that roll.
 import type { ReactNode } from 'react';
-import { Dices, Sparkles, Trash2 } from 'lucide-react';
+import { Dices, MapPin, Trash2 } from '../ui/icons';
 import type { MonsterAction, MonsterDef } from '../../../shared/types';
 import { ABILITIES, abilityMod, fmtMod } from '../../../shared/rules';
 import { Button, ConfirmButton, Grid, Row } from '../ui';
@@ -168,7 +168,7 @@ export default function StatBlock({ m, onRoll, onPlace, onDelete }: {
       )}
       {(onPlace || onDelete) && (
         <Row wrap align="stretch" className="pt-3">
-          {onPlace && <Button size="sm" onClick={onPlace}><Sparkles size={12} /> Place on map</Button>}
+          {onPlace && <Button size="sm" onClick={onPlace}><MapPin size={12} /> Place on map</Button>}
           {onDelete && <ConfirmButton variant="danger" size="sm" label={`Delete ${m.name}`} idle={<><Trash2 size={12} /> Delete custom monster</>} armed="Delete?" onConfirm={onDelete} />}
         </Row>
       )}

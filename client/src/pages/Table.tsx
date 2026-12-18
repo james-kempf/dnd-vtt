@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Circle, Crosshair, Eraser, Eye, EyeOff, Layers, Minus, MousePointer2, Paintbrush, Pen, Pentagon,
-  Plus, Ruler, Scan, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sparkles, Moon, Map as MapIcon,
-} from 'lucide-react';
+  Plus, Ruler, Scan, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sun, Moon, Map as MapIcon,
+} from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
@@ -14,6 +14,7 @@ import SceneSettings from '../vtt/SceneSettings';
 import { useCreateScene } from '../vtt/useCreateScene';
 import { snapTopLeft } from '../vtt/geometry';
 import { Box, Button, Chip, ColorPicker, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar } from '../ui';
+import type { IconComponent } from '../ui/icons';
 import { DRAW_COLORS, defaultDrawColor, isDrawColor } from '../../../shared/drawColors';
 import type { MonsterDef, Token } from '../../../shared/types';
 
@@ -123,7 +124,7 @@ export default function Table() {
     showToast(`Cell size set to ${grid}px (${scene.ftPerCell} ft per cell).`);
   };
 
-  const Tb = ({ t, label, icon: Icon }: { t: Tool; label: string; icon: typeof Circle }) => (
+  const Tb = ({ t, label, icon: Icon }: { t: Tool; label: string; icon: IconComponent }) => (
     <Button variant="ghost" size="icon" key={t} onClick={() => setTool(t)} aria-pressed={tool === t} aria-label={label} title={label} pressed={tool === t}>
       <Icon size={17} />
     </Button>
@@ -194,7 +195,7 @@ export default function Table() {
                       aria-label={`Fog mode: ${fogMode === 'reveal' ? 'reveal' : 'hide again'}`} title={fogMode === 'reveal' ? 'Painting reveals the map' : 'Painting covers the map again'}>
                       {fogMode === 'reveal' ? <Eye size={17} /> : <EyeOff size={17} />}
                     </Button>
-                    <Button variant="ghost" size="icon" aria-label="Reveal the whole map" title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sparkles size={16} /></Button>
+                    <Button variant="ghost" size="icon" aria-label="Reveal the whole map" title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sun size={16} /></Button>
                     <Button variant="ghost" size="icon" aria-label="Cover the whole map" title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size={16} /></Button>
                     <Divider />
                     <Button variant="ghost" size="icon" aria-label="Clear all drawings" title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size={16} /></Button>

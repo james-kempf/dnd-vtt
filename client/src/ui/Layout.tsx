@@ -1,17 +1,16 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { cx } from './cx';
 import { Card } from './Card';
 
 const PAGE = {
   base: 'mx-auto',
-  padding: { default: 'p-5 md:p-8', airy: 'px-5 py-10 md:py-16' },
-  width: { narrow: 'max-w-5xl', lg: 'max-w-6xl', xl: 'max-w-7xl' },
+  width: 'max-w-7xl',
+  padding: 'p-6',
 } as const;
 
 // The page heading and the row that holds its actions.
 const HEADER = {
   frame: 'flex flex-wrap items-end justify-between gap-4 border-b border-line-soft pb-4 mb-6 enter',
-  kicker: 'label mb-1',
   title: 'text-2xl md:text-3xl text-parch font-semibold',
   actions: 'flex flex-wrap gap-2',
 } as const;
@@ -23,22 +22,25 @@ const TOOLBAR = {
   variant: { plain: '', strip: 'px-3 py-2 border-t border-line-soft bg-well' },
 } as const;
 
-export function Page({ width = 'lg', padding = 'default', className, children }: {
-  width?: keyof typeof PAGE.width; padding?: keyof typeof PAGE.padding; className?: string; children: ReactNode;
+export function Page({ className, children }: {
+  className?: string; children: ReactNode;
 }) {
-  return <div className={cx(PAGE.base, PAGE.width[width], PAGE.padding[padding], className)}>{children}</div>;
+  return <div className={cx(PAGE.base, PAGE.width, PAGE.padding, className)}>{children}</div>;
 }
 
-export function PageHeader({ title, kicker, actions }: { title: string; kicker?: string; actions?: ReactNode }) {
+export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
   return (
     <header className={HEADER.frame}>
       <div>
-        {kicker && <p className={HEADER.kicker}>{kicker}</p>}
         <h1 className={HEADER.title}>{title}</h1>
       </div>
       {actions && <div className={HEADER.actions}>{actions}</div>}
     </header>
   );
+}
+
+export function PageBody({ ref, className, children, ...rest }: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> }) {
+  return <div ref={ref} className={cx('@container', className)} {...rest}>{children}</div>;
 }
 
 export function Toolbar({ align = 'start', variant = 'plain', className, children, ...rest }: { align?: keyof typeof TOOLBAR.align; variant?: keyof typeof TOOLBAR.variant; className?: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {

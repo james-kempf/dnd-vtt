@@ -13,7 +13,7 @@
 // sheet's pane, so the dock and pop-out variants switch layouts with their panel width, not the viewport.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BedDouble, Coffee, Plus, Search, Sparkles, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight, ArrowUpCircle, Undo2 } from 'lucide-react';
+import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight, ArrowUpCircle, Undo2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
@@ -38,6 +38,7 @@ import {
   InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetCard, SheetFrame, SheetPanel,
   SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter,
   TileLabel, TileValue, CombatStrip, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips,
+  Page, PageHeader, PageBody,
 } from '../ui';
 import { characterDrop, matchEquipment, uid } from '../lib/rules-ui';
 import { popOutSheet } from '../lib/windows';
@@ -112,9 +113,14 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   };
   const patch = (p: Partial<CharacterData>) => draft && commit({ ...draft, ...p });
 
-  if (!refs) return <Box pad="8"><Text tone="muted">Loading rules…</Text></Box>;
+  if (!refs) {
+    const loading = <Box pad="8"><Text tone="muted">Loading rules…</Text></Box>;
+    return variant === 'page'
+      ? <Page><PageHeader title="Character" /><PageBody>{loading}</PageBody></Page>
+      : loading;
+  }
   if (!rec || !draft) {
-    return (
+    const notFound = (
       <Box pad="8">
         <EmptyState icon={<Search size={28} />} title="Character not found">It may have been deleted.</EmptyState>
         <Box mt="4" textCenter>
@@ -122,6 +128,12 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         </Box>
       </Box>
     );
+    return variant === 'page' ? (
+      <Page>
+        <PageHeader title="Character not found" />
+        <PageBody>{notFound}</PageBody>
+      </Page>
+    ) : notFound;
   }
 
   const d: Derived = deriveCharacter(draft, refs);
@@ -354,21 +366,19 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       badge={<ScoreBadge value={d.scores[a]} />} />
   );
 
-  return (
-    <Box container minWidth0>
+  const sheetContent = (
+    <>
       {!canEdit && (
         <Box measure="sheet" centered pad="sheetEdge" padTop="4">
           <Text role="status" size="sm" tone="muted">Read-only: only the owner or the GM can edit this sheet.</Text>
         </Box>
       )}
-      {variant !== 'window' && (
+      {variant === 'dock' && (
         <Box measure="sheet" centered pad="sheetEdge" padTop="4">
           <Toolbar>
-            {variant === 'page' && <LinkButton size="sm" to={`/c/${cid}/characters`}><ChevronLeft size={14} /> Roster</LinkButton>}
             <Row wrap gap="sm" className="ml-auto">
-              {variant === 'page' && <Button size="sm" onClick={() => openSheetInDock(id)}><PanelRight size={14} /> Open to the side</Button>}
               <Button size="sm" onClick={() => popOutSheet(cid, id)}><AppWindow size={14} /> Pop out</Button>
-              {variant === 'dock' && <Button variant="ghost" size="sm" aria-label="Close sheet panel" onClick={() => openSheetInDock(null)}><X size={14} /></Button>}
+              <Button variant="ghost" size="sm" aria-label="Close sheet panel" onClick={() => openSheetInDock(null)}><X size={14} /></Button>
             </Row>
           </Toolbar>
         </Box>
@@ -403,7 +413,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           </Row>
           <Row wrap gap="1.5" align="center">
             {/* Actions stay enabled and explain a refusal in a toast, so nothing is disabled without a reason. */}
-            <Button size="sm" onClick={dropTheTable}><Sparkles size={13} /> Place on map</Button>
+            <Button size="sm" onClick={dropTheTable}><MapPin size={13} /> Place on map</Button>
             <Label mr>Hit dice</Label>
             <Chip numeric title="Hit dice remaining">{d.hitDice.remaining} / {d.hitDice.total} d{d.hitDice.die}</Chip>
             {/* With no hit dice left the rest still recovers short-rest features (and pact slots); it just heals nothing. */}
@@ -578,8 +588,29 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           </Column>
         </Grid>
       </SheetFrame>
-    </Box>
+    </>
   );
+
+  if (variant === 'page') {
+    return (
+      <Page>
+        {/* <PageHeader title={draft.name} actions={
+          <>
+            <LinkButton size="sm" to={`/c/${cid}/characters`}><ChevronLeft size={14} /> Roster</LinkButton>
+            <Row wrap gap="sm">
+              <Button size="sm" onClick={() => openSheetInDock(id)}><PanelRight size={14} /> Open to the side</Button>
+              <Button size="sm" onClick={() => popOutSheet(cid, id)}><AppWindow size={14} /> Pop out</Button>
+            </Row>
+          </>
+        } /> */}
+        <PageBody>
+          {sheetContent}
+        </PageBody>
+      </Page>
+    );
+  }
+
+  return <Box container minWidth0>{sheetContent}</Box>;
 }
 
 // ------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 // GM settings for one scene: battlemap upload (with automatic grid detection), grid size/offset/colour, feet per cell, calibration.
 import { useEffect, useRef, useState } from 'react';
-import { Crosshair, ImagePlus, Trash2 } from 'lucide-react';
+import { Crosshair, ImagePlus, Trash2 } from '../ui/icons';
 import type { Scene } from '../../../shared/types';
 import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';

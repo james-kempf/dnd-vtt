@@ -3,7 +3,7 @@
 // and sound tabs, plus a character sheet when one is opened to the side.
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Anvil, BookOpen, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, ScrollText, Sparkles, Users, Wifi, WifiOff } from 'lucide-react';
+import { Anvil, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Users, Wifi, WifiOff } from '../ui/icons';
 import { useStore } from '../lib/store';
 import Dock from './Dock';
 import { Button, Toast } from '../ui';
@@ -23,8 +23,8 @@ export default function Shell() {
   const rail = [
     { to: 'table', label: 'Table', icon: MapIcon },
     { to: 'characters', label: 'Characters', icon: Users },
-    { to: 'bestiary', label: 'Bestiary', icon: BookOpen },
-    { to: 'spells', label: 'Spells', icon: Sparkles },
+    { to: 'bestiary', label: 'Bestiary', icon: Rabbit },
+    { to: 'spells', label: 'Spells', icon: ScrollText },
     { to: 'homebrew', label: 'Homebrew', icon: Anvil },
     ...(identity?.role === 'gm' ? [{ to: 'scenes', label: 'All scenes', icon: Layers }] : []),
     ...(identity?.characterId ? [{ to: `characters/${identity.characterId}`, label: 'My sheet', icon: ScrollText }] : []),

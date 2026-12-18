@@ -115,9 +115,13 @@ server/        Express + Socket.io (index.ts), SQLite (db.ts), seeding, state ru
 data/seed/     SRD JSON
 client/src/    React + Vite app
   lib/         Zustand store, socket client, REST helpers, audio
+  ui/icons.ts  Icon-pack adapter and shared icon component contract
   pages/       Lobby, campaign shell, Table, Characters, Builder, Sheet, Bestiary, Spells, Homebrew
   vtt/         Konva battlemap, grid geometry, token menu, initiative, scene settings
 ```
+
+UI components import icons through `client/src/ui/icons.ts`, not from an icon package directly. Lucide is currently
+the only icon pack; its exports are mapped in `client/src/ui/icon-packs/lucide.ts`.
 
 Derived values (modifiers, AC, HP, spell DC, attacks) are never stored. The sheet and the server both compute
 them from the same `shared/character.ts`, so a sheet and a token always agree.

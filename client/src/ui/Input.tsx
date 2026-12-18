@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
-import { Search } from 'lucide-react';
+import { Search } from './icons';
 import { cx } from './cx';
 
 // `input` is the token class in index.css. Number fields hide native spin arrows globally.

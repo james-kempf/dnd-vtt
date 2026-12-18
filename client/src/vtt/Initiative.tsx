@@ -1,6 +1,6 @@
 // Docked initiative tracker. The server rolls initiative; the GM edits order and advances turns.
 import { useMemo } from 'react';
-import { Flag, ListOrdered, Play, Swords, X } from 'lucide-react';
+import { Flag, ListOrdered, Play, Swords, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { deriveCharacter } from '../../../shared/character';

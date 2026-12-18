@@ -1,6 +1,7 @@
 // Right-hand dock: the shared log (rolls + chat), a dice tray, and (GM) the soundboard.
 import { useEffect, useRef, useState } from 'react';
-import { Dices, MessageSquare, Music, ScrollText, Send, Trash2, Upload, Square, Play, Volume2 } from 'lucide-react';
+import { Dices, MessageSquare, Music, ScrollText, Send, Trash2, Upload, Square, Play, Volume2 } from '../ui/icons';
+import type { IconComponent } from '../ui/icons';
 import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
 import { live } from '../lib/socket';
@@ -16,7 +17,7 @@ export default function Dock() {
   const tab = useStore(s => s.dockTab);
   const setTab = useStore(s => s.setDockTab);
   const dockSheetId = useStore(s => s.dockSheetId);
-  const tabs: { id: DockTab; label: string; icon: typeof Dices }[] = [
+  const tabs: { id: DockTab; label: string; icon: IconComponent }[] = [
     { id: 'log', label: 'Log', icon: MessageSquare },
     { id: 'dice', label: 'Dice', icon: Dices },
     ...(dockSheetId ? [{ id: 'sheet' as DockTab, label: 'Sheet', icon: ScrollText }] : []),

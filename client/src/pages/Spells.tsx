@@ -2,13 +2,13 @@
 // text sits beside the list.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AlertTriangle, SearchX, Sparkles } from 'lucide-react';
+import { AlertTriangle, ScrollText, SearchX } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
 import { useWiderThan } from '../lib/useWiderThan';
 import { ordinal } from '../../../shared/rules';
 import type { ClassDef, SpellDef } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, Heading, ListItem, Page, PageHeader, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, Heading, ListItem, Page, PageHeader, PageBody, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary).
 const CARD_TRACKS = 'repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr))';
@@ -63,10 +63,10 @@ export default function Spells() {
   const detail = selected && <SpellDetail s={selected} classNames={selected.classes.map(c => className.get(c) ?? c)} />;
 
   return (
-    <Page width="xl">
-      <PageHeader kicker="Compendium" title="Spells" />
+    <Page>
+      <PageHeader title="Spells" />
 
-      <div ref={pageRef} className="@container">
+      <PageBody ref={pageRef}>
         <TwoColumn ratio="listContainer">
           <Box as="section" container column gap="4" minWidth0 aria-label="Spell list">
             <SearchBar responsive="container">
@@ -92,7 +92,7 @@ export default function Spells() {
                   <Button onClick={clearFilters}>Clear filters</Button>
                 </EmptyState>
               ) : (
-                <EmptyState icon={<Sparkles size={28} />} title="No spells yet">The reference data has no spells.</EmptyState>
+                <EmptyState icon={<ScrollText size={28} />} title="No spells yet">The reference data has no spells.</EmptyState>
               )
             ) : (
               <>
@@ -128,7 +128,7 @@ export default function Spells() {
 
           {wide && detail && <TwoColumnPane aria-label="Spell details">{detail}</TwoColumnPane>}
         </TwoColumn>
-      </div>
+      </PageBody>
 
       {!wide && sheetOpen && detail && (
         <Dialog title="Spell details" onClose={() => setSheetOpen(false)}>{detail}</Dialog>

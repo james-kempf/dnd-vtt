@@ -3,7 +3,7 @@
 // level's choices go through the same flow (shared/levelup.ts).
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Plus, Minus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Plus, Minus, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
 import { emptyCharacter, deriveCharacter, findSubclass } from '../../../shared/character';
@@ -11,7 +11,7 @@ import { commitFirstLevel, emptyDraft, missingChoices, planLevel, type LevelDraf
 import { FirstLevelChoices } from '../components/LevelUp';
 import { ABILITIES, ABILITY_NAMES, POINT_BUY_BUDGET, POINT_BUY_COST, SKILLS, STANDARD_ARRAY, type Ability, fmtMod, abilityMod } from '../../../shared/rules';
 import type { CharacterData, ClassDef, RefData } from '../../../shared/types';
-import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Page, PageHeader, Row, Segmented, Dropdown, Text } from '../ui';
+import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Page, PageHeader, PageBody, Row, Segmented, Dropdown, Text } from '../ui';
 import { classStartingItems, matchEquipment } from '../lib/rules-ui';
 
 const STEPS = ['Concept', 'Abilities', 'Proficiencies', 'Features', 'Equipment', 'Spells', 'Review'];
@@ -121,11 +121,12 @@ export default function Builder() {
   };
 
   return (
-    <Page width="narrow">
-      <PageHeader kicker="Character creator" title={draft.name || 'New character'} actions={
+    <Page>
+      <PageHeader title={draft.name || 'New character'} actions={
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><X size={14} /> Cancel</Button>
       } />
 
+      <PageBody>
       <Box mb="6">
         <Row as="ol" wrap gap="sm" align="stretch" aria-label="Steps">
           {STEPS.map((s, i) => (
@@ -326,6 +327,7 @@ export default function Builder() {
           )}
         </Row>
       </Box>
+      </PageBody>
     </Page>
   );
 }

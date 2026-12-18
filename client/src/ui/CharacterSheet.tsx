@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import { ChevronRight, Dices, Sparkles } from 'lucide-react';
+import { Badge, ChevronRight, Dices } from './icons';
 import { cx } from './cx';
 import { Button } from './Button';
 import { INSET } from './Box';
@@ -65,7 +65,7 @@ export function ScoreBadge({ value }: { value: ReactNode }) {
 export function InspirationMark({ on }: { on: boolean }) {
   return (
     <span className={`grid place-items-center h-6 w-6 rounded-sm border ${on ? 'border-gold bg-gold/20 text-gold' : 'border-line text-muted'}`}>
-      <Sparkles size={13} />
+      <Badge size={13} />
     </span>
   );
 }

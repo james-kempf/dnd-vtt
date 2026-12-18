@@ -1,12 +1,12 @@
 // Entry screen: who you are, which campaign, and whether you sit as GM or a player.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Crown, Plus, Swords, Trash2, UserRound } from 'lucide-react';
+import { Crown, Plus, Swords, Trash2, UserRound } from '../ui/icons';
 import { api } from '../lib/api';
 import { useStore } from '../lib/store';
 import { bindSocket, leaveCampaign, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Column, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, Row, Section, Text, Label, Toolbar, TwoColumn } from '../ui';
+import { Avatar, Box, Button, Card, Column, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, PageBody, Row, Section, Text, Label, Toolbar, TwoColumn } from '../ui';
 
 export default function Lobby() {
   const navigate = useNavigate();
@@ -57,60 +57,62 @@ export default function Lobby() {
 
   return (
     <Box height="minFull">
-      <Page width="narrow" padding="airy">
-        <TwoColumn ratio="intro">
-          <Section>
-            <Label as="p" mb="3">Local tabletop · D&amp;D 5e SRD</Label>
-            <Heading level={1} size="hero" font="display" leading="title">Grimoire</Heading>
-            <Text tone="muted" leading="relaxed" measure mt="5">
-              A virtual tabletop that lives on your machine. Build characters, run the map, roll in the open or in secret.
-              Everything persists in a single local file, and anyone on your network can join from a browser.
-            </Text>
-            <Card pad="5" mt="8">
-              <Field label="Your name" hint="Shown to the table. Saved on this device.">
-                <Input scale="base" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} aria-label="Your name" />
-              </Field>
-            </Card>
-          </Section>
+      <Page>
+        <PageBody>
+          <TwoColumn ratio="intro">
+            <Section>
+              <Label as="p" mb="3">Local tabletop · D&amp;D 5e SRD</Label>
+              <Heading level={1} size="hero" font="display" leading="title">Grimoire</Heading>
+              <Text tone="muted" leading="relaxed" measure mt="5">
+                A virtual tabletop that lives on your machine. Build characters, run the map, roll in the open or in secret.
+                Everything persists in a single local file, and anyone on your network can join from a browser.
+              </Text>
+              <Card pad="5" mt="8">
+                <Field label="Your name">
+                  <Input scale="base" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} aria-label="Your name" />
+                </Field>
+              </Card>
+            </Section>
 
-          <Section stack delay>
-            <Toolbar align="between">
-              <Heading level={2} size="xl">Campaigns</Heading>
-              <Text as="span" size="xs" tone="muted">{campaigns.length} saved</Text>
-            </Toolbar>
-            {loading && <Text tone="muted" size="sm">Loading…</Text>}
-            {!loading && campaigns.length === 0 && (
-              <EmptyState icon={<Swords size={28} />} title="No campaigns yet">Create one below, then sit down at the table.</EmptyState>
-            )}
-            <List gap="3">
-              {campaigns.map(c => (
-                <ListItem key={c.id}>
-                  <Card interactive pad="4">
-                    <Row wrap gap="md">
-                      {/* An explicit 10rem basis, not the name's content width: the buttons wrap below the name only when 10rem does not fit beside them. */}
-                      <Column grow basis="10rem" gap="none">
-                        <Text size="lg" tone="parch" font="display">{c.name}</Text>
-                        <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()}</Text>
-                      </Column>
-                      <Button variant="gold" size="sm" onClick={() => joinAsGm(c)}><Crown size={14} /> Run as GM</Button>
-                      <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size={14} /> Play</Button>
-                      <Button variant="ghost" size="sm" aria-label={`Delete ${c.name}`} onClick={async () => {
-                        if (!confirm(`Delete "${c.name}" and everything in it? This cannot be undone.`)) return;
-                        await api.deleteCampaign(c.id); setCampaigns(cs => cs.filter(x => x.id !== c.id));
-                      }}><Trash2 size={14} /></Button>
-                    </Row>
-                  </Card>
-                </ListItem>
-              ))}
-            </List>
-            <Card as="form" pad="4" onSubmit={(e) => { e.preventDefault(); void create(); }}>
-              <Row gap="sm" align="stretch">
-                <Input width="fill" value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
-                <Button variant="gold" type="submit" disabled={!newName.trim()}><Plus size={15} /> Create</Button>
-              </Row>
-            </Card>
-          </Section>
-        </TwoColumn>
+            <Section stack delay>
+              <Toolbar align="between">
+                <Heading level={2} size="xl">Campaigns</Heading>
+                <Text as="span" size="xs" tone="muted">{campaigns.length} saved</Text>
+              </Toolbar>
+              {loading && <Text tone="muted" size="sm">Loading…</Text>}
+              {!loading && campaigns.length === 0 && (
+                <EmptyState icon={<Swords size={28} />} title="No campaigns yet">Create one below, then sit down at the table.</EmptyState>
+              )}
+              <List gap="3">
+                {campaigns.map(c => (
+                  <ListItem key={c.id}>
+                    <Card interactive pad="4">
+                      <Row wrap gap="md">
+                        {/* An explicit 10rem basis, not the name's content width: the buttons wrap below the name only when 10rem does not fit beside them. */}
+                        <Column grow basis="10rem" gap="none">
+                          <Text size="lg" tone="parch" font="display">{c.name}</Text>
+                          <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()}</Text>
+                        </Column>
+                        <Button variant="gold" size="sm" onClick={() => joinAsGm(c)}><Crown size={14} /> Run as GM</Button>
+                        <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size={14} /> Play</Button>
+                        <Button variant="ghost" size="sm" aria-label={`Delete ${c.name}`} onClick={async () => {
+                          if (!confirm(`Delete "${c.name}" and everything in it? This cannot be undone.`)) return;
+                          await api.deleteCampaign(c.id); setCampaigns(cs => cs.filter(x => x.id !== c.id));
+                        }}><Trash2 size={14} /></Button>
+                      </Row>
+                    </Card>
+                  </ListItem>
+                ))}
+              </List>
+              <Card as="form" pad="4" onSubmit={(e) => { e.preventDefault(); void create(); }}>
+                <Row gap="sm" align="stretch">
+                  <Input width="fill" value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
+                  <Button variant="gold" type="submit" disabled={!newName.trim()}><Plus size={15} /> Create</Button>
+                </Row>
+              </Card>
+            </Section>
+          </TwoColumn>
+        </PageBody>
       </Page>
 
       {pick && (

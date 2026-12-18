@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from './icons';
 import { cx } from './cx';
 
 // Icon tone and placement. Icons take their colour from the text colour tokens.
@@ -8,7 +8,7 @@ const ICON = {
 } as const;
 
 export interface IconProps {
-  icon: LucideIcon;
+  icon: IconComponent;
   size: number;
   tone?: keyof typeof ICON.tone;
   /** Keeps the icon its size inside a flex row. */

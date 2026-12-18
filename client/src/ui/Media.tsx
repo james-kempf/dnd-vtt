@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload } from './icons';
 import { cx } from './cx';
 
 // Circular avatar frame. Shows `src` when given, otherwise its children (an initial).

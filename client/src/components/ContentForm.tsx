@@ -2,7 +2,7 @@
 // editors for lists (features, traits, actions, spell picks), a uses editor, and inline errors keyed by field path.
 // The value is the raw form state; validateContent turns it into the stored shape.
 import { useId, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ChevronRight, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronRight, Plus, Trash2, X } from '../ui/icons';
 import { api } from '../lib/api';
 import { blankRecord, blankUses, fieldOptions, isWide, type FieldDef } from '../../../shared/content';
 import { ABILITIES } from '../../../shared/rules';

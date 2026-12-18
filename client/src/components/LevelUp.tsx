@@ -2,7 +2,7 @@
 // choices, Ability Score Improvement or feat, spells, then a summary). The rules live in shared/levelup.ts;
 // this file only collects the draft. `FirstLevelChoices` reuses the choice sections for the builder.
 import { useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, Dices } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Dices } from '../ui/icons';
 import { deriveCharacter, finalScores } from '../../../shared/character';
 import { emptyDraft, featAllowed, missingChoices, planLevel, preparedCount, commitLevel, type LevelDraft, type LevelPlan, type SpellPick } from '../../../shared/levelup';
 import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, ordinal } from '../../../shared/rules';

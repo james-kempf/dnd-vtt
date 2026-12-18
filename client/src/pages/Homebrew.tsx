@@ -4,7 +4,7 @@
 // whole table uses (Spells tab, builder, Level Up, sheet, bestiary) at once.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useParams, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Anvil, Copy, Plus, SearchX, Trash2 } from 'lucide-react';
+import { AlertTriangle, Anvil, Copy, Plus, SearchX, Trash2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { api, ApiError } from '../lib/api';
 import { bus } from '../lib/bus';
@@ -14,7 +14,7 @@ import { ordinal } from '../../../shared/rules';
 import type { ContentEntry, ContentType, MonsterDef, RefData } from '../../../shared/types';
 import {
   Avatar, Box, Button, Card, Chip, Column, ConfirmButton, Dialog, Dropdown, EmptyState, Grid, Heading, ListItem, Page,
-  PageHeader, Row, SearchBar, SearchInput, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX,
+  PageHeader, PageBody, Row, SearchBar, SearchInput, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX,
 } from '../ui';
 import { SchemaFields } from '../components/ContentForm';
 
@@ -219,12 +219,12 @@ export default function Homebrew() {
       : null;
 
   return (
-    <Page width="xl">
-      <PageHeader kicker="Campaign content" title="Homebrew" actions={
+    <Page>
+      <PageHeader title="Homebrew" actions={
         <Button variant="gold" onClick={startNew}><Plus size={15} /> New {schema.label.toLowerCase()}</Button>
       } />
 
-      <div ref={pageRef} className="@container">
+      <PageBody ref={pageRef}>
         <TwoColumn ratio="listContainer">
           <Box as="section" container column gap="4" minWidth0 aria-label={`${schema.plural} list`}>
             <SearchBar responsive="container">
@@ -300,7 +300,7 @@ export default function Homebrew() {
             </TwoColumnPane>
           )}
         </TwoColumn>
-      </div>
+      </PageBody>
 
       {!wide && editor && (
         <Dialog title={open?.kind === 'new' ? `New ${schema.label.toLowerCase()}` : `${schema.label} details`} size="wide" onClose={() => choose(null)}>{editor}</Dialog>

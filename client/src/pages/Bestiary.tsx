@@ -2,13 +2,13 @@
 // map; stat blocks roll on click.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AlertTriangle, Plus, SearchX, Skull } from 'lucide-react';
+import { AlertTriangle, Plus, SearchX, Skull } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
 import { live } from '../lib/socket';
 import { bus } from '../lib/bus';
 import type { MonsterDef } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, PageBody, Row, SearchBar, SearchInput, Dropdown, Text, TwoColumn, TwoColumnPane, TWO_COLUMN_SPLIT_PX } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
 import { useWiderThan } from '../lib/useWiderThan';
@@ -98,13 +98,13 @@ export default function Bestiary() {
   );
 
   return (
-    <Page width="xl">
-      <PageHeader kicker="SRD compendium" title="Bestiary" actions={
+    <Page>
+      <PageHeader title="Bestiary" actions={
         <LinkButton variant="gold" to="../homebrew?type=monster&new=1"><Plus size={15} /> Custom monster</LinkButton>
       } />
 
       {/* The container the layout follows: the page's own width, not the window's (the rail and dock take part of it). */}
-      <div ref={pageRef} className="@container">
+      <PageBody ref={pageRef}>
         <TwoColumn ratio="listContainer">
           <Box as="section" container column gap="4" minWidth0 aria-label="Monster list">
             <SearchBar responsive="container">
@@ -165,7 +165,7 @@ export default function Bestiary() {
 
           {wide && statBlock && <TwoColumnPane aria-label="Stat block">{statBlock}</TwoColumnPane>}
         </TwoColumn>
-      </div>
+      </PageBody>
 
       {!wide && sheetOpen && statBlock && (
         <Dialog title="Stat block" onClose={() => setSheetOpen(false)}>{statBlock}</Dialog>

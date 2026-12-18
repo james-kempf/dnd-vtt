@@ -1,6 +1,6 @@
 // GM quick-edit popover for a token: HP (damage/heal), conditions, size, faction, visibility.
 import { useEffect, useRef } from 'react';
-import { Trash2, X } from 'lucide-react';
+import { Trash2, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import type { Faction, Token } from '../../../shared/types';

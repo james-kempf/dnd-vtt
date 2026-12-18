@@ -1,11 +1,11 @@
 // All scenes (GM only): every scene in the campaign, with the same create / open / show-to-players actions as the Table's scene bar, plus delete.
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Eye, ImageOff, Layers, Map as MapIcon, Plus, SearchX, Trash2 } from 'lucide-react';
+import { Eye, ImageOff, Layers, Map as MapIcon, Plus, SearchX, Trash2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { useCreateScene } from '../vtt/useCreateScene';
-import { Box, Button, Card, Chip, Column, ConfirmButton, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, PageHeader, Row, SearchInput } from '../ui';
+import { Box, Button, Card, Chip, Column, ConfirmButton, Dialog, EmptyState, Field, Heading, Input, List, ListItem, Page, PageHeader, PageBody, Row, SearchInput } from '../ui';
 
 export default function Scenes() {
   const identity = useStore(s => s.identity)!;
@@ -33,6 +33,7 @@ export default function Scenes() {
   return (
     <Page>
       <PageHeader title="All scenes" actions={newScene} />
+      <PageBody>
       <Box as="section" column gap="4" minWidth0 aria-label="Scene list">
         {scenes.length > 0 && (
           <SearchInput type="search" placeholder="Search by name" value={query} aria-label="Search scenes"
@@ -79,6 +80,7 @@ export default function Scenes() {
         )}
       </Box>
       {creating && <NewSceneDialog onClose={() => setCreating(false)} />}
+      </PageBody>
     </Page>
   );
 }
