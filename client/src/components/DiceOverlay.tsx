@@ -6,12 +6,41 @@ import { useStore } from '../lib/store';
 import { playDiceClatter } from '../lib/audio';
 import type { ChatEntry } from '../../../shared/types';
 import type { DiceStage } from '../dice3d/view';
-import { Column } from '../ui';
+import { Label, Text } from '../ui';
 
 interface Shown { entry: ChatEntry; mode: '3d' | 'card'; settled: boolean }
 
-const toneOf = (e: ChatEntry): string =>
-  e.crit ? 'text-gold border-gold' : e.fumble ? 'text-[#f0a197] border-enemy' : 'text-parch border-gold-deep';
+// One gilt scroll, drawn for the top-left corner; CSS mirrors it into the other three.
+function Flourish({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+  return (
+    <svg className={`roll-plaque-corner ${corner}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M3 16V7a4 4 0 0 1 4-4h9" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M7.5 3.5c0 2.4 1.4 4 3.8 4M3.5 7.5c2.4 0 4 1.4 4 3.8" strokeWidth="1" strokeLinecap="round" />
+      <circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="18.5" cy="3" r="1" fill="currentColor" stroke="none" />
+      <circle cx="3" cy="18.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** The total, framed as a gilded plaque: a crit gilds it brighter, a fumble stains it with wax. */
+function RollPlaque({ entry, size }: { entry: ChatEntry; size: 'lg' | 'md' }) {
+  const tone = entry.crit ? 'crit' : entry.fumble ? 'fumble' : 'plain';
+  return (
+    <div className="roll-plaque" data-tone={tone} data-size={size}>
+      <Flourish corner="tl" /><Flourish corner="tr" /><Flourish corner="bl" /><Flourish corner="br" />
+      {tone !== 'plain' && <Label as="span" className="roll-plaque-omen">{tone === 'crit' ? 'Critical' : 'Fumble'}</Label>}
+      <span className="roll-plaque-total stat-num">{entry.total}</span>
+      <svg className="roll-plaque-rule" viewBox="0 0 120 10" preserveAspectRatio="none" fill="none" stroke="currentColor">
+        <path d="M2 5h46M72 5h46" strokeWidth="1" />
+        <path d="M60 1l4 4-4 4-4-4z" fill="currentColor" stroke="none" />
+        <circle cx="51" cy="5" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="69" cy="5" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+      <Text font="display" size="sm" tone="parch" center className="roll-plaque-label">{entry.label || entry.expression}</Text>
+    </div>
+  );
+}
 
 export default function DiceOverlay() {
   const last = useStore(s => s.lastRoll);
@@ -68,22 +97,12 @@ export default function DiceOverlay() {
       <div ref={host} className="absolute inset-0" />
       {shown?.mode === 'card' && (
         <div key={key} className="absolute inset-0 grid place-items-center">
-          <Column align="center" gap="md">
-            <div className={`die-anim w-28 h-28 rounded-2xl border-2 bg-[#15120e] grid place-items-center shadow-[0_20px_60px_-20px_rgba(0,0,0,.9)] ${toneOf(shown.entry)}`}>
-              <span className="font-display text-4xl stat-num">{shown.entry.total}</span>
-            </div>
-            <p className="text-sm text-parch/90 bg-black/50 rounded-full px-3 py-1">{shown.entry.label || shown.entry.expression}</p>
-          </Column>
+          <div className="die-anim"><RollPlaque entry={shown.entry} size="lg" /></div>
         </div>
       )}
       {shown?.mode === '3d' && shown.settled && (
         <div key={key} className="enter absolute inset-x-0 bottom-[12%] grid place-items-center">
-          <Column align="center" gap="sm">
-            <div className={`min-w-20 h-20 px-3 rounded-2xl border-2 bg-[#15120e]/90 grid place-items-center shadow-[0_20px_60px_-20px_rgba(0,0,0,.9)] ${toneOf(shown.entry)}`}>
-              <span className="font-display text-4xl stat-num">{shown.entry.total}</span>
-            </div>
-            <p className="text-sm text-parch/90 bg-black/50 rounded-full px-3 py-1">{shown.entry.label || shown.entry.expression}</p>
-          </Column>
+          <RollPlaque entry={shown.entry} size="md" />
         </div>
       )}
     </div>
