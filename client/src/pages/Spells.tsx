@@ -12,7 +12,7 @@ import { ordinal } from '../../../shared/rules';
 import { classSpells, spellListId } from '../../../shared/character';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ClassDef, SpellDef } from '../../../shared/types';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, Heading, KeyValueList, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, Text, TWO_COLUMN_SPLIT_PX } from '../ui';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, TWO_COLUMN_SPLIT_PX, H2, H4, P, Caption } from '../ui';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary).
 const CARD_TRACKS = 'repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr))';
@@ -76,13 +76,13 @@ export default function Spells() {
       <PageHeader title="Spells" />
 
       <PageBody ref={pageRef}>
-        <Catalogue aria-label="Spell list" paneLabel="Spell details" pane={wide && detail} search={<>
-            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label="Search spells" onClear={() => setQ('')} />
-            <Dropdown value={cls} onChange={setCls} aria-label="Class"
+        <Catalogue pane={wide && detail} search={<>
+            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} />
+            <Dropdown value={cls} onChange={setCls}
               options={[{ value: '', label: 'Any class' }, ...casters.map(c => ({ value: c.id, label: c.name }))]} />
-            <Dropdown value={level} onChange={setLevel} aria-label="Spell level"
+            <Dropdown value={level} onChange={setLevel}
               options={[{ value: '', label: 'Any level' }, ...LEVELS.map(n => ({ value: String(n), label: levelLabel(n) }))]} />
-            <Dropdown value={book} onChange={setBook} aria-label="Source"
+            <Dropdown value={book} onChange={setBook}
               options={bookOptions} />
           </>}>
             {!refs && error ? (
@@ -93,7 +93,7 @@ export default function Spells() {
                 </Column>
               </EmptyState>
             ) : !refs ? (
-              <Text size="sm" tone="muted" role="status">Loading the spells…</Text>
+              <P tone="muted">Loading the spells…</P>
             ) : list.length === 0 ? (
               filtered ? (
                 <EmptyState icon={<SearchX size="lg" />} title={q.trim() ? `No spells match “${q.trim()}”` : 'No spells match these filters'}>
@@ -104,25 +104,25 @@ export default function Spells() {
               )
             ) : (
               <>
-                <Text size="xs" tone="muted" role="status">{list.length} {list.length === 1 ? 'spell' : 'spells'}</Text>
+                <Caption>{list.length} {list.length === 1 ? 'spell' : 'spells'}</Caption>
                 <Grid as="ul" tracks={CARD_TRACKS} gap="sm">
                   {list.map(s => {
                     const active = selected?.id === s.id;
                     return (
                       <ListItem key={s.id}>
                         <Card as="button" selected={active}
-                          onClick={() => pick(s.id)} aria-pressed={active}>
+                          onClick={() => pick(s.id)}>
                           <Row as="span" gap="md">
                             <Avatar initial={s.level === 0 ? 'C' : String(s.level)} />
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
-                                <Text as="span" block tone="parch" leading="snug">{s.name}</Text>
+                                <P as="span" tone="parch" className="block">{s.name}</P>
                                 {s.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
                                   : s.book ? <Chip tone="muted">{bookAbbr(s.book)}</Chip> : null}
                               </Row>
-                              <Text as="span" block size="xs" tone="muted">{typeLine(s)}</Text>
+                              <Caption as="span" className="block">{typeLine(s)}</Caption>
                               {(s.ritual || s.concentration) && (
-                                <Text as="span" block size="tiny" tone="soft">{[s.concentration && 'Concentration', s.ritual && 'Ritual'].filter(Boolean).join(' · ')}</Text>
+                                <Caption as="span" tone="soft" className="block">{[s.concentration && 'Concentration', s.ritual && 'Ritual'].filter(Boolean).join(' · ')}</Caption>
                               )}
                             </Column>
                           </Row>
@@ -157,8 +157,8 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
   return (
     <Card as="article" column gap="lg">
       <Column gap="xs">
-        <Heading level={2} size="xl">{s.name}</Heading>
-        <Text size="sm" tone="muted" leading="snug">{typeLine(s)}</Text>
+        <H2>{s.name}</H2>
+        <P tone="muted">{typeLine(s)}</P>
         {(s.ritual || s.concentration || s.source === 'homebrew') && (
           <Row gap="sm" wrap>
             {s.source === 'homebrew' && <Chip tone="gold">Homebrew</Chip>}
@@ -168,9 +168,9 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
         )}
       </Column>
       <KeyValueList items={facts} />
-      <Text size="sm" tone="soft" leading="relaxed">{s.description}</Text>
+      <P tone="soft">{s.description}</P>
       {higher && (
-        <Text size="sm" tone="soft" leading="relaxed"><Text as="span" font="display" tone="gold">At higher levels.</Text> {higher}</Text>
+        <P tone="soft"><H4 as="span" tone="gold">At higher levels.</H4> {higher}</P>
       )}
     </Card>
   );

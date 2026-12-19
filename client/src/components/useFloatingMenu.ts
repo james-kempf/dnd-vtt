@@ -1,5 +1,5 @@
 // Open, close and focus behaviour for a floating menu (the dice tray). The store holds which one is open.
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { useStore } from '../lib/store';
 
 type MenuId = 'dice';
@@ -8,7 +8,6 @@ type MenuId = 'dice';
 export function useFloatingMenu(menu: MenuId, focusSelector: string) {
   const open = useStore(s => s.floatMenu === menu);
   const setFloatMenu = useStore(s => s.setFloatMenu);
-  const panelId = useId();
   const fabRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   // Set by a pointerdown anywhere in the React tree below the menu, portals included (a Dropdown's list
@@ -38,12 +37,10 @@ export function useFloatingMenu(menu: MenuId, focusSelector: string) {
   };
 
   return {
-    open, panelId, fabRef, panelRef,
+    open, fabRef, panelRef,
     dockProps: { onPointerDown: () => { pressedInside.current = true; }, onKeyDown },
     fabProps: {
-      'aria-haspopup': 'dialog' as const,
-      'aria-expanded': open,
-      'aria-controls': open ? panelId : undefined,
+      'data-open': open || undefined,
       onClick: () => setFloatMenu(open ? null : menu),
     },
   };

@@ -7,7 +7,7 @@ import { useStore } from '../lib/store';
 import { bindSocket, leaveCampaign, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord, Ruleset } from '../../../shared/types';
 import { RULESET_LABEL } from '../lib/ruleset';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Heading, Input, List, ListItem, Page, PageBody, Row, Section, Text, Label, Toolbar, TwoColumn, confirmDialog } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Input, List, ListItem, Page, PageBody, Row, Section, Toolbar, TwoColumn, confirmDialog, H1, H2, H3, P, Caption, Label } from '../ui';
 
 export default function Lobby() {
   const navigate = useNavigate();
@@ -63,25 +63,25 @@ export default function Lobby() {
         <PageBody>
           <TwoColumn ratio="intro">
             <Section>
-              <Label mb="md">Local tabletop · D&amp;D 5e SRD</Label>
-              <Heading level={1} size="hero" leading="title">Grimoire</Heading>
-              <Text tone="muted" leading="relaxed" mt="lg" className="max-w-md">
+              <Label className="mb-3">Local tabletop · D&amp;D 5e SRD</Label>
+              <H1>Grimoire</H1>
+              <P tone="muted" className="mt-4 max-w-md">
                 A virtual tabletop that lives on your machine. Build characters, run the map, roll in the open or in secret.
                 Everything persists in a single local file, and anyone on your network can join from a browser.
-              </Text>
+              </P>
               <Card mt="2xl">
                 <Field label="Your name">
-                  <Input size="lg" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} aria-label="Your name" />
+                  <Input size="lg" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} />
                 </Field>
               </Card>
             </Section>
 
             <Section stack="xl" delay>
               <Toolbar justify="between">
-                <Heading level={2} size="xl" font="body">Campaigns</Heading>
-                <Text as="span" size="xs" tone="muted">{campaigns.length} saved</Text>
+                <H2>Campaigns</H2>
+                <Caption as="span">{campaigns.length} saved</Caption>
               </Toolbar>
-              {loading && <Text tone="muted" size="sm">Loading…</Text>}
+              {loading && <P tone="muted">Loading…</P>}
               {!loading && campaigns.length === 0 && (
                 <EmptyState icon={<Swords size="lg" />} title="No campaigns yet">Create one below, then sit down at the table.</EmptyState>
               )}
@@ -92,12 +92,12 @@ export default function Lobby() {
                       <Row wrap gap="md">
                         {/* An explicit 10rem basis, not the name's content width: the buttons wrap below the name only when 10rem does not fit beside them. */}
                         <Column grow basis="10rem" gap="none">
-                          <Text size="lg" tone="parch" font="display">{c.name}</Text>
-                          <Text size="xs" tone="muted">Started {new Date(c.createdAt).toLocaleDateString()} <Chip tone="gold" className="ml-2">{RULESET_LABEL[c.ruleset]}</Chip></Text>
+                          <H3 as="p">{c.name}</H3>
+                          <Caption>Started {new Date(c.createdAt).toLocaleDateString()} <Chip tone="gold" className="ml-2">{RULESET_LABEL[c.ruleset]}</Chip></Caption>
                         </Column>
                         <Button variant="primary" size="sm" onClick={() => joinAsGm(c)}><Crown size="sm" /> Run as GM</Button>
                         <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size="sm" /> Play</Button>
-                        <Button variant="ghost" size="sm" aria-label={`Delete ${c.name}`} onClick={async () => {
+                        <Button variant="ghost" size="sm" onClick={async () => {
                           const ok = await confirmDialog({
                             title: `Delete "${c.name}"?`,
                             message: 'Everything in the campaign is deleted with it. This can\'t be undone.',
@@ -113,8 +113,8 @@ export default function Lobby() {
               </List>
               <Card as="form" onSubmit={(e) => { e.preventDefault(); void create(); }}>
                 <Row gap="sm" align="stretch">
-                  <Input grow value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" aria-label="New campaign name" maxLength={80} />
-                  <Dropdown value={newRuleset} onChange={setNewRuleset} aria-label="Ruleset for the new campaign"
+                  <Input grow value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" maxLength={80} />
+                  <Dropdown value={newRuleset} onChange={setNewRuleset}
                     options={[{ value: '2024' as Ruleset, label: RULESET_LABEL['2024'] }, { value: '2014' as Ruleset, label: RULESET_LABEL['2014'] }]} />
                   <Button variant="primary" type="submit" disabled={!newName.trim()}><Plus size="md" /> Create</Button>
                 </Row>
@@ -127,7 +127,7 @@ export default function Lobby() {
       {pick && (
         <Dialog title={`Sit down at ${pick.campaign.name}`} onClose={() => setPick(null)}>
           <Column gap="lg">
-            <Text tone="muted" size="sm">Choose the character you play, or sit as an observer.</Text>
+            <P tone="muted">Choose the character you play, or sit as an observer.</P>
             <List gap="sm">
               {pick.characters.map(ch => (
                 <ListItem key={ch.id}>
@@ -135,8 +135,8 @@ export default function Lobby() {
                     <Row gap="md" as="span">
                       <Avatar size="sm" tone="plain" initial={(ch.data.name || '?').slice(0, 1)} />
                       <Column grow as="span" gap="none">
-                        <Text as="span" tone="parch" block>{ch.data.name || 'Unnamed'}</Text>
-                        <Text as="span" size="xs" tone="muted">Level {ch.data.level} · played by {ch.owner}</Text>
+                        <P as="span" tone="parch" className="block">{ch.data.name || 'Unnamed'}</P>
+                        <Caption as="span">Level {ch.data.level} · played by {ch.owner}</Caption>
                       </Column>
                     </Row>
                   </Card>

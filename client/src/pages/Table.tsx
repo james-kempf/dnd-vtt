@@ -73,9 +73,9 @@ export default function Table() {
   // Tool shortcuts (GM and players alike) — ignored while typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Dropdown triggers are buttons with role=combobox; they consume typeahead and keys like native selects.
-      // The colour picker's swatches (radiogroup) own their arrows, Enter, Space and Escape.
-      if ((e.target as HTMLElement).closest('input,textarea,select,[role=combobox],[role=radiogroup]')) return;
+      // Dropdown triggers (data-combobox) consume typeahead and keys like native selects.
+      // Radio groups (data-radiogroup), such as the colour picker's swatches, own their arrows, Enter, Space and Escape.
+      if ((e.target as HTMLElement).closest('input,textarea,select,[data-combobox],[data-radiogroup]')) return;
       const map: Record<string, Tool> = { v: 'select', r: 'ruler', p: 'ping', d: 'draw', c: 'cone', o: 'circle', q: 'cube', l: 'line', e: 'erase', b: 'fog-brush' };
       const t = map[e.key.toLowerCase()];
       if (t && (gm || !FOG_TOOLS.includes(t))) setTool(t);
@@ -138,7 +138,7 @@ export default function Table() {
   };
 
   const Tb = ({ t, label, icon: Icon }: { t: Tool; label: string; icon: IconComponent }) => (
-    <Button variant="ghost" icon key={t} onClick={() => setTool(t)} aria-pressed={tool === t} aria-label={label} title={label} selected={tool === t}>
+    <Button variant="ghost" icon key={t} onClick={() => setTool(t)} title={label} selected={tool === t}>
       <Icon size="md" />
     </Button>
   );
@@ -175,16 +175,16 @@ export default function Table() {
         <Overlay placement="bottom">
           <Column gap="sm" align="center">
             {gm && layersOpen && (
-              <Floating role="group" aria-label="Layers">
+              <Floating>
                 <Row wrap justify="center" gap="xs">
                   {(['map', 'grid', 'secret', 'tokens', 'fog'] as const).map(l => (
-                    <Chip key={l} as="button" tone={scene.layers[l] ? 'gold' : 'muted'} aria-pressed={scene.layers[l]} className="capitalize"
+                    <Chip key={l} as="button" tone={scene.layers[l] ? 'gold' : 'muted'} pressed={scene.layers[l]} className="capitalize"
                       onClick={() => live.updateScene(scene.id, { layers: { ...scene.layers, [l]: !scene.layers[l] } })}>{l}</Chip>
                   ))}
                 </Row>
               </Floating>
             )}
-            <Floating role="toolbar" aria-label="Table tools">
+            <Floating>
               <Row wrap justify="center" gap="xs">
                 <Tb t="select" label="Select and pan (V)" icon={MousePointer2} />
                 <Tb t="ruler" label="Measure distance (R)" icon={Ruler} />
@@ -205,15 +205,15 @@ export default function Table() {
                     <Tb t="fog-circle" label="Fog circle" icon={CircleDashed} />
                     <Tb t="fog-poly" label="Fog polygon (double-click to close)" icon={Pentagon} />
                     <Button variant="ghost" icon onClick={() => setFogMode(m => (m === 'reveal' ? 'hide' : 'reveal'))}
-                      aria-label={`Fog mode: ${fogMode === 'reveal' ? 'reveal' : 'hide again'}`} title={fogMode === 'reveal' ? 'Painting reveals the map' : 'Painting covers the map again'}>
+ title={fogMode === 'reveal' ? 'Painting reveals the map' : 'Painting covers the map again'}>
                       {fogMode === 'reveal' ? <Eye size="md" /> : <EyeOff size="md" />}
                     </Button>
-                    <Button variant="ghost" icon aria-label="Reveal the whole map" title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sun size="md" /></Button>
-                    <Button variant="ghost" icon aria-label="Cover the whole map" title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size="md" /></Button>
+                    <Button variant="ghost" icon title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sun size="md" /></Button>
+                    <Button variant="ghost" icon title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size="md" /></Button>
                     <Divider />
-                    <Button variant="ghost" icon aria-label="Clear all drawings" title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size="md" /></Button>
-                    <Button variant="ghost" icon aria-label="Scene settings" title="Scene settings" onClick={() => setSettings(true)}><Settings2 size="md" /></Button>
-                    <Button variant="ghost" icon aria-label="Layers" aria-pressed={layersOpen} title="Layers" onClick={() => setLayersOpen(o => !o)}><Layers size="md" /></Button>
+                    <Button variant="ghost" icon title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size="md" /></Button>
+                    <Button variant="ghost" icon title="Scene settings" onClick={() => setSettings(true)}><Settings2 size="md" /></Button>
+                    <Button variant="ghost" icon title="Layers" onClick={() => setLayersOpen(o => !o)}><Layers size="md" /></Button>
                   </>
                 )}
               </Row>
@@ -248,18 +248,18 @@ function SceneBar({ floating = false }: { floating?: boolean }) {
         <Button variant="primary" size="sm" onClick={() => live.activateScene(scene.id)} title="Show this scene to players">Show to players</Button>
       )}
       <Dropdown width="44" size="sm" value={scene?.id} disabled={scenes.length === 0} placeholder={scenes.length ? 'Choose a scene' : 'No scenes yet'}
-        onChange={id => live.viewScene(id)} aria-label="Scene on screen"
+        onChange={id => live.viewScene(id)}
         options={scenes.map(s => ({ value: s.id, label: `${s.name}${s.id === activeSceneId ? ' · live' : ''}` }))} />
       <Row as="form" gap="xs" align="stretch" onSubmit={e => { e.preventDefault(); void create(); }}>
-        <Input width="32" size="sm" placeholder="New scene" value={name} onChange={e => setName(e.target.value)} aria-label="New scene name" maxLength={60} />
-        <Button size="sm" type="submit" disabled={!name.trim() || busy} aria-label="Add scene"><Plus size="sm" /></Button>
+        <Input width="32" size="sm" placeholder="New scene" value={name} onChange={e => setName(e.target.value)} maxLength={60} />
+        <Button size="sm" type="submit" disabled={!name.trim() || busy}><Plus size="sm" /></Button>
       </Row>
       {/* SceneBar renders for the GM only, so players never see this. */}
-      <Button size="sm" onClick={() => setXpOpen(true)} aria-label="Award XP" title="Award XP to characters"><Award size="sm" /> XP</Button>
+      <Button size="sm" onClick={() => setXpOpen(true)} title="Award XP to characters"><Award size="sm" /> XP</Button>
       {/* Portalled: the floating bar sits in a z-20 overlay, which would cap the dialog's stacking. */}
       {xpOpen && createPortal(<XpAwardDialog onClose={() => setXpOpen(false)} />, document.body)}
     </>
   );
-  if (floating) return <Floating role="group" aria-label="Scenes"><Row gap="xs">{controls}</Row></Floating>;
-  return <Toolbar variant="strip" role="group" aria-label="Scenes">{controls}</Toolbar>;
+  if (floating) return <Floating><Row gap="xs">{controls}</Row></Floating>;
+  return <Toolbar variant="strip">{controls}</Toolbar>;
 }

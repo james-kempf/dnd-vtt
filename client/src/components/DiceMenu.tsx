@@ -83,7 +83,7 @@ function DieLines({ die }: { die: Die }) {
 export function DieGlyph({ die, className }: { die: Die; className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} fill="none" stroke="currentColor" strokeWidth={1.6}
-      strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" focusable="false">
+      strokeLinejoin="round" strokeLinecap="round" focusable="false">
       <DieLines die={die} />
     </svg>
   );
@@ -92,18 +92,18 @@ export function DieGlyph({ die, className }: { die: Die; className?: string }) {
 // ── The menu ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export default function DiceMenu() {
-  const { open, panelId, fabRef, panelRef, dockProps, fabProps } = useFloatingMenu('dice', '.die-btn');
+  const { open, fabRef, panelRef, dockProps, fabProps } = useFloatingMenu('dice', '.die-btn');
   return (
     <div className="dice-dock" {...dockProps}>
-      {open && <DicePanel id={panelId} panelRef={panelRef} />}
-      <button ref={fabRef} type="button" className="dice-fab" aria-label="Dice roller" title="Dice roller" {...fabProps}>
+      {open && <DicePanel panelRef={panelRef} />}
+      <button ref={fabRef} type="button" className="dice-fab" title="Dice roller" {...fabProps}>
         <DieGlyph die="d20" className="h-8 w-8" />
       </button>
     </div>
   );
 }
 
-function DicePanel({ id, panelRef }: { id: string; panelRef: RefObject<HTMLDivElement | null> }) {
+function DicePanel({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
   const [pool, setPool] = useState<Pool>({ ...EMPTY, d20: 1 });
   const [mode, setMode] = useState<'normal' | 'advantage' | 'disadvantage'>('normal');
   const [whisper, setWhisper] = useState(false);
@@ -113,10 +113,10 @@ function DicePanel({ id, panelRef }: { id: string; panelRef: RefObject<HTMLDivEl
   const roll = () => { if (expr) live.roll({ expression: expr, label: '', mode, whisper }); };
 
   return (
-    <div ref={panelRef} id={id} role="dialog" aria-label="Dice roller" className="dice-menu panel">
-      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Dice pool">
+    <div ref={panelRef} className="dice-menu panel">
+      <div className="grid grid-cols-4 gap-1.5">
         {DICE.map(d => <DieButton key={d} die={d} count={pool[d]} onAdd={() => bump(d, 1)} onRemove={() => bump(d, -1)} />)}
-        <Button size="sm" variant="ghost" className="self-center" onClick={() => setPool(EMPTY)} aria-label="Clear the dice pool">Clear</Button>
+        <Button size="sm" variant="ghost" className="self-center" onClick={() => setPool(EMPTY)}>Clear</Button>
       </div>
       <Segmented label="Roll mode" value={mode} onChange={setMode} options={[
         { value: 'normal', label: 'Normal' },
@@ -138,10 +138,10 @@ function DieButton({ die, count, onAdd, onRemove }: { die: Die; count: number; o
   return (
     <div className="die-cell" data-empty={count === 0 || undefined}>
       <button type="button" className="die-btn" onClick={onAdd} onContextMenu={onContext} onKeyDown={onKey}
-        aria-label={`Add a ${die}, ${count} in pool`} aria-keyshortcuts="Delete" title={`${die}: click to add, right-click to remove`}>
+ title={`${die}: click to add, right-click to remove`}>
         <DieGlyph die={die} className="h-9 w-9" />
         <span className="die-name">{die}</span>
-        <span className="die-count stat-num" aria-hidden="true">{count}</span>
+        <span className="die-count stat-num">{count}</span>
       </button>
     </div>
   );

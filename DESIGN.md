@@ -40,6 +40,21 @@ The drawing palette is the only set of colours for drawings and templates. The c
 ## Type
 - Display (Cinzel 600/700): headings, buttons, labels.
 - Body (Inter Variable): everything else. Numbers use `stat-num` (tabular).
+- Type scale (`ui/Text.tsx`): text is set only through these components, each fixing size, face, leading and a default
+  tone. There is no generic text component and no size prop; pick the component for the role.
+  - `H1` hero title (Cinzel, `text-5xl md:text-6xl`, leading 1.02). `H2` detail title (Cinzel, xl). `H3` card title
+    (Cinzel, lg). `H4` panel title and small display text (Cinzel, sm). Headings are parchment; `as` sets the outline
+    level (`<H3 as="h2">`) or a non-heading tag.
+  - `P` body text (14px, inherited colour): paragraphs, descriptions (pass `tone="soft"`), list details, and inline
+    runs inside them. `Caption` 12px muted: meta lines, fine print, dice breakdowns, and inline runs inside chips.
+  - `Label` the caption token (`.label`: small uppercase Cinzel, muted).
+  - Display numbers use a heading with `numeric` and a non-heading tag: `<H2 as="p" numeric>` for a score or roll
+    total, `<H3 as="p" numeric>` for dense grids of values.
+  - Props: `as`, `tone` (`inherit`, `muted`, `soft`, `parch`, `gold`, `enemy`, `ally`, `danger`), `numeric` (adds
+    `stat-num`), and `className` for layout only (margins, truncation, alignment).
+  - The character sheet's tile caption (9px) and tile value (1.7rem) are sheet-only steps: `TileLabel` and `TileValue`
+    in `ui/CharacterSheet.tsx`. The stat block's monster name (2xl, leading tight) is `MonsterName` in
+    `components/StatBlock.tsx`.
 - Stat-block serif ("Iowan Old Style", Georgia): body text inside the parchment stat block (`.statblock`) only, for the
   printed-page look; its headings stay Cinzel. Nowhere else.
 
@@ -68,7 +83,8 @@ The drawing palette is the only set of colours for drawings and templates. The c
   chevron turns gold and flips); disabled (45% opacity, not-allowed); empty (placeholder in muted).
   The list is a raised panel (`panel-2` gradient, `line` border) portalled to the page with fixed position, so scroll
   containers do not clip it; it opens upward when there is more room above. Options: active row `panel-3` with gold
-  text, chosen option has a gold check, disabled option 45% opacity. Keyboard follows the APG select-only combobox.
+  text, chosen option has a gold check, disabled option 45% opacity. Keys: closed, Enter, Space, arrows and Home/End open; open, arrows and
+  Home/End move, Enter or Space chooses, Escape or Tab closes; typing jumps to a matching option.
 - Colour picker (`ui/ColorPicker.tsx`): the only way to choose a colour; there is no `<input type="color">` or system picker.
   Trigger is a ghost icon button holding a round swatch of the current colour; its name says the colour
   (`Drawing colour: Gold`). States: rest; hover (gold text tint like other ghost buttons); open (pressed look);
@@ -83,20 +99,20 @@ The drawing palette is the only set of colours for drawings and templates. The c
   indeterminate (gold-leaf face, gold-ink dash); focus (2px gold outline); disabled (45% opacity, not-allowed).
   With `label`, the box and its muted xs text share one `<label>` row (`check`); text brightens to parch on hover.
 - Feature row (`FeatureRow`, `FeatureHead`, `FeatureDisclosure`, `FeatureUsage`, `UsePips` in `ui/CharacterSheet.tsx`): an inset
-  row whose header holds a disclosure button (muted chevron that turns a quarter and goes gold when open; `aria-expanded`
-  and `aria-controls`) and, beside it rather than inside it, the usage marker. Markers: `Checkbox` pips (ticked = spent),
+  row whose header holds a disclosure button (muted chevron that turns a quarter and goes gold when open)
+  and, beside it rather than inside it, the usage marker. Markers: `Checkbox` pips (ticked = spent),
   a sm `NumberStepper` for pools (value = left, then `/ max`), or a stepper plus a gold DC chip; a `label` caption gives the
   recharge (Short rest / Long rest). Markers stay visible when the row is collapsed; using one never toggles the row.
 - Schema form (`components/ContentForm.tsx`, used by the Homebrew page): generated from `shared/content.ts`, one control
   per field kind. Short fields (text, number, Dropdown) sit two to a row from 448px of the form's `@container`; long text,
   chip sets, lists and groups take the whole row. Required captions end in ` *`. Multiselect is a row of sm `Chip`
-  toggles (`aria-pressed`, `selected` tone when on); free-form lists are removable chips over an input and Add button.
+  toggles (`selected` tone when on); free-form lists are removable chips over an input and Add button.
   Optional groups (area of effect, limited uses, spellcasting) are switched on with a `Checkbox` beside their caption and
   sit in an `inset` card. Repeatable sub-records (features, traits, actions) are `inset` cards with a disclosure title
   (`Level 3 · Name`), move up, move down and remove; long lists start folded, new items and items with errors open
   (read-only lists start all open, as their toggles are disabled).
   Per-level tables are 20 compact number boxes captioned 1–20. Errors: shown after the first save attempt, then live;
-  the message replaces the field's hint in `enemy` text, the control gets `aria-invalid`, an item with an error gets a
+  the message replaces the field's hint in `enemy` text, an item with an error gets a
   `wax-deep` border and "needs fixing", and the save bar counts the fields to fix. Read-only (SRD) entries render the
   same form in a disabled `fieldset` with a "Duplicate as homebrew" action. Leaving a form with unsaved edits (another
   entry, type or source, a rail link, the lobby, browser Back, closing the tab) asks first. Save is the one gold button (`Saving…`

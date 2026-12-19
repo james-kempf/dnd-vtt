@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ChevronRight } from './icons';
 import { cx } from './cx';
 
-// A button that shows or hides a region (aria-expanded). Each variant keeps its literal classes so Tailwind scans them.
+// A button that shows or hides a region. Each variant keeps its literal classes so Tailwind scans them.
 const DISCLOSURE = {
   // The name line alone, no chevron: a spell row on the sheet.
   plain: { button: 'flex-1 text-left min-w-0' },
@@ -32,8 +32,8 @@ export function Disclosure({ open, controls, onClick, variant = 'plain', childre
 }) {
   const v = DISCLOSURE[variant];
   return (
-    <button type="button" className={v.button} aria-expanded={open} aria-controls={controls} onClick={onClick}>
-      {'chevron' in v && <ChevronRight size="sm" aria-hidden className={cx(v.chevron, open ? v.open : v.closed)} />}
+    <button type="button" className={v.button} onClick={onClick}>
+      {'chevron' in v && <ChevronRight size="sm" className={cx(v.chevron, open ? v.open : v.closed)} />}
       {children}
     </button>
   );

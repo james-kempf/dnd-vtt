@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { XP_AWARD_MAX, XP_AWARD_MAX_IDS } from '../../../shared/rules';
-import { Button, Checkbox, Column, Dialog, Field, Input, List, ListItem, Row, Text } from '../ui';
+import { Button, Checkbox, Column, Dialog, Field, Input, List, ListItem, Row, P, Caption } from '../ui';
 
 const fmt = (n: number) => n.toLocaleString();
 const signed = (n: number) => `${n > 0 ? '+' : ''}${fmt(n)}`;
@@ -69,10 +69,10 @@ export function XpAwardDialog({ onClose }: { onClose: () => void }) {
     return (
       <Dialog title="XP awarded" onClose={onClose}>
         <Column gap="lg">
-          <Text tone="soft">XP never drops below the start of a character's level, so these characters changed by less:</Text>
+          <P tone="soft">XP never drops below the start of a character's level, so these characters changed by less:</P>
           <List gap="xs" size="sm">
             {clamped.map((c, i) => (
-              <ListItem key={i}><Text as="span" tone="parch">{c.name}</Text>: <Text as="span" numeric>{signed(c.delta)} XP</Text></ListItem>
+              <ListItem key={i}><P as="span" tone="parch">{c.name}</P>: <P as="span" numeric>{signed(c.delta)} XP</P></ListItem>
             ))}
           </List>
           <Row justify="end"><Button variant="primary" onClick={onClose}>Done</Button></Row>
@@ -85,32 +85,32 @@ export function XpAwardDialog({ onClose }: { onClose: () => void }) {
     <Dialog title="Award XP" onClose={onClose}>
       <Column as="form" gap="lg" onSubmit={submit}>
         {characters.length === 0 ? (
-          <Text tone="muted">No characters in this campaign yet. Players create them from the roster.</Text>
+          <P tone="muted">No characters in this campaign yet. Players create them from the roster.</P>
         ) : (
-          <Column gap="sm" role="group" aria-label="Characters">
+          <Column gap="sm">
             <Checkbox label="Select all" checked={allPicked} indeterminate={ids.length > 0 && !allPicked}
               onChange={() => { setError(null); setPicked(allPicked ? new Set() : new Set(characters.map(c => c.id))); }} />
             <Column gap="xs" className="max-h-64 overflow-auto border-t border-line-soft pt-2">
               {characters.map(c => (
                 <Checkbox key={c.id} checked={picked.has(c.id)} onChange={() => toggle(c.id)}
                   label={<>
-                    <Text as="span" tone="parch">{c.data.name || 'Unnamed character'}</Text>
+                    <Caption as="span" tone="parch">{c.data.name || 'Unnamed character'}</Caption>
                     {` · ${c.owner} · level ${c.data.level} · ${fmt(c.data.xp)} XP`}
                   </>} />
               ))}
             </Column>
-            {tooMany && <Text size="xs" tone="enemy">Choose at most {XP_AWARD_MAX_IDS} characters at a time.</Text>}
+            {tooMany && <Caption tone="enemy">Choose at most {XP_AWARD_MAX_IDS} characters at a time.</Caption>}
           </Column>
         )}
         <Column gap="xs">
           <Field label="XP amount" hint="Use a negative number to remove XP.">
             <Input numeric width="32" inputMode="numeric" value={amount} placeholder="e.g. 300"
               onChange={e => { setAmount(e.target.value); setError(null); }}
-              aria-invalid={problem ? true : undefined} aria-errormessage={problem ? amountHintId : undefined} />
+ />
           </Field>
-          {problem && <Text id={amountHintId} size="xs" tone="enemy">{problem}</Text>}
+          {problem && <Caption tone="enemy" id={amountHintId}>{problem}</Caption>}
         </Column>
-        {error && <Text id={errorId} role="alert" size="xs" className="text-wax-text">{error}</Text>}
+        {error && <Caption tone="danger" id={errorId}>{error}</Caption>}
         <Row justify="end">
           <Button type="button" onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={!canSubmit}>{busy ? 'Awarding…' : 'Award XP'}</Button>

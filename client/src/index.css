@@ -417,13 +417,13 @@
     display: inline-flex; align-items: center; gap: 0.5rem; text-align: left; cursor: pointer;
   }
   .dropdown:focus-visible { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px color-mix(in srgb, var(--color-gold) 18%, transparent); }
-  .dropdown[aria-expanded=true] { border-color: var(--color-gold-deep); }
+  .dropdown[data-open] { border-color: var(--color-gold-deep); }
   .dropdown:hover:not(:disabled) .dropdown-chevron { color: var(--color-gold); }
   .dropdown:disabled { opacity: .45; cursor: not-allowed; }
   .dropdown-sizer { display: grid; flex: 1; min-width: 0; }
   .dropdown-sizer-item { grid-area: 1 / 1; visibility: hidden; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dropdown-chevron { flex-shrink: 0; color: var(--color-muted); transition: color .15s, rotate .15s; }
-  .dropdown[aria-expanded=true] .dropdown-chevron { rotate: 180deg; color: var(--color-gold); }
+  .dropdown[data-open] .dropdown-chevron { rotate: 180deg; color: var(--color-gold); }
   .dropdown-list {
     position: fixed; z-index: 70; overflow-y: auto; padding: 0.25rem; margin: 0; list-style: none;
     background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
@@ -436,9 +436,9 @@
     border-radius: 0.25rem; white-space: nowrap; cursor: pointer;
   }
   .dropdown-option[data-active] { background: var(--color-panel-3); color: var(--color-gold); }
-  .dropdown-option[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+  .dropdown-option[data-disabled] { opacity: .45; cursor: not-allowed; }
   .dropdown-check { flex-shrink: 0; color: var(--color-gold); visibility: hidden; }
-  .dropdown-option[aria-selected=true] .dropdown-check { visibility: visible; }
+  .dropdown-option[data-selected] .dropdown-check { visibility: visible; }
 
   /* Colour picker: a swatch trigger and a raised panel of round swatches. The chosen swatch has a gold ring;
      keyboard focus adds the standard gold outline outside the ring. */
@@ -450,7 +450,7 @@
   }
   .swatch-sm { width: 1.1rem; height: 1.1rem; cursor: inherit; }
   .swatch:hover { box-shadow: 0 0 0 2px var(--color-panel-2), 0 0 0 3px var(--color-gold-deep); }
-  .swatch[aria-checked=true] { box-shadow: 0 0 0 2px var(--color-panel-2), 0 0 0 4px var(--color-gold); }
+  .swatch[data-checked] { box-shadow: 0 0 0 2px var(--color-panel-2), 0 0 0 4px var(--color-gold); }
   .swatch:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 5px; }
   .color-popover {
     position: fixed; z-index: 70; padding: 0.6rem 0.7rem 0.7rem;
@@ -460,7 +460,7 @@
     color: var(--color-parch);
   }
   .color-grid { display: grid; grid-template-columns: repeat(5, 1.5rem); gap: 0.6rem; padding: 0.25rem; }
-  @media (forced-colors: active) { .swatch { forced-color-adjust: none; } .swatch[aria-checked=true] { outline: 2px solid CanvasText; } }
+  @media (forced-colors: active) { .swatch { forced-color-adjust: none; } .swatch[data-checked] { outline: 2px solid CanvasText; } }
 
   /* Checkbox: the native input with appearance none, so focus, keyboard and forms stay native.
      Unchecked is an input well; checked and mixed are a gold-leaf face with a gold-ink mark. */
@@ -589,7 +589,7 @@
     0 0 0 1px var(--color-bevel), 0 10px 24px -10px rgba(0,0,0,0.9);
   transition: color .15s, box-shadow .15s;
 }
-.dice-fab:hover, .dice-fab[aria-expanded="true"] {
+.dice-fab:hover, .dice-fab[data-open] {
   color: var(--color-gold-leaf-hi);
   box-shadow: inset 0 0 0 3px var(--color-well), inset 0 0 0 4px var(--color-gold-deep),
     0 0 0 1px var(--color-bevel), 0 0 18px -4px color-mix(in srgb, var(--color-gold) 45%, transparent), 0 10px 24px -10px rgba(0,0,0,0.9);

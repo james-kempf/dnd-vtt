@@ -14,10 +14,7 @@ import { CONTENT_SCHEMAS, CONTENT_TYPES, blankContent, isContentType, srdContent
 import { ordinal } from '../../../shared/rules';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ContentEntry, ContentType, MonsterDef, RefData } from '../../../shared/types';
-import {
-  Avatar, Box, Button, Card, Catalogue, Chip, Column, ConfirmButton, Dialog, Divider, Dropdown, EmptyState, Grid, Heading, ListItem, Page,
-  PageHeader, PageBody, Row, SearchInput, Text, TWO_COLUMN_SPLIT_PX, confirmDialog,
-} from '../ui';
+import { Avatar, Box, Button, Card, Catalogue, Chip, Column, ConfirmButton, Dialog, Divider, Dropdown, EmptyState, Grid, ListItem, Page, PageHeader, PageBody, Row, SearchInput, TWO_COLUMN_SPLIT_PX, confirmDialog, H2, P, Caption } from '../ui';
 import { SchemaFields } from '../components/ContentForm';
 
 type Rec = Record<string, unknown>;
@@ -252,21 +249,21 @@ export default function Homebrew() {
       } />
 
       <PageBody ref={pageRef}>
-        <Catalogue aria-label={`${schema.plural} list`} paneLabel={`${schema.label} editor`} search={<>
-            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label={`Search ${schema.plural.toLowerCase()}`} onClear={() => setQ('')} />
-            <Dropdown value={type} onChange={setType} aria-label="Content type"
+        <Catalogue search={<>
+            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} />
+            <Dropdown value={type} onChange={setType}
               options={CONTENT_TYPES.map(t => ({ value: t, label: counts[t] ? `${CONTENT_SCHEMAS[t].plural} (${counts[t]})` : CONTENT_SCHEMAS[t].plural }))} />
-            <Dropdown value={source} onChange={changeSource} aria-label="Source"
+            <Dropdown value={source} onChange={changeSource}
               options={[{ value: 'homebrew', label: 'Homebrew' }, { value: 'srd', label: 'Reference' }]} />
             {source === 'srd' && bookOptions.length > 2 && (
-              <Dropdown value={bookOn} onChange={setBook} aria-label="Sourcebook" options={bookOptions} />
+              <Dropdown value={bookOn} onChange={setBook} options={bookOptions} />
             )}
           </>} pane={wide && (editor ?? (
             <EmptyState icon={<Anvil size="lg" />} title={`Choose or create a ${schema.label.toLowerCase()}`}>
               Pick one from the list to edit it, or use New {schema.label.toLowerCase()}.
             </EmptyState>
           ))}>
-            {source === 'srd' && <Text size="xs" tone="muted">Reference entries (SRD and sourcebooks) are read-only. Open one and duplicate it to start a homebrew version.</Text>}
+            {source === 'srd' && <Caption>Reference entries (SRD and sourcebooks) are read-only. Open one and duplicate it to start a homebrew version.</Caption>}
             {loadError ? (
               <EmptyState icon={<AlertTriangle size="lg" />} title="Couldn't load the content">
                 <Column gap="md" align="center">
@@ -275,7 +272,7 @@ export default function Homebrew() {
                 </Column>
               </EmptyState>
             ) : !ready ? (
-              <Text size="sm" tone="muted" role="status">Loading {schema.plural.toLowerCase()}…</Text>
+              <P tone="muted">Loading {schema.plural.toLowerCase()}…</P>
             ) : shown.length === 0 ? (
               needle || bookOn ? (
                 <EmptyState icon={<SearchX size="lg" />} title={needle ? `No ${schema.plural.toLowerCase()} match “${q.trim()}”` : `No ${schema.plural.toLowerCase()} from this source`}>
@@ -294,23 +291,23 @@ export default function Homebrew() {
               )
             ) : (
               <>
-                <Text size="xs" tone="muted" role="status">{shown.length} {shown.length === 1 ? schema.label.toLowerCase() : schema.plural.toLowerCase()}</Text>
-                <Grid as="ul" tracks={CARD_TRACKS} gap="sm" aria-busy={loading}>
+                <Caption>{shown.length} {shown.length === 1 ? schema.label.toLowerCase() : schema.plural.toLowerCase()}</Caption>
+                <Grid as="ul" tracks={CARD_TRACKS} gap="sm">
                   {shown.map(i => {
                     const active = selected?.id === i.id && selected.source === i.source;
                     return (
                       <ListItem key={`${i.source}:${i.id}`}>
                         <Card as="button" selected={active}
-                          onClick={() => choose({ kind: 'item', type, id: i.id, source: i.source })} aria-pressed={active}>
+                          onClick={() => choose({ kind: 'item', type, id: i.id, source: i.source })}>
                           <Row as="span" gap="md">
                             <Avatar initial={i.name.charAt(0).toUpperCase()} />
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
-                                <Text as="span" block tone="parch" leading="snug">{i.name}</Text>
+                                <P as="span" tone="parch" className="block">{i.name}</P>
                                 {i.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
                                   : typeof i.data.book === 'string' ? <Chip tone="muted">{bookAbbr(i.data.book)}</Chip> : null}
                               </Row>
-                              <Text as="span" block size="xs" tone="muted">{summary(type, i.data, refs)}</Text>
+                              <Caption as="span" className="block">{summary(type, i.data, refs)}</Caption>
                             </Column>
                           </Row>
                         </Card>
@@ -394,20 +391,20 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
     <Card as="article" column gap="lg" className="@container">
       <Column gap="xs">
         <Row gap="sm" justify="space-between" align="start">
-          <Heading level={2} size="xl">{name}</Heading>
+          <H2>{name}</H2>
           <Chip tone={readOnly ? 'plain' : 'gold'}>{readOnly ? bookAbbr(typeof draft.book === 'string' ? draft.book : undefined) : isNew ? 'new' : 'homebrew'}</Chip>
         </Row>
-        <Text size="sm" tone="muted" leading="snug">{summary(type, draft, refs)}</Text>
+        <P tone="muted">{summary(type, draft, refs)}</P>
       </Column>
 
       {readOnly && (
         <Card surface="inset" column gap="sm">
-          <Text size="sm" tone="soft">Reference content is read-only. Duplicate it to make your own version; the original stays as it is.</Text>
+          <P tone="soft">Reference content is read-only. Duplicate it to make your own version; the original stays as it is.</P>
           <Box><Button variant="primary" onClick={onDuplicate}><Copy size="sm" /> Duplicate as homebrew</Button></Box>
         </Card>
       )}
       {type === 'class' && !readOnly && (
-        <Text size="xs" tone="muted">Subclasses are separate entries: create them under Subclasses and pick this class.</Text>
+        <Caption>Subclasses are separate entries: create them under Subclasses and pick this class.</Caption>
       )}
 
       {/* Not a <form>: the list and chip buttons inside would submit it. Saving is the button below. */}
@@ -420,9 +417,9 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
           <Divider orientation="horizontal" pad="lg" className="mt-5">
             <Column gap="sm">
               {(errorCount > 0 || serverError) && (
-                <Text size="sm" tone="enemy" role="alert">
+                <P tone="enemy">
                   {errorCount > 0 ? `Fix the ${errorCount === 1 ? 'highlighted field' : `${errorCount} highlighted fields`} to save.` : serverError}
-                </Text>
+                </P>
               )}
               <Row gap="sm" justify="space-between" wrap>
                 <Row gap="sm">
@@ -435,7 +432,7 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
                   <Button type="button" onClick={() => (dirty && !isNew ? change(structuredClone(initial)) : onCancel())} disabled={busy !== null}>
                     {dirty && !isNew ? 'Discard changes' : 'Cancel'}
                   </Button>
-                  <Button variant="primary" onClick={() => void save()} disabled={busy !== null || (!dirty && !isNew)} aria-busy={busy === 'save'}>
+                  <Button variant="primary" onClick={() => void save()} disabled={busy !== null || (!dirty && !isNew)}>
                     {busy === 'save' ? 'Saving…' : isNew ? `Create ${schema.label.toLowerCase()}` : 'Save changes'}
                   </Button>
                 </Row>

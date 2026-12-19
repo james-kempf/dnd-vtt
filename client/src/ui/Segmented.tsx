@@ -28,12 +28,12 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
   size?: Extract<Size, keyof typeof SEGMENTED.item>; className?: string;
 }) {
   return (
-    <div className={cx(SEGMENTED.base, COLUMNS[options.length] ?? COLUMNS_FALLBACK, className)} role="radiogroup" aria-label={label}
-      onKeyDown={e => rovingKeyDown(e, '[role="radio"]')}>
+    <div className={cx(SEGMENTED.base, COLUMNS[options.length] ?? COLUMNS_FALLBACK, className)} data-radiogroup
+      onKeyDown={e => rovingKeyDown(e, '[data-radio]')}>
       {options.map(o => {
         const on = o.value === value;
         return (
-          <button key={o.value} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} onClick={() => onChange(o.value)}
+          <button key={o.value} type="button" data-radio tabIndex={on ? 0 : -1} onClick={() => onChange(o.value)}
             className={cx(SEGMENTED.item[size], SEGMENTED.itemBase, on ? SEGMENTED.on : SEGMENTED.off)}>{o.label}</button>
         );
       })}

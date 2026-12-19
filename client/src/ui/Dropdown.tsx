@@ -38,20 +38,17 @@ export interface DropdownProps<T extends string | number> {
   size?: Extract<Size, 'sm' | 'md'>;
   /** Set by Field so its label names the trigger. */
   id?: string;
-  'aria-label'?: string;
-  'aria-describedby'?: string;
   className?: string;
 }
 
 /**
- * Select-only combobox (WAI-ARIA APG). Focus stays on the trigger; the active option is announced with
- * aria-activedescendant. Closed: Enter, Space, ArrowUp/Down, Home/End open; typing jumps to a matching option.
+ * Select-only dropdown. Focus stays on the trigger; the active option is highlighted.
+ * Closed: Enter, Space, ArrowUp/Down, Home/End open; typing jumps to a matching option.
  * Open: arrows and Home/End move, Enter or Space chooses, Escape or Tab closes, typing jumps.
  * A press outside closes it.
  */
 export function Dropdown<T extends string | number>({
   options, value, onChange, placeholder = 'Choose…', disabled = false, width, grow = false, size = 'md', id, className,
-  'aria-label': triggerLabel, 'aria-describedby': ariaDescribedBy,
 }: DropdownProps<T>) {
   const listId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +56,6 @@ export function Dropdown<T extends string | number>({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [pos, setPos] = useState<CSSProperties>({});
-  const [listName, setListName] = useState<string | undefined>(triggerLabel);
   const typed = useRef({ text: '', at: 0 });
 
   const selectedIndex = options.findIndex(o => o.value === value);
@@ -77,8 +73,6 @@ export function Dropdown<T extends string | number>({
 
   const show = (index: number) => {
     if (disabled) return;
-    // The list takes the trigger's name: its aria-label, or the text of the <label> (e.g. from Field) tied to it.
-    setListName(triggerLabel ?? triggerRef.current?.labels?.[0]?.textContent ?? undefined);
     setActive(index);
     setOpen(true);
   };
@@ -183,10 +177,7 @@ export function Dropdown<T extends string | number>({
 
   return (
     <>
-      <button ref={triggerRef} id={id} type="button" role="combobox" disabled={disabled}
-        aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
-        aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
-        aria-label={triggerLabel} aria-describedby={ariaDescribedBy}
+      <button ref={triggerRef} id={id} type="button" data-combobox data-open={open || undefined} disabled={disabled}
         className={cx(DROPDOWN.trigger, INPUT_SIZE[size], width && INPUT_WIDTH[width], grow && INPUT_GROW, className)}
         onClick={() => (open ? close() : show(selectedIndex >= 0 ? selectedIndex : first()))}
         onKeyDown={onKeyDown}
@@ -194,21 +185,21 @@ export function Dropdown<T extends string | number>({
         onKeyUp={e => { if (e.key === ' ') e.preventDefault(); }}>
         {/* Every label sits in one grid cell, so the trigger is as wide as its longest option, like a native select. */}
         <span className={DROPDOWN.sizer}>
-          {options.map((o, i) => <span key={i} aria-hidden className={DROPDOWN.sizerItem}>{o.label}</span>)}
-          <span aria-hidden className={DROPDOWN.sizerItem}>{placeholder}</span>
+          {options.map((o, i) => <span key={i} className={DROPDOWN.sizerItem}>{o.label}</span>)}
+          <span className={DROPDOWN.sizerItem}>{placeholder}</span>
           <span className={cx(DROPDOWN.sizerItem, 'visible', !selected && DROPDOWN.placeholder)}>{selected?.label ?? placeholder}</span>
         </span>
-        <ChevronDown size="sm" className={DROPDOWN.chevron} aria-hidden />
+        <ChevronDown size="sm" className={DROPDOWN.chevron} />
       </button>
       {open && createPortal(
-        <ul ref={listRef} id={listId} role="listbox" tabIndex={-1} aria-label={listName} className={DROPDOWN.list} style={pos}
+        <ul ref={listRef} id={listId} tabIndex={-1} className={DROPDOWN.list} style={pos}
           // Keep focus on the trigger when an option is pressed.
           onMouseDown={e => e.preventDefault()}>
           {options.map((o, i) => (
-            <li key={i} id={optionId(i)} role="option" aria-selected={i === selectedIndex} aria-disabled={o.disabled || undefined}
-              data-active={i === active || undefined} className={DROPDOWN.option}
+            <li key={i} id={optionId(i)}
+              data-active={i === active || undefined} data-selected={i === selectedIndex || undefined} data-disabled={o.disabled || undefined} className={DROPDOWN.option}
               onMouseMove={() => { if (enabled(i) && i !== active) setActive(i); }} onClick={() => choose(i)}>
-              <Check size="sm" className={DROPDOWN.check} aria-hidden />
+              <Check size="sm" className={DROPDOWN.check} />
               {o.label}
             </li>
           ))}

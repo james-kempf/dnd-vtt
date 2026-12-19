@@ -26,7 +26,7 @@ export { Disclosure, type DisclosureVariant } from './Disclosure';
 export { KeyValueList, type KeyValue } from './KeyValueList';
 export { Row, Column, type RowProps, type ColumnProps, type FlexTag, type Grow } from './Flex';
 export { Grid, GridItem, type GridProps, type GridItemProps, type Responsive, type ResponsiveKey, type ContainerBreakpoint } from './Grid';
-export { Text, Label, Heading, LineBreak, textClass, type TextProps, type LabelProps, type HeadingProps, type TextStyle, type TextSize, type TextTone } from './Text';
+export { H1, H2, H3, H4, P, Caption, Label, LineBreak, type TypeProps, type Tone } from './Text';
 export { List, ListItem, type ListProps, type ListItemProps } from './Lists';
 export { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, type TableWidth, type TableCellProps, type TableHeaderCellProps } from './Table';
 export { Avatar, ImageUpload, MediaFrame, type AvatarSize, type AvatarTone } from './Media';

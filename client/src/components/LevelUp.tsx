@@ -13,7 +13,7 @@ import { levelUpRefs } from '../../../shared/ruleset';
 /** " · PHB '24" after a sourcebook entry's name; nothing for SRD. */
 const bookTag = (book?: string) => (book ? ` · ${bookAbbr(book)}` : '');
 import type { CharacterData, FeatDef, RefData } from '../../../shared/types';
-import { Box, Button, Card, Chip, Column, Dialog, Dropdown, Grid, Input, Label, List, ListItem, NumberStepper, PickerOption, Row, Segmented, Text } from '../ui';
+import { Box, Button, Card, Chip, Column, Dialog, Dropdown, Grid, Input, List, ListItem, NumberStepper, PickerOption, Row, Segmented, P, Caption, Label, H2 } from '../ui';
 
 type StepId = 'hp' | 'subclass' | 'features' | 'asi' | 'spells' | 'summary';
 const STEP_LABEL: Record<StepId, string> = {
@@ -64,13 +64,13 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
   return (
     <Dialog title={`Level up: ${c.name || 'Adventurer'} to ${plan.cls.name} ${level}`} size="lg" onClose={onClose}>
       <Box column gap="lg">
-        <Row as="ol" wrap gap="sm" aria-label="Level up steps">
+        <Row as="ol" wrap gap="sm">
           {steps.map((s, i) => (
             <ListItem key={s}>
               <Chip as="button" type="button" size="lg" selected={s === step}
-                aria-current={s === step ? 'step' : undefined} onClick={() => setStepId(s)}>
-                <Text as="span" numeric>{i + 1}</Text> {s === 'subclass' ? plan.cls.subclassLabel ?? STEP_LABEL[s] : STEP_LABEL[s]}
-                {s !== 'summary' && incomplete.has(s) && <Text as="span" tone="gold" aria-label="needs a choice"> •</Text>}
+ onClick={() => setStepId(s)}>
+                <Caption as="span" tone="inherit" numeric>{i + 1}</Caption> {s === 'subclass' ? plan.cls.subclassLabel ?? STEP_LABEL[s] : STEP_LABEL[s]}
+                {s !== 'summary' && incomplete.has(s) && <Caption as="span" tone="gold"> •</Caption>}
               </Chip>
             </ListItem>
           ))}
@@ -78,7 +78,7 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
 
         {step === 'hp' && (
           <Column gap="md">
-            <Text size="sm" tone="muted">Each level adds one hit die (d{plan.hitDie}) plus your CON modifier ({fmtMod(conMod)}) to your hit point maximum.</Text>
+            <P tone="muted">Each level adds one hit die (d{plan.hitDie}) plus your CON modifier ({fmtMod(conMod)}) to your hit point maximum.</P>
             <Box measure="lg">
               <Segmented size="lg" label="Hit point method" value={hpMode} onChange={m => { setHpMode(m); if (m === 'manual' && draft.hp === undefined) set({ hp: plan.avgHp }); }} options={[
                 { value: 'average', label: `Take average (${plan.avgHp})` },
@@ -89,14 +89,14 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
             {hpMode === 'roll' && (
               <Row gap="md">
                 <Button onClick={() => setRolled(rollDice(`1d${plan.hitDie}`).total)} disabled={rolled !== null}><Dices size="sm" /> {rolled === null ? `Roll d${plan.hitDie}` : 'Rolled'}</Button>
-                {rolled !== null && <Text size="xl" font="display" numeric tone="parch">{rolled}</Text>}
+                {rolled !== null && <H2 as="p" numeric>{rolled}</H2>}
               </Row>
             )}
             {hpMode === 'manual' && (
               <NumberStepper size="md" label={`Hit die result (1 to ${plan.hitDie})`} value={draft.hp ?? plan.avgHp} min={1} max={plan.hitDie} onChange={n => set({ hp: n })} />
             )}
             {hp !== undefined && (
-              <Text size="sm" tone="parch" numeric>Hit point maximum +{Math.max(1, hp) + conMod + (plan.subclass?.id === 'draconic' ? 1 : 0)}</Text>
+              <P tone="parch" numeric>Hit point maximum +{Math.max(1, hp) + conMod + (plan.subclass?.id === 'draconic' ? 1 : 0)}</P>
             )}
           </Column>
         )}
@@ -112,8 +112,8 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
         {step === 'summary' && (
           <Column gap="md">
             {missing.length > 0 && (
-              <Card surface="inset" role="status">
-                <Text size="sm" tone="gold">Still to choose: {missing.join(', ')}.</Text>
+              <Card surface="inset">
+                <P tone="gold">Still to choose: {missing.join(', ')}.</P>
               </Card>
             )}
             <Summary before={c} after={preview} plan={plan} refs={refs} />
@@ -153,15 +153,15 @@ function SubclassPicker({ plan, value, onChange }: { plan: LevelPlan; value?: st
         {(plan.cls.subclasses ?? []).map(s => (
           <ListItem key={s.id}>
             {/* Picking the chosen subclass again changes nothing: onChange clears the picks that depend on it. */}
-            <Card as="button" surface="choice" selected={value === s.id} aria-pressed={value === s.id} onClick={() => value !== s.id && onChange(s.id)}>
-              <Text as="span" block tone="parch">{s.name}{s.book && <Text as="span" size="xs" tone="muted">{bookTag(s.book)}</Text>}</Text>
-              <Text as="span" block size="xs" tone="muted" mt="xs">{s.description}</Text>
-              <Text as="span" block size="xs" tone="muted" mt="xs">{s.features.map(f => `${ordinal(f.level)}: ${f.name}`).join(' · ')}</Text>
+            <Card as="button" surface="choice" selected={value === s.id} onClick={() => value !== s.id && onChange(s.id)}>
+              <P as="span" tone="parch" className="block">{s.name}{s.book && <Caption as="span">{bookTag(s.book)}</Caption>}</P>
+              <Caption as="span" className="block mt-1">{s.description}</Caption>
+              <Caption as="span" className="block mt-1">{s.features.map(f => `${ordinal(f.level)}: ${f.name}`).join(' · ')}</Caption>
             </Card>
           </ListItem>
         ))}
       </Grid>
-      <Text size="xs" tone="muted">The {(plan.cls.subclassLabel ?? 'subclass').toLowerCase()} options follow the campaign ruleset.</Text>
+      <Caption>The {(plan.cls.subclassLabel ?? 'subclass').toLowerCase()} options follow the campaign ruleset.</Caption>
     </Column>
   );
 }
@@ -171,7 +171,7 @@ function FeatureChoices({ character: c, plan, draft, set }: {
   character: CharacterData; plan: LevelPlan; draft: LevelDraft; set: (p: Partial<LevelDraft>) => void;
 }) {
   const toggle = (list: string[], id: string, max: number) => list.includes(id) ? list.filter(x => x !== id) : list.length < max ? [...list, id] : list;
-  if (!plan.features.length && !plan.masteryPick) return <Text size="sm" tone="muted">No new features at this level.</Text>;
+  if (!plan.features.length && !plan.masteryPick) return <P tone="muted">No new features at this level.</P>;
   return (
     <List gap="lg">
       {plan.features.map(({ def: f, source }) => {
@@ -182,23 +182,23 @@ function FeatureChoices({ character: c, plan, draft, set }: {
           <ListItem key={f.id}>
             <Card surface="inset" column gap="sm">
               <Row wrap gap="sm">
-                <Text as="span" tone="parch">{f.name}</Text>
+                <P as="span" tone="parch">{f.name}</P>
                 <Chip tone="muted">{source}</Chip>
               </Row>
-              <Text size="sm" tone="soft" leading="relaxed">{f.description}</Text>
-              {f.subclass && plan.subclass && <Text size="sm" tone="gold">{plan.subclass.name}</Text>}
-              {f.asi && <Text size="xs" tone="muted">Choose it in the Ability scores step.</Text>}
+              <P tone="soft">{f.description}</P>
+              {f.subclass && plan.subclass && <P tone="gold">{plan.subclass.name}</P>}
+              {f.asi && <Caption>Choose it in the Ability scores step.</Caption>}
               {featPick && (
                 <Column gap="xs">
                   <Label>Choose a {featPick.category === 'epic-boon' ? 'Epic Boon' : 'Fighting Style'} feat</Label>
-                  {!featPick.feats.length && <Text size="xs" tone="muted">No feat of this kind is open to you right now.</Text>}
+                  {!featPick.feats.length && <Caption>No feat of this kind is open to you right now.</Caption>}
                   <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
                     {featPick.feats.map(x => (
                       <ListItem key={x.id}>
                         <PickerOption on={draft.featPicks?.[f.id] === x.id} onClick={() => set({ featPicks: { ...draft.featPicks, [f.id]: x.id } })}>
-                          {x.name}{x.book && <Text as="span" size="xs" tone="muted">{bookTag(x.book)}</Text>}
-                          {x.prereqText && <Text as="span" block size="xs" tone="muted">Requires {x.prereqText}</Text>}
-                          <Text as="span" block size="xs" tone="muted">{x.description}</Text>
+                          {x.name}{x.book && <Caption as="span">{bookTag(x.book)}</Caption>}
+                          {x.prereqText && <Caption as="span" className="block">Requires {x.prereqText}</Caption>}
+                          <Caption as="span" className="block">{x.description}</Caption>
                         </PickerOption>
                       </ListItem>
                     ))}
@@ -212,7 +212,7 @@ function FeatureChoices({ character: c, plan, draft, set }: {
               {pick && (
                 <Column gap="xs">
                   <Label>Choose {pick.required} · {chosen.length} / {pick.required}</Label>
-                  {pick.required < pick.count && <Text size="xs" tone="muted">Only {pick.available.length} option(s) are open to you right now.</Text>}
+                  {pick.required < pick.count && <Caption>Only {pick.available.length} option(s) are open to you right now.</Caption>}
                   <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
                     {pick.available.map(o => {
                       const on = chosen.includes(o.id);
@@ -220,7 +220,7 @@ function FeatureChoices({ character: c, plan, draft, set }: {
                         <ListItem key={o.id}>
                           <PickerOption on={on} onClick={() => set({ options: { ...draft.options, [f.id]: toggle(chosen, o.id, pick.required) } })}>
                             {o.name}
-                            <Text as="span" block size="xs" tone="muted">{o.description}</Text>
+                            <Caption as="span" className="block">{o.description}</Caption>
                           </PickerOption>
                         </ListItem>
                       );
@@ -257,14 +257,14 @@ function MasteryPicks({ pick, chosen, onChange }: { pick: NonNullable<LevelPlan[
   return (
     <Column gap="sm">
       <Label>Weapon Mastery · choose {pick.required} · {chosen.length} / {pick.required}</Label>
-      {pick.required < pick.count && <Text size="xs" tone="muted">Only {pick.pool.length} weapon(s) you are proficient with have a mastery you lack.</Text>}
+      {pick.required < pick.count && <Caption>Only {pick.pool.length} weapon(s) you are proficient with have a mastery you lack.</Caption>}
       <Row wrap gap="xs">
         {pick.pool.map(w => {
           const on = chosen.includes(w.id);
           return (
-            <Chip key={w.id} as="button" type="button" size="sm" selected={on} aria-pressed={on} disabled={!on && chosen.length >= pick.required}
+            <Chip key={w.id} as="button" type="button" size="sm" selected={on} pressed={on} disabled={!on && chosen.length >= pick.required}
               onClick={() => onChange(on ? chosen.filter(x => x !== w.id) : [...chosen, w.id])}>
-              {w.name} <Text as="span" size="xs" tone="muted">· {w.mastery}</Text>
+              {w.name} <Caption as="span">· {w.mastery}</Caption>
             </Chip>
           );
         })}
@@ -281,12 +281,12 @@ function SkillChips({ label, pool, chosen, max, onChange }: { label: string; poo
         {pool.map(id => {
           const on = chosen.includes(id);
           return (
-            <Chip key={id} as="button" type="button" size="sm" selected={on} aria-pressed={on} disabled={!on && chosen.length >= max}
+            <Chip key={id} as="button" type="button" size="sm" selected={on} pressed={on} disabled={!on && chosen.length >= max}
               onClick={() => onChange(on ? chosen.filter(x => x !== id) : [...chosen, id])}>{skillName(id)}</Chip>
           );
         })}
       </Row>
-      <Text size="xs" tone="muted" numeric>{chosen.length} / {max} chosen</Text>
+      <Caption numeric>{chosen.length} / {max} chosen</Caption>
     </Column>
   );
 }
@@ -304,7 +304,7 @@ function FeatAbilityPick({ feat, scores, draft, set }: { feat: FeatDef; scores?:
           <ListItem key={a}>
             <PickerOption on={draft.featAsi?.[feat.id] === a} onClick={() => set({ featAsi: { ...draft.featAsi, [feat.id]: a } })}>
               {ABILITY_NAMES[a]}
-              {scores && <Text as="span" block size="xs" tone="muted" numeric>{scores[a]} → {Math.max(scores[a], Math.min(max, scores[a] + amount))}</Text>}
+              {scores && <Caption as="span" numeric className="block">{scores[a]} → {Math.max(scores[a], Math.min(max, scores[a] + amount))}</Caption>}
             </PickerOption>
           </ListItem>
         ))}
@@ -337,7 +337,7 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
       </Box>
       {draft.asiMode === 'asi' ? (
         <>
-          <Text size="sm" tone="muted" numeric>Add +2 to one score or +1 to two scores. A score cannot go above 20. Points left: {Math.max(0, 2 - spent)}.</Text>
+          <P tone="muted" numeric>Add +2 to one score or +1 to two scores. A score cannot go above 20. Points left: {Math.max(0, 2 - spent)}.</P>
           <Grid columns={{ xs: 1, sm: 2 }} gap="sm">
             {ABILITIES.map(a => {
               const add = draft.asi[a] ?? 0;
@@ -346,8 +346,8 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
                 <Card key={a} surface="inset">
                   <Row gap="md">
                     <Column grow gap="none">
-                      <Text size="sm" tone="parch">{ABILITY_NAMES[a]}</Text>
-                      <Text size="xs" tone="muted" numeric>{scores[a]}{add ? ` → ${scores[a] + add}` : ''}</Text>
+                      <P tone="parch">{ABILITY_NAMES[a]}</P>
+                      <Caption numeric>{scores[a]}{add ? ` → ${scores[a] + add}` : ''}</Caption>
                     </Column>
                     <NumberStepper label={`${ABILITY_NAMES[a]} increase`} value={add} min={0} max={Math.max(0, max)} onChange={n => set({ asi: { ...draft.asi, [a]: n } })} />
                   </Row>
@@ -364,10 +364,10 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
             const on = draft.feat === f.id;
             return (
               <ListItem key={f.id}>
-                <Card as="button" surface="choice" selected={on} aria-pressed={on} aria-disabled={!ok} onClick={() => ok && set({ feat: f.id })}>
-                  <Text as="span" block tone="parch">{f.name}{f.book && <Text as="span" size="xs" tone="muted">{bookTag(f.book)}</Text>}</Text>
-                  {(req || !ok) && <Text as="span" block size="xs" tone={ok ? 'muted' : 'enemy'}>{req || 'Already taken'}{ok || !req ? '' : ' (not met, or already taken)'}</Text>}
-                  <Text as="span" block size="xs" tone="muted" mt="xs">{f.description}</Text>
+                <Card as="button" surface="choice" selected={on} onClick={() => ok && set({ feat: f.id })}>
+                  <P as="span" tone="parch" className="block">{f.name}{f.book && <Caption as="span">{bookTag(f.book)}</Caption>}</P>
+                  {(req || !ok) && <Caption as="span" tone={ok ? 'muted' : 'enemy'} className="block">{req || 'Already taken'}{ok || !req ? '' : ' (not met, or already taken)'}</Caption>}
+                  <Caption as="span" className="block mt-1">{f.description}</Caption>
                 </Card>
               </ListItem>
             );
@@ -395,7 +395,7 @@ function SpellsStep({ character: c, refs, plan, draft, set }: { character: Chara
           ))}
         </Row>
         {plan.cls.spellcasting?.style !== 'known' && prepared !== null && plan.maxSpellLevel > 0 && (
-          <Text size="xs" tone="muted">You can prepare {prepared} spells a day, up to {ordinal(plan.maxSpellLevel)} level. Prepare them on the Spells tab.</Text>
+          <Caption>You can prepare {prepared} spells a day, up to {ordinal(plan.maxSpellLevel)} level. Prepare them on the Spells tab.</Caption>
         )}
       </Column>
       {plan.spellPicks.map(p => (
@@ -405,18 +405,18 @@ function SpellsStep({ character: c, refs, plan, draft, set }: { character: Chara
         <Column gap="sm">
           <Label>Replace a known spell (optional)</Label>
           <Row wrap gap="sm">
-            <Dropdown<string> width="44" value={draft.swap?.from ?? ''} aria-label="Spell to forget" placeholder="Keep all spells"
+            <Dropdown<string> width="44" value={draft.swap?.from ?? ''} placeholder="Keep all spells"
               onChange={from => set({ swap: from ? { from, to: draft.swap?.to ?? '' } : undefined })}
               options={[{ value: '', label: 'Keep all spells' }, ...plan.swap.from.map(s => ({ value: s.id, label: `${s.name} (${s.level})` }))]} />
-            <Text as="span" size="sm" tone="muted">for</Text>
-            <Dropdown<string> width="44" value={draft.swap?.to ?? ''} aria-label="Spell to learn instead" placeholder="Choose a spell" disabled={!draft.swap?.from}
+            <P as="span" tone="muted">for</P>
+            <Dropdown<string> width="44" value={draft.swap?.to ?? ''} placeholder="Choose a spell" disabled={!draft.swap?.from}
               onChange={to => draft.swap && set({ swap: { ...draft.swap, to } })}
               options={plan.swap.to.map(s => ({ value: s.id, label: `${s.name} (${s.level})` }))} />
           </Row>
         </Column>
       )}
-      {!plan.spellPicks.length && !plan.swap && <Text size="sm" tone="muted">No new spells to learn at this level.</Text>}
-      {known.length > 0 && <Text size="xs" tone="muted">Known now: {known.map(s => s!.name).join(', ')}.</Text>}
+      {!plan.spellPicks.length && !plan.swap && <P tone="muted">No new spells to learn at this level.</P>}
+      {known.length > 0 && <Caption>Known now: {known.map(s => s!.name).join(', ')}.</Caption>}
     </Column>
   );
 }
@@ -427,8 +427,8 @@ function SpellPicks({ pick, chosen, onChange }: { pick: SpellPick; chosen: strin
   return (
     <Column gap="sm">
       <Label>{pick.label} · choose {pick.required} · {chosen.length} / {pick.required}</Label>
-      {pick.required < pick.count && <Text size="xs" tone="muted">The catalogue has only {pick.pool.length} spell(s) that fit.</Text>}
-      {pick.pool.length > 8 && <Input placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} aria-label={`Filter ${pick.label}`} />}
+      {pick.required < pick.count && <Caption>The catalogue has only {pick.pool.length} spell(s) that fit.</Caption>}
+      {pick.pool.length > 8 && <Input placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} />}
       <Box scroll="y" maxHeight="popover">
         <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
           {list.map(s => {
@@ -436,7 +436,7 @@ function SpellPicks({ pick, chosen, onChange }: { pick: SpellPick; chosen: strin
             return (
               <ListItem key={s.id}>
                 <PickerOption on={on} onClick={() => onChange(on ? chosen.filter(x => x !== s.id) : chosen.length < pick.required ? [...chosen, s.id] : chosen)}>
-                  {s.name} <Text as="span" size="xs" tone="muted">{s.level === 0 ? '· cantrip' : `· L${s.level}`} · {s.school}{bookTag(s.book)}</Text>
+                  {s.name} <Caption as="span">{s.level === 0 ? '· cantrip' : `· L${s.level}`} · {s.school}{bookTag(s.book)}</Caption>
                 </PickerOption>
               </ListItem>
             );
@@ -475,7 +475,7 @@ function Summary({ before, after, plan, refs }: { before: CharacterData; after: 
         {rows.map(([k, v]) => (
           <Column key={k} gap="none">
             <Label>{k}</Label>
-            <Text size="sm" tone="parch" numeric>{v}</Text>
+            <P tone="parch" numeric>{v}</P>
           </Column>
         ))}
       </Grid>

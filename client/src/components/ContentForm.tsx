@@ -7,10 +7,7 @@ import { api } from '../lib/api';
 import { blankRecord, blankUses, fieldOptions, isWide, type FieldDef } from '../../../shared/content';
 import { ABILITIES } from '../../../shared/rules';
 import type { RefData } from '../../../shared/types';
-import {
-  Box, Button, Card, Checkbox, Chip, Column, Disclosure, Dropdown, Field, FieldAndAction, Grid, GridItem, ImageUpload, Input, Label,
-  Row, Segmented, Text, Textarea,
-} from '../ui';
+import { Box, Button, Card, Checkbox, Chip, Column, Disclosure, Dropdown, Field, FieldAndAction, Grid, GridItem, ImageUpload, Input, Row, Segmented, Textarea, P, Caption, Label } from '../ui';
 
 type Rec = Record<string, unknown>;
 type Errors = Record<string, string>;
@@ -43,18 +40,17 @@ export function SchemaFields({ fields, value, onChange, errors, path, refs, read
 }
 
 function ErrorText({ id, children }: { id?: string; children: ReactNode }) {
-  return <Text id={id} size="xs" tone="enemy">{children}</Text>;
+  return <Caption tone="enemy" id={id}>{children}</Caption>;
 }
 
 /** A labelled single control with its help text, or its error in place of the help. */
-function Labelled({ f, error, children }: { f: FieldDef; error?: string; children: (a11y: { 'aria-invalid'?: true; 'aria-describedby'?: string }) => ReactNode }) {
-  const errorId = useId();
+function Labelled({ f, error, children }: { f: FieldDef; error?: string; children: ReactNode }) {
   return (
     <Column gap="xs">
       <Field label={f.required ? `${f.label} *` : f.label} hint={error ? undefined : f.help}>
-        {children(error ? { 'aria-invalid': true, 'aria-describedby': errorId } : {})}
+        {children}
       </Field>
-      {error && <ErrorText id={errorId}>{error}</ErrorText>}
+      {error && <ErrorText>{error}</ErrorText>}
     </Column>
   );
 }
@@ -63,12 +59,12 @@ function Labelled({ f, error, children }: { f: FieldDef; error?: string; childre
 function Grouped({ f, error, children, action }: { f: FieldDef; error?: string; children: ReactNode; action?: ReactNode }) {
   const captionId = useId();
   return (
-    <Column as="fieldset" gap="sm" aria-labelledby={captionId} className="min-w-0">
+    <Column as="fieldset" gap="sm" className="min-w-0">
       <Row justify="space-between" gap="sm">
         <Label as="span" id={captionId}>{f.required ? `${f.label} *` : f.label}</Label>
         {action}
       </Row>
-      {f.help && <Text size="xs" tone="muted">{f.help}</Text>}
+      {f.help && <Caption>{f.help}</Caption>}
       {children}
       {error && <ErrorText>{error}</ErrorText>}
     </Column>
@@ -83,24 +79,24 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
   switch (f.kind) {
     case 'text':
       return (
-        <Labelled f={f} error={error}>{a => (
+        <Labelled f={f} error={error}>{(
           <Input width="full" value={typeof value === 'string' ? value : value == null ? '' : String(value)} maxLength={f.maxLength}
-            placeholder={f.placeholder} onChange={e => onChange(e.target.value)} {...a} />
+            placeholder={f.placeholder} onChange={e => onChange(e.target.value)} />
         )}</Labelled>
       );
     case 'longtext':
       return (
-        <Labelled f={f} error={error}>{a => (
+        <Labelled f={f} error={error}>{(
           <Textarea rows={4} value={typeof value === 'string' ? value : ''} maxLength={f.maxLength} placeholder={f.placeholder}
-            onChange={e => onChange(e.target.value)} {...a} />
+            onChange={e => onChange(e.target.value)} />
         )}</Labelled>
       );
     case 'number':
       return (
-        <Labelled f={f} error={error}>{a => (
+        <Labelled f={f} error={error}>{(
           <Input type="number" numeric width="full" inputMode={f.integer === false ? 'decimal' : 'numeric'} step={f.integer === false ? 'any' : 1}
             min={f.min} max={f.max} value={numberValue(value)} placeholder={f.placeholder}
-            onChange={e => onChange(e.target.value === '' ? undefined : Number(e.target.value))} {...a} />
+            onChange={e => onChange(e.target.value === '' ? undefined : Number(e.target.value))} />
         )}</Labelled>
       );
     case 'select': {
@@ -110,9 +106,9 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
       const extra = current && !list.some(o => o.value === current) ? [{ value: current, label: `${current} (missing)` }] : [];
       const none = f.optional || f.nullable ? [{ value: '', label: 'None' }] : [];
       return (
-        <Labelled f={f} error={error}>{a => (
+        <Labelled f={f} error={error}>{(
           <Dropdown width="full" value={current} placeholder={`Choose ${f.label.toLowerCase()}…`}
-            options={[...none, ...list, ...extra]} aria-describedby={a['aria-describedby']}
+            options={[...none, ...list, ...extra]}
             onChange={v => onChange(v === '' ? (f.nullable ? null : undefined) : f.numeric ? Number(v) : v)} />
         )}</Labelled>
       );
@@ -131,7 +127,7 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
             {[...list, ...missing].map(o => {
               const on = chosen.includes(o.value);
               return (
-                <Chip key={o.value} as="button" type="button" size="sm" selected={on} aria-pressed={on} onClick={() => toggle(o.value)}>
+                <Chip key={o.value} as="button" type="button" size="sm" selected={on} pressed={on} onClick={() => toggle(o.value)}>
                   {o.label}
                 </Chip>
               );
@@ -144,7 +140,7 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
       return (
         <Column gap="xs">
           <Checkbox label={f.label} checked={value === true} onChange={e => onChange(e.target.checked ? true : f.optional ? undefined : false)} />
-          {f.help && <Text size="xs" tone="muted">{f.help}</Text>}
+          {f.help && <Caption>{f.help}</Caption>}
           {error && <ErrorText>{error}</ErrorText>}
         </Column>
       );
@@ -202,15 +198,15 @@ function TagsInput({ f, value, onChange, error }: { f: FieldDef; value: string[]
           {value.map(t => (
             <Chip key={t} size="sm">
               {t}
-              <button type="button" className="ml-1 text-muted hover:text-parch" aria-label={`Remove ${t}`} onClick={() => onChange(value.filter(x => x !== t))}>
-                <X size="sm" aria-hidden />
+              <button type="button" className="ml-1 text-muted hover:text-parch" onClick={() => onChange(value.filter(x => x !== t))}>
+                <X size="sm" />
               </button>
             </Chip>
           ))}
         </Row>
       )}
       <FieldAndAction>
-        <Input id={inputId} width="full" value={text} placeholder={f.placeholder ?? 'Type, then Add (commas for several)'} aria-label={`Add to ${f.label}`}
+        <Input id={inputId} width="full" value={text} placeholder={f.placeholder ?? 'Type, then Add (commas for several)'}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
         <Button size="sm" onClick={add} disabled={!text.trim()}><Plus size="sm" /> Add</Button>
@@ -238,9 +234,9 @@ function LevelsInput({ f, value, onChange, errors, path }: { f: FieldDef; value:
       <Grid tracks={LEVEL_TRACKS} gap="xs">
         {cells.map((v, i) => (
           <Column key={i} gap="none" align="center">
-            <Text as="span" size="tiny" tone="muted" numeric aria-hidden>{i + 1}</Text>
+            <Caption as="span" numeric>{i + 1}</Caption>
             <Input type="number" numeric align="center" size="sm" width="full" min={f.min} max={f.max}
-              value={typeof v === 'number' || typeof v === 'string' ? v : ''} aria-label={`${f.label}, level ${i + 1}`}
+              value={typeof v === 'number' || typeof v === 'string' ? v : ''}
               placeholder={f.nullItems ? '∞' : undefined} onChange={e => set(i, e.target.value)} />
           </Column>
         ))}
@@ -287,7 +283,7 @@ function ListEditor({ f, value, onChange, errors, path, refs, readOnly }: {
   const atMax = f.maxItems !== undefined && value.length >= f.maxItems;
   return (
     <Grouped f={f} error={errors[path]}>
-      {value.length === 0 && <Text size="sm" tone="muted">No {noun}s yet.</Text>}
+      {value.length === 0 && <P tone="muted">No {noun}s yet.</P>}
       <Column as="ol" gap="sm" id={listId}>
         {value.map((item, i) => {
           const p = `${path}.${i}`;
@@ -300,12 +296,12 @@ function ListEditor({ f, value, onChange, errors, path, refs, readOnly }: {
                 <Row gap="xs">
                   <Disclosure variant="item" open={expanded} controls={bodyId}
                     onClick={() => setOpen(o => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); return n; })}>
-                    <Text as="span" truncate>{itemTitle(item, noun)}</Text>
-                    {bad && <Text as="span" size="xs" tone="enemy">needs fixing</Text>}
+                    <P as="span" className="truncate">{itemTitle(item, noun)}</P>
+                    {bad && <Caption as="span" tone="enemy">needs fixing</Caption>}
                   </Disclosure>
-                  <Button variant="ghost" size="sm" icon aria-label={`Move ${itemTitle(item, noun)} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size="sm" /></Button>
-                  <Button variant="ghost" size="sm" icon aria-label={`Move ${itemTitle(item, noun)} down`} disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown size="sm" /></Button>
-                  <Button variant="ghost" size="sm" icon aria-label={`Remove ${itemTitle(item, noun)}`} onClick={() => remove(i)}><Trash2 size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon onClick={() => remove(i)}><Trash2 size="sm" /></Button>
                 </Row>
                 {expanded && (
                   <div id={bodyId}>
@@ -342,8 +338,8 @@ function UsesEditor({ value, onChange, errors, path }: { value: Rec; onChange: (
   const kind = typeof value.kind === 'string' ? value.kind : 'pips';
   const err = (k: string) => errors[`${path}.${k}`];
   const numField = (label: string, k: string, v: unknown, onSet: (n: number | undefined) => void, help?: string) => (
-    <Labelled f={{ key: k, label, kind: 'number', help }} error={err(k)}>{a => (
-      <Input type="number" numeric width="full" value={typeof v === 'number' || typeof v === 'string' ? v : ''} onChange={e => onSet(num(e.target.value))} {...a} />
+    <Labelled f={{ key: k, label, kind: 'number', help }} error={err(k)}>{(
+      <Input type="number" numeric width="full" value={typeof v === 'number' || typeof v === 'string' ? v : ''} onChange={e => onSet(num(e.target.value))} />
     )}</Labelled>
   );
   const dc = isRec(value.dc) ? value.dc : {};
@@ -365,8 +361,8 @@ function UsesEditor({ value, onChange, errors, path }: { value: Rec; onChange: (
           <GridItem colSpan={{ xs: 1, '@md': 2 }}>
             <Grid columns={{ xs: 2, '@md': 4 }} gap="sm" align="start">
               {numField('× level', 'max.level', formula.level, n => set({ max: { ...formula, level: n } }))}
-              <Labelled f={{ key: 'ability', label: '+ modifier', kind: 'select' }} error={err('max.ability')}>{a => (
-                <Dropdown width="full" value={typeof formula.ability === 'string' ? formula.ability : ''} aria-describedby={a['aria-describedby']}
+              <Labelled f={{ key: 'ability', label: '+ modifier', kind: 'select' }} error={err('max.ability')}>{(
+                <Dropdown width="full" value={typeof formula.ability === 'string' ? formula.ability : ''}
                   options={[{ value: '', label: 'None' }, ...ABILITIES.map(x => ({ value: x, label: x.toUpperCase() }))]}
                   onChange={v => set({ max: { ...formula, ability: v || undefined } })} />
               )}</Labelled>
@@ -382,15 +378,15 @@ function UsesEditor({ value, onChange, errors, path }: { value: Rec; onChange: (
               value={Array.isArray(value.max) ? value.max : undefined} onChange={v => set({ max: v ?? Array(20).fill(null) })} errors={errors} path={`${path}.max`} />
           </GridItem>
         )}
-        <Labelled f={{ key: 'kind', label: 'Shown as', kind: 'select' }} error={err('kind')}>{a => (
-          <Dropdown width="full" value={kind} aria-describedby={a['aria-describedby']}
+        <Labelled f={{ key: 'kind', label: 'Shown as', kind: 'select' }} error={err('kind')}>{(
+          <Dropdown width="full" value={kind}
             options={[{ value: 'pips', label: 'Checkboxes' }, { value: 'pool', label: 'Point pool' }, { value: 'dc', label: 'Rising DC' }]}
             onChange={k => set({ kind: k === 'pips' ? undefined : k, dc: k === 'dc' ? { base: 10, step: 5 } : undefined })} />
         )}</Labelled>
         {kind === 'pool' && (
-          <Labelled f={{ key: 'unit', label: 'Unit', kind: 'text', placeholder: 'ki points' }} error={err('unit')}>{a => (
+          <Labelled f={{ key: 'unit', label: 'Unit', kind: 'text', placeholder: 'ki points' }} error={err('unit')}>{(
             <Input width="full" value={typeof value.unit === 'string' ? value.unit : ''} placeholder="ki points" maxLength={40}
-              onChange={e => set({ unit: e.target.value || undefined })} {...a} />
+              onChange={e => set({ unit: e.target.value || undefined })} />
           )}</Labelled>
         )}
         {kind === 'dc' && numField('First DC', 'dc.base', dc.base, n => set({ dc: { ...dc, base: n } }))}

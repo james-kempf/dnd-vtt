@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from './icons';
 import { Button } from './Button';
 import { cx } from './cx';
@@ -30,7 +30,6 @@ export type DialogSize = Extract<Size, keyof typeof DIALOG.size>;
 export function Dialog({ title, onClose, size = 'md', children }: {
   title: string; onClose: () => void; size?: DialogSize; children: ReactNode;
 }) {
-  const titleId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
   const token = useRef(Symbol('dialog')).current;
 
@@ -55,10 +54,10 @@ export function Dialog({ title, onClose, size = 'md', children }: {
 
   return (
     <div className={DIALOG.overlay} onMouseDown={onClose}>
-      <div ref={frameRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cx(DIALOG.frame, DIALOG.size[size])} onMouseDown={e => e.stopPropagation()}>
+      <div ref={frameRef} tabIndex={-1} className={cx(DIALOG.frame, DIALOG.size[size])} onMouseDown={e => e.stopPropagation()}>
         <div className={DIALOG.header}>
-          <h2 id={titleId} className={DIALOG.title}>{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close"><X size="md" /></Button>
+          <h2 className={DIALOG.title}>{title}</h2>
+          <Button variant="ghost" size="sm" onClick={onClose}><X size="md" /></Button>
         </div>
         <div className={DIALOG.body} data-dialog-body>{children}</div>
       </div>

@@ -4,7 +4,7 @@ import { Trash2, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import type { Faction, Token } from '../../../shared/types';
-import { Box, Button, Chip, Field, Input, Card, Checkbox, Divider, Dropdown, Grid, Label, Row, Text } from '../ui';
+import { Box, Button, Chip, Field, Input, Card, Checkbox, Divider, Dropdown, Grid, Row, H3, H4, P, Label } from '../ui';
 
 const SIZES: { v: 1 | 2 | 3; label: string }[] = [{ v: 1, label: 'Medium 1×1' }, { v: 2, label: 'Large 2×2' }, { v: 3, label: 'Huge 3×3' }];
 const FACTIONS: { v: Faction; label: string }[] = [{ v: 'ally', label: 'Ally' }, { v: 'enemy', label: 'Enemy' }, { v: 'neutral', label: 'Neutral' }];
@@ -39,39 +39,39 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
   const top = Math.max(8, y - 20);
 
   return (
-    <Card role="dialog" aria-label={`${token.name} token`}
+    <Card
       enter className="absolute z-30 w-[280px] shadow-2xl text-sm" style={{ left: Math.max(8, left), top }}
       onMouseDown={e => e.stopPropagation()}>
       <Row className="mb-3">
-        <Text as="span" font="display" tone="parch" truncate className="flex-1">{token.name}</Text>
-        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close token menu"><X size="sm" /></Button>
+        <H4 as="span" className="truncate flex-1">{token.name}</H4>
+        <Button variant="ghost" size="sm" onClick={onClose}><X size="sm" /></Button>
       </Row>
 
       {token.hp !== null && (
         <Box mb="md">
           <div className="flex items-baseline justify-between mb-1">
             <Label as="span">Hit points</Label>
-            <Text as="span" numeric tone="parch"><b className="font-display text-lg">{token.hp}</b><Text as="span" tone="muted"> / {max}</Text></Text>
+            <P as="span" tone="parch" numeric><H3 as="span" numeric>{token.hp}</H3><P as="span" tone="muted"> / {max}</P></P>
           </div>
           <div className="flex gap-1.5">
-            <Input ref={amountRef} type="number" min={0} numeric width="20" placeholder="amount" aria-label="Amount" />
+            <Input ref={amountRef} type="number" min={0} numeric width="20" placeholder="amount" />
             <Button variant="danger" size="sm" grow onClick={() => change(-1)}>Damage</Button>
             <Button size="sm" grow onClick={() => change(1)}>Heal</Button>
           </div>
           {token.kind === 'monster' && (
             <label className="flex items-center gap-2 mt-2 text-xs text-muted">Max
-              <Input type="number" numeric width="20" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} aria-label="Maximum hit points" />
+              <Input type="number" numeric width="20" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} />
             </label>
           )}
         </Box>
       )}
 
       <Label className="mb-1.5">Conditions</Label>
-      <Row wrap gap="xs" align="stretch" className="mb-3" role="group" aria-label="Conditions">
+      <Row wrap gap="xs" align="stretch" className="mb-3">
         {conditions.map(c => {
           const on = token.conditions.includes(c.id);
           return (
-            <Chip key={c.id} as="button" selected={on} aria-pressed={on} title={c.description} onClick={() => toggleCond(c.id)}
+            <Chip key={c.id} as="button" selected={on} pressed={on} title={c.description} onClick={() => toggleCond(c.id)}
               className="transition-colors">{c.name}</Chip>
           );
         })}

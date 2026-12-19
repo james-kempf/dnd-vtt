@@ -19,14 +19,14 @@ export function NumberStepper({ value, onChange, min = 0, max = 999, label, size
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
   const s = STEPPER.size[size];
   return (
-    <div className={cx('stepper', s.box)} role="group" aria-label={label}>
-      <button type="button" className={cx(STEPPER.button, s.box, s.button)} onClick={() => onChange(clamp(value - 1))} aria-label={`Decrease ${label}`}>−</button>
+    <div className={cx('stepper', s.box)}>
+      <button type="button" className={cx(STEPPER.button, s.box, s.button)} onClick={() => onChange(clamp(value - 1))}>−</button>
       <input
         className={cx(STEPPER.value, s.value)}
-        type="number" value={value} aria-label={label}
+        type="number" value={value}
         onChange={e => onChange(clamp(Number(e.target.value) || 0))}
       />
-      <button type="button" className={cx(STEPPER.button, s.box, s.button)} onClick={() => onChange(clamp(value + 1))} aria-label={`Increase ${label}`}>+</button>
+      <button type="button" className={cx(STEPPER.button, s.box, s.button)} onClick={() => onChange(clamp(value + 1))}>+</button>
     </div>
   );
 }

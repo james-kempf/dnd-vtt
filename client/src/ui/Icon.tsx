@@ -13,7 +13,6 @@ export interface IconProps {
   tone?: keyof typeof ICON.tone;
   /** Keeps the icon its size inside a flex row. */
   shrink?: boolean;
-  'aria-label'?: string;
 }
 
 export function Icon({ icon: Glyph, size, tone = 'default', shrink = false, ...rest }: IconProps) {

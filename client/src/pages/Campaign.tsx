@@ -2,7 +2,7 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { useSession } from '../lib/session';
 import Shell from '../components/Shell';
-import { Card, Centered, Column, LinkButton, Text } from '../ui';
+import { Card, Centered, Column, LinkButton, P } from '../ui';
 
 export default function Campaign() {
   const { campaignId } = useParams();
@@ -15,7 +15,7 @@ export default function Campaign() {
       <Centered height="full" pad="xl" center>
         <Card measure="md">
           <Column gap="md" align="start">
-            <Text tone="parch">{error}</Text>
+            <P tone="parch">{error}</P>
             <LinkButton href="/">Back to the lobby</LinkButton>
           </Column>
         </Card>

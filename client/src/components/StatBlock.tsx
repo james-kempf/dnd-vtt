@@ -4,15 +4,20 @@ import { Dices, Trash2 } from '../ui/icons';
 import type { MonsterAction, MonsterDef } from '../../../shared/types';
 import { ABILITIES, abilityMod, fmtMod } from '../../../shared/rules';
 import { bookAbbr, findSource } from '../../../shared/sources';
-import { Box, ConfirmButton, Grid, Heading, KeyValueList, Row, Text, type KeyValue } from '../ui';
+import { Box, ConfirmButton, Grid, KeyValueList, Row, type KeyValue, H2, P, Caption } from '../ui';
 
 type Named = { name: string; desc: string };
 
-// Section heading: Cinzel and stat-block red come from `.statblock h3`, so no library tone or font is set.
-const HEADING_RULE = 'border-b border-stat-red/40 pb-1';
+// Headings: Cinzel and stat-block red come from `.statblock h2, h3`, so no library tone is set.
+const HEADING_RULE = 'mt-3 border-b border-stat-red/40 pb-1';
+
+/** Monster name: the printed page's title, a stat-block-only step one size above H2 so it outranks the section headings. */
+function MonsterName({ children }: { children: ReactNode }) {
+  return <h2 className="text-2xl leading-tight">{children}</h2>;
+}
 
 function SectionHeading({ children }: { children: ReactNode }) {
-  return <Heading level={3} size="xl" mt="md" tone="default" font="body" className={HEADING_RULE}>{children}</Heading>;
+  return <H2 as="h3" tone="inherit" className={HEADING_RULE}>{children}</H2>;
 }
 
 // The seed keeps reactions and legendary actions in the trait and action lists, marked by name:
@@ -89,21 +94,21 @@ function Entry({ name, desc, children }: Named & { children?: ReactNode }) {
   );
 }
 
-function Rolls({ m, a, onRoll }: { m: MonsterDef; a: MonsterAction; onRoll: (expr: string, label: string) => void }) {
+type OnRoll = (expr: string, label: string) => void;
+
+function Rolls({ m, a, onRoll }: { m: MonsterDef; a: MonsterAction; onRoll: OnRoll }) {
   if (a.kind !== 'attack' || (a.attackBonus === undefined && !a.damage)) return null;
   return (
     <Row wrap gap="md">
       {a.attackBonus !== undefined && (
-        <button type="button" className="sb-roll" onClick={() => onRoll(`1d20${a.attackBonus! >= 0 ? '+' : ''}${a.attackBonus}`, `${m.name} — ${a.name} (to hit)`)}
-          aria-label={`Roll ${a.name} to hit, ${fmtMod(a.attackBonus)}`}>
-          <Dices size="sm" aria-hidden /> {fmtMod(a.attackBonus)} to hit
+        <button type="button" className="sb-roll" onClick={() => onRoll(`1d20${a.attackBonus! >= 0 ? '+' : ''}${a.attackBonus}`, `${m.name} — ${a.name} (to hit)`)}>
+          <Dices size="sm" /> {fmtMod(a.attackBonus)} to hit
         </button>
       )}
       {a.damage && (
         // Labelled by the action, not one damage type: many attacks add a second type (bite piercing plus fire).
-        <button type="button" className="sb-roll" onClick={() => onRoll(a.damage!, `${m.name} — ${a.name} damage`)}
-          aria-label={`Roll ${a.name} damage, ${a.damage}`}>
-          <Dices size="sm" aria-hidden /> {a.damage} damage
+        <button type="button" className="sb-roll" onClick={() => onRoll(a.damage!, `${m.name} — ${a.name} damage`)}>
+          <Dices size="sm" /> {a.damage} damage
         </button>
       )}
     </Row>
@@ -113,7 +118,7 @@ function Rolls({ m, a, onRoll }: { m: MonsterDef; a: MonsterAction; onRoll: (exp
 const blank = (s?: string) => !s?.trim();
 
 export default function StatBlock({ m, onRoll, onDelete }: {
-  m: MonsterDef; onRoll: (expr: string, label: string) => void; onDelete?: () => void;
+  m: MonsterDef; onRoll: OnRoll; onDelete?: () => void;
 }) {
   const s = sections(m);
   const cr = challenge(m.cr);
@@ -132,12 +137,12 @@ export default function StatBlock({ m, onRoll, onDelete }: {
   ];
   // Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top.
   return (
-    <Box as="article" container enter tabIndex={0} className="statblock p-5 md:p-6 space-y-2" aria-label={`${m.name} stat block`}>
+    <Box as="article" container enter tabIndex={0} className="statblock p-5 md:p-6 space-y-2">
       <Row align="start" gap="md">
         <Box minWidth0 className="flex-1">
-          <Heading level={2} size="2xl" leading="tight" tone="default" font="body">{m.name}</Heading>
-          <Text size="sm" className="italic text-stat-ink/75">{m.size} {m.type}, {m.alignment}</Text>
-          {m.book && <Text size="xs" className="text-stat-ink/75">Source: {findSource(m.book)?.name ?? m.book} ({bookAbbr(m.book)})</Text>}
+          <MonsterName>{m.name}</MonsterName>
+          <P className="italic text-stat-ink/75">{m.size} {m.type}, {m.alignment}</P>
+          {m.book && <Caption tone="inherit" className="text-stat-ink/75">Source: {findSource(m.book)?.name ?? m.book} ({bookAbbr(m.book)})</Caption>}
         </Box>
         {m.portrait && <img src={m.portrait} alt="" className="h-16 w-16 rounded-[var(--radius-soft)] object-cover border border-stat-rule" />}
       </Row>
@@ -148,8 +153,8 @@ export default function StatBlock({ m, onRoll, onDelete }: {
       <Grid columns={{ xs: 3, '@sm': 6 }} gap="none" rowGap="sm" className="text-center text-sm">
         {ABILITIES.map(a => (
           <div key={a}>
-            <Text size="xs" uppercase className="font-semibold text-stat-red">{a}</Text>
-            <Text nowrap>{m.abilities[a]} ({fmtMod(abilityMod(m.abilities[a]))})</Text>
+            <Caption tone="inherit" className="uppercase font-semibold text-stat-red">{a}</Caption>
+            <P className="whitespace-nowrap">{m.abilities[a]} ({fmtMod(abilityMod(m.abilities[a]))})</P>
           </div>
         ))}
       </Grid>

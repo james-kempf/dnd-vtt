@@ -3,7 +3,7 @@
 import { useStore } from '../lib/store';
 import { APP_THEMES, type AppThemeId } from '../lib/appTheme';
 import { DICE_THEMES, type DiceThemeId } from '../dice3d/themes';
-import { Card, Dropdown, Field, Heading, Page, PageBody, PageHeader } from '../ui';
+import { Card, Dropdown, Field, Page, PageBody, PageHeader, H4 } from '../ui';
 
 const APP_OPTIONS = (Object.keys(APP_THEMES) as AppThemeId[]).map(id => ({ value: id, label: APP_THEMES[id] }));
 const DICE_OPTIONS = (Object.keys(DICE_THEMES) as DiceThemeId[]).map(id => ({ value: id, label: DICE_THEMES[id].label }));
@@ -18,8 +18,8 @@ export default function Settings() {
     <Page>
       <PageHeader title="Settings" />
       <PageBody>
-        <Card as="section" aria-labelledby="settings-display" measure="lg" column gap="md">
-          <Heading level={2} size="sm" id="settings-display">Display</Heading>
+        <Card as="section" measure="lg" column gap="md">
+          <H4 as="h2">Display</H4>
           <Field label="App theme" hint="Changes the colours on this device only.">
             <Dropdown width="full" value={appTheme} onChange={setAppTheme} options={APP_OPTIONS} />
           </Field>

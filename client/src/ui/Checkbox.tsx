@@ -10,7 +10,7 @@ const CHECKBOX = {
 } as const;
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  /** Text beside the box. The whole row is the click target. Without it, pass `aria-label`. */
+  /** Text beside the box. The whole row is the click target. */
   label?: ReactNode;
   /** Mixed state, shown as a dash. A DOM property only, so it is set after render. */
   indeterminate?: boolean;

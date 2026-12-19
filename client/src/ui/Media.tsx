@@ -52,8 +52,15 @@ export function Avatar({ src, alt = '', size = 'md', tone = 'line', initial, as:
 // Upload frame: a clickable portrait that picks an image file. The owner runs the upload and busy state.
 const UPLOAD = {
   disabled: 'pointer-events-none',
-  size: { sm: 'h-16 w-16 rounded-[var(--radius-soft)]', md: 'h-28 w-28 rounded-[var(--radius-soft)]' },
-  caption: { sm: 'text-[9px]', md: 'text-[10px]' },
+  size: {
+    sm: 'h-16 w-16 rounded-[var(--radius-soft)]',
+    md: 'h-28 w-28 rounded-[var(--radius-soft)]',
+    // Fills the parent's height (the parent must stretch it, e.g. a Row with align="stretch"); the image cover-crops.
+    // A fixed width, not aspect-*: a stretched item's width is settled before its height, so aspect-ratio cannot widen it.
+    // min-h keeps it at least square when the parent is short.
+    auto: 'self-stretch w-20 min-h-20 rounded-[var(--radius-soft)]',
+  },
+  caption: { sm: 'text-[9px]', md: 'text-[10px]', auto: 'text-[10px]' },
   captionBase: 'absolute bottom-1 inset-x-1 text-center text-parch bg-black/50 rounded',
 } as const;
 
@@ -69,7 +76,7 @@ export function ImageUpload({ src, size, disabled, busy, label, onFile }: {
   };
   return (
     <MediaFrame frame="upload" as="label" src={src} alt="Portrait" className={cx(UPLOAD.size[size], disabled && UPLOAD.disabled)}
-      fallback={busy ? <span className="text-lg leading-none text-muted" aria-hidden>…</span> : <Upload size="md" className="text-muted" />}>
+      fallback={busy ? <span className="text-lg leading-none text-muted">…</span> : <Upload size="md" className="text-muted" />}>
       <input type="file" accept="image/*" className="sr-only" disabled={busy || disabled} onChange={onChange} />
       <span className={cx(UPLOAD.captionBase, UPLOAD.caption[size])}>{label}</span>
     </MediaFrame>

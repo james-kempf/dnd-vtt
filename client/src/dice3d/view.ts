@@ -162,7 +162,6 @@ export class DiceStage {
     this.renderer.shadowMap.type = PCFShadowMap;
     const canvas = this.renderer.domElement;
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', transition: `opacity ${REDUCED_FADE}s linear` });
-    canvas.setAttribute('aria-hidden', 'true');
     host.appendChild(canvas);
 
     this.sun.castShadow = true;

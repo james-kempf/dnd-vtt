@@ -75,8 +75,8 @@ export function TwoColumn({ ratio, children }: { ratio: keyof typeof TWO_COLUMN;
 // scroll area and is capped to the window height, scrolling on its own, so a pane taller than the window stays reachable.
 const TWO_COLUMN_PANE = 'min-w-0 @[880px]:sticky @[880px]:top-4 @[880px]:max-h-[calc(100dvh-2rem)] @[880px]:overflow-y-auto @[880px]:overscroll-contain';
 
-export function TwoColumnPane({ 'aria-label': label, className, children }: { 'aria-label': string; className?: string; children: ReactNode }) {
-  return <section className={className ?? TWO_COLUMN_PANE} aria-label={label}>{children}</section>;
+export function TwoColumnPane({ className, children }: { className?: string; children: ReactNode }) {
+  return <section className={className ?? TWO_COLUMN_PANE}>{children}</section>;
 }
 
 // A search field beside two selects: the field takes the free width, the selects keep their own.
@@ -99,16 +99,16 @@ const CATALOGUE_FILL = {
  * TwoColumn; the consumer sets `@container` on an ancestor. `pane` renders only when given (leave it out when narrow).
  * `fill` needs a parent with a definite height.
  */
-export function Catalogue({ 'aria-label': label, search, pane, paneLabel, fill = false, children }: {
-  'aria-label': string; search: ReactNode; pane?: ReactNode; paneLabel: string; fill?: boolean; children: ReactNode;
+export function Catalogue({ search, pane, fill = false, children }: {
+  search: ReactNode; pane?: ReactNode; fill?: boolean; children: ReactNode;
 }) {
   return (
     <TwoColumn ratio={fill ? 'listContainerFill' : 'listContainer'}>
-      <Box as="section" container column gap="lg" minWidth0 minHeight0={fill} aria-label={label}>
+      <Box as="section" container column gap="lg" minWidth0 minHeight0={fill}>
         <SearchBar>{search}</SearchBar>
         {fill ? <Box column gap="lg" grow scroll="y" className={CATALOGUE_FILL.list}>{children}</Box> : children}
       </Box>
-      {pane ? <TwoColumnPane aria-label={paneLabel} className={fill ? CATALOGUE_FILL.pane : undefined}>{pane}</TwoColumnPane> : null}
+      {pane ? <TwoColumnPane className={fill ? CATALOGUE_FILL.pane : undefined}>{pane}</TwoColumnPane> : null}
     </TwoColumn>
   );
 }
@@ -127,7 +127,7 @@ export type DividerProps =
  * `horizontal` rules off the region it wraps along its top edge; `pad` is the space between the line and that region.
  */
 export function Divider(props: DividerProps) {
-  if (props.orientation !== 'horizontal') return <span className={DIVIDER.vertical} aria-hidden />;
+  if (props.orientation !== 'horizontal') return <span className={DIVIDER.vertical} />;
   const { pad, className, children } = props;
   return <div className={cx(DIVIDER.horizontal, pad && SPACE.pt[pad], className)}>{children}</div>;
 }
@@ -162,8 +162,8 @@ export function Overlay({ placement, children }: { placement: keyof typeof OVERL
 const FLOATING = 'pointer-events-auto shadow-xl';
 
 /** A panel that floats over a canvas: accepts clicks even inside a click-through overlay. */
-export function Floating({ role, 'aria-label': label, children }: { role?: string; 'aria-label'?: string; children: ReactNode }) {
-  return <Card className={FLOATING} role={role} aria-label={label}>{children}</Card>;
+export function Floating({ children }: { children: ReactNode }) {
+  return <Card className={FLOATING}>{children}</Card>;
 }
 
 // An input or select beside a button: the field takes the free width, the button keeps its own. Stacks below 640px.

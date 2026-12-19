@@ -138,7 +138,7 @@ export function SlotLevel({ level, max, used, left, onToggle }: {
         {Array.from({ length: max }).map((_, k) => {
           const wasUsed = k < used;
           return (
-            <button key={k} type="button" aria-pressed={wasUsed} aria-label={`Level ${level} slot ${k + 1}`}
+            <button key={k} type="button"
               onClick={() => onToggle(k, wasUsed)}
               className={`relative h-3.5 w-3.5 rounded-sm border before:absolute before:-inset-2 before:content-[''] ${wasUsed ? 'bg-ink border-line' : 'bg-gold border-gold-deep'} transition-colors`} />
           );
@@ -211,7 +211,7 @@ export function SkillRow({ name, ability, proficient, expertise, valueText, onPr
   return (
     <li className={`${SKILL_GRID} h-[25.7px] border-b border-line-soft text-sm`}>
       <button type="button" className={`relative justify-self-center h-3.5 w-3.5 rounded-full border grid place-items-center before:absolute before:-inset-2 before:content-[''] ${proficient ? 'border-gold' : 'border-line'}`}
-        aria-pressed={proficient} aria-label={`${name} proficiency`} onClick={onProficiency}>
+ onClick={onProficiency}>
         {proficient && <span className={`h-1.5 w-1.5 rounded-full ${expertise ? 'bg-gold' : 'bg-gold-deep'}`} />}
       </button>
       <span className="pl-[13px] text-[11px] text-muted uppercase stat-num">{ability}</span>
@@ -351,7 +351,7 @@ export function UsePips({ name, max, used, onChange }: { name: string; max: numb
   return (
     <span className="flex flex-wrap items-center gap-1">
       {Array.from({ length: max }, (_, k) => (
-        <Checkbox key={k} checked={k < used} aria-label={`${name} use ${k + 1} of ${max} spent`}
+        <Checkbox key={k} checked={k < used}
           onChange={() => onChange(k < used ? k : k + 1)} />
       ))}
     </span>

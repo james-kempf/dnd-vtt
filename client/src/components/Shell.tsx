@@ -6,7 +6,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Anvil, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Settings, Users, Wifi, WifiOff } from '../ui/icons';
 import { useStore } from '../lib/store';
 import Dock from './Dock';
-import { Box, Button, Column, Row, Text, Toast } from '../ui';
+import { Box, Button, Column, Row, Toast, H4, Caption } from '../ui';
 import DiceOverlay from './DiceOverlay';
 import DiceMenu from './DiceMenu';
 import RulesetControl from './RulesetControl';
@@ -37,18 +37,18 @@ export default function Shell() {
 
   return (
     <Row gap="none" align="stretch" className="h-full overflow-hidden">
-      <Column as="nav" align="center" gap="xs" className="w-14 shrink-0 border-r border-line-soft bg-ink py-2" aria-label="Workspaces">
-        <Button variant="ghost" onClick={() => navigate('/')} title="Back to lobby" aria-label="Back to lobby" icon className="mb-1">
+      <Column as="nav" align="center" gap="xs" className="w-14 shrink-0 border-r border-line-soft bg-ink py-2">
+        <Button variant="ghost" onClick={() => navigate('/')} title="Back to lobby" icon className="mb-1">
           <House size="md" />
         </Button>
         {rail.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} title={label} aria-label={label}
+          <NavLink key={to} to={to} title={label}
             className={railLink}>
             <Icon size="md" />
           </NavLink>
         ))}
         <div className="settings-dock">
-          <NavLink to="settings" title="Settings" aria-label="Settings" className={railLink}>
+          <NavLink to="settings" title="Settings" className={railLink}>
             <Settings size="md" />
           </NavLink>
         </div>
@@ -62,33 +62,32 @@ export default function Shell() {
         <DiceMenu />
       </Box>
 
-      <Box as="aside" column minHeight0 className={`${width} shrink-0 border-l border-line-soft bg-ink transition-[width] duration-200`} aria-label="Log, sound and sheet">
+      <Box as="aside" column minHeight0 className={`${width} shrink-0 border-l border-line-soft bg-ink transition-[width] duration-200`}>
         <Row className="px-2 py-2 border-b border-line-soft min-w-0">
           {dockOpen && (
             <>
-              <Text as="span" font="display" size="sm" tone="parch" truncate className="min-w-0 flex-1" title={identity?.role === 'gm' ? 'Game Master' : identity?.name}>
+              <H4 as="span" className="truncate min-w-0 flex-1" title={identity?.role === 'gm' ? 'Game Master' : identity?.name}>
                 {campaign?.name ?? '…'}
-              </Text>
+              </H4>
               <RulesetControl />
               {/* Live only once the server has this tab back in the campaign, not merely when the socket is up. */}
-              <Text as="span" role="status" title={connected && joined ? 'Live' : connected ? 'Connected, rejoining the table…' : 'Reconnecting…'}
-                size="xs" tone={connected && joined ? 'ally' : 'enemy'} className="shrink-0 inline-flex items-center">
+              <Caption as="span" tone={connected && joined ? 'ally' : 'enemy'} title={connected && joined ? 'Live' : connected ? 'Connected, rejoining the table…' : 'Reconnecting…'} className="shrink-0 inline-flex items-center">
                 {connected && joined ? <Wifi size="sm" /> : <WifiOff size="sm" />}
                 <span className="sr-only">{connected && joined ? 'Live' : connected ? 'Rejoining the table' : 'Reconnecting'}</span>
-              </Text>
-              <Row gap="none" align="stretch" className="-space-x-1.5 shrink-0" aria-label="Players connected">
+              </Caption>
+              <Row gap="none" align="stretch" className="-space-x-1.5 shrink-0">
                 {presence.slice(0, 4).map((p, i) => (
                   <span key={i} title={`${p.name} (${p.role === 'gm' ? 'GM' : 'player'})`}
                     className={`h-6 w-6 rounded-full grid place-items-center text-[10px] font-semibold border ${p.role === 'gm' ? 'bg-gold-deep/40 border-gold text-gold' : 'bg-panel-3 border-line text-parch'}`}>
                     {p.name.slice(0, 2).toUpperCase()}
                   </span>
                 ))}
-                {presence.length > 4 && <Text as="span" size="xs" tone="muted" className="pl-2 self-center">+{presence.length - 4}</Text>}
+                {presence.length > 4 && <Caption as="span" className="pl-2 self-center">+{presence.length - 4}</Caption>}
               </Row>
             </>
           )}
-          <Button variant="ghost" size="sm" className={dockOpen ? 'shrink-0' : 'shrink-0 mx-auto'} onClick={() => setDockOpen(o => !o)} aria-expanded={dockOpen}
-            aria-label={dockOpen ? 'Collapse panel' : 'Expand panel'}>
+          <Button variant="ghost" size="sm" className={dockOpen ? 'shrink-0' : 'shrink-0 mx-auto'} onClick={() => setDockOpen(o => !o)}
+>
             {dockOpen ? <ChevronRight size="md" /> : <ChevronLeft size="md" />}
           </Button>
         </Row>

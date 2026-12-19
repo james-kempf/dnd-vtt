@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
 import { cx } from './cx';
-import { textClass, type TextSize, type TextTone } from './Text';
+import { textClass, type TextSize, type Tone } from './Text';
 
 // Table skeleton. Native table semantics are kept: thead, tbody, tr, th (column headers) and td (cells).
 const TABLE = {
@@ -48,14 +48,14 @@ export function TableHeaderCell({ width, center = false, last = false, children,
 
 export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
   size?: TextSize;
-  tone?: TextTone;
+  tone?: Tone;
   numeric?: boolean;
   center?: boolean;
   last?: boolean;
   children?: ReactNode;
 }
 
-export function TableCell({ size = 'inherit', tone = 'default', numeric = false, center = false, last = false, children, ...rest }: TableCellProps) {
+export function TableCell({ size = 'inherit', tone = 'inherit', numeric = false, center = false, last = false, children, ...rest }: TableCellProps) {
   return (
     <td className={cx(TABLE.cell, last ? TABLE.pad.none : TABLE.pad.end, center && TABLE.center, textClass({ size, tone, numeric }))} {...rest}>{children}</td>
   );

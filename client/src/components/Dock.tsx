@@ -6,7 +6,7 @@ import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { Box, Button, buttonClass, Checkbox, Chip, Input, Card, List, Tab, TabList, Row, Text } from '../ui';
+import { Box, Button, buttonClass, Checkbox, Chip, Input, Card, List, Tab, TabList, Row, H2, P, Caption } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
 
@@ -57,15 +57,15 @@ function LogPane() {
   return (
     <Box column grow>
       {/* Box grow adds min-h-0, a no-op on a scroll container (its automatic minimum size is already 0). */}
-      <Box grow scroll="both" pad="md" className="space-y-2" aria-live="polite" aria-label="Log">
-        {chat.length === 0 && <Text size="sm" tone="muted" center mt="2xl">The table is quiet. Roll something.</Text>}
+      <Box grow scroll="both" pad="md" className="space-y-2">
+        {chat.length === 0 && <P tone="muted" className="text-center mt-8">The table is quiet. Roll something.</P>}
         {chat.map((e) => <LogItem key={e.id} e={e} mine={e.author === identity?.name} />)}
         <div ref={endRef} />
       </Box>
       <Box as="form" pad="sm" column gap="sm" className="border-t border-line-soft" onSubmit={(ev) => { ev.preventDefault(); send(); }}>
         <Row gap="sm" align="stretch">
-          <Input grow placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} aria-label="Message" maxLength={500} />
-          <Button variant="primary" size="sm" type="submit" aria-label="Send message"><Send size="md" /></Button>
+          <Input grow placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} maxLength={500} />
+          <Button variant="primary" size="sm" type="submit"><Send size="md" /></Button>
         </Row>
         <Checkbox checked={whisper} onChange={e => setWhisper(e.target.checked)}
           label={identity?.role === 'gm' ? 'Whisper to GM only (shared with you)' : 'Private to the GM'} />
@@ -77,27 +77,27 @@ function LogPane() {
 function LogItem({ e, mine }: { e: ChatEntry; mine: boolean }) {
   if (e.kind === 'message') {
     return (
-      <Text as="div" size="sm" className="enter">
+      <P as="div" className="enter">
         <span className="text-gold-deep font-semibold">{e.author}</span>
         {e.visibility === 'gm' && <span className="ml-1"><Chip tone="muted">private</Chip></span>}
-        <Text tone="soft" className="break-words">{e.text}</Text>
-      </Text>
+        <P tone="soft" className="break-words">{e.text}</P>
+      </P>
     );
   }
   const tone = e.crit ? 'border-gold text-gold' : e.fumble ? 'border-wax-deep text-wax-text' : 'border-line text-parch';
   return (
     <Card surface="inset" className={`p-2.5 enter border-l-2 ${e.crit ? 'border-l-gold' : e.fumble ? 'border-l-enemy' : 'border-l-line'}`}>
       <Row className="text-xs text-muted">
-        <Text as="span" tone={mine ? 'gold' : 'parch'}>{e.author}</Text>
-        {e.label && <Text as="span" truncate>· {e.label}</Text>}
+        <Caption as="span" tone={mine ? 'gold' : 'parch'}>{e.author}</Caption>
+        {e.label && <Caption as="span" className="truncate">· {e.label}</Caption>}
         {e.visibility === 'gm' && <Chip tone="muted">GM only</Chip>}
-        <Text as="span" numeric className="ml-auto">{e.expression}</Text>
+        <Caption as="span" numeric className="ml-auto">{e.expression}</Caption>
       </Row>
       <Row align="end" gap="md" className="mt-1">
-        <Text as="span" font="display" size="2xl" numeric leading="none" className={tone}>{e.total}</Text>
-        <Text as="span" size="tiny" tone="muted" leading="snug" className="break-all">{e.detail}</Text>
+        <H2 as="span" tone="inherit" numeric className={tone}>{e.total}</H2>
+        <Caption as="span" className="break-all">{e.detail}</Caption>
       </Row>
-      {(e.crit || e.fumble) && <Text size="tiny" mt="xs" uppercase className={`tracking-widest ${e.crit ? 'text-gold' : 'text-wax-text'}`}>{e.crit ? 'Critical' : 'Fumble'}</Text>}
+      {(e.crit || e.fumble) && <Caption tone={e.crit ? 'gold' : 'danger'} className="uppercase mt-1 tracking-widest">{e.crit ? 'Critical' : 'Fumble'}</Caption>}
     </Card>
   );
 }
@@ -131,19 +131,19 @@ function SoundPane() {
 
   return (
     <Box pad="md" column gap="md" scroll="both" minHeight0>
-      <Text size="xs" tone="muted" leading="relaxed">Tracks play for every connected player. Loops run until stopped.</Text>
+      <Caption>Tracks play for every connected player. Loops run until stopped.</Caption>
       <label className="flex items-center gap-2 text-xs text-muted">
         <Volume2 size="sm" />
-        <input type="range" min={0} max={1} step={0.05} value={volume} onChange={e => setVolume(Number(e.target.value))} className="flex-1 accent-[var(--color-gold)]" aria-label="Track volume" />
+        <input type="range" min={0} max={1} step={0.05} value={volume} onChange={e => setVolume(Number(e.target.value))} className="flex-1 accent-[var(--color-gold)]" />
       </label>
       <List gap="sm">
         {sounds.map(s => (
           <Card as="li" key={s.id} surface="inset" gap="sm" className="flex items-center">
-            <Text as="span" truncate size="sm" className="flex-1">{s.name}</Text>
-            <Button size="sm" onClick={() => cue(s.id, !playing[s.id])} aria-label={`${playing[s.id] ? 'Stop' : 'Play'} ${s.name}`}>
+            <P as="span" className="truncate flex-1">{s.name}</P>
+            <Button size="sm" onClick={() => cue(s.id, !playing[s.id])}>
               {playing[s.id] ? <Square size="sm" /> : <Play size="sm" />}
             </Button>
-            <Button variant="ghost" size="sm" aria-label={`Delete ${s.name}`} onClick={() => live.deleteSound(s.id).catch(err => showToast((err as Error).message, 'error'))}>
+            <Button variant="ghost" size="sm" onClick={() => live.deleteSound(s.id).catch(err => showToast((err as Error).message, 'error'))}>
               <Trash2 size="sm" />
             </Button>
           </Card>

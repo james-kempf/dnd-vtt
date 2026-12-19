@@ -6,7 +6,7 @@ import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
 import { detectMapGrid } from './gridDetect';
-import { Button, ConfirmButton, Dialog, Divider, Field, Icon, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker, Text } from '../ui';
+import { Button, ConfirmButton, Dialog, Divider, Field, Icon, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker, P, Caption } from '../ui';
 import { DRAW_COLORS } from '../../../shared/drawColors';
 
 export default function SceneSettings({ scene, onClose, onCalibrate }: {
@@ -42,14 +42,14 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
       <Grid columns={{ md: 2 }} gap="xl">
         <div className="space-y-4">
           <Field label="Scene name">
-            <Input defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} aria-label="Scene name" />
+            <Input defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} />
           </Field>
           <Card as="label" surface="inset" interactive pad="lg" gap="md" className={`flex items-center cursor-pointer ${busy ? 'opacity-60' : ''}`}>
             <Icon icon={ImagePlus} size="md" tone="gold" />
-            <Text as="span" size="sm" className="flex-1">
-              <Text as="span" block tone="parch">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</Text>
-              <Text as="span" size="xs" tone="muted">PNG, JPG or WebP. Its pixel size becomes the map's size.</Text>
-            </Text>
+            <P as="span" className="flex-1">
+              <P as="span" tone="parch" className="block">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</P>
+              <Caption as="span">PNG, JPG or WebP. Its pixel size becomes the map's size.</Caption>
+            </P>
             <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) void onMap(f); e.target.value = ''; }} />
           </Card>
           <Grid columns={2} gap="md">
@@ -58,15 +58,15 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
                 options={[{ value: 'square', label: 'Square' }, { value: 'hex', label: 'Hex (flat-top)' }]} />
             </Field>
             <Field label="Feet per cell">
-              <Input type="number" numeric min={1} max={100} value={scene.ftPerCell} onChange={e => set({ ftPerCell: Math.max(1, Number(e.target.value) || 5) })} aria-label="Feet per cell" />
+              <Input type="number" numeric min={1} max={100} value={scene.ftPerCell} onChange={e => set({ ftPerCell: Math.max(1, Number(e.target.value) || 5) })} />
             </Field>
           </Grid>
           <Button block onClick={() => { onClose(); onCalibrate(); }}><Crosshair size="md" /> Calibrate from a known distance</Button>
-          <Text size="xs" tone="muted" leading="relaxed">Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</Text>
+          <Caption>Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</Caption>
         </div>
         <div className="space-y-4">
           <Field label={`Cell size · ${slide.value('gridPx')}px`}>
-            <input type="range" min={20} max={200} value={slide.value('gridPx')} onChange={e => slide.change({ gridPx: Number(e.target.value) })} className="accent-[var(--color-gold)]" aria-label="Cell size" />
+            <input type="range" min={20} max={200} value={slide.value('gridPx')} onChange={e => slide.change({ gridPx: Number(e.target.value) })} className="accent-[var(--color-gold)]" />
           </Field>
           <Grid columns={2} gap="md">
             <Field label="Offset X" group>
@@ -82,7 +82,7 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
               <ColorPicker label="Grid colour" options={DRAW_COLORS} value={scene.gridColor} onChange={v => set({ gridColor: v })} />
             </Field>
             <Field label={`Grid opacity · ${Math.round(slide.value('gridOpacity') * 100)}%`}>
-              <input type="range" min={0} max={1} step={0.05} value={slide.value('gridOpacity')} onChange={e => slide.change({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" aria-label="Grid opacity" />
+              <input type="range" min={0} max={1} step={0.05} value={slide.value('gridOpacity')} onChange={e => slide.change({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" />
             </Field>
           </Grid>
           <Divider orientation="horizontal" pad="lg">

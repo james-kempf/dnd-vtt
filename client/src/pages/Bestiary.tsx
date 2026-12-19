@@ -10,7 +10,7 @@ import { live } from '../lib/socket';
 import { bus } from '../lib/bus';
 import type { MonsterDef } from '../../../shared/types';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, Text, TWO_COLUMN_SPLIT_PX } from '../ui';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, TWO_COLUMN_SPLIT_PX, P, Caption } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
 import { useWiderThan } from '../lib/useWiderThan';
@@ -119,15 +119,15 @@ export default function Bestiary() {
 
       {/* The container the layout follows: the page's own width, not the window's (the rail and dock take part of it). */}
       <PageBody ref={pageRef} className="flex-1 min-h-0">
-        <Catalogue fill aria-label="Monster list" paneLabel="Stat block" pane={wide && statBlock} search={<>
-            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} aria-label="Search monsters" onClear={() => setQ('')} />
-            <Dropdown value={cr} onChange={setCr} aria-label="Challenge rating"
+        <Catalogue fill pane={wide && statBlock} search={<>
+            <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} />
+            <Dropdown value={cr} onChange={setCr}
               options={[{ value: '', label: 'Any CR' }, ...crs.map(c => ({ value: c, label: `CR ${c}` }))]} />
-            <Dropdown value={type} onChange={setType} aria-label="Creature type"
+            <Dropdown value={type} onChange={setType}
               options={TYPES.map(t => ({ value: t, label: t ? t[0].toUpperCase() + t.slice(1) : 'Any type' }))} />
-            <Dropdown value={book} onChange={setBook} aria-label="Source" options={bookOptions} />
+            <Dropdown value={book} onChange={setBook} options={bookOptions} />
           </>}>
-            {gm && !error && list.length > 0 && <Text size="xs" tone="muted">Drag a monster onto the map, or use Place on map above its stat block.</Text>}
+            {gm && !error && list.length > 0 && <Caption>Drag a monster onto the map, or use Place on map above its stat block.</Caption>}
             {error ? (
               <EmptyState icon={<AlertTriangle size="lg" />} title="Couldn't load the bestiary">
                 <Column gap="md" align="center">
@@ -136,7 +136,7 @@ export default function Bestiary() {
                 </Column>
               </EmptyState>
             ) : !loaded ? (
-              <Text size="sm" tone="muted" role="status">Loading the bestiary…</Text>
+              <P tone="muted">Loading the bestiary…</P>
             ) : list.length === 0 && !loading ? (
               filtered ? (
                 <EmptyState icon={<SearchX size="lg" />} title={q.trim() ? `No monsters match “${q.trim()}”` : 'No monsters match these filters'}>
@@ -146,7 +146,7 @@ export default function Bestiary() {
                 <EmptyState icon={<Skull size="lg" />} title="The bestiary is empty">Create a custom monster to add one.</EmptyState>
               )
             ) : (
-              <Grid as="ul" tracks={CARD_TRACKS} gap="sm" aria-busy={loading} className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+              <Grid as="ul" tracks={CARD_TRACKS} gap="sm" className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
                 {list.map(m => {
                   const active = selected?.id === m.id;
                   return (
@@ -154,18 +154,18 @@ export default function Bestiary() {
                       <Card as="button" selected={active}
                         draggable={gm}
                         onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drop(m))); e.dataTransfer.effectAllowed = 'copy'; }}
-                        onClick={() => pick(m.id)} aria-pressed={active}>
+                        onClick={() => pick(m.id)}>
                         <Row as="span" gap="md">
                           <Avatar initial={m.cr} />
                           <Column as="span" grow gap="none">
                             {/* The name wraps rather than truncating; the chip sits beside it so it never gets cut. */}
                             <Row as="span" gap="sm" align="start" justify="space-between">
-                              <Text as="span" block tone="parch" leading="snug">{m.name}</Text>
+                              <P as="span" tone="parch" className="block">{m.name}</P>
                               {m.campaignId ? <Chip tone="gold">homebrew</Chip>
                                 : m.book ? <Chip tone="muted">{bookAbbr(m.book)}</Chip> : null}
                             </Row>
-                            <Text as="span" block size="xs" tone="muted" capitalize>{m.size} {m.type.split(' (')[0]}</Text>
-                            <Text as="span" block size="tiny" tone="soft" numeric>AC {m.ac} · {m.hp} HP</Text>
+                            <Caption as="span" className="capitalize block">{m.size} {m.type.split(' (')[0]}</Caption>
+                            <Caption as="span" tone="soft" numeric className="block">AC {m.ac} · {m.hp} HP</Caption>
                           </Column>
                         </Row>
                       </Card>

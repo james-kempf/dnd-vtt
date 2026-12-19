@@ -15,7 +15,7 @@ import { commitFirstLevel, emptyDraft, missingChoices, planLevel, type LevelDraf
 import { FirstLevelChoices } from '../components/LevelUp';
 import { ABILITIES, ABILITY_NAMES, POINT_BUY_BUDGET, POINT_BUY_COST, SKILLS, STANDARD_ARRAY, type Ability, fmtMod, abilityMod } from '../../../shared/rules';
 import type { CharacterData, ClassDef, RefData, Ruleset } from '../../../shared/types';
-import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, Label, List, ListItem, NumberStepper, Page, PageHeader, PageBody, Row, Segmented, Dropdown, Text } from '../ui';
+import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, List, ListItem, NumberStepper, Page, PageHeader, PageBody, Row, Segmented, Dropdown, P, Caption, Label, H2, H3 } from '../ui';
 import { classStartingItems, matchEquipment } from '../lib/rules-ui';
 
 /** Picker options by name with the sourcebook after non-SRD entries, so an SRD entry and its 2024 twin
@@ -128,7 +128,7 @@ export default function Builder() {
   }, [finalDraft, levelOffers, levelDraft]);
   const derived = useMemo(() => (refs ? deriveCharacter({ ...reviewed, hpCurrent: 1 }, refs) : null), [reviewed, refs]);
 
-  if (!refs || !offers || !levelOffers || !derived || !cls) return <Box pad="2xl"><Text tone="muted">Loading rules…</Text></Box>;
+  if (!refs || !offers || !levelOffers || !derived || !cls) return <Box pad="2xl"><P tone="muted">Loading rules…</P></Box>;
   const maxHp = derived.maxHp;
 
   const setMethodAndScores = (m: typeof method) => {
@@ -177,11 +177,11 @@ export default function Builder() {
 
       <PageBody>
       <Box mb="xl">
-        <Row as="ol" wrap gap="sm" align="stretch" aria-label="Steps">
+        <Row as="ol" wrap gap="sm" align="stretch">
           {STEPS.map((s, i) => (
             <ListItem key={s}>
-              <Chip as="button" size="lg" selected={i === step} tone={i < step ? 'plain' : 'muted'} onClick={() => i <= step && setStep(i)} aria-current={i === step ? 'step' : undefined}>
-                <Text as="span" numeric>{i + 1}</Text> {s}
+              <Chip as="button" size="lg" selected={i === step} tone={i < step ? 'plain' : 'muted'} onClick={() => i <= step && setStep(i)}>
+                <Caption as="span" tone="inherit" numeric>{i + 1}</Caption> {s}
               </Chip>
             </ListItem>
           ))}
@@ -192,7 +192,7 @@ export default function Builder() {
         {step === 0 && (
           <Grid columns={{ xs: 1, md: 2 }} gap="lg">
             <Field label="Character name">
-              <Input size="lg" value={draft.name} onChange={e => update({ name: e.target.value })} maxLength={60} placeholder="Name your hero" aria-label="Character name" />
+              <Input size="lg" value={draft.name} onChange={e => update({ name: e.target.value })} maxLength={60} placeholder="Name your hero" />
             </Field>
             <Field label="Race" hint={race?.traits.join(' · ')}>
               <Dropdown value={draft.race} onChange={race => update({ race })} options={sourced(offers.races)} />
@@ -219,10 +219,10 @@ export default function Builder() {
               ]} />
             </Box>
             {method === 'pointbuy' && (
-              <Text size="sm" numeric tone={pointsSpent > POINT_BUY_BUDGET ? 'enemy' : 'muted'}>Points spent {pointsSpent} / {POINT_BUY_BUDGET}</Text>
+              <P tone={pointsSpent > POINT_BUY_BUDGET ? 'enemy' : 'muted'} numeric>Points spent {pointsSpent} / {POINT_BUY_BUDGET}</P>
             )}
             {method === 'standard' && !standardValid && (
-              <Text size="sm" tone="gold">Assign each of 15, 14, 13, 12, 10, 8 once.</Text>
+              <P tone="gold">Assign each of 15, 14, 13, 12, 10, 8 once.</P>
             )}
             <Grid columns={{ xs: 1, sm: 2 }} gap="md">
               {ABILITIES.map(a => {
@@ -234,11 +234,11 @@ export default function Builder() {
                   <Card key={a} surface="inset">
                     <Row gap="md">
                       <Column grow gap="none">
-                        <Text size="sm" tone="parch">{ABILITY_NAMES[a]} <Text as="span" size="xs" tone="muted" uppercase>{a}</Text></Text>
-                        <Text size="xs" tone="muted" numeric>{racial || fromBg ? [`base ${base}`, racial ? `${racial} racial` : '', fromBg ? `${fromBg} background` : ''].filter(Boolean).join(' + ') : ''}</Text>
+                        <P tone="parch">{ABILITY_NAMES[a]} <Caption as="span" className="uppercase">{a}</Caption></P>
+                        <Caption numeric>{racial || fromBg ? [`base ${base}`, racial ? `${racial} racial` : '', fromBg ? `${fromBg} background` : ''].filter(Boolean).join(' + ') : ''}</Caption>
                       </Column>
                       {method === 'standard' && (
-                        <Dropdown width="20" value={base} aria-label={`${ABILITY_NAMES[a]} base score`} onChange={v => update({ baseScores: { ...draft.baseScores, [a]: v } })}
+                        <Dropdown width="20" value={base} onChange={v => update({ baseScores: { ...draft.baseScores, [a]: v } })}
                           options={STANDARD_ARRAY.map(v => ({ value: v, label: String(v) }))} />
                       )}
                       {method === 'pointbuy' && (
@@ -250,8 +250,8 @@ export default function Builder() {
                           onChange={n => update({ baseScores: { ...draft.baseScores, [a]: n } })} />
                       )}
                       <Box className="w-14 text-right">
-                        <Text size="xl" font="display" numeric tone="parch" leading="none">{final}</Text>
-                        <Text size="xs" tone="gold" numeric>{fmtMod(abilityMod(final))}</Text>
+                        <H2 as="p" numeric>{final}</H2>
+                        <Caption tone="gold" numeric>{fmtMod(abilityMod(final))}</Caption>
                       </Box>
                     </Row>
                   </Card>
@@ -259,7 +259,7 @@ export default function Builder() {
               })}
             </Grid>
             {raceIgnored && race && Object.values(race.asi).some(Boolean) && (
-              <Text size="xs" tone="muted">Under 2024 rules your background's increases replace the {race.name}'s fixed increases.</Text>
+              <Caption>Under 2024 rules your background's increases replace the {race.name}'s fixed increases.</Caption>
             )}
             {flexOffered && <FlexibleRacePicker race={race!.name} pick={flexPick} onChange={setFlexPick} />}
             {bgOffered && bgChoice && (
@@ -275,7 +275,7 @@ export default function Builder() {
                 {bgChoice.mode === '2-1' && (
                   <Row gap="md" align="stretch">
                     {(['plus2', 'plus1'] as const).map(k => (
-                      <Dropdown key={k} value={bgChoice[k]} aria-label={k === 'plus2' ? 'Background +2' : 'Background +1'}
+                      <Dropdown key={k} value={bgChoice[k]}
                         onChange={(v: Ability) => {
                           const other = k === 'plus2' ? bgChoice.plus1 : bgChoice.plus2;
                           // Picking the other slot's ability swaps the two, so the pick stays valid.
@@ -293,7 +293,7 @@ export default function Builder() {
                 <Label>Half-elf: +1 to two abilities other than Charisma</Label>
                 <Row gap="md" align="stretch">
                   {[0, 1].map(i => (
-                    <Dropdown key={i} value={racePair[i]} aria-label={`Racial bonus ${i + 1}`}
+                    <Dropdown key={i} value={racePair[i]}
                       onChange={v => { const p = [...racePair] as [Ability, Ability]; p[i] = v; setRacePair(p); }}
                       options={ABILITIES.filter(a => a !== 'cha').map(a => ({ value: a, label: ABILITY_NAMES[a] }))} />
                   ))}
@@ -312,11 +312,11 @@ export default function Builder() {
                   const on = classPicks.includes(s.id);
                   const locked = !on && classPicks.length >= cls.skillChoices;
                   return (
-                    <Chip key={s.id} as="button" size="sm" selected={on} aria-pressed={on} disabled={locked} onClick={() => setClassPicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}>{s.name}</Chip>
+                    <Chip key={s.id} as="button" size="sm" selected={on} pressed={on} disabled={locked} onClick={() => setClassPicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}>{s.name}</Chip>
                   );
                 })}
               </Row>
-              <Text size="xs" tone="muted" numeric>{classPicks.length} / {cls.skillChoices} chosen</Text>
+              <Caption numeric>{classPicks.length} / {cls.skillChoices} chosen</Caption>
             </Column>
             {bg && (
               <Column gap="sm">
@@ -332,7 +332,7 @@ export default function Builder() {
                     const on = racePicks.includes(s.id);
                     const locked = !on && racePicks.length >= 2;
                     return (
-                      <Chip key={s.id} as="button" size="sm" selected={on} aria-pressed={on} disabled={locked} onClick={() => setRacePicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}>{s.name}</Chip>
+                      <Chip key={s.id} as="button" size="sm" selected={on} pressed={on} disabled={locked} onClick={() => setRacePicks(p => on ? p.filter(x => x !== s.id) : [...p, s.id])}>{s.name}</Chip>
                     );
                   })}
                 </Row>
@@ -341,13 +341,13 @@ export default function Builder() {
             <Field label="Extra languages" hint="Comma-separated, e.g. Elvish, Dwarvish. Your background and race grant the rest.">
               <Input value={extraLangs} onChange={e => setExtraLangs(e.target.value)} placeholder="Elvish, Thieves' Cant" maxLength={120} />
             </Field>
-            <Text size="xs" tone="muted">Tools from background: {bg?.tools.join(', ') || 'none'}. Languages: {finalDraft.languages.join(', ')}.</Text>
+            <Caption>Tools from background: {bg?.tools.join(', ') || 'none'}. Languages: {finalDraft.languages.join(', ')}.</Caption>
           </Box>
         )}
 
         {step === 3 && (
           <Box column gap="lg">
-            <Text size="sm" tone="muted">What a level-1 {cls.name.toLowerCase()} gains. Later levels are added with Level up on the sheet.</Text>
+            <P tone="muted">What a level-1 {cls.name.toLowerCase()} gains. Later levels are added with Level up on the sheet.</P>
             <FirstLevelChoices character={finalDraft} refs={levelOffers} draft={levelDraft} onChange={setLevelDraft} />
           </Box>
         )}
@@ -375,24 +375,24 @@ export default function Builder() {
                   <Grid columns={3} gap="sm">
                     {ABILITIES.map(a => (
                       <Column key={a} gap="none">
-                        <Text size="tiny" tone="muted" uppercase>{a}</Text>
-                        <Text size="lg" font="display" numeric leading="tight">{derived.scores[a]}</Text>
-                        <Text size="xs" tone="gold" numeric>{fmtMod(derived.mods[a])}</Text>
+                        <Caption className="uppercase">{a}</Caption>
+                        <H3 as="p" tone="inherit" numeric>{derived.scores[a]}</H3>
+                        <Caption tone="gold" numeric>{fmtMod(derived.mods[a])}</Caption>
                       </Column>
                     ))}
                   </Grid>
                 </Box>
               </Card>
               <Card surface="inset" column gap="xs">
-                <Text size="sm"><Text as="span" tone="muted">Race</Text> {race?.name} · <Text as="span" tone="muted">Class</Text> {cls.name} {draft.level}{findSubclass(cls, levelDraft.subclass) ? ` (${findSubclass(cls, levelDraft.subclass)!.name})` : ''} · <Text as="span" tone="muted">Background</Text> {bg?.name}</Text>
-                <Text size="sm"><Text as="span" tone="muted">Saves</Text> {cls.saves.map(s => s.toUpperCase()).join(', ')}</Text>
-                <Text size="sm"><Text as="span" tone="muted">Skills</Text> {finalDraft.skillProfs.map(s => SKILLS.find(x => x.id === s)?.name ?? s).join(', ')}</Text>
-                <Text size="sm"><Text as="span" tone="muted">Passive Perception</Text> {derived.passivePerception}</Text>
-                <Text size="sm"><Text as="span" tone="muted">Carrying</Text> {derived.weight} lb of {derived.carryCapacity} lb</Text>
+                <P><P as="span" tone="muted">Race</P> {race?.name} · <P as="span" tone="muted">Class</P> {cls.name} {draft.level}{findSubclass(cls, levelDraft.subclass) ? ` (${findSubclass(cls, levelDraft.subclass)!.name})` : ''} · <P as="span" tone="muted">Background</P> {bg?.name}</P>
+                <P><P as="span" tone="muted">Saves</P> {cls.saves.map(s => s.toUpperCase()).join(', ')}</P>
+                <P><P as="span" tone="muted">Skills</P> {finalDraft.skillProfs.map(s => SKILLS.find(x => x.id === s)?.name ?? s).join(', ')}</P>
+                <P><P as="span" tone="muted">Passive Perception</P> {derived.passivePerception}</P>
+                <P><P as="span" tone="muted">Carrying</P> {derived.weight} lb of {derived.carryCapacity} lb</P>
               </Card>
             </Grid>
-            {err && <Text size="sm" tone="enemy" role="alert">{err}</Text>}
-            <Text size="xs" tone="muted">Your character starts at level 1. Use Level up on the sheet to advance; each level asks for hit points and that level's choices.</Text>
+            {err && <P tone="enemy">{err}</P>}
+            <Caption>Your character starts at level 1. Use Level up on the sheet to advance; each level asks for hit points and that level's choices.</Caption>
           </Box>
         )}
       </Card>
@@ -416,8 +416,8 @@ function Mini({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <Card surface="inset" textCenter>
       <Label>{label}</Label>
-      <Text size="2xl" font="display" numeric tone="parch">{value}</Text>
-      {hint && <Text size="tiny" tone="muted" truncate>{hint}</Text>}
+      <H2 as="p" numeric>{value}</H2>
+      {hint && <Caption className="truncate">{hint}</Caption>}
     </Card>
   );
 }
@@ -442,23 +442,23 @@ function EquipmentStep({ draft, update, refs, cls }: { draft: CharacterData; upd
 
   return (
     <Box column gap="lg">
-      <Text size="sm" tone="muted">Starting kit for a {cls.name.toLowerCase()}. Toggle what you wear and wield; add anything else from the catalogue.</Text>
+      <P tone="muted">Starting kit for a {cls.name.toLowerCase()}. Toggle what you wear and wield; add anything else from the catalogue.</P>
       <List gap="sm">
         {inv.map((it, i) => (
           <Card as="li" key={it.uid} surface="inset">
             <Row gap="md">
-              <Checkbox checked={it.equipped} disabled={it.kind !== 'weapon' && it.kind !== 'armor'} onChange={e => setInv(inv.map((x, j) => j === i ? { ...x, equipped: e.target.checked } : x))} aria-label={`Equip ${it.name}`} />
+              <Checkbox checked={it.equipped} disabled={it.kind !== 'weapon' && it.kind !== 'armor'} onChange={e => setInv(inv.map((x, j) => j === i ? { ...x, equipped: e.target.checked } : x))} />
               <Column grow>
-                <Text as="span" size="sm" tone="parch">{it.name} <Text as="span" size="xs" tone="muted">· {it.kind}</Text></Text>
+                <P as="span" tone="parch">{it.name} <Caption as="span">· {it.kind}</Caption></P>
               </Column>
               <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
-              <Button variant="ghost" size="sm" aria-label={`Remove ${it.name}`} onClick={() => setInv(inv.filter((_, j) => j !== i))}><Minus size="sm" /></Button>
+              <Button variant="ghost" size="sm" onClick={() => setInv(inv.filter((_, j) => j !== i))}><Minus size="sm" /></Button>
             </Row>
           </Card>
         ))}
       </List>
       <Row gap="sm" align="stretch">
-        <Dropdown grow value={pick} onChange={setPick} aria-label="Add from catalogue" placeholder="Add from the catalogue…"
+        <Dropdown grow value={pick} onChange={setPick} placeholder="Add from the catalogue…"
           options={catalogue.map(c => ({ value: c.id, label: c.name }))} />
         <Button onClick={add} disabled={!pick}><Plus size="sm" /> Add</Button>
       </Row>
@@ -469,7 +469,7 @@ function EquipmentStep({ draft, update, refs, cls }: { draft: CharacterData; upd
 function SpellStep({ draft, update, refs, cls, ruleset, onList }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef; ruleset?: Ruleset; onList: (s: { id: string; classes: string[] }) => boolean }) {
   const [q, setQ] = useState('');
   if (cls.caster === 'none') {
-    return <Text size="sm" tone="muted">The {cls.name.toLowerCase()} does not cast spells at level one. Nothing to choose here.</Text>;
+    return <P tone="muted">The {cls.name.toLowerCase()} does not cast spells at level one. Nothing to choose here.</P>;
   }
   const list = classSpells(refs.spells, cls, onList, ruleset)
     .filter(s => s.name.toLowerCase().includes(q.toLowerCase()))
@@ -482,18 +482,18 @@ function SpellStep({ draft, update, refs, cls, ruleset, onList }: { draft: Chara
   };
   return (
     <Box column gap="lg">
-      <Text size="sm" tone="muted">Pick the spells {cls.name.toLowerCase()}s start with. Your sheet lets you change them later. {known.size} chosen.</Text>
-      <Input placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} aria-label="Filter spells" />
+      <P tone="muted">Pick the spells {cls.name.toLowerCase()}s start with. Your sheet lets you change them later. {known.size} chosen.</P>
+      <Input placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} />
       <Box scroll="both" maxHeight="list" className="pr-1">
         <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="sm">
           {list.map(s => (
             <ListItem key={s.id}>
-              <Card as="button" surface="choice" selected={known.has(s.id)} aria-pressed={known.has(s.id)} onClick={() => toggle(s.id)}>
+              <Card as="button" surface="choice" selected={known.has(s.id)} onClick={() => toggle(s.id)}>
                 <Row as="span" gap="sm">
-                  <Column as="span" grow><Text as="span" size="sm" tone="parch">{s.name}</Text></Column>
-                  <Text as="span" size="xs" tone="muted">{s.level === 0 ? 'cantrip' : `level ${s.level}`}</Text>
+                  <Column as="span" grow><P as="span" tone="parch">{s.name}</P></Column>
+                  <Caption as="span">{s.level === 0 ? 'cantrip' : `level ${s.level}`}</Caption>
                 </Row>
-                <Text as="span" block size="xs" tone="muted" mt="xs">{s.school} · {s.castingTime}</Text>
+                <Caption as="span" className="block mt-1">{s.school} · {s.castingTime}</Caption>
               </Card>
             </ListItem>
           ))}
@@ -520,7 +520,7 @@ function FlexibleRacePicker({ race, pick, onChange }: { race: string; pick: Flex
       {pick.mode === '2-1' ? (
         <Row gap="md" align="stretch">
           {(['plus2', 'plus1'] as const).map(k => (
-            <Dropdown key={k} value={pick[k]} aria-label={k === 'plus2' ? 'Racial +2' : 'Racial +1'}
+            <Dropdown key={k} value={pick[k]}
               onChange={(v: Ability) => {
                 const other = k === 'plus2' ? pick.plus1 : pick.plus2;
                 const swapped = v === other ? pick[k] : other;
@@ -531,11 +531,11 @@ function FlexibleRacePicker({ race, pick, onChange }: { race: string; pick: Flex
         </Row>
       ) : (
         <Column gap="xs">
-          <Row wrap gap="xs" role="group" aria-label="Abilities to increase by 1">
+          <Row wrap gap="xs">
             {ABILITIES.map(a => {
               const on = three.includes(a);
               return (
-                <Chip key={a} as="button" type="button" size="sm" selected={on} aria-pressed={on}
+                <Chip key={a} as="button" type="button" size="sm" selected={on} pressed={on}
                   disabled={!on && three.length >= 3}
                   onClick={() => onChange({ mode: '1-1-1', abilities: on ? three.filter(x => x !== a) : [...three, a] })}>
                   +1 {ABILITY_NAMES[a]}
@@ -543,7 +543,7 @@ function FlexibleRacePicker({ race, pick, onChange }: { race: string; pick: Flex
               );
             })}
           </Row>
-          <Text size="xs" tone={three.length === 3 ? 'muted' : 'gold'} numeric>{three.length} / 3 chosen</Text>
+          <Caption tone={three.length === 3 ? 'muted' : 'gold'} numeric>{three.length} / 3 chosen</Caption>
         </Column>
       )}
     </Card>

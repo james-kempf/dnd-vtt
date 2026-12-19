@@ -5,7 +5,7 @@ import { Eye, ImageOff, Layers, Map as MapIcon, Plus, SearchX, Trash2 } from '..
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { useCreateScene } from '../vtt/useCreateScene';
-import { Box, Button, Card, Chip, Column, ConfirmButton, Dialog, EmptyState, Field, Heading, Input, List, ListItem, MediaFrame, Page, PageHeader, PageBody, Row, SearchInput } from '../ui';
+import { Box, Button, Card, Chip, Column, ConfirmButton, Dialog, EmptyState, Field, Input, List, ListItem, MediaFrame, Page, PageHeader, PageBody, Row, SearchInput, H3 } from '../ui';
 
 export default function Scenes() {
   const identity = useStore(s => s.identity)!;
@@ -34,9 +34,9 @@ export default function Scenes() {
     <Page>
       <PageHeader title="All scenes" actions={newScene} />
       <PageBody>
-      <Box as="section" column gap="lg" minWidth0 aria-label="Scene list">
+      <Box as="section" column gap="lg" minWidth0>
         {scenes.length > 0 && (
-          <SearchInput type="search" placeholder="Search by name" value={query} aria-label="Search scenes"
+          <SearchInput type="search" placeholder="Search by name" value={query}
             onChange={e => setQuery(e.target.value)} onClear={() => setQuery('')} />
         )}
         {scenes.length === 0 ? (
@@ -57,7 +57,7 @@ export default function Scenes() {
                     <Row gap="md">
                       {/* Keyed by URL so a replaced map gets a fresh load attempt instead of a stale error state. */}
                       <SceneThumb key={s.mapUrl ?? ''} url={s.mapUrl} name={s.name} />
-                      <Heading level={2} size="lg" truncate className="flex-1 min-w-0">{s.name}</Heading>
+                      <H3 as="h2" className="truncate flex-1 min-w-0">{s.name}</H3>
                       {isLive && <Chip tone="ally">Live</Chip>}
                       {s.id === viewingId && !isLive && <Chip tone="muted">On your screen</Chip>}
                       {!isLive && (
@@ -65,7 +65,7 @@ export default function Scenes() {
                           <Eye size="sm" /> Show to players
                         </Button>
                       )}
-                      <Button size="sm" onClick={() => open(s.id)} aria-label={`Open ${s.name} on the table`}>
+                      <Button size="sm" onClick={() => open(s.id)}>
                         <MapIcon size="sm" /> Open
                       </Button>
                       <ConfirmButton variant="ghost" size="sm" label={`Delete ${s.name}`} idle={<Trash2 size="sm" />} armed="Delete?"
@@ -89,7 +89,7 @@ function SceneThumb({ url, name }: { url: string | null; name: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <MediaFrame frame="thumbnail" src={failed ? null : url} alt={name} lazy onError={() => setFailed(true)}
-      fallback={<ImageOff size="md" className="text-muted" role="img" aria-label={`${name}: no map image`} />} />
+      fallback={<ImageOff size="md" className="text-muted" />} />
   );
 }
 

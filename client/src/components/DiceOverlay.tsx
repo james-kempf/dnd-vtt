@@ -7,7 +7,7 @@ import { playDiceClatter } from '../lib/audio';
 import type { ChatEntry } from '../../../shared/types';
 import type { DiceStage } from '../dice3d/view';
 import { isDiceTheme } from '../dice3d/themes';
-import { Label, Text } from '../ui';
+import { H4, Label } from '../ui';
 
 interface Shown { entry: ChatEntry; mode: '3d' | 'card'; settled: boolean }
 
@@ -38,7 +38,7 @@ function RollPlaque({ entry, size }: { entry: ChatEntry; size: 'lg' | 'md' }) {
         <circle cx="51" cy="5" r="1.2" fill="currentColor" stroke="none" />
         <circle cx="69" cy="5" r="1.2" fill="currentColor" stroke="none" />
       </svg>
-      <Text font="display" size="sm" tone="parch" center className="roll-plaque-label">{entry.label || entry.expression}</Text>
+      <H4 as="p" className="text-center roll-plaque-label">{entry.label || entry.expression}</H4>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export default function DiceOverlay() {
   }, [last]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 z-40">
       <div ref={host} className="absolute inset-0" />
       {shown?.mode === 'card' && (
         <div key={key} className="absolute inset-0 grid place-items-center">

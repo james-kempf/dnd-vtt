@@ -4,7 +4,7 @@ import { Button } from './Button';
 import { Field } from './Field';
 import { Input } from './Input';
 import { Column, Row } from './Flex';
-import { Text } from './Text';
+import { P, Caption } from './Text';
 
 // In-app replacements for window.confirm and window.prompt. Call confirmDialog or promptDialog from anywhere and
 // await the answer; <AskDialogHost /> (mounted once at the root) shows one request at a time, in call order.
@@ -68,7 +68,7 @@ function ConfirmView({ options, done }: { options: ConfirmOptions; done: (ok: bo
   return (
     <Dialog title={title} onClose={() => done(false)}>
       <Column gap="lg">
-        {message && <Text tone="soft">{message}</Text>}
+        {message && <P tone="soft">{message}</P>}
         {/* Cancel comes first, so it takes the initial focus: Enter on open never runs a destructive action. */}
         <Row justify="end">
           <Button onClick={() => done(false)}>{cancelLabel}</Button>
@@ -93,13 +93,13 @@ function PromptView({ options, done }: { options: PromptOptions; done: (value: s
   return (
     <Dialog title={title} onClose={() => done(null)}>
       <Column as="form" gap="lg" onSubmit={submit}>
-        {message && <Text tone="soft">{message}</Text>}
+        {message && <P tone="soft">{message}</P>}
         <Column gap="xs">
           <Field label={label} hint={hint}>
             <Input value={value} inputMode={inputMode} onChange={e => { setValue(e.target.value); setError(null); }}
-              onFocus={e => e.currentTarget.select()} aria-invalid={error ? true : undefined} aria-errormessage={error ? errorId : undefined} />
+              onFocus={e => e.currentTarget.select()} />
           </Field>
-          {error && <Text id={errorId} role="alert" size="xs" className="text-wax-text">{error}</Text>}
+          {error && <Caption tone="danger" id={errorId}>{error}</Caption>}
         </Column>
         <Row justify="end">
           <Button type="button" onClick={() => done(null)}>{cancelLabel}</Button>

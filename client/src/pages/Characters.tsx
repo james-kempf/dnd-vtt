@@ -6,7 +6,7 @@ import { popOutSheet } from '../lib/windows';
 import { useStore } from '../lib/store';
 import { useDeriveRefs } from '../lib/ruleset';
 import { live } from '../lib/socket';
-import { Avatar, Button, Card, Chip, EmptyState, Grid, Heading, Icon, Label, LinkButton, ListItem, Page, PageHeader, PageBody, Row, Column, Text, confirmDialog } from '../ui';
+import { Avatar, Button, Card, Chip, EmptyState, Grid, Icon, LinkButton, ListItem, Page, PageHeader, PageBody, Row, Column, confirmDialog, H3, Caption, Label } from '../ui';
 import { deriveCharacter } from '../../../shared/character';
 import { characterDrop, DRAG_TYPE } from '../lib/rules-ui';
 import type { CharacterRecord } from '../../../shared/types';
@@ -56,11 +56,11 @@ export default function Characters() {
                   <Row align="start" gap="md">
                     <Avatar as="div" size="lg" tone="gold" src={rec.data.portrait} initial={(rec.data.name || '?')[0]} />
                     <Column grow gap="none">
-                      <Heading level={2} size="lg" truncate>{rec.data.name || 'Unnamed'}</Heading>
-                      <Text size="xs" tone="muted" truncate capitalize>{rec.data.race} {rec.data.className} · level {rec.data.level}</Text>
-                      <Text size="xs" tone="muted" mt="xs">Played by {rec.owner}</Text>
+                      <H3 as="h2" className="truncate">{rec.data.name || 'Unnamed'}</H3>
+                      <Caption className="truncate capitalize">{rec.data.race} {rec.data.className} · level {rec.data.level}</Caption>
+                      <Caption className="mt-1">Played by {rec.owner}</Caption>
                     </Column>
-                    {gm && <Icon icon={GripVertical} size="md" tone="muted" shrink aria-label="Drag onto the map" />}
+                    {gm && <Icon icon={GripVertical} size="md" tone="muted" shrink />}
                   </Row>
                   <Grid columns={3} gap="sm">
                     <Stat label="HP" value={`${rec.data.hpCurrent}${d ? ` / ${d.maxHp}` : ''}`} icon={<Heart size="sm" />} />
@@ -69,11 +69,11 @@ export default function Characters() {
                   </Grid>
                   <Row wrap align="stretch" className="mt-auto">
                     <LinkButton size="sm" grow to={`/c/${cid}/characters/${rec.id}`}><ScrollText size="sm" /> {mine ? 'Open sheet' : 'View sheet'}</LinkButton>
-                    <Button size="sm" aria-label={`Open ${rec.data.name || 'character'} to the side`} title="Open to the side" onClick={() => openSheetInDock(rec.id)}><PanelRight size="sm" /></Button>
-                    <Button size="sm" aria-label={`Pop out ${rec.data.name || 'character'}'s sheet`} title="Pop out" onClick={() => popOutSheet(cid, rec.id)}><AppWindow size="sm" /></Button>
+                    <Button size="sm" title="Open to the side" onClick={() => openSheetInDock(rec.id)}><PanelRight size="sm" /></Button>
+                    <Button size="sm" title="Pop out" onClick={() => popOutSheet(cid, rec.id)}><AppWindow size="sm" /></Button>
                     {gm && <Button size="sm" onClick={() => placeOnMap(rec)}><MapIcon size="sm" /> Place</Button>}
                     {(gm || mine) && (
-                      <Button variant="ghost" size="sm" aria-label={`Delete ${rec.data.name}`} onClick={async () => {
+                      <Button variant="ghost" size="sm" onClick={async () => {
                         const ok = await confirmDialog({
                           title: `Delete ${rec.data.name || 'this character'}?`,
                           message: 'Their tokens stay on the map.',
@@ -104,7 +104,7 @@ function Stat({ label, value, icon }: { label: string; value: string; icon?: Rea
   return (
     <Card surface="inset" textCenter>
       <Row justify="center" gap="xs">{icon}<Label as="span">{label}</Label></Row>
-      <Text size="lg" tone="parch" font="display" numeric>{value}</Text>
+      <H3 as="p" numeric>{value}</H3>
     </Card>
   );
 }

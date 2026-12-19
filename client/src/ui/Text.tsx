@@ -1,128 +1,80 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from './cx';
-import { SPACE, type Space } from './space';
 
-// Type scale and tones. Every class is a literal so Tailwind scans it; props select entries.
-const TEXT = {
-  size: {
-    inherit: '',
-    tile: 'text-[9px]',
-    micro: 'text-[10px]',
-    tiny: 'text-[11px]',
-    xs: 'text-xs',
-    sm: 'text-sm',
-    lg: 'text-lg',
-    xl: 'text-xl',
-    '2xl': 'text-2xl',
-    value: 'text-[1.7rem] leading-none',
-    hero: 'text-5xl md:text-6xl',
-  },
-  tone: {
-    default: '',
-    muted: 'text-muted',
-    // Body copy on dark panels: parchment at 90%, a step quieter than headings.
-    soft: 'text-parch/90',
-    parch: 'text-parch',
-    gold: 'text-gold',
-    enemy: 'text-enemy',
-    ally: 'text-ally',
-  },
-  font: { body: '', display: 'font-display' },
-  leading: {
-    normal: '',
-    none: 'leading-none',
-    tight: 'leading-tight',
-    snug: 'leading-snug',
-    relaxed: 'leading-relaxed',
-    title: 'leading-[1.02]',
-  },
-  flags: {
-    numeric: 'stat-num',
-    truncate: 'truncate',
-    capitalize: 'capitalize',
-    uppercase: 'uppercase',
-    nowrap: 'whitespace-nowrap',
-    center: 'text-center',
-    block: 'block',
-  },
-  label: 'label',
+// Typography. Each component fixes one step of the type scale (size, face, leading, default tone); callers pick the
+// component for the role, never a size. Every class is a literal so Tailwind scans it.
+
+// Text colours. `inherit` adds no class (the parent's colour, e.g. on a parchment panel).
+const TONE = {
+  inherit: '',
+  muted: 'text-muted',
+  // Body copy on dark panels: parchment at 90%, a step quieter than headings.
+  soft: 'text-parch/90',
+  parch: 'text-parch',
+  gold: 'text-gold',
+  enemy: 'text-enemy',
+  ally: 'text-ally',
+  // Error and destructive text (form errors, fumbles).
+  danger: 'text-wax-text',
 } as const;
 
-export type TextSize = keyof typeof TEXT.size;
-export type TextTone = keyof typeof TEXT.tone;
-export type TextLeading = keyof typeof TEXT.leading;
+export type Tone = keyof typeof TONE;
 
-export interface TextStyle {
-  /** Space above. Use a Column gap instead when the text sits in a stack. */
-  mt?: Space;
-  mb?: Space;
-  size?: TextSize;
-  tone?: TextTone;
-  font?: keyof typeof TEXT.font;
-  leading?: TextLeading;
+const NUMERIC = 'stat-num';
+
+type TextTag = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span' | 'div' | 'label';
+
+export interface TypeProps extends HTMLAttributes<HTMLElement> {
+  /** Element to render. Defaults to the component's semantic tag; change it to fit the document outline. */
+  as?: TextTag;
+  tone?: Tone;
+  /** Tabular figures for numbers. */
   numeric?: boolean;
-  truncate?: boolean;
-  capitalize?: boolean;
-  uppercase?: boolean;
-  nowrap?: boolean;
-  center?: boolean;
-  block?: boolean;
-}
-
-/** Class string for a text style. Pair with `label` for the caption token. */
-export function textClass({ mt, mb, size = 'inherit', tone = 'default', font = 'body', leading = 'normal', numeric, truncate, capitalize, uppercase, nowrap, center, block }: TextStyle = {}, caption = false): string {
-  return cx(
-    caption && TEXT.label,
-    mt !== undefined && SPACE.mt[mt],
-    mb !== undefined && SPACE.mb[mb],
-    TEXT.size[size],
-    TEXT.tone[tone],
-    TEXT.font[font],
-    TEXT.leading[leading],
-    numeric && TEXT.flags.numeric,
-    truncate && TEXT.flags.truncate,
-    capitalize && TEXT.flags.capitalize,
-    uppercase && TEXT.flags.uppercase,
-    nowrap && TEXT.flags.nowrap,
-    center && TEXT.flags.center,
-    block && TEXT.flags.block,
-  );
-}
-
-export interface TextProps extends TextStyle, HTMLAttributes<HTMLElement> {
-  as?: 'p' | 'span' | 'div';
-  children?: ReactNode;
-}
-
-export function Text({ as: Tag = 'p', className, children, mt, mb, size, tone, font, leading, numeric, truncate, capitalize, uppercase, nowrap, center, block, ...rest }: TextProps) {
-  return <Tag className={cx(textClass({ mt, mb, size, tone, font, leading, numeric, truncate, capitalize, uppercase, nowrap, center, block }), className)} {...rest}>{children}</Tag>;
-}
-
-export interface LabelProps extends TextStyle, HTMLAttributes<HTMLElement> {
-  as?: 'span' | 'p' | 'div' | 'label' | 'h3';
   htmlFor?: string;
   children?: ReactNode;
 }
 
-/** Caption token (small uppercase display text). Used for field captions, tile captions and section eyebrows. */
-export function Label({ as: Tag = 'p', className, children, mt, mb, size, tone, font, leading, numeric, truncate, capitalize, uppercase, nowrap, center, block, ...rest }: LabelProps) {
-  return (
-    <Tag className={cx(textClass({ mt, mb, size, tone, font, leading, numeric, truncate, capitalize, uppercase, nowrap, center, block }, true), className)} {...rest}>{children}</Tag>
-  );
+function typography(name: string, base: string, defaultTag: TextTag, defaultTone: Tone) {
+  function Typography({ as: Tag = defaultTag, tone = defaultTone, numeric = false, className, ...rest }: TypeProps) {
+    return <Tag className={cx(base, TONE[tone], numeric && NUMERIC, className)} {...rest} />;
+  }
+  Typography.displayName = name;
+  return Typography;
 }
 
-export interface HeadingProps extends TextStyle, HTMLAttributes<HTMLHeadingElement> {
-  /** Heading level. The tag is h1 to h3 and matches the document outline. */
-  level: 1 | 2 | 3;
-  children?: ReactNode;
-}
+/** Page hero title (the lobby). */
+export const H1 = typography('H1', 'font-display text-5xl md:text-6xl leading-[1.02]', 'h1', 'parch');
+/** Detail title: the selected spell, monster or homebrew entry. */
+export const H2 = typography('H2', 'font-display text-xl', 'h2', 'parch');
+/** Card title: a character, scene or campaign card. */
+export const H3 = typography('H3', 'font-display text-lg', 'h3', 'parch');
+/** Panel title and small display text (names in menus, plaques). */
+export const H4 = typography('H4', 'font-display text-sm', 'h4', 'parch');
 
-export function Heading({ level, className, mt, mb, size = 'inherit', tone = 'parch', font = 'display', leading, truncate, center, children, ...rest }: HeadingProps) {
-  const Tag = `h${level}` as const;
-  return <Tag className={cx(textClass({ mt, mb, size, tone, font, leading, truncate, center }), className)} {...rest}>{children}</Tag>;
-}
+/** Body text (14px): paragraphs, descriptions, list details and inline runs inside them. */
+export const P = typography('P', 'text-sm', 'p', 'inherit');
+/** Caption, meta line and fine print (12px, muted). */
+export const Caption = typography('Caption', 'text-xs', 'p', 'muted');
+
+/** Caption token (small uppercase display text): field captions, tile captions and section eyebrows. */
+export const Label = typography('Label', 'label', 'p', 'inherit');
 
 /** Forced line break inside a caption. */
 export function LineBreak() {
   return <br />;
+}
+
+// Library-internal: lists and table cells set the text size and tone of their contents.
+const SIZE = { inherit: '', xs: 'text-xs', sm: 'text-sm' } as const;
+
+export type TextSize = keyof typeof SIZE;
+
+export interface TextStyle {
+  size?: TextSize;
+  tone?: Tone;
+  numeric?: boolean;
+}
+
+export function textClass({ size = 'inherit', tone = 'inherit', numeric = false }: TextStyle = {}): string {
+  return cx(SIZE[size], TONE[tone], numeric && NUMERIC);
 }

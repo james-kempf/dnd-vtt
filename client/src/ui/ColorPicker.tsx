@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from './cx';
 import { buttonClass } from './Button';
@@ -37,7 +37,6 @@ export interface ColorPickerProps {
  * Escape or Tab closes and returns focus to the trigger, a press outside closes.
  */
 export function ColorPicker({ options, value, onChange, label, disabled = false, className }: ColorPickerProps) {
-  const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -66,7 +65,7 @@ export function ColorPicker({ options, value, onChange, label, disabled = false,
         return;
       }
     }
-    rovingKeyDown(e, '[role=radio]');
+    rovingKeyDown(e, '[data-value]');
   };
 
   // Centre the panel on the trigger, above it when there is room (the table toolbar sits at the bottom),
@@ -96,8 +95,8 @@ export function ColorPicker({ options, value, onChange, label, disabled = false,
     if (!open) { focusedRef.current = false; return; }
     if (pos.visibility === 'hidden' || focusedRef.current) return;
     focusedRef.current = true;
-    const radios = panelRef.current?.querySelectorAll<HTMLElement>('[role=radio]');
-    (panelRef.current?.querySelector<HTMLElement>('[aria-checked=true]') ?? radios?.[0])?.focus();
+    const radios = panelRef.current?.querySelectorAll<HTMLElement>('[data-value]');
+    (panelRef.current?.querySelector<HTMLElement>('[data-checked]') ?? radios?.[0])?.focus();
   }, [open, pos]);
 
   useEffect(() => {
@@ -118,18 +117,17 @@ export function ColorPicker({ options, value, onChange, label, disabled = false,
     <>
       <button ref={triggerRef} type="button" disabled={disabled}
         className={buttonClass({ variant: 'ghost', icon: true, selected: open, className })}
-        aria-label={`${label}: ${currentName}`} title={`${label}: ${currentName}`}
-        aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined}
+        title={`${label}: ${currentName}`}
         onClick={() => { if (open) { close(false); return; } setPos({ visibility: 'hidden' }); setOpen(true); }}>
-        <span aria-hidden className={COLOR.triggerSwatch} style={{ backgroundColor: value }} />
+        <span className={COLOR.triggerSwatch} style={{ backgroundColor: value }} />
       </button>
       {open && createPortal(
-        <div ref={panelRef} id={panelId} role="dialog" aria-label={label} className={COLOR.popover} style={pos} onKeyDown={onKeyDown}>
-          <p className={COLOR.heading} aria-hidden>{label} · <span className={COLOR.name}>{currentName}</span></p>
-          <div role="radiogroup" aria-label={label} className={COLOR.grid}>
+        <div ref={panelRef} className={COLOR.popover} style={pos} onKeyDown={onKeyDown}>
+          <p className={COLOR.heading}>{label} · <span className={COLOR.name}>{currentName}</span></p>
+          <div data-radiogroup className={COLOR.grid}>
             {options.map(o => (
-              <button key={o.value} type="button" role="radio" aria-checked={o.value === value} aria-label={o.name} title={o.name}
-                data-value={o.value} tabIndex={o.value === tabStop ? 0 : -1}
+              <button key={o.value} type="button" title={o.name}
+                data-value={o.value} data-checked={o.value === value || undefined} tabIndex={o.value === tabStop ? 0 : -1}
                 className={COLOR.swatch} style={{ backgroundColor: o.value }}
                 // A pointer click (detail > 0) chooses and closes; the roving keys' synthetic click (detail 0) only chooses.
                 onClick={e => { choose(o.value); if (e.detail > 0) close(true); }} />

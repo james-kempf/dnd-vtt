@@ -11,7 +11,7 @@ const FIELD = {
  * A labelled control. The caption is a `<label>` tied to the control by id, so the control takes its name
  * from the caption and a click on the caption focuses it. Pass `group` when the child is several controls,
  * such as a NumberStepper: a single label cannot name several controls, so the caption becomes a plain
- * text node and the group is named by aria-labelledby. The hint is linked by aria-describedby in both modes.
+ * text node.
  */
 export function Field({ label, hint, group = false, className, children }: {
   label: string; hint?: string; group?: boolean; className?: string; children: ReactNode;
@@ -23,7 +23,7 @@ export function Field({ label, hint, group = false, className, children }: {
 
   if (group) {
     return (
-      <div role="group" aria-labelledby={captionId} aria-describedby={hint ? hintId : undefined} className={cx(FIELD.wrap, className)}>
+      <div className={cx(FIELD.wrap, className)}>
         <span id={captionId} className={FIELD.label}>{label}</span>
         {children}
         {hintEl}
@@ -31,8 +31,8 @@ export function Field({ label, hint, group = false, className, children }: {
     );
   }
 
-  const control = isValidElement<{ id?: string; 'aria-describedby'?: string }>(children)
-    ? cloneElement(children, { id: controlId, ...(hint ? { 'aria-describedby': hintId } : {}) })
+  const control = isValidElement<{ id?: string }>(children)
+    ? cloneElement(children, { id: controlId })
     : children;
   return (
     <div className={cx(FIELD.wrap, className)}>

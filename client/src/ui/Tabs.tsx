@@ -26,8 +26,8 @@ export type TabVariant = keyof typeof TAB_LIST;
 /** Arrow keys, Home and End move focus between the tabs and select the one reached. */
 export function TabList({ variant = 'filled', className, children, onKeyDown, ...rest }: HTMLAttributes<HTMLDivElement> & { variant?: TabVariant; children: ReactNode }) {
   return (
-    <div role="tablist" className={cx(TAB_LIST[variant], className)}
-      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => { onKeyDown?.(e); if (!e.defaultPrevented) rovingKeyDown(e, '[role="tab"]'); }}
+    <div className={cx(TAB_LIST[variant], className)}
+      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => { onKeyDown?.(e); if (!e.defaultPrevented) rovingKeyDown(e, '[data-tab]'); }}
       {...rest}>{children}</div>
   );
 }
@@ -43,7 +43,7 @@ export interface TabProps extends Omit<HTMLAttributes<HTMLButtonElement>, 'onSel
 export function Tab({ selected, onSelect, variant = 'filled', className, children, ...rest }: TabProps) {
   const style = TAB[variant];
   return (
-    <button type="button" role="tab" aria-selected={selected} tabIndex={selected ? 0 : -1} onClick={onSelect}
+    <button type="button" data-tab tabIndex={selected ? 0 : -1} onClick={onSelect}
       className={cx(style.base, selected ? style.on : style.off, className)} {...rest}>{children}</button>
   );
 }

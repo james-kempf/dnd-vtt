@@ -83,7 +83,7 @@ export function SearchInput({ onClear, onKeyDown, ...props }: InputProps & { onC
   };
   return (
     <div className={SEARCH.wrap}>
-      <Search size="md" className={SEARCH.icon} aria-hidden />
+      <Search size="md" className={SEARCH.icon} />
       <Input width="full" leadingIcon onKeyDown={keyDown} {...props} />
     </div>
   );

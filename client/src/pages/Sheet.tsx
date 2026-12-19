@@ -248,10 +248,10 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           <Box column gap="sm">
             <AttackHeader>
               <Label as="h3">Attacks</Label>
-              {d.spellcasting && <Text as="span" size="xs" tone="muted" numeric>Spell attack {fmtMod(d.spellcasting.attack)} · DC {d.spellcasting.saveDc}</Text>}
+              {d.spellcasting && <Caption as="span" numeric>Spell attack {fmtMod(d.spellcasting.attack)} · DC {d.spellcasting.saveDc}</Caption>}
             </AttackHeader>
             {d.attacks.length === 0 ? (
-              <Text size="sm" tone="muted">Equip a weapon to attack with it.</Text>
+              <P tone="muted">Equip a weapon to attack with it.</P>
             ) : (
               <Box scroll="x">
                 <Table>
@@ -290,7 +290,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         );
 
       case 'spells':
-        if (!d.spellcasting) return <Text size="sm" tone="muted">This character has no spellcasting.</Text>;
+        if (!d.spellcasting) return <P tone="muted">This character has no spellcasting.</P>;
         return (
           <Box column gap="md">
             <Row wrap gap="xs">
@@ -342,7 +342,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               {inv.map((it, i) => (
                 <InventoryRow key={it.uid}>
                   {(it.kind === 'weapon' || it.kind === 'armor') && (
-                    <Chip as="button" tone={it.equipped ? 'gold' : 'plain'} aria-pressed={it.equipped} onClick={() => setInv(inv.map((x, j) => j === i ? { ...x, equipped: !x.equipped } : x))}>{it.equipped ? 'equipped' : 'stowed'}</Chip>
+                    <Chip as="button" tone={it.equipped ? 'gold' : 'plain'} pressed={it.equipped} onClick={() => setInv(inv.map((x, j) => j === i ? { ...x, equipped: !x.equipped } : x))}>{it.equipped ? 'equipped' : 'stowed'}</Chip>
                   )}
                   {/* An explicit 8rem basis: the name truncates instead of pushing the controls down, until 8rem no longer fits. */}
                   <Column as="span" grow basis="8rem">
@@ -370,7 +370,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       case 'background':
         return (
           <Box column gap="md">
-            <Text size="sm" tone="muted">{background ? <><Text as="span" tone="parch">{background.name}</Text> · {background.feature}</> : 'No background chosen.'}</Text>
+            <P tone="muted">{background ? <><P as="span" tone="parch">{background.name}</P> · {background.feature}</> : 'No background chosen.'}</P>
             <Grid columns={{ xs: 1, sm: 2 }} gap="sm">
               {(['traits', 'ideals', 'bonds', 'flaws'] as const).map(k => (
                 <Field key={k} label={k}>
@@ -601,7 +601,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               {tab === 'spells' && d.spellcasting && (
                 <SpellFilter label="Spell filter">
                   {(['all', 'prepared'] as const).map(f => (
-                    <Chip key={f} as="button" type="button" tone={spellFilter === f ? 'gold' : 'plain'} aria-pressed={spellFilter === f} onClick={() => setSpellFilter(f)}>{f === 'all' ? 'All' : 'Prepared'}</Chip>
+                    <Chip key={f} as="button" type="button" tone={spellFilter === f ? 'gold' : 'plain'} pressed={spellFilter === f} onClick={() => setSpellFilter(f)}>{f === 'all' ? 'All' : 'Prepared'}</Chip>
                   ))}
                 </SpellFilter>
               )}
@@ -645,7 +645,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
 // ------------------------------------------------------------------------------------
 
 /** Portrait upload. The page owns the upload and its busy state; the frame and caption come from the library. */
-function Portrait({ url, onChange, disabled, size }: { url: string | null; onChange: (u: string | null) => void; disabled: boolean; size: 'sm' | 'md' }) {
+function Portrait({ url, onChange, disabled, size }: { url: string | null; onChange: (u: string | null) => void; disabled: boolean; size: 'sm' | 'md' | 'auto' }) {
   const [busy, setBusy] = useState(false);
   const showToast = useStore(s => s.showToast);
   return (
@@ -699,7 +699,7 @@ function SpellPicker({ known, cls, character, refs, allSpells, ruleset, onChange
             return (
               <ListItem key={s.id}>
                 <PickerOption on={on} onClick={() => onChange(on ? known.filter(x => x !== s.id) : [...known, s.id])}>
-                  {s.name} <Text as="span" size="xs" tone="muted">{s.level === 0 ? '· cantrip' : `· L${s.level}`}{s.book ? ` · ${bookAbbr(s.book)}` : ''}</Text>
+                  {s.name} <Caption as="span">{s.level === 0 ? '· cantrip' : `· L${s.level}`}{s.book ? ` · ${bookAbbr(s.book)}` : ''}</Caption>
                 </PickerOption>
               </ListItem>
             );
@@ -764,7 +764,7 @@ function FeatureItem({ feature: f, onUses }: { feature: FeatureEntry; onUses: (u
     <FeatureRow>
       <FeatureHead>
         <FeatureDisclosure open={open} controls={panelId} onClick={() => setOpen(o => !o)}>
-          <Text as="span" tone="parch">{f.name}</Text>
+          <P as="span" tone="parch">{f.name}</P>
           <Chip tone="muted" numeric>{tag}</Chip>
           {f.choices.map(ch => <Chip key={ch.name} tone="gold" title={ch.description}>{ch.name}</Chip>)}
           {f.pending && <Chip tone="muted">not chosen</Chip>}
@@ -772,9 +772,9 @@ function FeatureItem({ feature: f, onUses }: { feature: FeatureEntry; onUses: (u
         {f.uses && <UsesMarker name={f.name} uses={f.uses} onChange={onUses} />}
       </FeatureHead>
       <Box id={panelId} hidden={!open} mt="sm" column gap="sm" enter>
-        <Text size="sm" tone="soft" leading="relaxed">{f.description || 'No description recorded.'}</Text>
+        <P tone="soft">{f.description || 'No description recorded.'}</P>
         {details.map(ch => (
-          <Text key={ch.name} size="xs" tone="muted" leading="relaxed"><Text as="span" tone="gold">{ch.name}</Text> · {ch.description}</Text>
+          <Caption key={ch.name}><Caption as="span" tone="gold">{ch.name}</Caption> · {ch.description}</Caption>
         ))}
       </Box>
     </FeatureRow>
@@ -799,7 +799,7 @@ function UsesMarker({ name, uses: u, onChange }: { name: string; uses: FeatureUs
       {u.kind === 'dc' && (
         <>
           <NumberStepper label={`${name} uses since a rest`} value={u.used} min={0} max={u.max} onChange={onChange} />
-          <Chip tone="gold" numeric role="status" aria-label={`${name} save DC ${(u.dc?.base ?? 10) + (u.dc?.step ?? 5) * u.used}`}>DC {(u.dc?.base ?? 10) + (u.dc?.step ?? 5) * u.used}</Chip>
+          <Chip tone="gold" numeric>DC {(u.dc?.base ?? 10) + (u.dc?.step ?? 5) * u.used}</Chip>
         </>
       )}
     </FeatureUsage>
@@ -811,7 +811,7 @@ function AddItem({ onAdd, onCustom, refs }: { onAdd: (k: 'weapon' | 'armor' | 'g
   const [custom, setCustom] = useState('');
   return (
     <FieldAndAction>
-      <Dropdown value={pick} onChange={v => { setPick(v); if (v) { const [k, id] = v.split(':') as ['weapon' | 'armor' | 'gear', string]; onAdd(k, id); setPick(''); } }} aria-label="Add equipment" placeholder="Add equipment…"
+      <Dropdown value={pick} onChange={v => { setPick(v); if (v) { const [k, id] = v.split(':') as ['weapon' | 'armor' | 'gear', string]; onAdd(k, id); setPick(''); } }} placeholder="Add equipment…"
         options={[
           ...refs.equipment.weapons.map(w => ({ value: `weapon:${w.id}`, label: `${w.name} (weapon)` })),
           ...refs.equipment.armor.map(a => ({ value: `armor:${a.id}`, label: `${a.name} (armor)` })),
