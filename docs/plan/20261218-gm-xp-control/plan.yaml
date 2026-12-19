@@ -1,0 +1,112 @@
+plan_id: 20261218-gm-xp-control
+status: pending
+tldr: |
+  The GM awards XP over a new GM-only socket event, `xp:award`. Each selected character gets the full amount, and
+  the ack reports the delta actually applied. In character:save the guard runs first: it keeps the stored XP and
+  refuses a non-GM level above levelForXp(stored xp). normalizeCharacter then applies the floor (threshold of the
+  current level) and clamps level to an integer from 1 to 20; that floor is also the migration. REST create is
+  pinned to level 1 and xp 0. The sheet shows a read-only XP bar, the Level Up button is XP-gated for players and
+  always shown for the GM, and a refused save rolls the sheet back. Waves: shared+server, then client, then an
+  independent review.
+created_at: 2026-12-18
+created_by: gem-planner
+revision: 1
+replan_count: 0
+planner_revision_used: true
+
+decisions:
+  - "Award mode: each selected character gets the full entered amount, with no splitting."
+  - "XP writes have one route only: the socket event `xp:award` {characterIds:number[], amount:int}. Rules: gmOnly(sess). characterIds must be a non-empty array of positive integers, deduped and capped at 50. If the list is empty after dedup, or any id is invalid or belongs to another campaign, the whole request is refused. amount must be a non-zero integer with |amount| <= 355000. All writes happen in one transaction. The ack is {ok:true, applied:[{id, delta}]}, where delta is the change actually applied after the floor clamp. No REST route."
+  - "REST POST /api/campaigns/:id/characters has no auth (server/index.ts:299-308), so it always stores level=1 and xp=0, whatever the client sends. Builder only ever creates level-1 characters (Builder.tsx:2-3, :155). Characters level up afterwards through the XP gate."
+  - "character:save order: (1) guardCharacterSave(prev, rawNext, isGm) replaces next.xp with the stored prev.xp (GM included) and refuses a non-GM when next.level > prev.level && next.level > levelForXp(prev.xp); (2) normalizeCharacter applies the level clamp and the XP floor; (3) save. Keeping the stored xp blocks player writes and stops a stale autosave from overwriting an award."
+  - "Level gate as pure shared functions (shared/rules.ts): canLevelUp(level, xp) = level < 20 && xp >= XP_THRESHOLDS[level]. The guard first validates next.level as an integer from 1 to 20 and refuses NaN, non-numeric or out-of-range values with 'Invalid level.'"
+  - "GM bypass: the GM can level any character (NPCs, unassigned, players' characters), and the Level Up button is always visible to the GM. Because normalize runs after the guard, the saved row has xp lifted to the new level's threshold."
+  - "normalizeCharacter (shared/character.ts) coerces level to an integer clamped to 1..20 (non-finite becomes 1) and sets xp = max(finite xp or 0, XP_THRESHOLDS[level-1]). This floor is the migration: every read (game.toRecord) and every save goes through normalizeCharacter, so existing characters get the threshold of their current level, or keep a higher XP. No SQL change, because xp already exists in the JSON data. A negative award stops at the current level's floor, and levels are never removed."
+  - "Broadcast scope: character:state is emitted to the campaign room (io.to(`campaign:${cid}`)), the same as the existing character broadcasts (server/index.ts:729, :897). Every member of a campaign already receives every character, so XP adds no new exposure."
+  - "Refused level-up: character:save has no ack, so after a save is refused the sheet's draft must re-adopt the server's record. The error toast (error:msg) is the trigger, and the store record is the source of truth. This also covers saves held during a disconnect and sent on reconnect (client/src/lib/socket.ts:29-44)."
+  - "Characters outside a campaign: no change. There is no save path without a campaign (withCampaign), and they keep their stored XP, floored at their level."
+  - "GM entry point: an 'XP' button in the GM table UI (client/src/pages/Table.tsx) opens a new XpAwardDialog built on ui/Dialog. It is a one-shot action, so it doesn't get a floating menu."
+  - "The sheet's XP number input is replaced by a read-only XP bar for everyone, since the server ignores client xp."
+  - "Verification: a DB-free tools/xp-check.ts tests the pure helpers. There is no browser test, because starting the app opens data/vtt.db."
+  - "Waves run in series: the client imports the new shared helpers and the event contract."
+
+assumptions:
+  - "The level of truth is CharacterData.level (single class). LevelUp applies through character:save with level+1."
+  - "socket.ts already upserts character:state into the store (client/src/lib/socket.ts:206)."
+  - "server/index.ts:725 and :927 resave rec.data loaded from the DB (already-stored, normalized xp), so they need no guard. T1 confirms this."
+
+shared_context:
+  xp_contract:
+    - "shared/rules.ts: XP_THRESHOLDS (20 entries, 0..355000) and levelForXp(xp) exist. Add: xpFloor(level); canLevelUp(level,xp); xpProgress(xp,level) -> {current, next|null, pct}, with next=null at level 20; guardCharacterSave(prev, next, isGm) -> {ok:true,data}|{ok:false,error}, which validates level as an integer 1..20, keeps prev.xp and refuses a non-GM level above levelForXp(prev.xp)."
+    - "CharacterData.xp: number exists (shared/types.ts:288; emptyCharacter xp:0 in shared/character.ts:22)."
+    - "Socket event: client emits 'xp:award' {characterIds:number[], amount:number}. The ack is {ok, error?, applied?: {id:number, delta:number}[]}. Server emits 'character:state' per changed character to the campaign room."
+    - "Write sites: server/index.ts:299-308 (REST create), :883-900 (character:save, which currently normalizes p.data at :889 before anything else), :725 and :927 (server-side resaves)."
+
+tasks:
+  - id: T1
+    title: Shared XP helpers, floor/migration, server enforcement and xp:award
+    description: "Rung: reuse (XP_THRESHOLDS, levelForXp, normalizeCharacter, gmOnly, on()/refuse/transaction patterns) plus a small amount of new code (helpers, one socket event). Files: shared/rules.ts, shared/character.ts, server/index.ts, tools/xp-check.ts (new)."
+    wave: 1
+    depends_on: []
+    agent: gem-implementer
+    status: pending
+    retries_used: 0
+    context_cluster: xp_contract
+    acceptance_criteria:
+      - "normalizeCharacter clamps level to an integer from 1 to 20 (NaN or non-numeric becomes 1) and sets xp = max(finite xp or 0, XP_THRESHOLDS[level-1]). Level 5 with xp 0 becomes 6500, and xp 9000 stays 9000."
+      - "'xp:award' is refused for: a non-GM session; characterIds that isn't an array, holds a non-integer or non-positive id, or is empty after dedup; more than 50 ids; any id outside sess.campaignId (whole request refused, nothing written); a non-integer, zero or |amount| > 355000 amount. On success it updates all characters in one transaction with the floor applied, emits character:state for each to the campaign room, and acks {ok:true, applied:[{id, delta}]} with the real per-character delta."
+      - "character:save runs guardCharacterSave on the raw payload first (stored xp kept for the GM too; a non-GM level above levelForXp(stored xp) is refused with 'Not enough XP to level up.'; an invalid level is refused with 'Invalid level.'), then normalizeCharacter, then saves. A GM level-up past the XP threshold saves xp equal to the new level's threshold."
+      - "REST character create always stores level=1 and xp=0, ignoring client level and xp."
+      - "No other route or event can change xp or raise level. List every saveCharacter/INSERT/UPDATE characters site in the return."
+      - "tools/xp-check.ts is DB-free (no server imports) and exits non-zero on failure. Cases: the floor; canLevelUp at boundaries (299/300, level 19->20, level 20 false); xpProgress at level 20 (next=null); guardCharacterSave (player xp ignored, player over-level refused, player valid level-up allowed, GM bypass, NaN/'abc'/0/21/2.5 level refused); normalizeCharacter level clamp for NaN and out-of-range; the REST-create shaping helper (or the equivalent pure function) yields level 1 and xp 0 for a client payload of level 20 and xp 999999."
+      - "npm run typecheck passes. npx tsx tools/xp-check.ts, npx tsx tools/levelup-check.ts, npm run content-check and npm run coverage pass."
+    handoff:
+      constraints:
+        - "Never read or write data/vtt.db. Don't start the app or the server. Check scripts never import server modules, so put the create-shaping logic in a pure shared function if it needs testing."
+        - "Do not commit. Do not revert unrelated uncommitted work. Never kill processes you didn't start."
+        - "The session role and name are client-asserted (session:join ~L516-517). Use gmOnly(sess) and don't attempt a fix (out of scope)."
+      high_risk_signals: [auth_change, api_change, schema_change, migration, security_sensitive, shared_state]
+
+  - id: T2
+    title: Client XP bar, gated Level Up, refused-save rollback, GM XP award dialog
+    description: "Rung: reuse (ui/Dialog, Button, the socket emit/ack pattern, store characters, the T1 shared helpers) plus one new component, XpAwardDialog. Files: client/src/pages/Sheet.tsx (and SheetWindow.tsx if it renders the header), client/src/pages/Table.tsx, client/src/components/XpAwardDialog.tsx (new), client/src/lib/socket.ts."
+    wave: 2
+    depends_on: [T1]
+    agent: gem-implementer
+    status: pending
+    retries_used: 0
+    context_cluster: xp_contract
+    acceptance_criteria:
+      - "The sheet header replaces the XP input with a read-only XP bar showing current XP, the next threshold and progress within the current level (xpProgress). Level 20 shows 'Max'. The bar has an accessible label and value text."
+      - "The Level Up button renders only for the GM, or when canEdit && canLevelUp(level, xp). For players without enough XP it is hidden, not just disabled."
+      - "An incoming character:state updates the shown XP and Level Up visibility live, without discarding unsaved edits to other fields."
+      - "When the server refuses a character:save (error:msg), including a save held during a disconnect and flushed on reconnect (socket.ts:29-44), the sheet re-adopts the server's record from the store, so the player's sheet doesn't keep showing a refused level+1."
+      - "The GM-only XP button in the table UI opens XpAwardDialog. It has: multi-select of campaign characters (name and owner); a select-all toggle; an integer amount (negative allowed); and Submit, disabled until at least one character is selected and the amount is a non-zero integer. It emits xp:award. An ack error shows inline. On success, if any applied delta differs from the entered amount, it shows a note naming the clamped characters and their actual delta before closing; otherwise it closes."
+      - "Players never see the XP button. No browser alert/confirm/prompt is used."
+      - "npm run typecheck and npm run build pass."
+    handoff:
+      constraints:
+        - "client/src/pages/Table.tsx, ui/Dialog.tsx and others carry uncommitted standard-dialog changes. Build on them, and never revert or reformat unrelated hunks."
+        - "Do not commit. Don't start the app. Never kill processes you didn't start."
+        - "Styling uses existing tokens and components only."
+      high_risk_signals: [data_flow_change, shared_state]
+
+  - id: T3
+    title: Independent security and correctness review of XP control
+    description: "Review the T1+T2 diff against the acceptance criteria and decisions. Read-only."
+    wave: 3
+    depends_on: [T1, T2]
+    agent: gem-reviewer
+    status: pending
+    retries_used: 0
+    acceptance_criteria:
+      - "Confirms, with file:line evidence, that no client path (socket event, REST create, character:save) lets a non-GM raise xp or raise level above levelForXp(stored xp), and that REST create pins level 1 and xp 0."
+      - "Confirms that the floor and migration never lower a level or an existing higher XP, that the guard runs before normalize in character:save, that a stale autosave can't overwrite an award, and that the sheet rolls back on a refused save."
+      - "Re-runs npm run typecheck, npm run build, tools/xp-check.ts, tools/levelup-check.ts, content-check and coverage, and returns pass or findings ranked by severity."
+    handoff:
+      constraints:
+        - "Read-only. No edits, no commits, never touch data/vtt.db, don't start the app."
+      high_risk_signals: [auth_change, security_sensitive, shared_state]
+      critic_signals:
+        - "Known and out of scope (record, don't fail): session:join role is client-asserted (server/index.ts ~L516-517), so GM-only enforcement is only as strong as the session role."
+        - "Known and out of scope (record, don't fail): character ownership is checked against sess.name, which the client also asserts (server/index.ts:886 on save, :305 owner on create)."
