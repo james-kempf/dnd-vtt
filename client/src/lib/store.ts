@@ -39,13 +39,13 @@ interface State {
   toast: { id: number; text: string; tone: 'info' | 'error' } | null;
   diceTheme: DiceThemeId;
   appTheme: AppThemeId;
-  /** Which bottom-left floating menu is open; only one at a time so their panels never overlap. */
-  floatMenu: 'dice' | 'settings' | null;
+  /** Which floating menu is open (the dice tray), if any. */
+  floatMenu: 'dice' | null;
 
   setIdentity: (i: Identity | null) => void;
   setDiceTheme: (t: DiceThemeId) => void;
   setAppTheme: (t: AppThemeId) => void;
-  setFloatMenu: (m: 'dice' | 'settings' | null) => void;
+  setFloatMenu: (m: 'dice' | null) => void;
   setRefs: (r: RefData, campaignId: number) => void;
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;

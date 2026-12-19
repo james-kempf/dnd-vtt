@@ -10,6 +10,7 @@ import Bestiary from './pages/Bestiary';
 import Scenes from './pages/Scenes';
 import Spells from './pages/Spells';
 import Homebrew from './pages/Homebrew';
+import Settings from './pages/Settings';
 
 // A data router, so a page can block navigation (Homebrew's unsaved form, browser Back included).
 export const router = createBrowserRouter(createRoutesFromElements(
@@ -25,6 +26,7 @@ export const router = createBrowserRouter(createRoutesFromElements(
       <Route path="spells" element={<Spells />} />
       <Route path="homebrew" element={<Homebrew />} />
       <Route path="scenes" element={<Scenes />} />
+      <Route path="settings" element={<Settings />} />
     </Route>
     <Route path="/c/:campaignId/sheet/:charId" element={<SheetWindow />} />
     <Route path="*" element={<Navigate to="/" replace />} />

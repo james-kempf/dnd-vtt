@@ -1,16 +1,18 @@
-// Campaign chrome: a slim icon rail for the workspaces, and one docked right panel. The panel
+// Campaign chrome: a slim icon rail for the workspaces (settings pinned at its foot), and one docked right panel. The panel
 // header holds the campaign name, live status, players and collapse; below it are the log and sound
 // tabs, plus a character sheet when one is opened to the side. The dice tray floats at the bottom left.
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Anvil, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Users, Wifi, WifiOff } from '../ui/icons';
+import { Anvil, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Settings, Users, Wifi, WifiOff } from '../ui/icons';
 import { useStore } from '../lib/store';
 import Dock from './Dock';
 import { Box, Button, Column, Row, Text, Toast } from '../ui';
 import DiceOverlay from './DiceOverlay';
 import DiceMenu from './DiceMenu';
-import SettingsMenu from './SettingsMenu';
 import RulesetControl from './RulesetControl';
+const railLink = ({ isActive }: { isActive: boolean }) =>
+  `grid place-items-center h-10 w-10 rounded-md border transition-colors ${isActive ? 'bg-panel-3 text-gold border-gold-deep' : 'border-transparent text-muted hover:text-gold hover:bg-panel-2'}`;
+
 export default function Shell() {
   const campaign = useStore(s => s.campaign);
   const identity = useStore(s => s.identity);
@@ -41,10 +43,15 @@ export default function Shell() {
         </Button>
         {rail.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} title={label} aria-label={label}
-            className={({ isActive }) => `grid place-items-center h-10 w-10 rounded-md border transition-colors ${isActive ? 'bg-panel-3 text-gold border-gold-deep' : 'border-transparent text-muted hover:text-gold hover:bg-panel-2'}`}>
+            className={railLink}>
             <Icon size="md" />
           </NavLink>
         ))}
+        <div className="settings-dock">
+          <NavLink to="settings" title="Settings" aria-label="Settings" className={railLink}>
+            <Settings size="md" />
+          </NavLink>
+        </div>
       </Column>
 
       {/* The dice tray anchors to this frame, not the scrolling main, so it stays put while pages scroll. */}
@@ -53,7 +60,6 @@ export default function Shell() {
           <Outlet />
         </Box>
         <DiceMenu />
-        <SettingsMenu />
       </Box>
 
       <Box as="aside" column minHeight0 className={`${width} shrink-0 border-l border-line-soft bg-ink transition-[width] duration-200`} aria-label="Log, sound and sheet">

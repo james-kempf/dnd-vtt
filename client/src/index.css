@@ -577,9 +577,8 @@
 /* Floating dice tray (DiceMenu): a gilt ring at the bottom left of the workspace, opening a panel above it.
    It sits above the map overlays (z-20) and below the roll overlay (z-40), clear of the canvas HUD line. */
 .dice-dock { position: absolute; left: 0.75rem; bottom: 2rem; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
-/* The settings ring sits one ring-width plus a gap to the right of the dice ring; it reuses the ring and panel styles.
-   Only one of the two panels is open at a time (useFloatingMenu), so they never overlap. */
-.dice-dock.settings-dock { left: calc(0.75rem + 3.5rem + 0.6rem); }
+/* The settings link sits at the foot of the workspace rail. */
+.settings-dock { margin-top: auto; }
 .dice-fab {
   display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 9999px; cursor: pointer;
   color: var(--color-gold); border: 2px solid transparent;

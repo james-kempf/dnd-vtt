@@ -1,9 +1,8 @@
-// Open, close and focus behaviour shared by the bottom-left floating menus (dice, settings). The store holds
-// which one is open, so opening one closes the other and their panels never overlap.
+// Open, close and focus behaviour for a floating menu (the dice tray). The store holds which one is open.
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import { useStore } from '../lib/store';
 
-type MenuId = 'dice' | 'settings';
+type MenuId = 'dice';
 
 /** `focusSelector` picks the element inside the panel that takes focus when it opens. */
 export function useFloatingMenu(menu: MenuId, focusSelector: string) {
