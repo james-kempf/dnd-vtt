@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import { keepSelection } from './modifierClick';
 import { cx } from './cx';
 import { Column } from './Flex';
 
@@ -16,7 +17,7 @@ export interface StatTileProps {
   value?: ReactNode;
   bottom?: ReactNode;
   badge?: ReactNode;
-  onClick?: () => void;
+  onClick?: (e: MouseEvent) => void;
   selected?: boolean;
   className?: string;
   /** Share of its row's free space the tile takes when it sits in a flex row (`flex-grow`). Omit for no grow. */
@@ -41,7 +42,7 @@ export function StatTile({ top, value, bottom, badge, onClick, selected, classNa
   );
   if (!onClick) return <div className={cx(STAT_TILE.base, tone)} style={style}>{body}</div>;
   return (
-    <button type="button" onClick={onClick}
+    <button type="button" onClick={onClick} onMouseDown={keepSelection}
       className={cx(STAT_TILE.base, STAT_TILE.interactive, tone)} style={style}>{body}</button>
   );
 }

@@ -32,4 +32,5 @@ export { List, ListItem, type ListProps, type ListItemProps } from './Lists';
 export { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, type TableWidth, type TableCellProps, type TableHeaderCellProps } from './Table';
 export { Avatar, ImageUpload, MediaFrame, type AvatarSize, type AvatarTone } from './Media';
 export { Icon, type IconProps } from './Icon';
+export { keepSelection } from './modifierClick';
 export { TileLabel, TileValue, ScoreBadge, InspirationMark, ArmorTile, SheetSection, ConditionList, ConditionPopover, DeathSaves, SlotLevel, SavesGrid, SavePill, SenseList, SenseRow, ProfileGroup, SkillHeader, SkillRow, CombatStrip, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, SheetTabBar, SpellFilter, SheetPanel, HitPointsCard, RollChip, InventoryRow, SpellDisclosure, PickerOption, AttackHeader, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips } from './CharacterSheet';

@@ -1,10 +1,10 @@
 // Classic parchment stat block. Attack bonuses and damage expressions are buttons that roll.
-import type { ReactNode } from 'react';
+import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { Dices, Trash2 } from '../ui/icons';
 import type { MonsterAction, MonsterDef } from '../../../shared/types';
 import { ABILITIES, abilityMod, fmtMod } from '../../../shared/rules';
 import { bookAbbr, findSource } from '../../../shared/sources';
-import { Box, ConfirmButton, Grid, KeyValueList, Row, type KeyValue, H2, P, Caption } from '../ui';
+import { Box, ConfirmButton, Grid, KeyValueList, Row, type KeyValue, H2, P, Caption, keepSelection } from '../ui';
 
 type Named = { name: string; desc: string };
 
@@ -94,14 +94,15 @@ function Entry({ name, desc, children }: Named & { children?: ReactNode }) {
   );
 }
 
-type OnRoll = (expr: string, label: string) => void;
+type OnRoll = (expr: string, label: string, e?: ReactMouseEvent) => void;
 
 function Rolls({ m, a, onRoll }: { m: MonsterDef; a: MonsterAction; onRoll: OnRoll }) {
   if (a.kind !== 'attack' || (a.attackBonus === undefined && !a.damage)) return null;
   return (
     <Row wrap gap="md">
       {a.attackBonus !== undefined && (
-        <button type="button" className="sb-roll" onClick={() => onRoll(`1d20${a.attackBonus! >= 0 ? '+' : ''}${a.attackBonus}`, `${m.name} — ${a.name} (to hit)`)}>
+        // The event goes along only on the d20 roll, so Ctrl/Shift+click can set advantage or disadvantage.
+        <button type="button" className="sb-roll" onMouseDown={keepSelection} onClick={e => onRoll(`1d20${a.attackBonus! >= 0 ? '+' : ''}${a.attackBonus}`, `${m.name} — ${a.name} (to hit)`, e)}>
           <Dices size="sm" /> {fmtMod(a.attackBonus)} to hit
         </button>
       )}

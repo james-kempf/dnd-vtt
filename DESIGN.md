@@ -120,6 +120,11 @@ The drawing palette is the only set of colours for drawings and templates. The c
   while busy); Delete is a ghost `ConfirmButton`.
 - Section headings: sheet panels put the title in `CardFooter` (the card's last child, centred).
   Exceptions: the combat card labels its sub-sections at their top (compact blocks), the tabbed box's tab bar is its title, and the HP card's `Hit points` caption sits under its readout (compact stat block). None of them has a `CardFooter`.
+- d20 roll controls (sheet checks, saves, skills, initiative, death save, attack and spell-attack chips, stat block
+  to-hit, the dice menu's Roll): a plain click or Enter/Space uses the selected roll mode; Ctrl+click (Cmd+click on
+  macOS) rolls with disadvantage and Shift+click with advantage for that roll only; Ctrl+Shift cancels to normal, as in
+  5e. `rollModeFromEvent` (`lib/rollMode.ts`) picks the mode; `keepSelection` (`ui/modifierClick.ts`) on `onMouseDown`
+  stops the modified click selecting text. Damage and healing buttons ignore the modifiers.
 - Focus: 2px gold outline, or gold-deep border plus a soft ring on inputs. Inside the parchment stat block the outline is
   `stat-red`, because gold does not show on parchment.
 - Stat block (`components/StatBlock.tsx`, `.statblock` in `index.css`): parchment ground, `stat-rule` border, radius

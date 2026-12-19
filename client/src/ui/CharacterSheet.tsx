@@ -1,4 +1,5 @@
-import type { ReactNode, Ref } from 'react';
+import type { MouseEvent, ReactNode, Ref } from 'react';
+import { keepSelection } from './modifierClick';
 import { Badge, Dices } from './icons';
 import { cx } from './cx';
 import { Button } from './Button';
@@ -123,14 +124,14 @@ export function ConditionPopover({ label, children }: { label: string; children:
 
 /** Death saves: three success and three failure boxes, and a death save roll. */
 export function DeathSaves({ successes, failures, onChange, onRoll }: {
-  successes: number; failures: number; onChange: (kind: 'successes' | 'failures', value: number) => void; onRoll: () => void;
+  successes: number; failures: number; onChange: (kind: 'successes' | 'failures', value: number) => void; onRoll: (e: MouseEvent) => void;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
       <TileLabel>Death</TileLabel>
       <span className="flex gap-1">{[0, 1, 2].map(i => <Checkbox key={`s${i}`} checked={successes > i} onChange={e => onChange('successes', e.target.checked ? i + 1 : i)} />)}</span>
       <span className="flex gap-1">{[0, 1, 2].map(i => <Checkbox key={`f${i}`} checked={failures > i} onChange={e => onChange('failures', e.target.checked ? i + 1 : i)} />)}</span>
-      <Button type="button" variant="ghost" size="sm" icon onClick={onRoll} title="Roll death save">
+      <Button type="button" variant="ghost" size="sm" icon onClick={onRoll} onMouseDown={keepSelection} title="Roll death save">
         <Dices size="sm" />
       </Button>
     </div>
@@ -167,10 +168,10 @@ export function SavesGrid({ children }: { children: ReactNode }) {
 
 /** Saving throw as a pill: proficiency dot, ability, modifier. Clicking rolls the save. */
 export function SavePill({ ability, value, proficient, onClick }: {
-  ability: string; value: string; proficient: boolean; onClick: () => void;
+  ability: string; value: string; proficient: boolean; onClick: (e: MouseEvent) => void;
 }) {
   return (
-    <Pill onClick={onClick}>
+    <Pill onClick={onClick} onMouseDown={keepSelection}>
       <span className={`h-3 w-3 shrink-0 rounded-full border ${proficient ? 'border-gold bg-gold' : 'border-line'}`} />
       <span className="label text-parch text-[10px] w-7">{ability}</span>
       <span className="ml-auto stat-num text-xs text-center px-1 py-px">{value}</span>
@@ -217,7 +218,7 @@ export function SkillHeader() {
 /** One skill row. The dot toggles proficiency, the name rolls the check, the chip toggles expertise. */
 export function SkillRow({ name, ability, proficient, expertise, valueText, onProficiency, onExpertise, onRoll }: {
   name: string; ability: string; proficient: boolean; expertise: boolean; valueText: string;
-  onProficiency: () => void; onExpertise: () => void; onRoll: () => void;
+  onProficiency: () => void; onExpertise: () => void; onRoll: (e: MouseEvent) => void;
 }) {
   return (
     <li className={`${SKILL_GRID} h-[25.7px] border-b border-line-soft text-sm`}>
@@ -226,7 +227,7 @@ export function SkillRow({ name, ability, proficient, expertise, valueText, onPr
         {proficient && <span className={`h-1.5 w-1.5 rounded-full ${expertise ? 'bg-gold' : 'bg-gold-deep'}`} />}
       </button>
       <span className="pl-[13px] text-[11px] text-muted uppercase stat-num">{ability}</span>
-      <button type="button" className="pl-4 text-left truncate text-parch/90 hover:text-gold" onClick={onRoll}>{name}</button>
+      <button type="button" className="pl-4 text-left truncate text-parch/90 hover:text-gold" onClick={onRoll} onMouseDown={keepSelection}>{name}</button>
       {proficient ? (
         <Chip as="button" type="button" tone={expertise ? 'gold' : 'muted'} className="justify-self-end uppercase tracking-wider" pressed={expertise} onClick={onExpertise}>x2</Chip>
       ) : <span />}
@@ -318,12 +319,12 @@ export function HitPointsCard({ current, max, temp, amount, tone, onAmount, onHe
 
 /** Roll button inside an attack row: the to-hit bonus (attack) or the damage dice (damage). */
 export function RollChip({ kind, onClick, children }: {
-  kind: 'attack' | 'damage'; onClick: () => void; children: ReactNode;
+  kind: 'attack' | 'damage'; onClick: (e: MouseEvent) => void; children: ReactNode;
 }) {
   const cls = kind === 'attack'
     ? 'stat-num border border-line rounded-sm bg-well px-2 py-0.5 hover:text-gold hover:border-gold-deep'
     : 'stat-num border border-gold-deep rounded-sm bg-well px-2 py-0.5 text-gold hover:border-gold text-left';
-  return <button type="button" className={cls} onClick={onClick}>{children}</button>;
+  return <button type="button" className={cls} onClick={onClick} onMouseDown={keepSelection}>{children}</button>;
 }
 
 /** Inventory line: a bordered row that wraps its controls. */

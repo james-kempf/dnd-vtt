@@ -17,11 +17,12 @@
 // overlap. Section titles sit in CardFooter, not headers. Exceptions: the combat card labels its sub-sections at their
 // top (they are compact blocks), the tabbed box's tab bar is its title, and the HP card's "Hit points" caption sits under
 // its readout (a compact stat block).
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight, ArrowUpCircle, Undo2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
+import { rollModeFromEvent } from '../lib/rollMode';
 import { bus } from '../lib/bus';
 import { api } from '../lib/api';
 import { deriveCharacter, findSubclass, classSpells, characterSpellFilter, restFeatureUses } from '../../../shared/character';
@@ -44,7 +45,7 @@ const SHEET_ROWS = { '@1200': 'auto auto 1fr' };
 const VITALS_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr))';
 // The three tiles: at least 92px each (the Proficiency caption's width), so they wrap to two a line before they squeeze.
 const TILE_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr))';
-import { Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, GridItem, ImageUpload, Input, LinkButton, LineBreak, List, ListItem, NumberStepper, Dropdown, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextButton, Textarea, Toolbar, CardFooter, AttackHeader, ArmorTile, ConditionList, ConditionPopover, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter, TileLabel, TileValue, CombatStrip, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2 } from '../ui';
+import { Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, GridItem, ImageUpload, Input, LinkButton, LineBreak, List, ListItem, NumberStepper, Dropdown, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextButton, Textarea, Toolbar, CardFooter, AttackHeader, ArmorTile, ConditionList, ConditionPopover, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter, TileLabel, TileValue, CombatStrip, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2, keepSelection } from '../ui';
 import { characterDrop, matchEquipment, uid } from '../lib/rules-ui';
 import { popOutSheet } from '../lib/windows';
 
@@ -166,11 +167,13 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       .map(id => refs.feats.find(f => f.id === id)?.name ?? id!),
   ] : [];
   const roll = (expression: string, label: string, mm: Mode = mode) => live.roll({ expression, label, mode: mm });
-  const check = (ab: Ability) => roll(`1d20${fmtMod(d.checks[ab])}`, `${ABILITY_NAMES[ab]} check`);
-  const save = (ab: Ability) => roll(`1d20${fmtMod(d.saves[ab].value)}`, `${ABILITY_NAMES[ab]} save`);
-  const skill = (sid: string) => {
+  // d20 rolls: Ctrl/Cmd+click forces disadvantage, Shift+click advantage (rollModeFromEvent); damage keeps `roll`.
+  const rollD20 = (expression: string, label: string, e?: ReactMouseEvent) => roll(expression, label, rollModeFromEvent(e, mode));
+  const check = (ab: Ability, e?: ReactMouseEvent) => rollD20(`1d20${fmtMod(d.checks[ab])}`, `${ABILITY_NAMES[ab]} check`, e);
+  const save = (ab: Ability, e?: ReactMouseEvent) => rollD20(`1d20${fmtMod(d.saves[ab].value)}`, `${ABILITY_NAMES[ab]} save`, e);
+  const skill = (sid: string, e?: ReactMouseEvent) => {
     const s = SKILLS.find(x => x.id === sid)!;
-    roll(`1d20${fmtMod(d.skills[sid].value)}`, `${s.name} (${s.ability.toUpperCase()})`);
+    rollD20(`1d20${fmtMod(d.skills[sid].value)}`, `${s.name} (${s.ability.toUpperCase()})`, e);
   };
 
   const dropTheTable = () => {
@@ -271,7 +274,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                         <TableCell tone="parch">{a.name}</TableCell>
                         <TableCell size="xs" tone="muted" numeric>{a.range}</TableCell>
                         <TableCell center>
-                          <RollChip kind="attack" onClick={() => roll(`1d20${fmtMod(a.bonus)}`, `${a.name} attack`)}>{fmtMod(a.bonus)}</RollChip>
+                          <RollChip kind="attack" onClick={e => rollD20(`1d20${fmtMod(a.bonus)}`, `${a.name} attack`, e)}>{fmtMod(a.bonus)}</RollChip>
                         </TableCell>
                         <TableCell>
                           <RollChip kind="damage" onClick={() => roll(a.damage, `${a.name} damage (${a.damageType})`)}>
@@ -312,7 +315,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                 .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
                 .map(s => (
                   <SpellRow key={s.id} spell={s} mod={d.spellcasting!.attack} dc={d.spellcasting!.saveDc} slotsLeft={slotsLeft}
-                    onCast={(lvl) => castSpell(s, lvl)} onRoll={(expr, label) => roll(expr, label)}
+                    onCast={(lvl) => castSpell(s, lvl)} onRoll={(expr, label) => roll(expr, label)} onRollD20={rollD20}
                     onRemove={() => patch({ spellsKnown: draft.spellsKnown.filter(x => x !== s.id), spellsPrepared: draft.spellsPrepared.filter(x => x !== s.id) })}
                     prepared={isPrepared(s.id)} outsideOf={outside(s.id) && !alwaysPrepared.has(s.id) ? ruleset : undefined}
                     onPrepare={() => patch({ spellsPrepared: togglePrepared(draft, refs, s.id) })} />
@@ -392,7 +395,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   };
 
   const abilityTile = (a: Ability) => (
-    <StatTile key={a} grow={1} onClick={() => check(a)}
+    <StatTile key={a} grow={1} onClick={e => check(a, e)}
       top={<Label>{a.toUpperCase()}</Label>}
       value={<H2>{fmtMod(d.mods[a])}</H2>}
       badge={<ScoreBadge value={d.scores[a]} />} />
@@ -480,7 +483,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <HitPoints current={draft.hpCurrent} max={d.maxHp} temp={draft.hpTemp} onChange={patch} />
             </Grid>
             <CombatStrip>
-              <StatTile onClick={() => roll(`1d20${fmtMod(d.initiative)}`, 'Initiative')}
+              <StatTile onClick={e => rollD20(`1d20${fmtMod(d.initiative)}`, 'Initiative', e)}
                 top={<TileLabel>Initiative</TileLabel>}
                 value={<TileValue>{fmtMod(d.initiative)}</TileValue>} />
               <ArmorTile ac={d.ac} source={d.acSource} />
@@ -494,7 +497,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   {draft.hpCurrent === 0 && (
                     <DeathSaves successes={draft.deathSaves.successes} failures={draft.deathSaves.failures}
                       onChange={(kind, value) => patch({ deathSaves: { ...draft.deathSaves, [kind]: value } })}
-                      onRoll={() => roll('1d20', 'Death save')} />
+                      onRoll={e => rollD20('1d20', 'Death save', e)} />
                   )}
                 </SheetSection>
                 <SheetSection relative ref={condRef}>
@@ -524,7 +527,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
             <SheetCard>
               <SavesGrid>
                 {ABILITIES.map(a => (
-                  <SavePill key={a} ability={a} value={fmtMod(d.saves[a].value)} proficient={d.saves[a].proficient} onClick={() => save(a)} />
+                  <SavePill key={a} ability={a} value={fmtMod(d.saves[a].value)} proficient={d.saves[a].proficient} onClick={e => save(a, e)} />
                 ))}
               </SavesGrid>
               <CardFooter>Saving throws</CardFooter>
@@ -578,7 +581,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                         v.expertise ? ex.delete(s.id) : ex.add(s.id);
                         patch({ skillExpertise: [...ex] });
                       }}
-                      onRoll={() => skill(s.id)} />
+                      onRoll={e => skill(s.id, e)} />
                   );
                 })}
               </Box>
@@ -707,9 +710,9 @@ function SpellPicker({ known, cls, character, refs, allSpells, ruleset, onChange
   );
 }
 
-function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prepared, onPrepare, outsideOf }: {
+function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRollD20, onRemove, prepared, onPrepare, outsideOf }: {
   spell: SpellDef; mod: number; dc: number; slotsLeft: number[]; onCast: (lvl: number) => void;
-  onRoll: (expr: string, label: string) => void; onRemove: () => void; prepared: boolean; onPrepare: () => void;
+  onRoll: (expr: string, label: string) => void; onRollD20: (expr: string, label: string, e: ReactMouseEvent) => void; onRemove: () => void; prepared: boolean; onPrepare: () => void;
   /** The campaign ruleset this spell is outside of, if it is. */
   outsideOf?: Ruleset;
 }) {
@@ -727,7 +730,7 @@ function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prep
         {outsideOf && <OutsideRulesetBadge ruleset={outsideOf} />}
         {s.damage && <Button size="sm" onClick={() => onRoll(s.damage!, `${s.name} (${s.damageType})`)}>{s.damage}</Button>}
         {s.healing && <Button size="sm" onClick={() => onRoll(`${s.healing}${fmtMod(mod)}`, `${s.name} healing`)}>{s.healing}{fmtMod(mod)}</Button>}
-        {s.attack && <Button size="sm" onClick={() => onRoll(`1d20${fmtMod(mod)}`, `${s.name} spell attack`)}>hit {fmtMod(mod)}</Button>}
+        {s.attack && <Button size="sm" onClick={e => onRollD20(`1d20${fmtMod(mod)}`, `${s.name} spell attack`, e)} onMouseDown={keepSelection}>hit {fmtMod(mod)}</Button>}
         {s.save && <Chip tone="muted">DC {dc}</Chip>}
         <ConfirmButton variant="ghost" size="sm" label={`Forget ${s.name}`} idle={<X size="sm" />} armed="Forget?" onConfirm={onRemove} />
       </Row>

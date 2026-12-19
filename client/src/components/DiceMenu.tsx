@@ -3,7 +3,8 @@
 // expression that goes out through the same live.roll path the old dock tab used, so the 3D dice, the result plaque and the log entry are unchanged.
 import { useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { live } from '../lib/socket';
-import { Button, Checkbox, Segmented } from '../ui';
+import { rollModeFromEvent } from '../lib/rollMode';
+import { Button, Checkbox, Segmented, keepSelection } from '../ui';
 import { Dices } from '../ui/icons';
 import { useFloatingMenu } from './useFloatingMenu';
 
@@ -110,7 +111,8 @@ function DicePanel({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> })
 
   const expr = poolExpression(pool);
   const bump = (d: Die, by: 1 | -1) => setPool(p => ({ ...p, [d]: Math.max(0, Math.min(MAX_PER_DIE, p[d] + by)) }));
-  const roll = () => { if (expr) live.roll({ expression: expr, label: '', mode, whisper }); };
+  // Ctrl/Cmd+click rolls with disadvantage and Shift+click with advantage for this roll only; the server applies it to a lone d20.
+  const roll = (e: MouseEvent) => { if (expr) live.roll({ expression: expr, label: '', mode: rollModeFromEvent(e, mode), whisper }); };
 
   return (
     <div ref={panelRef} className="dice-menu panel">
@@ -124,7 +126,7 @@ function DicePanel({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> })
         { value: 'disadvantage', label: 'Disadvantage' },
       ]} />
       <Checkbox label="Blind roll (GM only)" checked={whisper} onChange={e => setWhisper(e.target.checked)} />
-      <Button variant="primary" block onClick={roll} disabled={!expr}><Dices size="md" /> Roll</Button>
+      <Button variant="primary" block onClick={roll} onMouseDown={keepSelection} disabled={!expr}><Dices size="md" /> Roll</Button>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { useStore } from '../lib/store';
 import { useRuleset } from '../lib/ruleset';
 import { api } from '../lib/api';
 import { live } from '../lib/socket';
+import { rollModeFromEvent } from '../lib/rollMode';
 import { bus } from '../lib/bus';
 import type { MonsterDef } from '../../../shared/types';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
@@ -105,7 +106,7 @@ export default function Bestiary() {
     <Column gap="sm">
       {gm && <Row><Button size="sm" onClick={() => place(selected)}><MapPin size="sm" /> Place on map</Button></Row>}
       <StatBlock m={selected}
-        onRoll={(expr, label) => live.roll({ expression: expr, label })}
+        onRoll={(expr, label, e) => live.roll({ expression: expr, label, mode: rollModeFromEvent(e, 'normal') })}
         onDelete={selected.campaignId ? () => void remove(selected) : undefined} />
     </Column>
   );
