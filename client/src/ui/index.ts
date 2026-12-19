@@ -7,6 +7,7 @@ export { Button, buttonClass, LinkButton, TextButton, type ButtonProps, type But
 export { ConfirmButton } from './ConfirmButton';
 export { Card, CardFooter, type CardProps, type CardSurface } from './Card';
 export { Pill } from './Pill';
+export { ProgressBar, type ProgressBarProps, type ProgressTone, type ProgressWidth } from './ProgressBar';
 export { Field } from './Field';
 export { Input, SearchInput, Textarea, type InputProps, type InputWidth, type InputVariant, type InputSize, type TextareaProps } from './Input';
 export { Dropdown, type DropdownProps, type DropdownOption } from './Dropdown';
