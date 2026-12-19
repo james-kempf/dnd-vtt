@@ -13,6 +13,10 @@ const DIALOG = {
   body: 'p-5',
 } as const;
 
+// Open dialogs, innermost last. Only the top one answers Escape, so a confirmation over a form dialog
+// does not close the form too.
+const openDialogs: symbol[] = [];
+
 const FOCUSABLE = 'input:not([type="hidden"]), select, textarea, button, a[href], [tabindex]:not([tabindex="-1"])';
 
 export type DialogSize = Extract<Size, keyof typeof DIALOG.size>;
@@ -20,28 +24,34 @@ export type DialogSize = Extract<Size, keyof typeof DIALOG.size>;
 /**
  * Modal dialog. A press on the backdrop or Escape closes it. On mount, focus moves to the first
  * focusable control in the frame (or the frame itself) without scrolling, so the header stays in view;
- * on unmount, focus returns to the element that had it before. Tab is not trapped.
+ * on unmount, focus returns to the element that had it before. Tab is not trapped. With dialogs stacked, Escape
+ * closes only the top one.
  */
 export function Dialog({ title, onClose, size = 'md', children }: {
   title: string; onClose: () => void; size?: DialogSize; children: ReactNode;
 }) {
   const titleId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
+  const token = useRef(Symbol('dialog')).current;
 
   useEffect(() => {
+    openDialogs.push(token);
     const frame = frameRef.current;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const body = frame?.querySelector<HTMLElement>('[data-dialog-body]');
     // preventScroll: focusing a control below the header would scroll the title and Close button out of view.
     (body?.querySelector<HTMLElement>(FOCUSABLE) ?? frame?.querySelector<HTMLElement>(FOCUSABLE) ?? frame)?.focus({ preventScroll: true });
-    return () => previous?.focus();
-  }, []);
+    return () => {
+      openDialogs.splice(openDialogs.indexOf(token), 1);
+      previous?.focus();
+    };
+  }, [token]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openDialogs.at(-1) === token) onClose(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, token]);
 
   return (
     <div className={DIALOG.overlay} onMouseDown={onClose}>

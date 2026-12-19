@@ -17,6 +17,7 @@ export { Chip, type ChipProps, type ChipTone } from './Chip';
 export { Segmented, type SegmentedOption } from './Segmented';
 export { Tab, TabList, type TabProps, type TabVariant } from './Tabs';
 export { Dialog, type DialogSize } from './Dialog';
+export { AskDialogHost, confirmDialog, promptDialog, type ConfirmOptions, type PromptOptions } from './AskDialog';
 export { EmptyState } from './EmptyState';
 export { StatTile, type StatTileProps } from './StatTile';
 export { Toast, type ToastTone } from './Toast';

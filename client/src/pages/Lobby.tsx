@@ -7,7 +7,7 @@ import { useStore } from '../lib/store';
 import { bindSocket, leaveCampaign, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord, Ruleset } from '../../../shared/types';
 import { RULESET_LABEL } from '../lib/ruleset';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Heading, Input, List, ListItem, Page, PageBody, Row, Section, Text, Label, Toolbar, TwoColumn } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Heading, Input, List, ListItem, Page, PageBody, Row, Section, Text, Label, Toolbar, TwoColumn, confirmDialog } from '../ui';
 
 export default function Lobby() {
   const navigate = useNavigate();
@@ -98,7 +98,12 @@ export default function Lobby() {
                         <Button variant="primary" size="sm" onClick={() => joinAsGm(c)}><Crown size="sm" /> Run as GM</Button>
                         <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size="sm" /> Play</Button>
                         <Button variant="ghost" size="sm" aria-label={`Delete ${c.name}`} onClick={async () => {
-                          if (!confirm(`Delete "${c.name}" and everything in it? This cannot be undone.`)) return;
+                          const ok = await confirmDialog({
+                            title: `Delete "${c.name}"?`,
+                            message: 'Everything in the campaign is deleted with it. This can\'t be undone.',
+                            confirmLabel: 'Delete campaign', tone: 'danger',
+                          });
+                          if (!ok) return;
                           await api.deleteCampaign(c.id); setCampaigns(cs => cs.filter(x => x.id !== c.id));
                         }}><Trash2 size="sm" /></Button>
                       </Row>

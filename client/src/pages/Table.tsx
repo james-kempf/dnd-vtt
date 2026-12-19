@@ -13,7 +13,7 @@ import Initiative from '../vtt/Initiative';
 import SceneSettings from '../vtt/SceneSettings';
 import { useCreateScene } from '../vtt/useCreateScene';
 import { snapTopLeft } from '../vtt/geometry';
-import { Box, Button, Chip, ColorPicker, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar } from '../ui';
+import { Box, Button, Chip, ColorPicker, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar, promptDialog } from '../ui';
 import type { IconComponent } from '../ui/icons';
 import { DRAW_COLORS, defaultDrawColor, isDrawColor } from '../../../shared/drawColors';
 import type { MonsterDef, Token } from '../../../shared/types';
@@ -116,10 +116,18 @@ export default function Table() {
     live.upsertToken(scene.id, token);
   };
 
-  const calibrate = (px: number) => {
-    const raw = window.prompt(`How many feet is that line? (It is ${Math.round(px)} screen-independent map pixels.)`, '30');
+  const calibrate = async (px: number) => {
+    const raw = await promptDialog({
+      title: 'Set the grid scale',
+      label: 'Length of the line in feet',
+      hint: `The line you drew is ${Math.round(px)} map pixels long.`,
+      defaultValue: '30',
+      inputMode: 'decimal',
+      confirmLabel: 'Set scale',
+      validate: v => (Number(v) > 0 ? null : 'Enter a distance greater than 0 feet.'),
+    });
+    if (raw === null) return;
     const feet = Number(raw);
-    if (!feet || feet <= 0) return;
     const cells = feet / scene.ftPerCell;
     const grid = Math.max(20, Math.min(200, Math.round(px / cells)));
     live.updateScene(scene.id, { gridPx: grid });

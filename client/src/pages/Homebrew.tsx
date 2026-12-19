@@ -16,7 +16,7 @@ import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/source
 import type { ContentEntry, ContentType, MonsterDef, RefData } from '../../../shared/types';
 import {
   Avatar, Box, Button, Card, Catalogue, Chip, Column, ConfirmButton, Dialog, Divider, Dropdown, EmptyState, Grid, Heading, ListItem, Page,
-  PageHeader, PageBody, Row, SearchInput, Text, TWO_COLUMN_SPLIT_PX,
+  PageHeader, PageBody, Row, SearchInput, Text, TWO_COLUMN_SPLIT_PX, confirmDialog,
 } from '../ui';
 import { SchemaFields } from '../components/ContentForm';
 
@@ -150,9 +150,13 @@ export default function Homebrew() {
   const ready = source === 'homebrew' ? entries !== null : type === 'monster' ? srdMonsters !== null : refs !== null;
 
   /** Moving away from an edited form asks first, so a misclick does not lose the work. */
-  const leave = () => !dirty || window.confirm('Discard your unsaved changes?');
-  const choose = (next: Selection) => {
-    if (!leave()) return;
+  const confirmDiscard = () => confirmDialog({
+    title: 'Discard unsaved changes?', message: "Your edits to this entry haven't been saved.",
+    confirmLabel: 'Discard changes', cancelLabel: 'Keep editing', tone: 'danger',
+  });
+  const leave = async () => !dirty || await confirmDiscard();
+  const choose = async (next: Selection) => {
+    if (!(await leave())) return;
     if (dirty) setSaves(n => n + 1);
     setDirty(false); setSelection(next);
   };
@@ -167,10 +171,16 @@ export default function Homebrew() {
   // link, which drops ?type=).
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
     dirty && (currentLocation.pathname !== nextLocation.pathname || typeOf(new URLSearchParams(nextLocation.search)) !== type));
+  // The answer is async now, so a re-render while blocked must not ask a second time.
+  const asking = useRef(false);
   useEffect(() => {
-    if (blocker.state !== 'blocked') return;
-    if (window.confirm('Discard your unsaved changes?')) blocker.proceed(); else blocker.reset();
-  }, [blocker]);
+    if (blocker.state !== 'blocked' || asking.current) return;
+    asking.current = true;
+    void confirmDiscard().then(ok => {
+      asking.current = false;
+      if (ok) blocker.proceed(); else blocker.reset();
+    });
+  }, [blocker]); // eslint-disable-line react-hooks/exhaustive-deps
   // Once the type has changed (the blocker already asked), the form for the old one closes.
   const shownType = useRef(type);
   useEffect(() => {
@@ -188,10 +198,10 @@ export default function Homebrew() {
     setDirty(false); setSelection(null);
   }, [open, ready, selected]); // eslint-disable-line react-hooks/exhaustive-deps
   /** An open SRD or homebrew entry belongs to one source's list, so switching source closes it. */
-  const changeSource = (s: Source) => {
+  const changeSource = async (s: Source) => {
     if (s === source) return;
     if (selection?.kind === 'item') {
-      if (!leave()) return;
+      if (!(await leave())) return;
       setDirty(false); setSelection(null);
     }
     setSource(s); setQ(''); setBook('');

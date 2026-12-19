@@ -6,7 +6,7 @@ import { popOutSheet } from '../lib/windows';
 import { useStore } from '../lib/store';
 import { useDeriveRefs } from '../lib/ruleset';
 import { live } from '../lib/socket';
-import { Avatar, Button, Card, Chip, EmptyState, Grid, Heading, Icon, Label, LinkButton, ListItem, Page, PageHeader, PageBody, Row, Column, Text } from '../ui';
+import { Avatar, Button, Card, Chip, EmptyState, Grid, Heading, Icon, Label, LinkButton, ListItem, Page, PageHeader, PageBody, Row, Column, Text, confirmDialog } from '../ui';
 import { deriveCharacter } from '../../../shared/character';
 import { characterDrop, DRAG_TYPE } from '../lib/rules-ui';
 import type { CharacterRecord } from '../../../shared/types';
@@ -74,7 +74,12 @@ export default function Characters() {
                     {gm && <Button size="sm" onClick={() => placeOnMap(rec)}><MapIcon size="sm" /> Place</Button>}
                     {(gm || mine) && (
                       <Button variant="ghost" size="sm" aria-label={`Delete ${rec.data.name}`} onClick={async () => {
-                        if (!confirm(`Delete ${rec.data.name || 'this character'}? Their tokens stay on the map.`)) return;
+                        const ok = await confirmDialog({
+                          title: `Delete ${rec.data.name || 'this character'}?`,
+                          message: 'Their tokens stay on the map.',
+                          confirmLabel: 'Delete character', tone: 'danger',
+                        });
+                        if (!ok) return;
                         try {
                           await live.deleteCharacter(rec.id);
                           setCharacters(characters.filter(c => c.id !== rec.id));
