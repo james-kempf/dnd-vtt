@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx';
+import { Column } from './Flex';
 
-// Quick-info tile: label or icon on top, value in the middle, caption at the bottom. The fixed height keeps rows aligned.
-// Tiles are controls, not cards: they keep py-2.5 padding rather than the card INSET token.
+// Quick-info tile: label or icon on top, value in the middle, caption at the bottom. The tile fills its grid cell.
+// Tiles are controls, not cards: they keep p-2 padding rather than the card INSET token.
 const STAT_TILE = {
-  // Every tile is 85px wide, wherever it sits: three tiles and two 12px gaps (279px) fit the 280px ability track.
-  // The width is fixed and the tile never shrinks, so a row lines its tiles up instead of stretching them; never use
-  // `w-full shrink-0` here (a tile that claims the whole row pushes its siblings over one another).
-  base: 'panel relative flex flex-col items-center w-[85px] shrink-0 h-[95px] px-1 py-2.5',
+  base: 'panel relative flex flex-col items-center p-2',
   captioned: 'justify-between',
   interactive: 'card-hover',
   selected: 'border-gold',
@@ -20,27 +18,30 @@ export interface StatTileProps {
   badge?: ReactNode;
   onClick?: () => void;
   selected?: boolean;
-  'aria-label'?: string;
   className?: string;
+  /** Share of its row's free space the tile takes when it sits in a flex row (`flex-grow`). Omit for no grow. */
+  grow?: number;
 }
 
-export function StatTile({ top, value, bottom, badge, onClick, selected, 'aria-label': label, className }: StatTileProps) {
+export function StatTile({ top, value, bottom, badge, onClick, selected, className, grow }: StatTileProps) {
   const body = (
-    <>
+    <Column grow gap="sm" justify="space-between" align="center">
       {top}
       {value}
-      {bottom}
+      {bottom || <span className="h-2"></span>}
       {badge}
-    </>
+    </Column>
   );
+  const growing = grow !== undefined && grow > 0;
+  const style = growing ? { flexGrow: grow } : undefined;
   const tone = cx(
     bottom ? STAT_TILE.captioned : undefined,
     selected && STAT_TILE.selected,
     className,
   );
-  if (!onClick) return <div className={cx(STAT_TILE.base, tone)}>{body}</div>;
+  if (!onClick) return <div className={cx(STAT_TILE.base, tone)} style={style}>{body}</div>;
   return (
-    <button type="button" onClick={onClick} aria-pressed={selected} aria-label={label}
-      className={cx(STAT_TILE.base, STAT_TILE.interactive, tone)}>{body}</button>
+    <button type="button" onClick={onClick}
+      className={cx(STAT_TILE.base, STAT_TILE.interactive, tone)} style={style}>{body}</button>
   );
 }

@@ -44,8 +44,9 @@ export type BoxMeasure = keyof typeof BOX.measure;
 
 export interface BoxStyle {
   pad?: Space | BoxPadSpecial;
-  /** Takes the remaining space in a flex column and may shrink below its content: `flex-1 min-h-0`. */
-  grow?: boolean;
+  /** Takes the remaining space in a flex column and may shrink below its content: `flex-1 min-h-0`. A number other than 1
+   *  is that share of the space (`flex-grow: n`, set inline on Box). */
+  grow?: boolean | number;
   minHeight0?: boolean;
   minWidth0?: boolean;
   relative?: boolean;
@@ -70,7 +71,7 @@ export function boxClass({ pad, grow, minHeight0, minWidth0, relative, scroll, m
   const special = pad && pad in BOX.special ? BOX.special[pad as BoxPadSpecial] : undefined;
   return cx(
     special ?? (pad !== undefined && SPACE.pad[pad as Space]),
-    grow && BOX.grow,
+    !!grow && BOX.grow,
     minHeight0 && BOX.minHeight0,
     minWidth0 && BOX.minWidth0,
     relative && BOX.relative,
@@ -95,9 +96,11 @@ export interface BoxProps extends BoxStyle, HTMLAttributes<HTMLElement> {
   children?: ReactNode;
 }
 
-export function Box({ as: Tag = 'div', className, children, ...rest }: BoxProps) {
+export function Box({ as: Tag = 'div', className, children, style, ...rest }: BoxProps) {
   const { pad, grow, minHeight0, minWidth0, relative, scroll, maxHeight, measure, enter, height, mt, mb, column, gap, textCenter, container, ...html } = rest as BoxProps;
+  // flex-1's grow is 1; any other ratio goes inline. A caller's `style` still wins.
+  const ratio = typeof grow === 'number' && grow > 0 && grow !== 1 ? { flexGrow: grow, ...style } : style;
   return (
-    <Tag className={cx(boxClass({ pad, grow, minHeight0, minWidth0, relative, scroll, maxHeight, measure, enter, height, mt, mb, column, gap, textCenter, container }), className)} {...html}>{children}</Tag>
+    <Tag className={cx(boxClass({ pad, grow, minHeight0, minWidth0, relative, scroll, maxHeight, measure, enter, height, mt, mb, column, gap, textCenter, container }), className)} style={ratio} {...html}>{children}</Tag>
   );
 }

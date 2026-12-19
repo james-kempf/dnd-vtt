@@ -3,14 +3,20 @@
 // The level is changed only through Level up (components/LevelUp.tsx) or by removing the top level, so every
 // level's choices are recorded in `levels` (shared/levelup.ts).
 //
-// Layout follows the desktop spec: at 1200px+ the sheet is a fixed three-column body (saves/senses/
-// proficiencies | skills | combat strip + tabbed box), with a header and a row of stat tiles above.
-// The quick-info and body tracks are a Grid (SHEET_TRACKS): two equal columns of at least 280px, or one when the pane
-// is narrower, with the wide track spanning the full width; from 1200px the exact 280 | 280 | 616 tracks. Section titles sit in CardFooter, not headers. Exceptions: the combat card
-// labels its sub-sections at their top (they are compact blocks), the tabbed box's tab bar is its
-// title, and the HP card's "Hit points" caption sits under its readout (a compact stat block).
-// The 1200px breakpoint is container-relative (@container on the wrapper): it follows the width of the
-// sheet's pane, so the dock and pop-out variants switch layouts with their panel width, not the viewport.
+// Layout: a header card, then one body Grid (SHEET_COLUMNS) of five items in reading order: abilities, vitals
+// (proficiency/speed/inspiration, hit points and the combat strip of initiative, armor class and conditions), the saves
+// stack (saving throws, senses, proficiencies & training), skills, and the tabbed box. Breakpoints are container widths
+// of the sheet's pane (`@container` on PageBody or the dock/pop-out wrapper), not the viewport:
+// - below 576px (`@xl`): one column, every item stacked in that order.
+// - 576px+: two columns. Abilities, vitals and the tabbed box span both; saves and skills sit side by side.
+// - 1200px+: 280 | 280 | 616 (as fractions, so a track never overflows). Abilities span the first two columns; vitals
+//   take the third column over two rows; saves and skills fill the first two columns below the abilities; the tabbed
+//   box sits under the vitals in the third column.
+// The combat strip is inside the vitals item, so it stays directly under the hit points at every width. Rows size to
+// their content and every wrapping group breaks onto a new line instead of shrinking under its minimum, so cards never
+// overlap. Section titles sit in CardFooter, not headers. Exceptions: the combat card labels its sub-sections at their
+// top (they are compact blocks), the tabbed box's tab bar is its title, and the HP card's "Hit points" caption sits under
+// its readout (a compact stat block).
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight, ArrowUpCircle, Undo2 } from '../ui/icons';
@@ -28,22 +34,17 @@ import { useDeriveRefs, useOutsideRuleset, useRulesetRefs } from '../lib/ruleset
 import type { CharacterData, ClassDef, Derived, FeatureEntry, FeatureUses, RefData, Ruleset, SpellDef } from '../../../shared/types';
 import { roll as rollDice } from '../../../shared/dice';
 
-// At most two equal tracks of at least 280px (one when the grid is narrower than 280 + 12 + 280); `min(…, 100%)` keeps a
-// track inside a pane narrower than 280px. From 1200px the class below sets the snapshot's tracks: 280 + 12 + 280 + 12 + 616.
-const SHEET_TRACKS = 'repeat(auto-fit, minmax(min(100%, max(280px, calc((100% - 0.75rem) / 2))), 1fr))';
-const SHEET_TRACKS_1200 = '@[1200px]:grid-cols-[280px_280px_616px]';
-// The 616px track spans every column below 1200px and takes the third track from 1200px.
-const WIDE_TRACK = 'col-span-full @[1200px]:col-span-1';
-import {
-  Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, ImageUpload, Input, Label, LinkButton, LineBreak,
-  List, ListItem, NumberStepper, Dropdown, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead,
-  TableHeaderCell, TableRow, Text, TextButton, Textarea, Toolbar, CardFooter,
-  AttackHeader, ArmorTile, ConditionList, ConditionPopover, DeathSaves, HitPointsCard, InitiativeTile, InspirationMark,
-  InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetCard, SheetPanel,
-  SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter,
-  TileLabel, TileValue, CombatStrip, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips,
-  Page, PageBody,
-} from '../ui';
+// Body tracks (see the layout note above). From 1200px the 280 | 280 | 616 split is kept as fractions with a 0 minimum.
+const SHEET_COLUMNS = { xs: 1, '@xl': 2, '@1200': 'minmax(0, 280fr) minmax(0, 280fr) minmax(0, 616fr)' };
+// From 1200px: abilities | vitals (first half) | the rest. The last row is flexible, so the tall saves and skills
+// items (which span rows 2 and 3) grow it rather than row 2, and the tabbed box starts right under the vitals.
+const SHEET_ROWS = { '@1200': 'auto auto 1fr' };
+// Proficiency/speed/inspiration beside the hit points: two tracks of at least 300px (the 616px column fits both), one
+// below that. `min(…, 100%)` keeps a track inside a narrower pane.
+const VITALS_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr))';
+// The three tiles: at least 92px each (the Proficiency caption's width), so they wrap to two a line before they squeeze.
+const TILE_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr))';
+import { Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, GridItem, ImageUpload, Input, LinkButton, LineBreak, List, ListItem, NumberStepper, Dropdown, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextButton, Textarea, Toolbar, CardFooter, AttackHeader, ArmorTile, ConditionList, ConditionPopover, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter, TileLabel, TileValue, CombatStrip, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2 } from '../ui';
 import { characterDrop, matchEquipment, uid } from '../lib/rules-ui';
 import { popOutSheet } from '../lib/windows';
 
@@ -132,7 +133,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const patch = (p: Partial<CharacterData>) => draft && commit({ ...draft, ...p });
 
   if (!refs || !offers) {
-    const loading = <Box pad="2xl"><Text tone="muted">Loading rules…</Text></Box>;
+    const loading = <Box pad="2xl"><P tone="muted">Loading rules…</P></Box>;
     return variant === 'page'
       ? <Page><PageBody>{loading}</PageBody></Page>
       : loading;
@@ -165,7 +166,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       .map(id => refs.feats.find(f => f.id === id)?.name ?? id!),
   ] : [];
   const roll = (expression: string, label: string, mm: Mode = mode) => live.roll({ expression, label, mode: mm });
-  const check = (ab: Ability, label?: string) => roll(`1d20${fmtMod(d.checks[ab])}`, label ?? `${ABILITY_NAMES[ab]} check`);
+  const check = (ab: Ability) => roll(`1d20${fmtMod(d.checks[ab])}`, `${ABILITY_NAMES[ab]} check`);
   const save = (ab: Ability) => roll(`1d20${fmtMod(d.saves[ab].value)}`, `${ABILITY_NAMES[ab]} save`);
   const skill = (sid: string) => {
     const s = SKILLS.find(x => x.id === sid)!;
@@ -270,11 +271,11 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                         <TableCell tone="parch">{a.name}</TableCell>
                         <TableCell size="xs" tone="muted" numeric>{a.range}</TableCell>
                         <TableCell center>
-                          <RollChip kind="attack" onClick={() => roll(`1d20${fmtMod(a.bonus)}`, `${a.name} attack`)} aria-label={`${a.name} attack ${fmtMod(a.bonus)}`}>{fmtMod(a.bonus)}</RollChip>
+                          <RollChip kind="attack" onClick={() => roll(`1d20${fmtMod(a.bonus)}`, `${a.name} attack`)}>{fmtMod(a.bonus)}</RollChip>
                         </TableCell>
                         <TableCell>
-                          <RollChip kind="damage" onClick={() => roll(a.damage, `${a.name} damage (${a.damageType})`)} aria-label={`${a.name} damage ${a.damage}`}>
-                            {a.damage} <Text as="span" size="xs" tone="muted">{a.damageType}</Text>
+                          <RollChip kind="damage" onClick={() => roll(a.damage, `${a.name} damage (${a.damageType})`)}>
+                            {a.damage} <Caption as="span">{a.damageType}</Caption>
                           </RollChip>
                         </TableCell>
                         <TableCell last size="xs" tone="muted">
@@ -298,7 +299,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <Chip tone="gold">DC {d.spellcasting.saveDc}</Chip>
               <Chip>{d.spellcasting.ability.toUpperCase()}</Chip>
             </Row>
-            <Row wrap gap="xs" align="stretch" role="group" aria-label="Spell slots">
+            <Row wrap gap="xs" align="stretch">
               {slots.map((max, i) => max > 0 && (
                 <SlotLevel key={i} level={i + 1} max={max} used={draft.slotsUsed[i] ?? 0} left={slotsLeft[i]}
                   onToggle={(k, wasUsed) => { const u = [...draft.slotsUsed]; u[i] = wasUsed ? k : k + 1; patch({ slotsUsed: u }); }} />
@@ -328,11 +329,11 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <Chip numeric tone={d.encumbrance !== 'none' ? 'enemy' : 'plain'}>{d.weight} / {d.carryCapacity} lb{d.encumbrance !== 'none' ? ` · ${d.encumbrance}` : ''}</Chip>
             </Row>
             <Box measure="md">
-              <Grid columns={5} gap="xs" role="group" aria-label="Currency">
+              <Grid columns={5} gap="xs">
                 {(['cp', 'sp', 'ep', 'gp', 'pp'] as const).map(k => (
-                  <Card as="label" key={k} surface="inset" textCenter>
-                    <Label as="span" block mb="xs">{k}</Label>
-                    <Input type="number" min={0} numeric variant="currency" value={draft.currency[k]} onChange={e => patch({ currency: { ...draft.currency, [k]: Math.max(0, Number(e.target.value) || 0) } })} aria-label={k.toUpperCase()} />
+                  <Card as="label" key={k} surface="inset" textCenter column gap="xs">
+                    <Label as="span">{k}</Label>
+                    <Input type="number" min={0} numeric align="center" value={draft.currency[k]} onChange={e => patch({ currency: { ...draft.currency, [k]: Math.max(0, Number(e.target.value) || 0) } })} />
                   </Card>
                 ))}
               </Grid>
@@ -346,9 +347,9 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   )}
                   {/* An explicit 8rem basis: the name truncates instead of pushing the controls down, until 8rem no longer fits. */}
                   <Column as="span" grow basis="8rem">
-                    <Text as="span" truncate tone="parch">{it.name}</Text>
+                    <P as="span" tone="parch" className="truncate">{it.name}</P>
                   </Column>
-                  <Text as="span" size="xs" tone="muted" numeric nowrap>{(it.weight * it.qty).toFixed(1)} lb</Text>
+                  <Caption as="span" numeric className="whitespace-nowrap">{(it.weight * it.qty).toFixed(1)} lb</Caption>
                   <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
                   <ConfirmButton variant="ghost" size="sm" label={`Drop ${it.name}`} idle={<Trash2 size="sm" />} armed="Drop?" onConfirm={() => setInv(inv.filter((_, j) => j !== i))} />
                 </InventoryRow>
@@ -391,9 +392,9 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   };
 
   const abilityTile = (a: Ability) => (
-    <StatTile key={a} onClick={() => check(a)} aria-label={`${ABILITY_NAMES[a]} check ${fmtMod(d.checks[a])}`}
-      top={<TileLabel>{a.toUpperCase()}</TileLabel>}
-      value={<TileValue>{fmtMod(d.mods[a])}</TileValue>}
+    <StatTile key={a} grow={1} onClick={() => check(a)}
+      top={<Label>{a.toUpperCase()}</Label>}
+      value={<H2>{fmtMod(d.mods[a])}</H2>}
       badge={<ScoreBadge value={d.scores[a]} />} />
   );
 
@@ -403,41 +404,43 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         <LevelUpDialog character={draft} refs={refs} onClose={() => setLevelUpOpen(false)}
           onConfirm={next => { commit(next); setLevelUpOpen(false); showToast(`${next.name || 'The hero'} reached level ${next.level}.`); }} />
       )}
-      <Box as="fieldset" disabled={!canEdit} column gap="md">
+      {/* minWidth0: a fieldset's default minimum width is its content's, which would push the sheet past a narrow pane. */}
+      <Box as="fieldset" disabled={!canEdit} column gap="md" minWidth0>
 
-        {/* ---------- Header: portrait, name, level, XP, rests. Row 1 is 100px, the header's height. ---------- */}
+        {/* ---------- Header: portrait, name, level, XP, rests. ---------- */}
         <Card>
           <Row wrap>
-            <Portrait size="sm" url={draft.portrait} disabled={!canEdit} onChange={url => patch({ portrait: url })} />
-            {/* An explicit 12rem basis, not the name input's default width: the name wraps below the portrait only when 12rem does not fit beside it. */}
-            <Column grow basis="12rem" gap="xs">
-              <Input variant="title" value={draft.name} onChange={e => patch({ name: e.target.value })} aria-label="Character name" maxLength={60} />
-              <Text size="sm" tone="muted" capitalize>{draft.race} · {cls.name} {draft.level}{subclassName ? ` (${subclassName})` : ''}{background ? ` · ${background.name}` : ''}</Text>
-              {ruleset && outsidePicks.length > 0 && (
-                <Row wrap gap="xs">{outsidePicks.map(n => <OutsideRulesetBadge key={n} ruleset={ruleset} name={n} />)}</Row>
-              )}
-            </Column>
-            <Row wrap gap="md">
-              <Field label="Level" group>
-                <Row gap="xs">
-                  <Chip numeric>{draft.level}</Chip>
+            {/* Stretch, so the auto-size portrait takes the height of the name/XP column beside it. */}
+            <Row grow>
+              <Portrait size="auto" url={draft.portrait} disabled={!canEdit} onChange={url => patch({ portrait: url })} />
+              <Column grow>
+                <SheetNameInput value={draft.name} onChange={e => patch({ name: e.target.value })} maxLength={60} />
+                <SheetSubtitle>{draft.race} · {cls.name} {draft.level}{subclassName ? ` (${subclassName})` : ''}{background ? ` · ${background.name}` : ''}</SheetSubtitle>
+                {ruleset && outsidePicks.length > 0 && (
+                  <Row wrap gap="xs">{outsidePicks.map(n => <OutsideRulesetBadge key={n} ruleset={ruleset} name={n} />)}</Row>
+                )}
+                <Row wrap>
+                  <ProgressBar width="full" {...xpBarProps(draft.xp, draft.level)} />
                   {/* Players see it only with the XP for the next level (the server enforces the same rule); the GM can
                       always level, and sees it gold once the XP is there. */}
                   {(gm || (canEdit && canLevelUp(draft.level, draft.xp))) && (
-                    <Button size="sm" variant={canLevelUp(draft.level, draft.xp) ? 'primary' : 'default'} onClick={() => draft.level >= 20 ? showToast('Level 20 is the highest level.', 'error') : setLevelUpOpen(true)}><ArrowUpCircle size="sm" /> Level up</Button>
+                    <Button size="sm"
+                      variant={canLevelUp(draft.level, draft.xp) ? 'primary' : 'default'}
+                      onClick={() => draft.level >= 20 ? showToast('Level 20 is the highest level.', 'error') : setLevelUpOpen(true)}>
+                      <ArrowUpCircle size="sm" /> Level up
+                    </Button>
                   )}
                   {draft.level > 1 && (
                     <ConfirmButton variant="ghost" size="sm" label={`Remove level ${draft.level}`} idle={<Undo2 size="sm" />} armed={`Remove level ${draft.level}?`}
                       onConfirm={() => { commit(removeTopLevel(draft, refs)); showToast(`Removed level ${draft.level}.`); }} />
                   )}
                 </Row>
-              </Field>
-              <XpBar xp={draft.xp} level={draft.level} />
+              </Column>
             </Row>
-            <Row wrap gap="xs">
+            <Row wrap>
               {/* Actions stay enabled and explain a refusal in a toast, so nothing is disabled without a reason. */}
               <Button size="sm" onClick={dropTheTable}><MapPin size="sm" /> Place on map</Button>
-              <Label as="span" className="mr-1">Hit dice</Label>
+              <Label as="span">Hit dice</Label>
               <Chip numeric title="Hit dice remaining">{d.hitDice.remaining} / {d.hitDice.total} d{d.hitDice.die}</Chip>
               {/* With no hit dice left the rest still recovers short-rest features (and pact slots); it just heals nothing. */}
               <Button size="sm" onClick={() => shortRest(d.hitDice.remaining < 1 ? 0 : 1)}><Coffee size="sm" /> Short rest</Button>
@@ -446,56 +449,88 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           </Row>
         </Card>
 
-        {/* ---------- Quick info: abilities, proficiency, speed, inspiration, hit points. At 1200px+ it matches the snapshot:
-            abilities 1-3 and 4-6 on 280px tracks, then a 616px track with proficiency/speed/inspiration and HitPoints at its
-            right edge. The tracks are 12px apart (gap md): 280 + 12 + 280 + 12 + 616 = 1200. Every StatTile is a fixed 85px
-            wide (three tiles and two gaps, 279px, fit a 280px track) and 95px tall, so tiles match everywhere and rows stay level.
-            Below 1200px the grid has two equal tracks (one on a narrow pane) and the third track spans the full width, so
-            nothing overflows a narrow window. Below 1200px the HP card is full width, so it wraps below the third track's tiles. Every tile row is justify-around, so each tile sits in
-            the middle of its share of the row (gap md stays the minimum spacing). ---------- */}
-        <Grid role="group" aria-label="Quick info" gap="md" tracks={SHEET_TRACKS} className={SHEET_TRACKS_1200}>
-          <Row justify="space-around" gap="md">
-            {ABILITIES.slice(0, 3).map(abilityTile)}
-          </Row>
-          <Row justify="space-around" gap="md">
-            {ABILITIES.slice(3).map(abilityTile)}
-          </Row>
-          <Row wrap gap="md" align="stretch" className={WIDE_TRACK}>
-            <Row grow justify="space-around" gap="md">
-              <StatTile
-                top={<TileLabel>Proficiency</TileLabel>}
-                value={<TileValue>{fmtMod(d.prof)}</TileValue>}
-                bottom={<Label as="span" size="tile" leading="none" tone="parch">Bonus</Label>} />
-              <StatTile
-                top={<TileLabel>Walking</TileLabel>}
-                value={<TileValue>{d.speed}<Text as="span" size="xs" tone="muted"> ft.</Text></TileValue>}
-                bottom={<Label as="span" size="tile" leading="none" tone="parch">Speed</Label>} />
-              <StatTile selected={draft.inspiration} onClick={() => patch({ inspiration: !draft.inspiration })}
-                top={<InspirationMark on={draft.inspiration} />}
-                bottom={<Label as="span" size="tile" center tone="parch" className="leading-[11px]">Heroic<LineBreak />Inspiration</Label>} />
-            </Row>
-            <HitPoints current={draft.hpCurrent} max={d.maxHp} temp={draft.hpTemp} onChange={patch} />
-          </Row>
-        </Grid>
+        {/* ---------- Body: one grid (see the layout note at the top of the file). Five items in reading order:
+            abilities, vitals (proficiency/speed/inspiration, hit points, combat strip), saves stack, skills, tabbed box.
+            The combat strip lives inside the vitals item, so it sits directly under the hit points at every width. ---------- */}
+        <Grid gap="md" columns={SHEET_COLUMNS} rows={SHEET_ROWS}>
+          {/* Abilities: three tiles a row, six from 448px of the sheet's container. */}
+          <GridItem colSpan={{ '@xl': 2 }}>
+            <Grid columns={{ xs: 3, '@md': 6 }} gap="md">
+              {ABILITIES.map(abilityTile)}
+            </Grid>
+          </GridItem>
 
-        {/* ---------- Body: the same tracks as quick info. From 1200px the body takes the fieldset's remaining height
-            (`grow min-h-0`) and its single row is that height (`minmax(0, 1fr)`), so each column is exactly the body's
-            height and its lists scroll inside it. Below 1200px rows size to their content. ---------- */}
-        <Grid gap="md" tracks={SHEET_TRACKS} className={`${SHEET_TRACKS_1200} grow min-h-0 @[1200px]:grid-rows-[minmax(0,1fr)]`}>
-          {/* ---------- Column A: saving throws, senses, proficiencies & training. Stacked with the gap-3 token (12px). ---------- */}
-          <Column gap="md" className="min-h-0">
-            <SheetCard slot="saves">
+          {/* Vitals. The tile group and the hit points share a line when both get 300px and the hit points wrap below the
+              tiles otherwise; the combat strip always follows the hit points. */}
+          <GridItem colSpan={{ '@xl': 2, '@1200': 1 }} rowSpan={{ '@1200': 2 }} column gap="md">
+            <Grid columns={VITALS_COLUMNS} gap="md">
+              <Grid columns={TILE_COLUMNS} gap="md">
+                <StatTile grow={1}
+                  top={<Label>Proficiency</Label>}
+                  value={<H2>{fmtMod(d.prof)}</H2>}
+                  bottom={<Caption>Bonus</Caption>} />
+                <StatTile grow={1}
+                  top={<Label>Walking</Label>}
+                  value={<H2>{d.speed}<Caption as="span"> ft.</Caption></H2>}
+                  bottom={<Caption>Speed</Caption>} />
+                <StatTile grow={1} selected={draft.inspiration} onClick={() => patch({ inspiration: !draft.inspiration })}
+                  top={<InspirationMark on={draft.inspiration} />}
+                  bottom={<Caption>Heroic<LineBreak />Inspiration</Caption>} />
+              </Grid>
+              <HitPoints current={draft.hpCurrent} max={d.maxHp} temp={draft.hpTemp} onChange={patch} />
+            </Grid>
+            <CombatStrip>
+              <StatTile onClick={() => roll(`1d20${fmtMod(d.initiative)}`, 'Initiative')}
+                top={<TileLabel>Initiative</TileLabel>}
+                value={<TileValue>{fmtMod(d.initiative)}</TileValue>} />
+              <ArmorTile ac={d.ac} source={d.acSource} />
+              <CombatCard>
+                <SheetSection>
+                  <TileLabel>Exhaustion &amp; death</TileLabel>
+                  <Row wrap justify="space-between" gap="sm">
+                    <Caption as="span">Exhaustion</Caption>
+                    <NumberStepper label="Exhaustion level" value={draft.exhaustion} min={0} max={6} onChange={n => patch({ exhaustion: n })} />
+                  </Row>
+                  {draft.hpCurrent === 0 && (
+                    <DeathSaves successes={draft.deathSaves.successes} failures={draft.deathSaves.failures}
+                      onChange={(kind, value) => patch({ deathSaves: { ...draft.deathSaves, [kind]: value } })}
+                      onRoll={() => roll('1d20', 'Death save')} />
+                  )}
+                </SheetSection>
+                <SheetSection relative ref={condRef}>
+                  <Row justify="space-between">
+                    <TileLabel>Conditions</TileLabel>
+                    <TextButton ref={condBtnRef} onClick={() => setCondOpen(o => !o)}>{condOpen ? 'Done' : 'Add active conditions'}</TextButton>
+                  </Row>
+                  <ConditionList>
+                    {activeConditions.length === 0 && <Caption as="span">None</Caption>}
+                    {activeConditions.map(c => <Chip key={c.id} tone="gold" title={c.description}>{c.name}</Chip>)}
+                  </ConditionList>
+                  {condOpen && (
+                    <ConditionPopover label="Conditions">
+                      {offers.conditions.map(c => {
+                        const on = draft.conditions.includes(c.id);
+                        return <Chip key={c.id} as="button" type="button" pressed={on} title={c.description} onClick={() => patch({ conditions: on ? draft.conditions.filter(x => x !== c.id) : [...draft.conditions, c.id] })} selected={on}>{c.name}</Chip>;
+                      })}
+                    </ConditionPopover>
+                  )}
+                </SheetSection>
+              </CombatCard>
+            </CombatStrip>
+          </GridItem>
+
+          {/* Saving throws, senses, proficiencies & training. The last card takes the rest of the cell's height. */}
+          <GridItem rowSpan={{ '@1200': 2 }} column gap="md">
+            <SheetCard>
               <SavesGrid>
                 {ABILITIES.map(a => (
-                  <SavePill key={a} ability={a} value={fmtMod(d.saves[a].value)} proficient={d.saves[a].proficient} onClick={() => save(a)}
-                    aria-label={`${ABILITY_NAMES[a]} save ${fmtMod(d.saves[a].value)}, ${d.saves[a].proficient ? 'proficient' : 'not proficient'}`} />
+                  <SavePill key={a} ability={a} value={fmtMod(d.saves[a].value)} proficient={d.saves[a].proficient} onClick={() => save(a)} />
                 ))}
               </SavesGrid>
-              <Text size="xs" tone="muted" center mt="md">Click a save to roll it.</Text>
               <CardFooter>Saving throws</CardFooter>
             </SheetCard>
 
-            <SheetCard slot="senses">
+            <SheetCard>
               <SenseList>
                 {([['Perception', d.passivePerception], ['Investigation', passive('investigation')], ['Insight', passive('insight')]] as const).map(([name, value]) => (
                   <SenseRow key={name} name={name} value={String(value)} />
@@ -504,7 +539,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <CardFooter>Senses</CardFooter>
             </SheetCard>
 
-            <SheetCard slot="proficiencies">
+            <SheetCard grow>
               <Box grow scroll="y" column gap="sm">
                 <ProfileGroup label="Armor" items={d.armorProfs} />
                 <ProfileGroup label="Weapons" items={cls.weapons} />
@@ -513,11 +548,11 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               </Box>
               <CardFooter>Proficiencies & training</CardFooter>
             </SheetCard>
-          </Column>
+          </GridItem>
 
-          {/* ---------- Column B: skills ---------- */}
-          <Column className="min-h-0">
-            <SheetCard slot="skills">
+          {/* Skills */}
+          <GridItem rowSpan={{ '@1200': 2 }} column>
+            <SheetCard grow>
               <Box mb="xs">
                 <Row justify="end">
                   <Segmented size="sm" label="Roll mode for checks" value={mode} onChange={setMode} options={[
@@ -547,55 +582,17 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   );
                 })}
               </Box>
-              <Text size="xs" tone="muted" center mt="sm">Click a dot to toggle proficiency.</Text>
+              <CardHint>Click a dot to toggle proficiency.</CardHint>
               <CardFooter>Skills</CardFooter>
             </SheetCard>
-          </Column>
+          </GridItem>
 
-          {/* ---------- Column C: combat strip + tabbed primary box. The strip's cards and the box below use the gap-3 token, and the strip starts on the column edge. ---------- */}
-          <Column gap="md" className={`${WIDE_TRACK} min-h-0`}>
-            <CombatStrip>
-              <InitiativeTile value={fmtMod(d.initiative)} onRoll={() => roll(`1d20${fmtMod(d.initiative)}`, 'Initiative')} aria-label={`Roll initiative ${fmtMod(d.initiative)}`} />
-              <ArmorTile ac={d.ac} source={d.acSource} />
-              <SheetCard slot="combat">
-                <SheetSection wideScroll>
-                  <TileLabel>Exhaustion &amp; death</TileLabel>
-                  <Row wrap justify="space-between" gap="sm">
-                    <Text as="span" size="xs" tone="muted">Exhaustion</Text>
-                    <NumberStepper label="Exhaustion level" value={draft.exhaustion} min={0} max={6} onChange={n => patch({ exhaustion: n })} />
-                  </Row>
-                  {draft.hpCurrent === 0 && (
-                    <DeathSaves successes={draft.deathSaves.successes} failures={draft.deathSaves.failures}
-                      onChange={(kind, value) => patch({ deathSaves: { ...draft.deathSaves, [kind]: value } })}
-                      onRoll={() => roll('1d20', 'Death save')} />
-                  )}
-                </SheetSection>
-                <SheetSection relative ref={condRef}>
-                  <Row justify="space-between">
-                    <TileLabel>Conditions</TileLabel>
-                    <TextButton ref={condBtnRef} aria-expanded={condOpen} onClick={() => setCondOpen(o => !o)}>{condOpen ? 'Done' : 'Add active conditions'}</TextButton>
-                  </Row>
-                  <ConditionList>
-                    {activeConditions.length === 0 && <Text as="span" size="xs" tone="muted">None</Text>}
-                    {activeConditions.map(c => <Chip key={c.id} tone="gold" title={c.description}>{c.name}</Chip>)}
-                  </ConditionList>
-                  {condOpen && (
-                    <ConditionPopover label="Conditions">
-                      {offers.conditions.map(c => {
-                        const on = draft.conditions.includes(c.id);
-                        return <Chip key={c.id} as="button" type="button" aria-pressed={on} title={c.description} onClick={() => patch({ conditions: on ? draft.conditions.filter(x => x !== c.id) : [...draft.conditions, c.id] })} selected={on}>{c.name}</Chip>;
-                      })}
-                    </ConditionPopover>
-                  )}
-                </SheetSection>
-              </SheetCard>
-            </CombatStrip>
-
-            {/* Tabbed primary box: fixed tab bar and chip row, one scroll region */}
-            <SheetCard slot="tabs">
+          {/* Tabbed primary box: fixed tab bar and chip row, one scroll region. */}
+          <GridItem colSpan={{ '@xl': 2, '@1200': 1 }} column>
+            <SheetCard grow bleed tall>
               <SheetTabBar label="Character sections">
                 {SHEET_TABS.map(t => (
-                  <Tab key={t.id} variant="underline" id={`${tabsId}-tab-${t.id}`} selected={tab === t.id} aria-controls={`${tabsId}-panel`} onSelect={() => setTab(t.id)}>{t.label}</Tab>
+                  <Tab key={t.id} variant="underline" id={`${tabsId}-tab-${t.id}`} selected={tab === t.id} onSelect={() => setTab(t.id)}>{t.label}</Tab>
                 ))}
               </SheetTabBar>
               {tab === 'spells' && d.spellcasting && (
@@ -609,7 +606,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                 {tabBody()}
               </SheetPanel>
             </SheetCard>
-          </Column>
+          </GridItem>
         </Grid>
       </Box>
     </>
@@ -619,20 +616,20 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
     return (
       <Page>
         <PageBody>
-          <Column>
-          <Row justify="space-between" className="pb-2">
-            <Row>
-              <LinkButton size="sm" to={`/c/${cid}/characters`}><ChevronLeft size="sm" /> Roster</LinkButton>
-              {!canEdit && (
-                <Text role="status" size="sm" tone="muted">Read-only: only the owner or the GM can edit this sheet.</Text>
-              )}
+          <Column gap="lg">
+            <Row wrap justify="space-between">
+              <Row wrap>
+                <LinkButton size="sm" to={`/c/${cid}/characters`}><ChevronLeft size="sm" /> Roster</LinkButton>
+                {!canEdit && (
+                  <P tone="muted">Read-only: only the owner or the GM can edit this sheet.</P>
+                )}
+              </Row>
+              <Row wrap>
+                <Button size="sm" onClick={() => openSheetInDock(id)}><PanelRight size="sm" /> Open to the side</Button>
+                <Button size="sm" onClick={() => popOutSheet(cid, id)}><AppWindow size="sm" /> Pop out</Button>
+              </Row>
             </Row>
-            <Row>
-              <Button size="sm" onClick={() => openSheetInDock(id)}><PanelRight size="sm" /> Open to the side</Button>
-              <Button size="sm" onClick={() => popOutSheet(cid, id)}><AppWindow size="sm" /> Pop out</Button>
-            </Row>
-          </Row>
-          {sheetContent}
+            {sheetContent}
           </Column>
         </PageBody>
       </Page>
@@ -687,10 +684,10 @@ function SpellPicker({ known, cls, character, refs, allSpells, ruleset, onChange
   return (
     <Card surface="inset" column gap="sm">
       <Row gap="sm" align="stretch">
-        <Input grow placeholder="Search class spells" value={q} onChange={e => setQ(e.target.value)} aria-label="Search class spells" />
-        <Dropdown<'all' | number> width="28" value={level} onChange={setLevel} aria-label="Spell level"
+        <Input grow placeholder="Search class spells" value={q} onChange={e => setQ(e.target.value)} />
+        <Dropdown<'all' | number> width="28" value={level} onChange={setLevel}
           options={[{ value: 'all', label: 'All levels' }, ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => ({ value: l, label: l === 0 ? 'Cantrip' : `Level ${l}` }))]} />
-        <Button variant="ghost" size="sm" onClick={() => setOpen(false)} aria-label="Close spell picker"><X size="sm" /></Button>
+        <Button variant="ghost" size="sm" onClick={() => setOpen(false)}><X size="sm" /></Button>
       </Row>
       <Box scroll="both" maxHeight="picker">
         <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
@@ -722,29 +719,29 @@ function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRemove, prep
   return (
     <Card as="li" surface="inset">
       <Row gap="sm">
-        {s.level > 0 && <Chip as="button" tone={prepared ? 'gold' : 'plain'} aria-pressed={prepared} onClick={onPrepare}>{prepared ? 'prepared' : 'not prepared'}</Chip>}
+        {s.level > 0 && <Chip as="button" tone={prepared ? 'gold' : 'plain'} pressed={prepared} onClick={onPrepare}>{prepared ? 'prepared' : 'not prepared'}</Chip>}
         <SpellDisclosure open={open} onClick={() => setOpen(o => !o)}>
-          <Text as="span" tone="parch">{s.name}</Text>
-          <Text as="span" size="xs" tone="muted"> · {s.level === 0 ? 'cantrip' : `L${s.level}`} {s.school}{s.concentration ? ' · conc.' : ''}</Text>
+          <P as="span" tone="parch">{s.name}</P>
+          <Caption as="span"> · {s.level === 0 ? 'cantrip' : `L${s.level}`} {s.school}{s.concentration ? ' · conc.' : ''}</Caption>
         </SpellDisclosure>
         {outsideOf && <OutsideRulesetBadge ruleset={outsideOf} />}
-        {s.damage && <Button size="sm" onClick={() => onRoll(s.damage!, `${s.name} (${s.damageType})`)} aria-label={`Roll ${s.name} damage`}>{s.damage}</Button>}
-        {s.healing && <Button size="sm" onClick={() => onRoll(`${s.healing}${fmtMod(mod)}`, `${s.name} healing`)} aria-label={`Roll ${s.name} healing`}>{s.healing}{fmtMod(mod)}</Button>}
-        {s.attack && <Button size="sm" onClick={() => onRoll(`1d20${fmtMod(mod)}`, `${s.name} spell attack`)} aria-label={`${s.name} spell attack`}>hit {fmtMod(mod)}</Button>}
+        {s.damage && <Button size="sm" onClick={() => onRoll(s.damage!, `${s.name} (${s.damageType})`)}>{s.damage}</Button>}
+        {s.healing && <Button size="sm" onClick={() => onRoll(`${s.healing}${fmtMod(mod)}`, `${s.name} healing`)}>{s.healing}{fmtMod(mod)}</Button>}
+        {s.attack && <Button size="sm" onClick={() => onRoll(`1d20${fmtMod(mod)}`, `${s.name} spell attack`)}>hit {fmtMod(mod)}</Button>}
         {s.save && <Chip tone="muted">DC {dc}</Chip>}
         <ConfirmButton variant="ghost" size="sm" label={`Forget ${s.name}`} idle={<X size="sm" />} armed="Forget?" onConfirm={onRemove} />
       </Row>
       {open && (
         <Box mt="sm" column gap="sm" enter>
-          <Text size="xs" tone="muted">{s.castingTime} · {s.range} · {s.components} · {s.duration}</Text>
-          <Text size="sm" tone="soft" leading="relaxed">{s.description}</Text>
+          <Caption>{s.castingTime} · {s.range} · {s.components} · {s.duration}</Caption>
+          <P tone="soft">{s.description}</P>
           {s.level > 0 && (
-            <Box className="pt-1">
+            <Box mt="xs">
               <Row gap="sm">
-                <Dropdown width="36" value={lvl} onChange={setLvl} aria-label="Slot level to use"
+                <Dropdown width="36" value={lvl} onChange={setLvl}
                   options={castLevels.map(l => ({ value: l, label: `Level ${l} slot` }))} />
                 <Button variant="primary" size="sm" disabled={!castLevels.length} onClick={() => onCast(lvl)}><Zap size="sm" /> Cast</Button>
-                {!castLevels.length && <Text as="span" size="xs" tone="muted">No slots left to cast this spell.</Text>}
+                {!castLevels.length && <Caption as="span">No slots left to cast this spell.</Caption>}
               </Row>
             </Box>
           )}
@@ -793,7 +790,7 @@ function UsesMarker({ name, uses: u, onChange }: { name: string; uses: FeatureUs
       {u.kind === 'pool' && (
         <>
           <NumberStepper label={`${name} ${u.unit ?? 'points'} left`} value={u.max - u.used} min={0} max={u.max} onChange={n => onChange(u.max - n)} />
-          <Text as="span" size="xs" tone="muted" numeric nowrap>/ {u.max}</Text>
+          <Caption as="span" numeric className="whitespace-nowrap">/ {u.max}</Caption>
         </>
       )}
       {u.kind === 'dc' && (
@@ -818,27 +815,19 @@ function AddItem({ onAdd, onCustom, refs }: { onAdd: (k: 'weapon' | 'armor' | 'g
           ...refs.equipment.gear.map(g => ({ value: `gear:${g.id}`, label: g.name })),
         ]} />
       <Row as="form" gap="xs" align="stretch" onSubmit={e => { e.preventDefault(); if (custom.trim()) { onCustom(custom.trim()); setCustom(''); } }}>
-        <Input width="36" placeholder="Custom item" value={custom} onChange={e => setCustom(e.target.value)} aria-label="Custom item name" maxLength={60} />
-        <Button size="sm" type="submit" aria-label="Add custom item"><Plus size="sm" /></Button>
+        <Input width="36" placeholder="Custom item" value={custom} onChange={e => setCustom(e.target.value)} maxLength={60} />
+        <Button size="sm" type="submit"><Plus size="sm" /></Button>
       </Row>
     </FieldAndAction>
   );
 }
 
-/** Read-only XP: the GM awards it from the table. The bar fills with progress inside the current level. */
-function XpBar({ xp, level }: { xp: number; level: number }) {
+/** Read-only XP inside the current level: the GM awards it from the table. Feeds the sheet's ProgressBar. */
+function xpBarProps(xp: number, level: number) {
   const { current, next, pct } = xpProgress(xp, level);
   const fmt = (n: number) => n.toLocaleString();
-  return (
-    <Field label="XP" group>
-      <Column gap="xs">
-        <div role="progressbar" aria-label="Experience points" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}
-          aria-valuetext={next === null ? `${fmt(current)} XP, highest level` : `${fmt(current)} of ${fmt(next)} XP for level ${level + 1}`}
-          className="h-2 w-36 overflow-hidden rounded-full border border-line-soft bg-well">
-          <div className="h-full bg-gold transition-[width]" style={{ width: `${pct}%` }} />
-        </div>
-        <Text size="xs" tone="muted" numeric aria-hidden>{next === null ? `${fmt(current)} XP · Max` : `${fmt(current)} / ${fmt(next)} XP`}</Text>
-      </Column>
-    </Field>
-  );
+  return {
+    value: Math.round(pct),
+    caption: next === null ? `${fmt(current)} XP · Max` : `${fmt(current)} / ${fmt(next)} XP`,
+  };
 }

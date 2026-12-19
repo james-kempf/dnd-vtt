@@ -105,7 +105,7 @@ export default function Spells() {
             ) : (
               <>
                 <Caption>{list.length} {list.length === 1 ? 'spell' : 'spells'}</Caption>
-                <Grid as="ul" tracks={CARD_TRACKS} gap="sm">
+                <Grid as="ul" columns={CARD_TRACKS} gap="sm">
                   {list.map(s => {
                     const active = selected?.id === s.id;
                     return (

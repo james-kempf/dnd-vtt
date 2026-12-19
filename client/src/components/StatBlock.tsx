@@ -150,7 +150,7 @@ export default function StatBlock({ m, onRoll, onDelete }: {
       <KeyValueList variant="runIn" items={vitals} />
       <div className="sb-rule" />
       {/* Three across in a narrow block (a dialog on a phone) so "14 (+2)" never breaks; six across from 384px. */}
-      <Grid columns={{ xs: 3, '@sm': 6 }} gap="none" rowGap="sm" className="text-center text-sm">
+      <Grid columns={{ xs: 3, '@sm': 6 }} columnGap="none" rowGap="sm" className="text-center text-sm">
         {ABILITIES.map(a => (
           <div key={a}>
             <Caption tone="inherit" className="uppercase font-semibold text-stat-red">{a}</Caption>

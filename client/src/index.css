@@ -8,6 +8,9 @@
 @theme {
   --font-display: "Cinzel", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  /* Named container width for the sheet's three-column layout (`@1200:`). In rem like Tailwind's `@sm`-`@xl`, so its
+     rules sort after theirs and win at 1200px+ (an arbitrary `@[1200px]:` sorts before them). */
+  --container-1200: 75rem;
   --color-ink: #0a0705;
   --color-panel: #1b130d;
   --color-panel-2: #241910;

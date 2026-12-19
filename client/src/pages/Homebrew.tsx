@@ -292,7 +292,7 @@ export default function Homebrew() {
             ) : (
               <>
                 <Caption>{shown.length} {shown.length === 1 ? schema.label.toLowerCase() : schema.plural.toLowerCase()}</Caption>
-                <Grid as="ul" tracks={CARD_TRACKS} gap="sm">
+                <Grid as="ul" columns={CARD_TRACKS} gap="sm">
                   {shown.map(i => {
                     const active = selected?.id === i.id && selected.source === i.source;
                     return (

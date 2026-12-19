@@ -146,7 +146,7 @@ export default function Bestiary() {
                 <EmptyState icon={<Skull size="lg" />} title="The bestiary is empty">Create a custom monster to add one.</EmptyState>
               )
             ) : (
-              <Grid as="ul" tracks={CARD_TRACKS} gap="sm" className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+              <Grid as="ul" columns={CARD_TRACKS} gap="sm" className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
                 {list.map(m => {
                   const active = selected?.id === m.id;
                   return (

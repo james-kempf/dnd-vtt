@@ -231,7 +231,7 @@ function LevelsInput({ f, value, onChange, errors, path }: { f: FieldDef; value:
   };
   return (
     <Grouped f={f} error={errors[path]} action={<Button size="sm" variant="ghost" onClick={fill} disabled={!cells.some(x => typeof x === 'number')}>Fill blanks</Button>}>
-      <Grid tracks={LEVEL_TRACKS} gap="xs">
+      <Grid columns={LEVEL_TRACKS} gap="xs">
         {cells.map((v, i) => (
           <Column key={i} gap="none" align="center">
             <Caption as="span" numeric>{i + 1}</Caption>
