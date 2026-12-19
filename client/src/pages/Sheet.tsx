@@ -16,11 +16,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight, ArrowUpCircle, Undo2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
+import { bus } from '../lib/bus';
 import { api } from '../lib/api';
 import { deriveCharacter, findSubclass, classSpells, characterSpellFilter, restFeatureUses } from '../../../shared/character';
 import { bookAbbr } from '../../../shared/sources';
 import { removeTopLevel, togglePrepared } from '../../../shared/levelup';
-import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, levelForXp, slotsRecoverOnShortRest, type Ability } from '../../../shared/rules';
+import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, canLevelUp, slotsRecoverOnShortRest, xpProgress, type Ability } from '../../../shared/rules';
 import { LevelUpDialog } from '../components/LevelUp';
 import OutsideRulesetBadge from '../components/OutsideRulesetBadge';
 import { useDeriveRefs, useOutsideRuleset, useRulesetRefs } from '../lib/ruleset';
@@ -103,10 +104,21 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
     };
   }, [condOpen]);
 
-  // Adopt server state unless the user is mid-edit.
+  // Adopt server state unless the user is mid-edit. XP changes only on the server (xp:award), so it is taken even
+  // mid-edit; the pending save's stale XP is ignored by the server.
   useEffect(() => {
-    if (rec && !dirty.current) setDraft(rec.data);
+    if (!rec) return;
+    if (!dirty.current) setDraft(rec.data);
+    else setDraft(d => (d && d.xp !== rec.data.xp ? { ...d, xp: rec.data.xp } : d));
   }, [rec?.updatedAt, rec?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The server refused a save (e.g. a level the stored XP does not allow): show the stored record again. A newer
+  // edit still waiting to go out is left alone; it is sent next and, if refused too, rolls back then.
+  useEffect(() => bus.on('character:saveRefused', () => {
+    if (dirty.current) return;
+    const stored = useStore.getState().characters.find(c => c.id === id);
+    if (stored) setDraft(stored.data);
+  }), [id]);
 
   const commit = (next: CharacterData) => {
     setDraft(next);
@@ -409,15 +421,18 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <Field label="Level" group>
                 <Row gap="xs">
                   <Chip numeric>{draft.level}</Chip>
-                  {/* Gold once the XP reaches the next level's threshold. */}
-                  <Button size="sm" variant={levelForXp(draft.xp) > draft.level ? 'primary' : 'default'} onClick={() => draft.level >= 20 ? showToast('Level 20 is the highest level.', 'error') : setLevelUpOpen(true)}><ArrowUpCircle size="sm" /> Level up</Button>
+                  {/* Players see it only with the XP for the next level (the server enforces the same rule); the GM can
+                      always level, and sees it gold once the XP is there. */}
+                  {(gm || (canEdit && canLevelUp(draft.level, draft.xp))) && (
+                    <Button size="sm" variant={canLevelUp(draft.level, draft.xp) ? 'primary' : 'default'} onClick={() => draft.level >= 20 ? showToast('Level 20 is the highest level.', 'error') : setLevelUpOpen(true)}><ArrowUpCircle size="sm" /> Level up</Button>
+                  )}
                   {draft.level > 1 && (
                     <ConfirmButton variant="ghost" size="sm" label={`Remove level ${draft.level}`} idle={<Undo2 size="sm" />} armed={`Remove level ${draft.level}?`}
                       onConfirm={() => { commit(removeTopLevel(draft, refs)); showToast(`Removed level ${draft.level}.`); }} />
                   )}
                 </Row>
               </Field>
-              <Field label="XP"><Input type="number" numeric width="24" value={draft.xp} min={0} onChange={e => patch({ xp: Math.max(0, Number(e.target.value) || 0) })} aria-label="Experience points" /></Field>
+              <XpBar xp={draft.xp} level={draft.level} />
             </Row>
             <Row wrap gap="xs">
               {/* Actions stay enabled and explain a refusal in a toast, so nothing is disabled without a reason. */}
@@ -807,5 +822,23 @@ function AddItem({ onAdd, onCustom, refs }: { onAdd: (k: 'weapon' | 'armor' | 'g
         <Button size="sm" type="submit" aria-label="Add custom item"><Plus size="sm" /></Button>
       </Row>
     </FieldAndAction>
+  );
+}
+
+/** Read-only XP: the GM awards it from the table. The bar fills with progress inside the current level. */
+function XpBar({ xp, level }: { xp: number; level: number }) {
+  const { current, next, pct } = xpProgress(xp, level);
+  const fmt = (n: number) => n.toLocaleString();
+  return (
+    <Field label="XP" group>
+      <Column gap="xs">
+        <div role="progressbar" aria-label="Experience points" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}
+          aria-valuetext={next === null ? `${fmt(current)} XP, highest level` : `${fmt(current)} of ${fmt(next)} XP for level ${level + 1}`}
+          className="h-2 w-36 overflow-hidden rounded-full border border-line-soft bg-well">
+          <div className="h-full bg-gold transition-[width]" style={{ width: `${pct}%` }} />
+        </div>
+        <Text size="xs" tone="muted" numeric aria-hidden>{next === null ? `${fmt(current)} XP · Max` : `${fmt(current)} / ${fmt(next)} XP`}</Text>
+      </Column>
+    </Field>
   );
 }

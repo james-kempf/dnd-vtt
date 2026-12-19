@@ -2,7 +2,7 @@
 // sync, roll modifiers) and the client (sheet, builder preview), so the numbers match.
 // Class features that change numbers (ASIs, Fighting Style, Draconic Resilience, Jack of All Trades,
 // Aura of Protection and so on) are applied here by feature id; the rest are listed in `features`.
-import { ABILITIES, type Ability, SKILLS, abilityMod, profBonus, spellSlots, fmtMod } from './rules';
+import { ABILITIES, type Ability, SKILLS, abilityMod, profBonus, spellSlots, fmtMod, xpFloor } from './rules';
 import { TWIN_SUFFIX, dropTwins } from './sources';
 import { prefer2024, raceAsiIgnored } from './ruleset';
 import type {
@@ -30,12 +30,24 @@ export function normalizeCharacter(data: Partial<CharacterData>): CharacterData 
   if (!Array.isArray(c.levels)) c.levels = [];
   if (!Array.isArray(c.hpGains)) c.hpGains = [];
   if (!Array.isArray(c.masteries)) c.masteries = [];
+  // Level: a whole number 1..20. XP: at least the threshold of that level. Every read and save comes through here,
+  // so this floor is also the migration for characters saved before XP was GM-controlled.
+  const level = Number(c.level);
+  c.level = Number.isFinite(level) ? Math.max(1, Math.min(20, Math.floor(level))) : 1;
+  const xp = Number(c.xp);
+  c.xp = Math.max(Number.isFinite(xp) ? xp : 0, xpFloor(c.level));
   // Spent feature uses: keep whole, non-negative counts only.
   const uses = c.featureUses && typeof c.featureUses === 'object' && !Array.isArray(c.featureUses) ? c.featureUses : {};
   c.featureUses = Object.fromEntries(Object.entries(uses)
     .filter(([, n]) => typeof n === 'number' && Number.isFinite(n) && n > 0)
     .map(([k, n]) => [k, Math.floor(n)]));
   return c;
+}
+
+/** A character created over REST (unauthenticated): always level 1 with 0 XP, whatever the client sent. */
+export function newCharacterData(raw: unknown): CharacterData {
+  const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Partial<CharacterData> : {};
+  return normalizeCharacter({ ...data, level: 1, xp: 0 });
 }
 
 export function findClass(refs: RefData, id: string): ClassDef {

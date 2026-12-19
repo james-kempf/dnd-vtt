@@ -12,7 +12,8 @@ import { seedReference } from './seed';
 import { campaignRefs, forgetCampaignRefs, getHomebrew, listCustomMonsters, listHomebrew, loadRefs } from './refs';
 import * as game from './game';
 import { roll, describe, isValidExpression, type RollMode, type RollResult } from '../shared/dice';
-import { deriveCharacter, normalizeCharacter } from '../shared/character';
+import { deriveCharacter, newCharacterData, normalizeCharacter } from '../shared/character';
+import { applyXpAward, guardCharacterSave, parseXpAward } from '../shared/rules';
 import { isRuleset, monstersForRuleset, withRuleset } from '../shared/ruleset';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import { CONTENT_SCHEMAS, isContentType, newHomebrewId, validateContent } from '../shared/content';
@@ -298,7 +299,8 @@ app.get('/api/campaigns/:id', (req, res) => {
 // ----- characters (REST create; live edits and deletion go through the socket) -----
 app.post('/api/campaigns/:id/characters', (req, res) => {
   const campaignId = Number(req.params.id);
-  const data: CharacterData = normalizeCharacter(req.body?.data ?? {});
+  // No auth here, so the level and XP the client sends are ignored: level 1, 0 XP; XP then comes from the GM.
+  const data: CharacterData = newCharacterData(req.body?.data);
   const derived = deriveCharacter(data, refsOf(campaignId));
   data.hpCurrent = derived.maxHp;
   const info = db.prepare('INSERT INTO characters (campaign_id, owner, updated_at, data) VALUES (?, ?, ?, ?)')
@@ -886,7 +888,10 @@ io.on('connection', (socket) => {
     const owns = sess.role === 'gm' || rec.owner === sess.name;
     if (!owns) return fail('You can only edit your own character.');
     if (!isObj(p.data)) return;
-    const data: CharacterData = normalizeCharacter(p.data);
+    // Guard the raw payload first (stored XP kept, level gate), then normalize (level clamp, XP floor).
+    const guard = guardCharacterSave(rec.data, p.data, sess.role === 'gm');
+    if (!guard.ok) return fail(guard.error);
+    const data: CharacterData = normalizeCharacter(guard.data);
     const derived = deriveCharacter(data, refsOf(cid));
     data.hpCurrent = Math.max(0, Math.min(data.hpCurrent, derived.maxHp));
     // One transaction: a sheet the token sync cannot handle is not left half-saved.
@@ -898,6 +903,24 @@ io.on('connection', (socket) => {
     io.to(`campaign:${cid}`).emit('character:state', next);
     for (const sceneId of changed) broadcastScene(cid, sceneId);
   }));
+
+  // GM only. Every listed character gets the full amount, floored at its level's threshold. All or nothing.
+  on('xp:award', (p, ack) => withCampaign((cid) => {
+    if (!gmOnly(sess)) return refuse(ack, 'Only the GM can award XP.');
+    const award = parseXpAward(p);
+    if (!award.ok) return refuse(ack, award.error);
+    const recs = award.ids.map(id => game.getCharacter(id));
+    if (recs.some(r => !r || r.campaignId !== cid)) return refuse(ack, 'Character not found.');
+    const applied = db.transaction(() => recs.map(r => {
+      const rec = r!;
+      const xp = applyXpAward(rec.data, award.amount);
+      const delta = xp - rec.data.xp;
+      if (delta) game.saveCharacter(rec.id, { ...rec.data, xp });
+      return { id: rec.id, delta };
+    }))();
+    ack?.({ ok: true, applied });
+    for (const a of applied) if (a.delta) io.to(`campaign:${cid}`).emit('character:state', game.getCharacter(a.id)!);
+  }, ack));
 
   // The GM deletes any character, a player only their own. Their tokens stay on the map.
   on('character:delete', (p, ack) => withCampaign((cid) => {

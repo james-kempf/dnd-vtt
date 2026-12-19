@@ -23,6 +23,7 @@ export const ArrowLeft = adapt(L.ArrowLeft, 'ArrowLeft');
 export const ArrowRight = adapt(L.ArrowRight, 'ArrowRight');
 export const ArrowUp = adapt(L.ArrowUp, 'ArrowUp');
 export const ArrowUpCircle = adapt(L.ArrowUpCircle, 'ArrowUpCircle');
+export const Award = adapt(L.Award, 'Award');
 export const Badge = adapt(L.Badge, 'Badge');
 export const BedDouble = adapt(L.BedDouble, 'BedDouble');
 export const BookOpen = adapt(L.BookOpen, 'BookOpen');

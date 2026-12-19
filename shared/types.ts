@@ -530,7 +530,10 @@ export interface ClientToServer {
   'combat:add': (p: { entries: { tokenId: string; name: string; bonus: number }[] }) => void;
   'combat:next': () => void;
   'combat:end': () => void;
+  /** Refused with error:msg on 'Invalid level.' or 'Not enough XP to level up.'. The sent xp is ignored: only xp:award changes it. */
   'character:save': (p: { characterId: number; data: CharacterData }) => void;
+  /** GM only. Each character gets the full amount, floored at its level's threshold; `applied` holds the real delta per id. */
+  'xp:award': (p: { characterIds: number[]; amount: number }, ack: (r: { ok: boolean; error?: string; applied?: { id: number; delta: number }[] }) => void) => void;
   /** The GM deletes any character, a player only their own. */
   'character:delete': (p: { characterId: number }, ack: (r: { ok: boolean; error?: string }) => void) => void;
   'sound:cue': (p: { action: 'play' | 'stop' | 'stopAll'; soundId?: number; volume?: number }) => void;

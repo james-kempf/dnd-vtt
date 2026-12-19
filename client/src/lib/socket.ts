@@ -86,6 +86,9 @@ export const live = {
   endCombat: () => emit('combat:end'),
   saveCharacter: (characterId: number, data: CharacterData) => emit('character:save', { characterId, data }),
   deleteCharacter: (characterId: number) => request<object>('character:delete', { characterId }),
+  /** GM: add (or remove, if negative) XP on each character. `applied` holds the real delta per id after the level floor. */
+  awardXp: (characterIds: number[], amount: number) =>
+    request<{ applied?: { id: number; delta: number }[] }>('xp:award', { characterIds, amount }).then(r => r.applied ?? []),
   soundCue: (p: { action: 'play' | 'stop' | 'stopAll'; soundId?: number; volume?: number }) => emit('sound:cue', p),
   addSound: (name: string, url: string) => request<{ sound: SoundAsset }>('sound:add', { name, url }).then(r => r.sound),
   deleteSound: (soundId: number) => request<object>('sound:delete', { soundId }),
@@ -94,6 +97,8 @@ export const live = {
 };
 
 type JoinResult = { ok: boolean; error?: string };
+/** The error:msg texts the server sends when it refuses a character:save (server/index.ts, guardCharacterSave). */
+const SAVE_REFUSALS = new Set(['Invalid level.', 'Not enough XP to level up.', 'Character not found.', 'You can only edit your own character.']);
 const LEFT = 'Left the campaign.';
 
 /** Join (or rejoin after a reconnect) the campaign with the current identity. */
@@ -223,7 +228,12 @@ export function bindSocket(): void {
     bus.emit('campaign:updated', p.campaign);
   });
   socket.on('ping:show', (p) => bus.emit('ping', p));
-  socket.on('error:msg', (p) => st().showToast(p.message, 'error'));
+  socket.on('error:msg', (p) => {
+    st().showToast(p.message, 'error');
+    // character:save has no ack: a refusal (also of a save held offline and flushed on rejoin) arrives here, and open
+    // sheets drop their optimistic draft for the stored record.
+    if (SAVE_REFUSALS.has(p.message)) bus.emit('character:saveRefused');
+  });
   socket.on('sound:cue', (p) => {
     if (p.action === 'stopAll') return stopAll();
     if (!p.sound) return;

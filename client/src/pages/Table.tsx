@@ -1,8 +1,9 @@
 // The VTT workspace: toolbar, battlemap canvas, floating initiative, scene bar (GM).
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Circle, Crosshair, Eraser, Eye, EyeOff, Layers, Minus, MousePointer2, Paintbrush, Pen, Pentagon,
-  Plus, Ruler, Scan, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sun, Moon, Map as MapIcon,
+  Plus, Ruler, Scan, Award, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sun, Moon, Map as MapIcon,
 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
@@ -12,6 +13,7 @@ import TokenMenu from '../vtt/TokenMenu';
 import Initiative from '../vtt/Initiative';
 import SceneSettings from '../vtt/SceneSettings';
 import { useCreateScene } from '../vtt/useCreateScene';
+import { XpAwardDialog } from '../components/XpAwardDialog';
 import { snapTopLeft } from '../vtt/geometry';
 import { Box, Button, Chip, ColorPicker, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar, promptDialog } from '../ui';
 import type { IconComponent } from '../ui/icons';
@@ -227,13 +229,14 @@ export default function Table() {
   );
 }
 
-/** GM's scene control: pick the scene on screen, show it to players, add scenes. Floats over the map. */
+/** GM's scene control: pick the scene on screen, show it to players, add scenes, award XP. Floats over the map. */
 function SceneBar({ floating = false }: { floating?: boolean }) {
   const scenes = useStore(s => s.scenes);
   const activeSceneId = useStore(s => s.activeSceneId);
   const scene = useStore(s => s.scene);
   const [name, setName] = useState('');
   const { create: createScene, busy } = useCreateScene();
+  const [xpOpen, setXpOpen] = useState(false);
 
   const create = async () => {
     if (await createScene(name)) setName('');
@@ -251,6 +254,10 @@ function SceneBar({ floating = false }: { floating?: boolean }) {
         <Input width="32" size="sm" placeholder="New scene" value={name} onChange={e => setName(e.target.value)} aria-label="New scene name" maxLength={60} />
         <Button size="sm" type="submit" disabled={!name.trim() || busy} aria-label="Add scene"><Plus size="sm" /></Button>
       </Row>
+      {/* SceneBar renders for the GM only, so players never see this. */}
+      <Button size="sm" onClick={() => setXpOpen(true)} aria-label="Award XP" title="Award XP to characters"><Award size="sm" /> XP</Button>
+      {/* Portalled: the floating bar sits in a z-20 overlay, which would cap the dialog's stacking. */}
+      {xpOpen && createPortal(<XpAwardDialog onClose={() => setXpOpen(false)} />, document.body)}
     </>
   );
   if (floating) return <Floating role="group" aria-label="Scenes"><Row gap="xs">{controls}</Row></Floating>;
