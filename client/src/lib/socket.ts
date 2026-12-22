@@ -95,6 +95,8 @@ export const live = {
   deleteSound: (soundId: number) => request<object>('sound:delete', { soundId }),
   /** GM: switch the campaign's ruleset. Everyone at the table, this tab included, gets campaign:updated. */
   setRuleset: (ruleset: Ruleset) => request<object>('campaign:update', { ruleset }),
+  /** GM: choose which tokens' HP bars players see. Everyone at the table gets campaign:updated. */
+  setHpBars: (bars: HpBars) => request<object>('campaign:hpBars', bars),
 };
 
 type JoinResult = { ok: boolean; error?: string };
@@ -205,9 +207,9 @@ export function bindSocket(): void {
   socket.on('token:updated', (p) => st().putToken(p.sceneId, p.token, p.before));
   socket.on('token:removed', (p) => st().dropToken(p.sceneId, p.id));
   socket.on('scene:updated', (p) => st().patchScene(p.sceneId, p.patch));
+  socket.on('explored:added', (p) => st().addExplored(p.sceneId, p.explored));
   socket.on('drawing:moved', (p) => st().moveDrawing(p.sceneId, p.id, p.x, p.y));
   socket.on('fog:added', (p) => st().addFog(p.sceneId, p.op));
-  socket.on('explored:added', (p) => st().addExplored(p.sceneId, p.explored));
   socket.on('drawing:added', (p) => st().addDrawing(p.sceneId, p.drawing));
   socket.on('sounds:list', (s) => st().setSounds(s));
   socket.on('campaign:deleted', () => {
