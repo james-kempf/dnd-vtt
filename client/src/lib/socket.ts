@@ -174,7 +174,7 @@ export function bindSocket(): void {
     st().setConnected(false);
     st().setJoined(false);
   });
-  // a roll entry becomes lastRoll; DiceOverlay throws the dice and plays their sound
+  // a roll entry joins rollQueue; DiceOverlay throws the dice and plays their sound
   socket.on('chat:entry', (e: ChatEntry) => st().addChat(e));
   socket.on('scene:state', (s: Scene | null) => {
     // A player only ever receives the active scene.

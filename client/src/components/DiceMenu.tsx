@@ -1,6 +1,6 @@
-// Floating dice tray at the bottom left of the workspace. A gilt ring with a wireframe d20 opens a panel of
+// Floating dice tray at the bottom left of the workspace. A round panel with a wireframe d20 opens a panel of
 // wireframe dice; each press adds that die to the pool, the count shows under it. The pool becomes one dice
-// expression that goes out through the same live.roll path the old dock tab used, so the 3D dice, the result plaque and the log entry are unchanged.
+// expression that goes out through the same live.roll path the old dock tab used, so the 3D dice, the result card and the log entry are unchanged.
 import { useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { live } from '../lib/socket';
 import { rollModeFromEvent } from '../lib/rollMode';
@@ -97,7 +97,7 @@ export default function DiceMenu() {
   return (
     <div className="dice-dock" {...dockProps}>
       {open && <DicePanel panelRef={panelRef} />}
-      <button ref={fabRef} type="button" className="dice-fab" title="Dice roller" {...fabProps}>
+      <button ref={fabRef} type="button" className="dice-fab panel panel-round card-hover" title="Dice roller" {...fabProps}>
         <DieGlyph die="d20" className="h-8 w-8" />
       </button>
     </div>

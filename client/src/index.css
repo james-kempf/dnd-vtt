@@ -295,6 +295,8 @@
       inset 0 0 0 4px color-mix(in srgb, var(--color-gold-deep) 32%, transparent),
       0 14px 32px -20px rgba(0,0,0,0.9);
   }
+  /* Round variant (dice ring): the same border and inset brass rule; inset shadows follow the radius, so the rule is a circle. */
+  .panel-round { border-radius: 9999px; }
   .panel-2 {
     background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
     border: 1px solid var(--color-line-soft);
@@ -407,9 +409,10 @@
   }
   .stepper input:focus { outline: none; box-shadow: none; border-color: transparent; }
 
-  /* Clickable cards: the frame lights up with gold leaf. Nothing lifts or moves. */
+  /* Clickable cards: the frame lights up with gold leaf. Nothing lifts or moves. `data-open` holds the same highlight
+     while a control's menu is open (the dice ring). */
   .card-hover { transition: border-color .2s, background-color .2s, box-shadow .2s; }
-  .card-hover:hover {
+  .card-hover:hover, .card-hover[data-open] {
     border-color: var(--color-gold-deep);
     box-shadow: inset 0 0 0 3px var(--color-panel), inset 0 0 0 4px color-mix(in srgb, var(--color-gold) 55%, transparent), 0 14px 32px -20px rgba(0,0,0,0.9);
   }
@@ -520,84 +523,18 @@
 .reduce-motion * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 @media (prefers-reduced-motion: reduce) { .die-anim, .enter { animation: none; } }
 
-/* Roll result plaque: a gilt-framed ink tablet. The frame is a gold-leaf gradient painted under a transparent border;
-   an inset brass rule sits just inside it, scroll flourishes fill the corners, a diamond rule parts total from label.
-   --plaque-gilt / --plaque-glow carry the tone: gold leaf (plain), brighter leaf with a halo (crit), wax (fumble). */
-.roll-plaque {
-  --plaque-gilt: linear-gradient(160deg, var(--color-gold-leaf-hi), var(--color-gold-leaf) 45%, var(--color-gold-leaf-lo));
-  --plaque-ink: var(--color-gold-leaf);
-  --plaque-num: var(--color-parch);
-  --plaque-glow: color-mix(in srgb, var(--color-gold) 28%, transparent);
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
-  min-width: 9rem; max-width: min(20rem, 86vw); padding: 1.1rem 1.75rem 1rem;
-  border: 2px solid transparent; border-radius: 0.4rem;
-  background:
-    radial-gradient(ellipse 85% 70% at 50% 28%, color-mix(in srgb, var(--color-gold) 13%, transparent), transparent 70%) padding-box,
-    linear-gradient(180deg, var(--color-panel-2-top), var(--color-well)) padding-box,
-    var(--plaque-gilt) border-box;
-  box-shadow:
-    inset 0 0 0 4px var(--color-well),
-    inset 0 0 0 5px var(--plaque-ink),
-    inset 0 0 0 6px var(--color-gold-shade),
-    inset 0 0 28px rgba(0,0,0,0.75),
-    0 0 0 1px var(--color-bevel),
-    0 0 26px -6px var(--plaque-glow),
-    0 22px 60px -20px rgba(0,0,0,0.95);
-}
-.roll-plaque[data-size="md"] { min-width: 7.5rem; padding: 0.85rem 1.5rem 0.8rem; }
-.roll-plaque[data-tone="crit"] {
-  --plaque-gilt: linear-gradient(160deg, var(--color-gold-hover-rim), var(--color-gold-hover-hi) 35%, var(--color-gold-hover) 70%, var(--color-gold-leaf-lo));
-  --plaque-ink: var(--color-gold-hover-hi);
-  --plaque-num: var(--color-gold-leaf-hi);
-  --plaque-glow: color-mix(in srgb, var(--color-gold-leaf-hi) 60%, transparent);
-  animation: plaque-flare 1.1s ease-out both;
-}
-.roll-plaque[data-tone="fumble"] {
-  --plaque-gilt: linear-gradient(160deg, var(--color-wax-rim), var(--color-wax-edge) 50%, var(--color-wax-deeper));
-  --plaque-ink: var(--color-wax-rim);
-  --plaque-num: var(--color-wax-text-hi);
-  --plaque-glow: color-mix(in srgb, var(--color-enemy) 40%, transparent);
-}
-.roll-plaque-corner { position: absolute; width: 1.35rem; height: 1.35rem; color: var(--plaque-ink); }
-.roll-plaque-corner.tl { top: 7px; left: 7px; }
-.roll-plaque-corner.tr { top: 7px; right: 7px; transform: scaleX(-1); }
-.roll-plaque-corner.bl { bottom: 7px; left: 7px; transform: scaleY(-1); }
-.roll-plaque-corner.br { bottom: 7px; right: 7px; transform: scale(-1); }
-/* Engraved numeral: a dark cut below, a lit edge above, and a soft halo in the tone colour. */
-.roll-plaque-total {
-  font-family: var(--font-display); font-weight: 700; line-height: 1; font-size: 3rem; color: var(--plaque-num);
-  text-shadow: 0 -1px 0 color-mix(in srgb, var(--color-gold-hover-rim) 25%, transparent), 0 2px 0 var(--color-bevel), 0 0 18px var(--plaque-glow);
-}
-.roll-plaque[data-size="md"] .roll-plaque-total { font-size: 2.4rem; }
-.roll-plaque-omen { color: var(--plaque-num); letter-spacing: 0.3em; margin-right: -0.3em; }
-.roll-plaque-rule { width: 6.5rem; height: 0.6rem; color: var(--plaque-ink); margin-top: 0.15rem; }
-.roll-plaque-label { letter-spacing: 0.04em; text-wrap: balance; overflow-wrap: anywhere; }
-@keyframes plaque-flare {
-  0% { box-shadow: inset 0 0 0 4px var(--color-well), inset 0 0 0 5px var(--plaque-ink), inset 0 0 0 6px var(--color-gold-shade), inset 0 0 28px rgba(0,0,0,0.75), 0 0 0 1px var(--color-bevel), 0 0 70px 6px var(--plaque-glow), 0 22px 60px -20px rgba(0,0,0,0.95); }
-}
-@media (prefers-reduced-motion: reduce) { .roll-plaque { animation: none; } }
-
-/* Floating dice tray (DiceMenu): a gilt ring at the bottom left of the workspace, opening a panel above it.
+/* Floating dice tray (DiceMenu): a round panel at the bottom left of the workspace, opening a panel above it.
    It sits above the map overlays (z-20) and below the roll overlay (z-40), clear of the canvas HUD line. */
 .dice-dock { position: absolute; left: 0.75rem; bottom: 2rem; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
 /* The settings link sits at the foot of the workspace rail. */
 .settings-dock { margin-top: auto; }
 .dice-fab {
-  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 9999px; cursor: pointer;
-  color: var(--color-gold); border: 2px solid transparent;
-  background:
-    radial-gradient(circle at 50% 35%, var(--color-panel-2-top), var(--color-well) 75%) padding-box,
-    linear-gradient(160deg, var(--color-gold-leaf-hi), var(--color-gold-leaf) 45%, var(--color-gold-leaf-lo)) border-box;
-  box-shadow: inset 0 0 0 3px var(--color-well), inset 0 0 0 4px color-mix(in srgb, var(--color-gold-deep) 55%, transparent),
-    0 0 0 1px var(--color-bevel), 0 10px 24px -10px rgba(0,0,0,0.9);
-  transition: color .15s, box-shadow .15s;
+  /* Frame from .panel.panel-round; hover/open highlight from .card-hover and focus ring from the base :focus-visible,
+     like the sheet's ability tiles. Only the icon colour is the ring's own. */
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; cursor: pointer;
+  color: var(--color-gold); transition: color .2s, border-color .2s, box-shadow .2s;
 }
-.dice-fab:hover, .dice-fab[data-open] {
-  color: var(--color-gold-leaf-hi);
-  box-shadow: inset 0 0 0 3px var(--color-well), inset 0 0 0 4px var(--color-gold-deep),
-    0 0 0 1px var(--color-bevel), 0 0 18px -4px color-mix(in srgb, var(--color-gold) 45%, transparent), 0 10px 24px -10px rgba(0,0,0,0.9);
-}
-.dice-fab:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+.dice-fab:hover, .dice-fab[data-open] { color: var(--color-gold-leaf-hi); }
 .dice-menu {
   order: -1; /* above the ring, though it comes first in the DOM */
   display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem;

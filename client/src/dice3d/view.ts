@@ -208,6 +208,7 @@ export class DiceStage {
     const token = ++this.token;
     this.stop();
     const set = await this.set;
+    if (token !== this.token || this.disposed) return;
     const configs = set as unknown as Record<string, DieConfig>;
     const look = DICE_THEMES[t.theme];
     if (this.numbersTheme !== t.theme) {
@@ -279,10 +280,16 @@ export class DiceStage {
     this.renderer.clear();
   }
 
-  dispose(): void {
-    if (this.disposed) return;
+  /** Stop the current throw and also abandon a play() still loading assets. */
+  cancel(): void {
+    // not inside stop(): play() calls stop() after taking its own token
     this.token++;
     this.stop();
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.cancel();
     this.disposed = true;
     this.dropNumbers();
     window.removeEventListener('resize', this.resize);

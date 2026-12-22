@@ -12,6 +12,20 @@ import { DEFAULT_APP_THEME, applyAppTheme, isAppTheme, type AppThemeId } from '.
 /** The server keeps a scene's newest 400 drawings; appended drawings are capped the same way here. */
 const DRAWING_CAP = 400;
 
+/** Rolls the dice overlay animates at the same time. */
+const ROLL_LANES = 3;
+/**
+ * Rolls waiting for a free lane while the tab is hidden (where animations stall), so it does not replay a long
+ * backlog on return: the oldest waiting rolls are dropped (they stay in the chat). A visible tab keeps every roll.
+ */
+const HIDDEN_ROLL_QUEUE_CAP = 12;
+
+/** Puts the oldest waiting rolls into the free lanes, in lane order; pure, so filling is one atomic set. */
+function fillLanes(lanes: (ChatEntry | null)[], queue: ChatEntry[]): { rollLanes: (ChatEntry | null)[]; rollQueue: ChatEntry[] } {
+  let next = 0;
+  const rollLanes = lanes.map(l => l ?? (next < queue.length ? queue[next++] : null));
+  return { rollLanes, rollQueue: next ? queue.slice(next) : queue };
+}
 export interface Identity { name: string; role: Role; characterId: number | null }
 
 export type DockTab = 'log' | 'sound' | 'sheet';
@@ -35,7 +49,10 @@ interface State {
   chat: ChatEntry[];
   sounds: SoundAsset[];
   presence: { name: string; role: Role }[];
-  lastRoll: ChatEntry | null;    // drives the dice overlay
+  /** Rolls being thrown, one per DiceOverlay lane (null = free). */
+  rollLanes: (ChatEntry | null)[];
+  /** Rolls waiting for a free lane, oldest first (FIFO). */
+  rollQueue: ChatEntry[];
   toast: { id: number; text: string; tone: 'info' | 'error' } | null;
   diceTheme: DiceThemeId;
   appTheme: AppThemeId;
@@ -47,6 +64,8 @@ interface State {
   setAppTheme: (t: AppThemeId) => void;
   setFloatMenu: (m: 'dice' | null) => void;
   setRefs: (r: RefData, campaignId: number) => void;
+  /** Frees a lane once its roll has played (if it still holds that roll) and hands it the oldest waiting roll. */
+  releaseLane: (slot: number, entry: ChatEntry) => void;
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;
   applySnapshot: (s: Snapshot, campaignId: number) => void;
@@ -96,7 +115,8 @@ export const useStore = create<State>()(
       chat: [],
       sounds: [],
       presence: [],
-      lastRoll: null,
+      rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null),
+      rollQueue: [],
       toast: null,
       diceTheme: DEFAULT_DICE_THEME,
       appTheme: DEFAULT_APP_THEME,
@@ -108,6 +128,9 @@ export const useStore = create<State>()(
       setFloatMenu: (floatMenu) => set({ floatMenu }),
       setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
       setConnected: (connected) => set({ connected }),
+      releaseLane: (slot, entry) => set(st => (st.rollLanes[slot] === entry
+        ? fillLanes(st.rollLanes.map((l, i) => (i === slot ? null : l)), st.rollQueue)
+        : {})),
       setJoined: (joined) => set({ joined }),
       applySnapshot: (s, campaignId) => set({
         joinedCampaignId: campaignId,
@@ -123,6 +146,9 @@ export const useStore = create<State>()(
         presence: s.presence,
       }),
       setCampaign: (campaign) => set({ campaign }),
+        // rolls left over from before this join (or from another campaign) are not replayed
+        rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null),
+        rollQueue: [],
       dockTab: 'log' as DockTab, dockSheetId: null,
       setDockTab: (dockTab) => set({ dockTab }),
       openSheetInDock: (dockSheetId) => set({ dockSheetId, dockTab: dockSheetId ? 'sheet' : 'log' }),
@@ -181,7 +207,9 @@ export const useStore = create<State>()(
       setCombat: (combat) => set({ combat }),
       addChat: (e) => set(st => ({
         chat: [...st.chat.filter(x => x.id !== e.id), e].slice(-CHAT_CAP),
-        lastRoll: e.kind === 'roll' ? e : st.lastRoll,
+        ...(e.kind === 'roll' && !st.rollLanes.some(l => l?.id === e.id)
+          ? fillLanes(st.rollLanes, [...st.rollQueue.filter(x => x.id !== e.id), e].slice(document.hidden ? -HIDDEN_ROLL_QUEUE_CAP : 0))
+          : {}),
       })),
       setPresence: (presence) => set({ presence }),
       setSounds: (sounds) => set({ sounds }),
@@ -190,7 +218,7 @@ export const useStore = create<State>()(
         set({ toast: { id, text, tone } });
         setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, 3200);
       },
-      clearJoin: () => set({ joinedCampaignId: null, joined: false, pendingSceneId: null }),
+      clearJoin: () => set({ joinedCampaignId: null, joined: false, pendingSceneId: null, rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null), rollQueue: [] }),
     }),
     {
       name: 'grimoire.identity',

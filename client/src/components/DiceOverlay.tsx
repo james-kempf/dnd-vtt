@@ -1,111 +1,127 @@
 // The roll moment: the server's dice tumble across the screen in 3D and land on the rolled values, then the
 // total shows. Reduced-motion users see the dice already at rest. Rolls with no 3D dice (d3, flat numbers) or a
 // browser without WebGL get the flat card instead. The overlay never takes clicks.
-import { useEffect, useRef, useState } from 'react';
+// Up to three rolls play at once (the store's rollLanes); later rolls wait in its rollQueue (FIFO) and take the first
+// lane that frees up. The store owns both, so filling a lane and dequeuing its roll happen in one update.
+// Every lane throws across the whole screen on its own full-screen stage, stacked as transparent canvases: each keeps
+// its own simulation (dice of different rolls never collide) and its roller's theme. The totals form one column at
+// the bottom middle: the newest at the bottom, older ones pushed up, each leaving when its roll ends.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { playDiceClatter } from '../lib/audio';
 import type { ChatEntry } from '../../../shared/types';
 import type { DiceStage } from '../dice3d/view';
 import { isDiceTheme } from '../dice3d/themes';
-import { H4, Label } from '../ui';
+import { Card, Column, H2, H4, Label } from '../ui';
 
 interface Shown { entry: ChatEntry; mode: '3d' | 'card'; settled: boolean }
+/** A total on screen, tagged with the lane whose roll it belongs to. */
+interface Card extends Shown { slot: number }
 
-// One gilt scroll, drawn for the top-left corner; CSS mirrors it into the other three.
-function Flourish({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+// Width bounds for a roll card: wide enough that a short total does not look like a chip, capped on narrow screens.
+const ROLL_CARD = 'min-w-36 max-w-[min(20rem,86vw)] [overflow-wrap:anywhere]';
+
+/** The total on the framed (double-border) card: a crit reads in gold, a fumble in danger red. */
+function RollCard({ entry }: { entry: ChatEntry }) {
+  const tone = entry.crit ? 'gold' : entry.fumble ? 'danger' : 'parch';
   return (
-    <svg className={`roll-plaque-corner ${corner}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M3 16V7a4 4 0 0 1 4-4h9" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M7.5 3.5c0 2.4 1.4 4 3.8 4M3.5 7.5c2.4 0 4 1.4 4 3.8" strokeWidth="1" strokeLinecap="round" />
-      <circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none" />
-      <circle cx="18.5" cy="3" r="1" fill="currentColor" stroke="none" />
-      <circle cx="3" cy="18.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
+    <Card pad="lg" column gap="xs" textCenter className={ROLL_CARD}>
+      {(entry.crit || entry.fumble) && <Label tone={tone}>{entry.crit ? 'Critical' : 'Fumble'}</Label>}
+      <H2 as="p" numeric tone={tone}>{entry.total}</H2>
+      <H4 as="p">{entry.label || entry.expression}</H4>
+    </Card>
   );
 }
 
-/** The total, framed as a gilded plaque: a crit gilds it brighter, a fumble stains it with wax. */
-function RollPlaque({ entry, size }: { entry: ChatEntry; size: 'lg' | 'md' }) {
-  const tone = entry.crit ? 'crit' : entry.fumble ? 'fumble' : 'plain';
-  return (
-    <div className="roll-plaque" data-tone={tone} data-size={size}>
-      <Flourish corner="tl" /><Flourish corner="tr" /><Flourish corner="bl" /><Flourish corner="br" />
-      {tone !== 'plain' && <Label as="span" className="roll-plaque-omen">{tone === 'crit' ? 'Critical' : 'Fumble'}</Label>}
-      <span className="roll-plaque-total stat-num">{entry.total}</span>
-      <svg className="roll-plaque-rule" viewBox="0 0 120 10" preserveAspectRatio="none" fill="none" stroke="currentColor">
-        <path d="M2 5h46M72 5h46" strokeWidth="1" />
-        <path d="M60 1l4 4-4 4-4-4z" fill="currentColor" stroke="none" />
-        <circle cx="51" cy="5" r="1.2" fill="currentColor" stroke="none" />
-        <circle cx="69" cy="5" r="1.2" fill="currentColor" stroke="none" />
-      </svg>
-      <H4 as="p" className="text-center roll-plaque-label">{entry.label || entry.expression}</H4>
-    </div>
-  );
-}
-
-export default function DiceOverlay() {
-  const last = useStore(s => s.lastRoll);
+/**
+ * One lane of the overlay: throws its roll on its own full-screen stage, reports its total through onShow while it
+ * is on screen, then hands the lane back through onDone.
+ */
+function DiceLane({ slot, entry, onShow, onDone }: {
+  slot: number;
+  entry: ChatEntry | null;
+  onShow: (slot: number, shown: Shown | null) => void;
+  onDone: (slot: number, entry: ChatEntry) => void;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<DiceStage | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
-  const [key, setKey] = useState(0);
+  const done = useRef(onDone);
+  done.current = onDone;
 
-  // the WebGL context, textures and geometry live as long as the overlay
+  // a 3D roll's total shows once its dice settle; a card roll's at once
+  const visible = shown && (shown.mode === 'card' || shown.settled) ? shown : null;
+  useEffect(() => { onShow(slot, visible); }, [visible, slot, onShow]);
+
+  // the WebGL context, textures and geometry live as long as the lane
   useEffect(() => () => { stage.current?.dispose(); stage.current = null; }, []);
 
   useEffect(() => {
-    if (!last) return;
+    if (!entry) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    // a new roll replaces the one on screen
-    stage.current?.stop();
-    setShown(null);
-    setKey(k => k + 1);
+    const finish = (): void => {
+      if (cancelled) return;
+      setShown(null);
+      done.current(slot, entry);
+    };
 
     const card = (): void => {
       if (cancelled) return;
       stage.current?.stop();
-      playDiceClatter(Math.min(6, Math.max(2, (last.expression ?? '').split('d').length)));
-      setShown({ entry: last, mode: 'card', settled: true });
-      timer = setTimeout(() => setShown(null), 2400);
+      playDiceClatter(Math.min(6, Math.max(2, (entry.expression ?? '').split('d').length)));
+      setShown({ entry, mode: 'card', settled: true });
+      timer = setTimeout(finish, 2400);
     };
 
     const throw3d = async (): Promise<void> => {
-      if (!last.dice || !host.current) return card();
+      if (!entry.dice || !host.current) return card();
       // three.js and cannon-es load on the first roll, not with the app
       const [{ DiceStage, MAX_BODIES }, { planBodies }] = await Promise.all([import('../dice3d/view'), import('../dice3d/model')]);
       if (cancelled) return;
-      const bodies = planBodies(last.dice, MAX_BODIES);
+      const bodies = planBodies(entry.dice, MAX_BODIES);
       if (bodies.length === 0 || !host.current) return card();
       stage.current ??= new DiceStage(host.current);
-      setShown({ entry: last, mode: '3d', settled: false });
+      setShown({ entry, mode: '3d', settled: false });
       await stage.current.play({
         bodies,
-        seed: last.id,
+        seed: entry.id,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        theme: isDiceTheme(last.diceTheme) ? last.diceTheme : useStore.getState().diceTheme,
-        onSettle: () => { if (!cancelled) setShown(s => (s?.entry === last ? { ...s, settled: true } : s)); },
-        onDone: () => { if (!cancelled) setShown(s => (s?.entry === last ? null : s)); },
+        theme: isDiceTheme(entry.diceTheme) ? entry.diceTheme : useStore.getState().diceTheme,
+        onSettle: () => { if (!cancelled) setShown(s => (s?.entry === entry ? { ...s, settled: true } : s)); },
+        onDone: finish,
       });
     };
     throw3d().catch(card);
 
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [last]);
+    return () => { cancelled = true; clearTimeout(timer); stage.current?.cancel(); setShown(null); };
+  }, [entry, slot]);
+
+  return <div ref={host} className="absolute inset-0" />;
+}
+
+export default function DiceOverlay() {
+  const lanes = useStore(s => s.rollLanes);
+  const release = useStore(s => s.releaseLane);
+  // oldest first, so the column (anchored at the bottom) grows upward
+  const [cards, setCards] = useState<Card[]>([]);
+
+  const show = useCallback((slot: number, shown: Shown | null): void => setCards(cs => {
+    const i = cs.findIndex(c => c.slot === slot);
+    if (!shown) return i < 0 ? cs : cs.filter((_, j) => j !== i);
+    // the same roll updating keeps its place; a new roll in this lane joins at the bottom
+    if (i >= 0 && cs[i].entry === shown.entry) return cs.map((c, j) => (j === i ? { ...shown, slot } : c));
+    return [...cs.filter(c => c.slot !== slot), { ...shown, slot }];
+  }), []);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40">
-      <div ref={host} className="absolute inset-0" />
-      {shown?.mode === 'card' && (
-        <div key={key} className="absolute inset-0 grid place-items-center">
-          <div className="die-anim"><RollPlaque entry={shown.entry} size="lg" /></div>
-        </div>
-      )}
-      {shown?.mode === '3d' && shown.settled && (
-        <div key={key} className="enter absolute inset-x-0 bottom-[12%] grid place-items-center">
-          <RollPlaque entry={shown.entry} size="md" />
-        </div>
-      )}
+      {lanes.map((entry, slot) => <DiceLane key={slot} slot={slot} entry={entry} onShow={show} onDone={release} />)}
+      <Column align="center" gap="md" className="absolute inset-x-0 bottom-[12%]">
+        {cards.map(c => (c.mode === 'card'
+          ? <div key={c.entry.id} className="die-anim"><RollCard entry={c.entry} /></div>
+          : <div key={c.entry.id} className="enter"><RollCard entry={c.entry} /></div>))}
+      </Column>
     </div>
   );
 }
