@@ -1,10 +1,11 @@
-// Level Up: a guided flow for taking the next class level (hit points, subclass, new features and their
-// choices, Ability Score Improvement or feat, spells, then a summary). The rules live in shared/levelup.ts;
+// Level Up: a guided flow for taking the next level (the class it goes to, multiclassing included; hit points,
+// subclass, new features and their choices, Ability Score Improvement or feat, spells, then a summary). The rules live in shared/levelup.ts;
 // this file only collects the draft. `FirstLevelChoices` reuses the choice sections for the builder.
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Dices } from '../ui/icons';
-import { deriveCharacter, finalScores } from '../../../shared/character';
-import { emptyDraft, featAllowed, missingChoices, planLevel, preparedCount, commitLevel, type LevelDraft, type LevelPlan, type SpellPick } from '../../../shared/levelup';
+import { classLevels, deriveCharacter, finalScores } from '../../../shared/character';
+import { emptyDraft, featAllowed, missingChoices, multiclassBlock, multiclassReqText, planLevel, preparedCount, commitLevel, type LevelDraft, type LevelPlan, type SpellPick } from '../../../shared/levelup';
+import { useRulesetRefs } from '../lib/ruleset';
 import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, ordinal, type Ability } from '../../../shared/rules';
 import { roll as rollDice } from '../../../shared/dice';
 import { bookAbbr } from '../../../shared/sources';
@@ -13,17 +14,18 @@ import { levelUpRefs } from '../../../shared/ruleset';
 /** " · PHB '24" after a sourcebook entry's name; nothing for SRD. */
 const bookTag = (book?: string) => (book ? ` · ${bookAbbr(book)}` : '');
 import type { CharacterData, FeatDef, RefData } from '../../../shared/types';
-import { Box, Button, Card, Chip, Column, Dialog, Dropdown, Grid, Input, List, ListItem, NumberStepper, PickerOption, Row, Segmented, P, Caption, Label, H2 } from '../ui';
+import { Box, Button, Card, Chip, Column, Dialog, Dropdown, Grid, InfoTip, Input, List, ListItem, NumberStepper, PickerOption, Row, Segmented, P, Caption, Label, H2 } from '../ui';
 
-type StepId = 'hp' | 'subclass' | 'features' | 'asi' | 'spells' | 'summary';
+type StepId = 'class' | 'hp' | 'subclass' | 'features' | 'asi' | 'spells' | 'summary';
 const STEP_LABEL: Record<StepId, string> = {
-  hp: 'Hit points', subclass: 'Subclass', features: 'Features', asi: 'Ability scores', spells: 'Spells', summary: 'Confirm',
+  class: 'Class', hp: 'Hit points', subclass: 'Subclass', features: 'Features', asi: 'Ability scores', spells: 'Spells', summary: 'Confirm',
 };
 
 const skillName = (id: string) => SKILLS.find(s => s.id === id)?.name ?? id;
 
 /** Which step a missing item (from missingChoices) belongs to. */
 function stepOf(item: string, plan: LevelPlan): StepId {
+  if (item === 'Multiclass prerequisites') return 'class';
   if (item === 'Hit points') return 'hp';
   if (item === (plan.cls.subclassLabel ?? 'Subclass')) return 'subclass';
   if (item === 'Ability Score Improvement' || item === 'Feat' || item === 'Feat ability') return 'asi';
@@ -41,14 +43,18 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
   const [draft, setDraft] = useState<LevelDraft>(emptyDraft);
   const [hpMode, setHpMode] = useState<'average' | 'roll' | 'manual'>('average');
   const [rolled, setRolled] = useState<number | null>(null);
-  const offers = useMemo(() => levelUpRefs(refs, refs.ruleset, c, c.className), [refs, c]);
+  const classId = draft.classId ?? c.className;
+  const offers = useMemo(() => levelUpRefs(refs, refs.ruleset, c, classId), [refs, c, classId]);
   const plan = useMemo(() => planLevel(c, offers, level, draft), [c, offers, level, draft]);
+  // Classes a new level may go to: the character's own, then the ruleset's others (multiclassing).
+  const classOffers = useRulesetRefs(c)?.classes ?? refs.classes;
+  const pickClass = (id: string) => { setDraft({ ...emptyDraft(), ...(id !== c.className ? { classId: id } : {}) }); setRolled(null); };
   const hp = hpMode === 'average' ? plan.avgHp : hpMode === 'roll' ? rolled ?? undefined : draft.hp;
   const full = { ...draft, hp };
   const missing = missingChoices(c, offers, plan, full);
   const hasSpells = plan.spellPicks.length > 0 || !!plan.swap || plan.slotsAfter.some(n => n > 0);
-  const steps: StepId[] = ['hp', ...(plan.needsSubclass ? ['subclass' as const] : []), 'features', ...(plan.asi ? ['asi' as const] : []), ...(hasSpells ? ['spells' as const] : []), 'summary'];
-  const [stepId, setStepId] = useState<StepId>('hp');
+  const steps: StepId[] = ['class', 'hp', ...(plan.needsSubclass ? ['subclass' as const] : []), 'features', ...(plan.asi ? ['asi' as const] : []), ...(hasSpells ? ['spells' as const] : []), 'summary'];
+  const [stepId, setStepId] = useState<StepId>('class');
   const idx = Math.max(0, steps.indexOf(stepId));
   const step = steps[idx];
   const incomplete = new Set(missing.map(m => stepOf(m, plan)));
@@ -62,7 +68,7 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
   const conMod = deriveCharacter(c, refs).mods.con;
 
   return (
-    <Dialog title={`Level up: ${c.name || 'Adventurer'} to ${plan.cls.name} ${level}`} size="lg" onClose={onClose}>
+    <Dialog title={`Level up: ${c.name || 'Adventurer'} to ${plan.cls.name} ${plan.classLevel}${plan.classLevel !== level ? ` (level ${level})` : ''}`} size="lg" onClose={onClose}>
       <Box column gap="lg">
         <Row as="ol" wrap gap="sm">
           {steps.map((s, i) => (
@@ -76,9 +82,10 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
           ))}
         </Row>
 
+        {step === 'class' && <ClassStep character={c} refs={refs} classes={classOffers} plan={plan} onChange={pickClass} />}
+
         {step === 'hp' && (
           <Column gap="md">
-            <P tone="muted">Each level adds one hit die (d{plan.hitDie}) plus your CON modifier ({fmtMod(conMod)}) to your hit point maximum.</P>
             <Box measure="lg">
               <Segmented size="lg" label="Hit point method" value={hpMode} onChange={m => { setHpMode(m); if (m === 'manual' && draft.hp === undefined) set({ hp: plan.avgHp }); }} options={[
                 { value: 'average', label: `Take average (${plan.avgHp})` },
@@ -131,6 +138,35 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
   );
 }
 
+/** Which class the level goes to: one the character has, or a new one whose multiclass prerequisites it meets. */
+function ClassStep({ character: c, refs, classes, plan, onChange }: {
+  character: CharacterData; refs: RefData; classes: RefData['classes']; plan: LevelPlan; onChange: (id: string) => void;
+}) {
+  const parts = classLevels(c, refs);
+  const own = new Set(parts.map(p => p.cls.id));
+  const options = [
+    ...parts.map(p => ({ value: p.cls.id, label: `${p.cls.name} ${p.level} → ${p.level + 1}` })),
+    ...classes.filter(k => !own.has(k.id)).map(k => {
+      const blocked = multiclassBlock(c, refs, k.id);
+      return { value: k.id, label: `${k.name}${bookTag(k.book)} · new class${blocked ? ' (requirements not met)' : ''}`, disabled: !!blocked };
+    }),
+  ];
+  const rule = plan.multiclass;
+  const profs = rule ? [...(rule.armor ?? []).map(a => `${a} armor`), ...(rule.weapons ?? []).map(w => `${w} weapons`), ...(rule.tools ?? []), ...(rule.skills ? [`${rule.skills} skill${rule.anySkill ? ' of your choice' : ` from the ${plan.cls.name} list`}`] : [])] : [];
+  return (
+    <Column gap="md">
+      <Dropdown<string> width="full" value={plan.cls.id} onChange={onChange} options={options} />
+      {plan.blocked && <P tone="enemy">{plan.blocked}</P>}
+      {rule && !plan.blocked && (
+        <Card surface="inset" column gap="xs">
+          <Label>First {plan.cls.name} level</Label>
+          <Caption>Requires {multiclassReqText(plan.cls)}. Gains: {profs.length ? profs.join(', ') : 'no proficiencies'}.</Caption>
+        </Card>
+      )}
+    </Column>
+  );
+}
+
 /** Builder: the level-1 choices of a class (subclass at 1st level, Fighting Style, Expertise, ...). */
 export function FirstLevelChoices({ character, refs, draft, onChange }: {
   character: CharacterData; refs: RefData; draft: LevelDraft; onChange: (d: LevelDraft) => void;
@@ -154,14 +190,11 @@ function SubclassPicker({ plan, value, onChange }: { plan: LevelPlan; value?: st
           <ListItem key={s.id}>
             {/* Picking the chosen subclass again changes nothing: onChange clears the picks that depend on it. */}
             <Card as="button" surface="choice" selected={value === s.id} onClick={() => value !== s.id && onChange(s.id)}>
-              <P as="span" tone="parch" className="block">{s.name}{s.book && <Caption as="span">{bookTag(s.book)}</Caption>}</P>
-              <Caption as="span" className="block mt-1">{s.description}</Caption>
-              <Caption as="span" className="block mt-1">{s.features.map(f => `${ordinal(f.level)}: ${f.name}`).join(' · ')}</Caption>
+              <P as="span" tone="parch" className="block">{s.name}{s.book && <Caption as="span">{bookTag(s.book)}</Caption>} <InfoTip>{s.description} {s.features.map(f => `${ordinal(f.level)}: ${f.name}`).join(' · ')}</InfoTip></P>
             </Card>
           </ListItem>
         ))}
       </Grid>
-      <Caption>The {(plan.cls.subclassLabel ?? 'subclass').toLowerCase()} options follow the campaign ruleset.</Caption>
     </Column>
   );
 }
@@ -183,22 +216,20 @@ function FeatureChoices({ character: c, plan, draft, set }: {
             <Card surface="inset" column gap="sm">
               <Row wrap gap="sm">
                 <P as="span" tone="parch">{f.name}</P>
-                <Chip tone="muted">{source}</Chip>
+                <InfoTip>{f.description}</InfoTip>
+                <Chip tone="muted">{f.subclass && plan.subclass ? plan.subclass.name : source}</Chip>
               </Row>
-              <P tone="soft">{f.description}</P>
-              {f.subclass && plan.subclass && <P tone="gold">{plan.subclass.name}</P>}
-              {f.asi && <Caption>Choose it in the Ability scores step.</Caption>}
               {featPick && (
                 <Column gap="xs">
                   <Label>Choose a {featPick.category === 'epic-boon' ? 'Epic Boon' : 'Fighting Style'} feat</Label>
-                  {!featPick.feats.length && <Caption>No feat of this kind is open to you right now.</Caption>}
+                  {!featPick.feats.length && <Caption>No feat of this kind is open to you.</Caption>}
                   <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
                     {featPick.feats.map(x => (
                       <ListItem key={x.id}>
                         <PickerOption on={draft.featPicks?.[f.id] === x.id} onClick={() => set({ featPicks: { ...draft.featPicks, [f.id]: x.id } })}>
                           {x.name}{x.book && <Caption as="span">{bookTag(x.book)}</Caption>}
                           {x.prereqText && <Caption as="span" className="block">Requires {x.prereqText}</Caption>}
-                          <Caption as="span" className="block">{x.description}</Caption>
+                          {' '}<InfoTip>{x.description}</InfoTip>
                         </PickerOption>
                       </ListItem>
                     ))}
@@ -211,16 +242,14 @@ function FeatureChoices({ character: c, plan, draft, set }: {
               )}
               {pick && (
                 <Column gap="xs">
-                  <Label>Choose {pick.required} · {chosen.length} / {pick.required}</Label>
-                  {pick.required < pick.count && <Caption>Only {pick.available.length} option(s) are open to you right now.</Caption>}
+                  <Label>Choose {pick.count} · {chosen.length} / {pick.required}{pick.required < pick.count && ` (${pick.required} open)`}</Label>
                   <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
                     {pick.available.map(o => {
                       const on = chosen.includes(o.id);
                       return (
                         <ListItem key={o.id}>
                           <PickerOption on={on} onClick={() => set({ options: { ...draft.options, [f.id]: toggle(chosen, o.id, pick.required) } })}>
-                            {o.name}
-                            <Caption as="span" className="block">{o.description}</Caption>
+                            {o.name} <InfoTip>{o.description}</InfoTip>
                           </PickerOption>
                         </ListItem>
                       );
@@ -256,8 +285,7 @@ function FeatureChoices({ character: c, plan, draft, set }: {
 function MasteryPicks({ pick, chosen, onChange }: { pick: NonNullable<LevelPlan['masteryPick']>; chosen: string[]; onChange: (ids: string[]) => void }) {
   return (
     <Column gap="sm">
-      <Label>Weapon Mastery · choose {pick.required} · {chosen.length} / {pick.required}</Label>
-      {pick.required < pick.count && <Caption>Only {pick.pool.length} weapon(s) you are proficient with have a mastery you lack.</Caption>}
+      <Label>Weapon Mastery · choose {pick.count} · {chosen.length} / {pick.required}{pick.required < pick.count && ` (${pick.required} open)`}</Label>
       <Row wrap gap="xs">
         {pick.pool.map(w => {
           const on = chosen.includes(w.id);
@@ -337,7 +365,7 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
       </Box>
       {draft.asiMode === 'asi' ? (
         <>
-          <P tone="muted" numeric>Add +2 to one score or +1 to two scores. A score cannot go above 20. Points left: {Math.max(0, 2 - spent)}.</P>
+          <Caption numeric>Points left: {Math.max(0, 2 - spent)}</Caption>
           <Grid columns={{ xs: 1, sm: 2 }} gap="sm">
             {ABILITIES.map(a => {
               const add = draft.asi[a] ?? 0;
@@ -367,7 +395,7 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
                 <Card as="button" surface="choice" selected={on} onClick={() => ok && set({ feat: f.id })}>
                   <P as="span" tone="parch" className="block">{f.name}{f.book && <Caption as="span">{bookTag(f.book)}</Caption>}</P>
                   {(req || !ok) && <Caption as="span" tone={ok ? 'muted' : 'enemy'} className="block">{req || 'Already taken'}{ok || !req ? '' : ' (not met, or already taken)'}</Caption>}
-                  <Caption as="span" className="block mt-1">{f.description}</Caption>
+                  <InfoTip>{f.description}</InfoTip>
                 </Card>
               </ListItem>
             );
@@ -383,8 +411,7 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
 }
 
 function SpellsStep({ character: c, refs, plan, draft, set }: { character: CharacterData; refs: RefData; plan: LevelPlan; draft: LevelDraft; set: (p: Partial<LevelDraft>) => void }) {
-  const prepared = preparedCount(c, refs, plan.level);
-  const known = c.spellsKnown.map(id => refs.spells.find(s => s.id === id)).filter(Boolean);
+  const prepared = preparedCount(c, refs, plan.classLevel, plan.cls.id);
   return (
     <Column gap="lg">
       <Column gap="sm">
@@ -395,7 +422,7 @@ function SpellsStep({ character: c, refs, plan, draft, set }: { character: Chara
           ))}
         </Row>
         {plan.cls.spellcasting?.style !== 'known' && prepared !== null && plan.maxSpellLevel > 0 && (
-          <Caption>You can prepare {prepared} spells a day, up to {ordinal(plan.maxSpellLevel)} level. Prepare them on the Spells tab.</Caption>
+          <Caption>Prepared spells: {prepared}, up to {ordinal(plan.maxSpellLevel)} level.</Caption>
         )}
       </Column>
       {plan.spellPicks.map(p => (
@@ -403,7 +430,7 @@ function SpellsStep({ character: c, refs, plan, draft, set }: { character: Chara
       ))}
       {plan.swap && (
         <Column gap="sm">
-          <Label>Replace a known spell (optional)</Label>
+          <Label>Replace a known spell</Label>
           <Row wrap gap="sm">
             <Dropdown<string> width="44" value={draft.swap?.from ?? ''} placeholder="Keep all spells"
               onChange={from => set({ swap: from ? { from, to: draft.swap?.to ?? '' } : undefined })}
@@ -416,7 +443,6 @@ function SpellsStep({ character: c, refs, plan, draft, set }: { character: Chara
         </Column>
       )}
       {!plan.spellPicks.length && !plan.swap && <P tone="muted">No new spells to learn at this level.</P>}
-      {known.length > 0 && <Caption>Known now: {known.map(s => s!.name).join(', ')}.</Caption>}
     </Column>
   );
 }
@@ -426,8 +452,7 @@ function SpellPicks({ pick, chosen, onChange }: { pick: SpellPick; chosen: strin
   const list = pick.pool.filter(s => s.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <Column gap="sm">
-      <Label>{pick.label} · choose {pick.required} · {chosen.length} / {pick.required}</Label>
-      {pick.required < pick.count && <Caption>The catalogue has only {pick.pool.length} spell(s) that fit.</Caption>}
+      <Label>{pick.label} · choose {pick.count} · {chosen.length} / {pick.required}{pick.required < pick.count && ` (${pick.required} open)`}</Label>
       {pick.pool.length > 8 && <Input placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} />}
       <Box scroll="y" maxHeight="popover">
         <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="xs">
@@ -453,6 +478,7 @@ function Summary({ before, after, plan, refs }: { before: CharacterData; after: 
   const spell = (id: string) => refs.spells.find(s => s.id === id)?.name ?? id;
   const rec = after?.levels.find(r => r.level === plan.level);
   const rows: [string, ReactNode][] = [
+    ['Class', `${plan.cls.name} ${plan.classLevel}${plan.multiclass ? ' (new class)' : ''}`],
     ['Hit points', d1 ? `${d0.maxHp} → ${d1.maxHp}` : `${d0.maxHp} → ?`],
     ['Proficiency bonus', `${fmtMod(d0.prof)} → ${fmtMod(d1?.prof ?? d0.prof)}`],
   ];
@@ -464,6 +490,9 @@ function Summary({ before, after, plan, refs }: { before: CharacterData; after: 
   for (const p of plan.featPicks) if (rec?.featPicks?.[p.feature.id]) rows.push([p.feature.name, refs.feats.find(f => f.id === rec.featPicks![p.feature.id])?.name ?? rec.featPicks[p.feature.id]]);
   if (rec?.masteries?.length) rows.push(['Weapon Mastery', rec.masteries.map(id => refs.equipment.weapons.find(w => w.id === id)?.name ?? id).join(', ')]);
   if (rec?.skills?.length) rows.push(['Skill proficiencies', rec.skills.map(skillName).join(', ')]);
+  if (rec?.tools?.length) rows.push(['Tool proficiencies', rec.tools.join(', ')]);
+  if (d1 && d1.armorProfs.length !== d0.armorProfs.length) rows.push(['Armor', d1.armorProfs.filter(a => !d0.armorProfs.includes(a)).join(', ')]);
+  if (d1 && d1.weaponProfs.length !== d0.weaponProfs.length) rows.push(['Weapons', d1.weaponProfs.filter(w => !d0.weaponProfs.includes(w)).join(', ')]);
   if (rec?.expertise?.length) rows.push(['Expertise', rec.expertise.map(skillName).join(', ')]);
   if (rec?.learned?.length) rows.push(['Spells learned', rec.learned.map(spell).join(', ')]);
   if (rec?.swap) rows.push(['Spell swapped', `${spell(rec.swap.from)} → ${spell(rec.swap.to)}`]);

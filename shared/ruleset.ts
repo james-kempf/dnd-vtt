@@ -65,7 +65,6 @@ export function rulesetRefs(refs: RefData, ruleset: Ruleset | undefined, keep?: 
     equipment: { weapons: pick(refs.equipment.weapons), armor: pick(refs.equipment.armor), gear: pick(refs.equipment.gear) },
     options,
     feats: pick(refs.feats),
-    magicItems: pick(refs.magicItems ?? []),
     ruleset,
   };
 }
@@ -79,9 +78,9 @@ export function characterRefIds(c: CharacterData): Set<string> {
   const sub = (x: unknown) => { if (typeof x === 'string' && x) { ids.add(x); ids.add(x.toLowerCase()); } };
   add(c.race); add(c.className); sub(c.subclass); add(c.background);
   for (const x of [...(c.spellsKnown ?? []), ...(c.spellsPrepared ?? []), ...(c.conditions ?? []), ...(c.masteries ?? [])]) add(x);
-  for (const it of c.inventory ?? []) add(it.ref);
+  for (const it of c.inventory ?? []) { add(it.ref); add(it.base); }
   for (const r of c.levels ?? []) {
-    sub(r.subclass); sub(r.prevSubclass); add(r.feat);
+    add(r.classId); sub(r.subclass); sub(r.prevSubclass); add(r.feat);
     for (const v of Object.values(r.featPicks ?? {})) add(v);
     for (const k of Object.keys(r.featAsi ?? {})) add(k);
     for (const v of Object.values(r.options ?? {})) for (const o of v ?? []) add(o);

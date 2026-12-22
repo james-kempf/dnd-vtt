@@ -1,11 +1,13 @@
 // Level-up rules: what a character gains at a class level, which choices that level asks for, and how
 // to apply (or undo) them. Pure functions over CharacterData + RefData, shared by the client's Level Up
-// flow, the builder's level-1 choices, and tools/levelup-check.ts. Single class only.
-import { ABILITIES, SKILLS, type Ability, spellSlots } from './rules';
+// flow, the builder's level-1 choices, and tools/levelup-check.ts. A level goes to the first class or, multiclassing,
+// to another class (LevelDraft.classId, recorded as LevelRecord.classId); class features follow the class level.
+import { ABILITIES, ABILITY_NAMES, SKILLS, type Ability, spellSlots } from './rules';
 import {
-  alwaysPreparedSpells, chosenOptionDefs, chosenOptions, classListFilter, clampFeatureUses, deriveCharacter, featAsiAbility, featuresUpTo, findClass, findSubclass, finalScores, classSpells, takenFeats, weaponProficient,
+  alwaysPreparedSpells, characterSlots, chosenOptionDefs, chosenOptions, classLevels, classListFilter, clampFeatureUses, deriveCharacter, featAsiAbility, featuresUpTo, findClass, findSubclass, finalScores, classSpells, levelClasses,
+  multiclassRule, takenFeats, weaponProficient, type MulticlassRule,
 } from './character';
-import { dropTwins } from './sources';
+import { TWIN_SUFFIX, dropTwins } from './sources';
 import { prefer2024 } from './ruleset';
 import type {
   CharacterData, ClassDef, FeatDef, FeatureDef, LevelRecord, OptionDef, OptionGroupDef, RefData, SpellDef, SpellGrant, SubclassDef, WeaponDef,
@@ -13,6 +15,8 @@ import type {
 
 /** Choices in progress for one level. `hp` is the hit die result (rolled, or the average). */
 export interface LevelDraft {
+  /** The class this level goes to (multiclassing); absent: the first class (CharacterData.className). */
+  classId?: string;
   hp?: number;
   subclass?: string;
   asiMode: 'asi' | 'feat';
@@ -50,8 +54,16 @@ export interface MasteryPick { count: number; required: number; pool: WeaponDef[
 export interface FeatPick { feature: FeatureDef; category: NonNullable<FeatureDef['featChoice']>; required: number; feats: FeatDef[] }
 
 export interface LevelPlan {
+  /** The character level being taken. */
   level: number;
+  /** The level in `cls` being taken (equal to `level` for a single-class character). */
+  classLevel: number;
   cls: ClassDef;
+  /** The first level in a class other than the first class: its multiclass proficiencies (armor and weapons are
+   *  derived, tools are added to toolProfs, skills are picked). Null otherwise. */
+  multiclass: MulticlassRule | null;
+  /** Why the class cannot be taken (multiclass prerequisites), or null. */
+  blocked: string | null;
   /** The subclass in effect for this level: already chosen, or picked in this draft. */
   subclass?: SubclassDef;
   needsSubclass: boolean;
@@ -69,10 +81,46 @@ export interface LevelPlan {
   featPicks: FeatPick[];
   /** Known casters may replace one known spell: candidates to drop and to learn. */
   swap: { from: SpellDef[]; to: SpellDef[] } | null;
+  /** The character's spell slots before and after the level (pact magic kept apart by a multiclass character is added in). */
   slotsBefore: number[];
   slotsAfter: number[];
-  /** Highest spell level with a slot at this level (0 for none). */
+  /** Highest spell level `cls` can learn at this class level, as if single-classed (0 for none). */
   maxSpellLevel: number;
+}
+
+const baseId = (id: string) => (id.endsWith(TWIN_SUFFIX) ? id.slice(0, -TWIN_SUFFIX.length) : id);
+
+/** "Strength 13 and Charisma 13" (or "Strength 13 or Dexterity 13"): a class's multiclass prerequisite. */
+export const multiclassReqText = (cls: ClassDef): string =>
+  multiclassRule(cls).req.map(g => g.map(a => `${ABILITY_NAMES[a]} 13`).join(' and ')).join(' or ');
+
+/**
+ * Why the character may not take its next level in `classId`, or null when it may. A class it already has is always
+ * open. A new class needs the multiclass ability minimums of the new class and of every class it has, and may not be
+ * the other edition of a class it has (fighter beside fighter-2024).
+ */
+export function multiclassBlock(c: CharacterData, refs: RefData, classId: string): string | null {
+  const parts = classLevels(c, refs);
+  if (classId === c.className || parts.some(p => p.cls.id === classId)) return null;
+  const cls = refs.classes.find(x => x.id === classId);
+  if (!cls) return 'That class is not available.';
+  const twin = parts.find(p => baseId(p.cls.id) === baseId(classId));
+  if (twin) return `${twin.cls.name} is already one of your classes.`;
+  const scores = finalScores(c, refs);
+  const unmet = [...parts.map(p => p.cls), cls].filter(k => !multiclassRule(k).req.some(g => g.every(a => scores[a] >= 13)));
+  return unmet.length ? `Multiclassing needs ${unmet.map(k => `${multiclassReqText(k)} (${k.name})`).join('; ')}.` : null;
+}
+
+/** Hit dice of each character level of `c` (index 0 = level 1). */
+function levelDice(c: CharacterData, refs: RefData): number[] {
+  const parts = classLevels(c, refs);
+  return levelClasses(c).map(id => (parts.find(p => p.cls.id === id) ?? parts[0])?.cls.hitDie ?? findClass(refs, c.className).hitDie);
+}
+
+/** Slots and pact slots added together, for the Level Up summary. */
+function slotsShown(parts: readonly { cls: ClassDef; level: number }[]): number[] {
+  const t = characterSlots(parts);
+  return t.slots.map((n, i) => n + (t.pact?.[i] ?? 0));
 }
 
 function maxSlotLevel(cls: ClassDef, level: number): number {
@@ -119,12 +167,13 @@ export function featAllowed(f: FeatDef, c: CharacterData, refs: RefData, level =
 /** Feats an Ability Score Improvement may offer at `level`: never origin feats, epic boons from level 19,
  *  fighting-style feats only to a class (or subclass) with a Fighting Style feature. Prerequisites are
  *  checked separately (featAllowed), so unmet feats still show with their requirement. */
-export function asiFeats(refs: RefData, cls: ClassDef, subclass: SubclassDef | undefined, level: number): FeatDef[] {
+export function asiFeats(refs: RefData, cls: ClassDef, subclass: SubclassDef | undefined, level: number, charLevel = level): FeatDef[] {
+  // `level`: the class level (Fighting Style gained); `charLevel`: the character level (Epic Boons).
   const fightingStyle = [...(cls.progression ?? []), ...(subclass?.features ?? [])]
     .some(f => f.level <= level && (f.choice?.group === 'fighting-style' || f.featChoice === 'fighting-style'));
   return dropTwins(refs.feats, prefer2024(refs.ruleset, cls)).filter(f => {
     if (f.category === 'origin') return false;
-    if (f.category === 'epic-boon' && level < Math.max(19, f.prereq?.level ?? 0)) return false;
+    if (f.category === 'epic-boon' && charLevel < Math.max(19, f.prereq?.level ?? 0)) return false;
     if (f.category === 'fighting-style' && !fightingStyle) return false;
     return true;
   });
@@ -168,17 +217,25 @@ function asiHeadroom(c: CharacterData, refs: RefData): number {
 /**
  * Everything gained at `level` and the choices it asks for, given the choices made so far in `draft`
  * (a subclass or pact boon picked in the draft unlocks its own features and picks).
- * `level` is the level being taken: c.level + 1 for Level Up, or 1 for the builder.
+ * `level` is the character level being taken: c.level + 1 for Level Up, or 1 for the builder. The level goes to
+ * `draft.classId` (default the first class); features, subclass, options and spells follow that class's level.
  */
 export function planLevel(c: CharacterData, refs: RefData, level: number, draft: LevelDraft): LevelPlan {
-  const cls = findClass(refs, c.className);
-  const existing = findSubclass(cls, c.subclass);
-  const needsSubclass = !existing && !!cls.subclassLevel && !!cls.subclasses?.length && level >= cls.subclassLevel;
+  const primary = !draft.classId || draft.classId === c.className;
+  const cls = primary ? findClass(refs, c.className) : refs.classes.find(x => x.id === draft.classId) ?? findClass(refs, c.className);
+  const prior = classLevels(c, refs, level - 1);
+  const part = prior.find(p => p.cls.id === cls.id);
+  // The first class takes every character level the other classes did not (also for a plan past c.level + 1).
+  const classLevel = primary ? level - prior.filter(p => p.cls.id !== c.className).reduce((n, p) => n + p.level, 0) : (part?.level ?? 0) + 1;
+  const newClass = !primary && classLevel === 1;
+  const multiclass = newClass ? multiclassRule(cls) : null;
+  const existing = findSubclass(cls, primary ? c.subclass : part?.subclass);
+  const needsSubclass = !existing && !!cls.subclassLevel && !!cls.subclasses?.length && classLevel >= cls.subclassLevel;
   const subclass = existing ?? (needsSubclass ? findSubclass(cls, draft.subclass) : undefined);
   // A subclass picked in this draft also brings any of its features below this level (a character from
   // before level choices that passed its subclass level); they are chosen and recorded at this level.
-  const features = featuresUpTo(cls, subclass, level)
-    .filter(f => f.def.level === level || (needsSubclass && f.source === subclass?.name));
+  const features = featuresUpTo(cls, subclass, classLevel)
+    .filter(f => f.def.level === classLevel || (needsSubclass && f.source === subclass?.name));
   const defs = features.map(f => f.def);
   const avgHp = Math.floor(cls.hitDie / 2) + 1;
 
@@ -199,15 +256,18 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
       ...defs.filter(o => o.id !== f.id && o.choice?.group === group.id).flatMap(o => draft.options[o.id] ?? []),
     ]);
     const available = group.options.filter(o =>
-      (!f.choice!.options || f.choice!.options.includes(o.id)) && (o.repeatable || !taken.has(o.id)) && meetsPrereq(o, level, pact, knownNow, chosen));
+      (!f.choice!.options || f.choice!.options.includes(o.id)) && (o.repeatable || !taken.has(o.id)) && meetsPrereq(o, classLevel, pact, knownNow, chosen));
     optionPicks.push({ feature: f, group, count: f.choice.count, required: Math.min(f.choice.count, available.length), available });
   }
 
   // ---- skills
   const expertiseCount = defs.reduce((n, f) => n + (f.expertise ?? 0), 0);
-  const skillCount = defs.reduce((n, f) => n + (f.skills ?? 0), 0);
+  // Bonus proficiencies of features (any skill), plus a new class's multiclass skill (from its list unless anySkill).
+  const featureSkills = defs.reduce((n, f) => n + (f.skills ?? 0), 0);
+  const skillCount = featureSkills + (multiclass?.skills ?? 0);
+  const anySkill = featureSkills > 0 || !!multiclass?.anySkill;
   const skills = skillCount ? (() => {
-    const pool = SKILLS.map(s => s.id).filter(id => !c.skillProfs.includes(id));
+    const pool = SKILLS.map(s => s.id).filter(id => !c.skillProfs.includes(id) && (anySkill || cls.skills.includes(id)));
     return { count: skillCount, required: Math.min(skillCount, pool.length), pool };
   })() : null;
   const expertise = expertiseCount ? (() => {
@@ -217,11 +277,11 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
   })() : null;
 
   // ---- spells
-  const maxSpellLevel = maxSlotLevel(cls, level);
+  const maxSpellLevel = maxSlotLevel(cls, classLevel);
   const spellPicks: SpellPick[] = [];
   // Magical Secrets lists and listSpells of gained features and of options chosen earlier or in this draft.
   const draftOptions = optionPicks.flatMap(p => (draft.options[p.feature.id] ?? []).flatMap(id => p.group.options.find(o => o.id === id) ?? []));
-  const onList = classListFilter(cls, subclass, level, [...chosenOptionDefs(c, refs, cls), ...draftOptions]);
+  const onList = classListFilter(cls, subclass, classLevel, [...chosenOptionDefs(c, refs, cls), ...draftOptions]);
   const classList = classSpells(refs.spells, cls, onList, refs.ruleset);
   const byName = (a: SpellDef, b: SpellDef) => a.level - b.level || a.name.localeCompare(b.name);
   const addPick = (key: string, label: string, count: number, candidates: SpellDef[], learn = true) => {
@@ -236,15 +296,21 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
     ...optionPicks.flatMap(p => (draft.options[p.feature.id] ?? []).flatMap(oid =>
       (p.group.options.find(o => o.id === oid)?.grants ?? []).map((g, i) => ({ key: `${p.feature.id}:${oid}:${i}`, g })))),
   ];
-  if (sc && level >= 2) {
-    addPick('cantrips', 'New cantrips', tableDelta(sc.cantrips, level), classList.filter(s => s.level === 0));
+  const asKnown = grantsHere.reduce((n, { g }) => n + (g.countsAsKnown ? g.count : 0), 0);
+  if (sc && classLevel >= 2) {
+    addPick('cantrips', 'New cantrips', tableDelta(sc.cantrips, classLevel), classList.filter(s => s.level === 0));
     if (sc.style === 'known') {
-      const asKnown = grantsHere.reduce((n, { g }) => n + (g.countsAsKnown ? g.count : 0), 0);
-      addPick('known', 'New spells', tableDelta(sc.known, level) - asKnown, classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel));
+      addPick('known', 'New spells', tableDelta(sc.known, classLevel) - asKnown, classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel));
     }
     if (sc.style === 'spellbook') {
       addPick('spellbook', 'Spellbook: two new spells', 2, classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel));
     }
+  }
+  // The first level of a new class: its 1st-level cantrips and spells (the builder picks these for the first class).
+  if (sc && newClass) {
+    addPick('cantrips', `${cls.name} cantrips`, sc.cantrips?.[0] ?? 0, classList.filter(s => s.level === 0));
+    if (sc.style === 'known') addPick('known', `${cls.name} spells`, (sc.known?.[0] ?? 0) - asKnown, classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel));
+    if (sc.style === 'spellbook') addPick('spellbook', 'Spellbook: six 1st-level spells', 6, classList.filter(s => s.level === 1));
   }
   for (const { key, g } of grantsHere) {
     if (g.fromKnown) {
@@ -258,14 +324,14 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
 
   // ---- weapon mastery (2024): the class table's increase at this level
   const mTable = cls.masteries;
-  const mCount = mTable ? Math.max(0, (mTable[level - 1] ?? 0) - (level >= 2 ? mTable[level - 2] ?? 0 : 0)) : 0;
+  const mCount = mTable ? Math.max(0, (mTable[classLevel - 1] ?? 0) - (classLevel >= 2 ? mTable[classLevel - 2] ?? 0 : 0)) : 0;
   let masteryPick: MasteryPick | null = null;
   if (mCount) {
     // Weapon proficiencies so far plus any an option picked in this draft adds (Divine Order: Protector).
     const draftWeapons = optionPicks.flatMap(p => (draft.options[p.feature.id] ?? []).flatMap(id => p.available.find(o => o.id === id)?.weapons ?? []));
-    const profs = [...deriveCharacter(c, refs).weaponProfs, ...draftWeapons];
+    const profs = [...deriveCharacter(c, refs).weaponProfs, ...draftWeapons, ...(multiclass?.weapons ?? [])];
     const mastered = new Set(c.masteries ?? []);
-    const pool = refs.equipment.weapons.filter(w => w.mastery && !mastered.has(w.id) && weaponProficient(profs, w) && (!cls.masteryMelee || w.category.endsWith('melee'))).sort((a, b) => a.name.localeCompare(b.name));
+    const pool = refs.equipment.weapons.filter(w => w.mastery && !w.rarity && !mastered.has(w.id) && weaponProficient(profs, w) && (!cls.masteryMelee || w.category.endsWith('melee'))).sort((a, b) => a.name.localeCompare(b.name));
     masteryPick = { count: mCount, required: Math.min(mCount, pool.length), pool };
   }
 
@@ -278,22 +344,25 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
     featPicks.push({ feature: f, category: f.featChoice, required: Math.min(1, feats.length), feats });
   }
 
-  const granted = sc?.swap && level >= 2 ? grantedSpells(c, cls, refs) : { outside: new Set<string>(), asKnown: new Set<string>() };
-  const swap = sc?.swap && level >= 2 ? {
+  const granted = sc?.swap && classLevel >= 2 ? grantedSpells(c, cls, refs) : { outside: new Set<string>(), asKnown: new Set<string>() };
+  const swap = sc?.swap && classLevel >= 2 ? {
     from: refs.spells.filter(s => s.level >= 1 && s.level <= maxSpellLevel && c.spellsKnown.includes(s.id) && !granted.outside.has(s.id)
       && (onList(s) || granted.asKnown.has(s.id))).sort(byName),
     to: classList.filter(s => s.level >= 1 && s.level <= maxSpellLevel && !knownNow.has(s.id)).sort(byName),
   } : null;
 
+  const after = [...prior.filter(p => p !== part), { cls, level: classLevel }];
   return {
-    level, cls, subclass, needsSubclass, features,
+    level, classLevel, cls, multiclass,
+    blocked: primary ? null : multiclassBlock({ ...c, level: level - 1, levels: (c.levels ?? []).filter(r => r.level < level) }, refs, cls.id),
+    subclass, needsSubclass, features,
     hitDie: cls.hitDie, avgHp,
     asi: defs.some(f => f.asi),
-    feats: asiFeats(refs, cls, subclass, level),
+    feats: asiFeats(refs, cls, subclass, classLevel, level),
     optionPicks, expertise, skills, spellPicks, masteryPick, featPicks,
     swap: swap && swap.from.length ? swap : null,
-    slotsBefore: spellSlots(cls.caster, Math.max(1, level - 1)),
-    slotsAfter: spellSlots(cls.caster, level),
+    slotsBefore: prior.length ? slotsShown(prior) : spellSlots(cls.caster, 1),
+    slotsAfter: slotsShown(after),
     maxSpellLevel,
   };
 }
@@ -301,6 +370,7 @@ export function planLevel(c: CharacterData, refs: RefData, level: number, draft:
 /** What is still missing before the level can be confirmed (empty when complete). */
 export function missingChoices(c: CharacterData, refs: RefData, plan: LevelPlan, draft: LevelDraft, opts: { needHp: boolean } = { needHp: true }): string[] {
   const out: string[] = [];
+  if (plan.blocked) out.push('Multiclass prerequisites');
   if (opts.needHp && !(draft.hp !== undefined && Number.isInteger(draft.hp) && draft.hp >= 1 && draft.hp <= plan.hitDie)) out.push('Hit points');
   if (plan.needsSubclass && !plan.subclass) out.push(plan.cls.subclassLabel ?? 'Subclass');
   if (plan.asi) {
@@ -352,9 +422,11 @@ export function commitLevel(c: CharacterData, refs: RefData, draft: LevelDraft):
   const missing = missingChoices(c, refs, plan, draft);
   if (missing.length) throw new Error(`Missing: ${missing.join(', ')}`);
   const before = deriveCharacter(c, refs).maxHp;
+  const dice = levelDice(c, refs);
   const next = recordChoices(c, refs, plan, draft);
   next.level = level;
-  const gains = Array.from({ length: level - 2 }, (_, i) => c.hpGains[i] ?? plan.avgHp);
+  // Unset gains of earlier levels (older characters) become explicit averages of each level's own hit die.
+  const gains = Array.from({ length: level - 2 }, (_, i) => c.hpGains[i] ?? Math.floor((dice[i + 1] ?? plan.hitDie) / 2) + 1);
   gains.push(draft.hp!);
   next.hpGains = gains;
   const after = deriveCharacter(next, refs).maxHp;
@@ -375,11 +447,15 @@ export function commitFirstLevel(c: CharacterData, refs: RefData, draft: LevelDr
 
 function recordChoices(c: CharacterData, refs: RefData, plan: LevelPlan, draft: LevelDraft): CharacterData {
   const rec: LevelRecord = { level: plan.level };
+  const primary = plan.cls.id === c.className || plan.level === 1;
+  if (!primary) rec.classId = plan.cls.id;
   if (plan.needsSubclass && plan.subclass) {
     rec.subclass = plan.subclass.id;
     // Free text from an older character that matched no SRD subclass; undo puts it back.
-    if (c.subclass) rec.prevSubclass = c.subclass;
+    if (primary && c.subclass) rec.prevSubclass = c.subclass;
   }
+  const tools = (plan.multiclass?.tools ?? []).filter(t => !c.toolProfs.some(x => x.toLowerCase() === t.toLowerCase()));
+  if (tools.length) rec.tools = tools;
   if (plan.asi) {
     if (draft.asiMode === 'feat') rec.feat = draft.feat;
     else rec.asi = Object.fromEntries(Object.entries(draft.asi).filter(([, n]) => n));
@@ -424,8 +500,9 @@ function recordChoices(c: CharacterData, refs: RefData, plan: LevelPlan, draft: 
 
   return {
     ...c,
-    subclass: rec.subclass ?? c.subclass,
+    subclass: (primary && rec.subclass) || c.subclass,
     skillProfs: [...c.skillProfs, ...addedSkills],
+    toolProfs: [...c.toolProfs, ...tools],
     skillExpertise: [...new Set([...c.skillExpertise, ...(rec.expertise ?? [])])],
     spellsKnown: [...new Set(known)],
     spellsPrepared: [...new Set(prepared)],
@@ -443,6 +520,7 @@ export function removeTopLevel(c: CharacterData, refs: RefData): CharacterData {
   let skillProfs = c.skillProfs;
   let skillExpertise = c.skillExpertise;
   let subclass = c.subclass;
+  let toolProfs = c.toolProfs;
   let masteries = c.masteries ?? [];
   if (rec) {
     const dropMastery = new Set(rec.masteries ?? []);
@@ -459,7 +537,10 @@ export function removeTopLevel(c: CharacterData, refs: RefData): CharacterData {
     skillProfs = skillProfs.filter(s => !skills.has(s));
     const expertise = new Set(rec.expertise ?? []);
     skillExpertise = skillExpertise.filter(s => !expertise.has(s) && !skills.has(s));
-    if (rec.subclass) subclass = rec.prevSubclass ?? '';
+    // A later class's subclass lives on its record alone; only the first class's is in `subclass`.
+    if (rec.subclass && !rec.classId) subclass = rec.prevSubclass ?? '';
+    const tools = new Set(rec.tools ?? []);
+    toolProfs = toolProfs.filter(t => !tools.has(t));
   }
   const next: CharacterData = {
     ...c,
@@ -471,6 +552,7 @@ export function removeTopLevel(c: CharacterData, refs: RefData): CharacterData {
     spellsPrepared: prepared,
     skillProfs,
     skillExpertise,
+    toolProfs,
     masteries,
     levels: (c.levels ?? []).filter(r => r.level < c.level),
   };
@@ -479,13 +561,16 @@ export function removeTopLevel(c: CharacterData, refs: RefData): CharacterData {
   return next;
 }
 
-/** Spells a prepared caster can prepare each day at a level (info only on the Level Up summary). */
-export function preparedCount(c: CharacterData, refs: RefData, level: number): number | null {
-  const cls = findClass(refs, c.className);
+/** Spells a prepared caster can prepare each day at a level of `classId` (default the first class). */
+export function preparedCount(c: CharacterData, refs: RefData, level: number, classId = c.className): number | null {
+  const cls = classId === c.className ? findClass(refs, classId) : refs.classes.find(x => x.id === classId);
+  if (!cls) return null;
   const table = cls.spellcasting?.prepared;
   if (table) return table[Math.max(0, Math.min(table.length, level) - 1)] ?? 0;
   if (cls.spellcasting?.style === 'known' || !cls.spellAbility) return null;
-  const mod = deriveCharacter({ ...c, level }, refs).mods[cls.spellAbility];
+  // A single-class character at `level` (score bonuses of features gained by then); a multiclass one as it stands.
+  const single = classId === c.className && classLevels(c, refs).length <= 1;
+  const mod = deriveCharacter(single ? { ...c, level } : c, refs).mods[cls.spellAbility];
   // Half casters and artificers prepare half their level, rounded down.
   const lvl = cls.caster === 'half' || cls.caster === 'artificer' ? Math.floor(level / 2) : level;
   return Math.max(1, mod + lvl);
@@ -500,9 +585,10 @@ export function togglePrepared(c: CharacterData, refs: RefData, spellId: string)
   const always = new Set(alwaysPreparedSpells(c, refs));
   if (always.has(spellId)) return c.spellsPrepared;
   if (c.spellsPrepared.includes(spellId)) return c.spellsPrepared.filter(id => id !== spellId);
-  const cls = findClass(refs, c.className);
-  if (cls.spellcasting?.prepared) {
-    const limit = preparedCount(c, refs, c.level) ?? 0;
+  // The limit is the sum over the spellcasting classes, and applies only when every one of them has a prepared table.
+  const casters = classLevels(c, refs).filter(p => p.cls.spellcasting);
+  if (casters.length && casters.every(p => p.cls.spellcasting!.prepared)) {
+    const limit = casters.reduce((n, p) => n + (preparedCount(c, refs, p.level, p.cls.id) ?? 0), 0);
     const leveled = (id: string) => !always.has(id) && (refs.spells.find(s => s.id === id)?.level ?? 0) > 0;
     if (leveled(spellId) && c.spellsPrepared.filter(leveled).length >= limit) return c.spellsPrepared;
   }

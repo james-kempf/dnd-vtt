@@ -305,11 +305,18 @@ export interface CharacterData {
   featureUses: Record<string, number>;
   /** Weapon ids whose mastery property the character can use (2024 Weapon Mastery). Older characters: none. */
   masteries?: string[];
+  /** Spent pact magic slots (9 entries) of a multiclass character whose pact slots are kept apart from its
+   *  shared slots (Derived.spellcasting.pact). Absent: none spent. */
+  pactSlotsUsed?: number[];
 }
 
 /** What the player chose when they took a level. Applied on confirm; removing the top level reverts it. */
 export interface LevelRecord {
+  /** Character level. */
   level: number;
+  /** Multiclassing: the class this level went to, when not `CharacterData.className` (absent: that class).
+   *  `className`, `subclass` stay the first class; other classes and their levels are read from these records. */
+  classId?: string;
   subclass?: string;
   /** The character's subclass text before `subclass` was picked (an older free-text value), for undo. */
   prevSubclass?: string;
@@ -333,6 +340,8 @@ export interface LevelRecord {
   featPicks?: Record<string, string>;
   /** Feat id -> ability chosen for the feat's increase (FeatDef.asi with more than one ability). */
   featAsi?: Record<string, Ability>;
+  /** Tool proficiencies this level added to `toolProfs` (multiclass proficiencies), for undo. */
+  tools?: string[];
 }
 
 export interface CharacterRecord {
@@ -358,8 +367,18 @@ export interface Derived {
   speed: number;
   passivePerception: number;
   maxHp: number;
-  hitDice: { die: number; total: number; remaining: number };
-  spellcasting: null | { ability: Ability; attack: number; saveDc: number; slots: number[]; slotsLeft: number[]; alwaysPrepared: string[] };
+  /** `die`: the first class's die. `dice`: one die per level, largest first; spent dice are taken from the front. */
+  hitDice: { die: number; total: number; remaining: number; dice: number[] };
+  /** The first spellcasting class's ability, attack and DC. `slots`: its own table for one class with slots, the
+   *  multiclass table for more. `shortRest`: `slots` return on a short rest (pact magic or Visceral Surge alone).
+   *  `pact`: pact magic of a multiclass character that also has shared slots, spent in CharacterData.pactSlotsUsed.
+   *  `classes`: every spellcasting class (more than one when multiclassed). */
+  spellcasting: null | {
+    ability: Ability; attack: number; saveDc: number; slots: number[]; slotsLeft: number[]; alwaysPrepared: string[];
+    shortRest: boolean;
+    pact?: { slots: number[]; slotsLeft: number[] };
+    classes: { id: string; name: string; ability: Ability; attack: number; saveDc: number }[];
+  };
   weight: number;
   carryCapacity: number;
   encumbrance: 'none' | 'encumbered' | 'heavily';

@@ -3,22 +3,23 @@
 // each level: HP, proficiency, ASIs, spell slots, cantrips and spells known, subclass features, class
 // options and their mechanical effects. Then removes levels back to 1 and checks that each undo
 // restores the earlier state, and that a character saved before level choices still loads and levels up.
+// Multiclassing: prerequisites, proficiencies, HP and hit dice per class, class-level features, combined slots, undo.
 // Reads the reference data straight from data/seed (no database). Usage: npx tsx tools/levelup-check.ts
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { clampFeatureUses, deriveCharacter, emptyCharacter, finalScores, normalizeCharacter, restFeatureUses } from '../shared/character';
-import { commitFirstLevel, commitLevel, emptyDraft, missingChoices, planLevel, removeTopLevel, type LevelDraft, type LevelPlan } from '../shared/levelup';
-import { ABILITIES, type Ability, profBonus, spellSlots } from '../shared/rules';
+import { commitFirstLevel, commitLevel, emptyDraft, missingChoices, multiclassBlock, planLevel, removeTopLevel, togglePrepared, type LevelDraft, type LevelPlan } from '../shared/levelup';
+import { ABILITIES, type Ability, multiclassSlots, profBonus, spellSlots } from '../shared/rules';
 import type { CharacterData, ClassDef, RefData } from '../shared/types';
 
 const SEED = join(process.cwd(), 'data', 'seed');
 const read = <T>(f: string): T => JSON.parse(readFileSync(join(SEED, f), 'utf8')) as T;
 const progression = read<Record<string, Partial<ClassDef>>>('class-progression.json');
-const equipment = read<RefData['equipment']>('equipment.json');
+const equipment = read<RefData['equipment']>('items.json');
 const srdRefs: RefData = {
   classes: read<ClassDef[]>('classes.json').map(c => ({ ...c, ...(progression[c.id] ?? {}) })),
   races: read('races.json'), backgrounds: read('backgrounds.json'), conditions: read('conditions.json'),
-  spells: read('spells.json'), equipment, options: read('class-options.json'), feats: read('feats.json'), magicItems: [],
+  spells: read('spells.json'), equipment, options: read('class-options.json'), feats: read('feats.json')
 };
 // The Evolutionist (homebrew, data/seed/expanded) levels against the full seed so its listSpells and option groups
 // resolve; the SRD classes keep the top-level refs so their pools stay unchanged. `refs` is the set in use.
@@ -41,7 +42,7 @@ const prefer = <T extends { id: string }>(xs: T[], n: number) => [...xs.filter(x
 
 /** Deterministic choices for a plan. ASI: +2 to the primary ability, otherwise spread over the lowest-capped scores. */
 function choose(c: CharacterData, plan: LevelPlan, primary: Ability): LevelDraft {
-  let draft: LevelDraft = { ...emptyDraft(), hp: plan.avgHp };
+  let draft: LevelDraft = { ...emptyDraft(), hp: plan.avgHp, ...(plan.cls.id !== c.className ? { classId: plan.cls.id } : {}) };
   if (plan.needsSubclass) draft.subclass = plan.cls.subclasses![0].id;
   // Re-plan with the subclass so its features and picks appear; picks can unlock more picks (Pact of the Tome).
   for (let pass = 0; pass < 3; pass++) {
@@ -430,6 +431,113 @@ refs = srdRefs;
     }
     eq(c.level, 5, `R3: ${classId} in a ${campaign} campaign reached 5`);
   }
+}
+
+// Multiclassing: a level in another class (LevelDraft.classId). Catches: prerequisites not enforced (new class or the
+// classes the character has), full starting proficiencies or saves granted, HP using the first class's die or a max
+// die for the new class, proficiency from the class level, features at the character level instead of the class level,
+// slots not combined (or pact magic merged into them), and undo leaving the multiclass behind.
+{
+  refs = srdRefs;
+  const cls = (id: string) => refs.classes.find(x => x.id === id)!;
+  /** Takes the next level in `classId` with deterministic choices (the first class's ASI goes to `primary`). */
+  const take = (c: CharacterData, classId: string, primary: Ability = 'str') => {
+    const draft = choose(c, planLevel(c, refs, c.level + 1, { ...emptyDraft(), classId }), primary);
+    const plan = planLevel(c, refs, c.level + 1, draft);
+    eq(missingChoices(c, refs, plan, draft), [], `multiclass ${classId} at character level ${c.level + 1} choices complete`);
+    return commitLevel(c, refs, draft);
+  };
+  const withScores = (c: CharacterData, s: Partial<Record<Ability, number>>) => ({ ...c, baseScores: { ...c.baseScores, ...s } });
+
+  // Prerequisites (final scores; the SRD human adds +1 to each): 13 in the new class's abilities, and in the first class's.
+  const f1 = levelOne(cls('fighter'));
+  const lowInt = withScores(f1, { int: 11 });
+  assert(multiclassBlock(lowInt, refs, 'wizard') !== null, 'fighter with INT 12 may not take wizard');
+  const toWizard = { ...emptyDraft(), classId: 'wizard', hp: 4 };
+  eq(missingChoices(lowInt, refs, planLevel(lowInt, refs, 2, toWizard), toWizard).includes('Multiclass prerequisites'), true, 'Level Up refuses a class whose prerequisite is unmet');
+  assert(multiclassBlock(withScores(f1, { int: 12, str: 11, dex: 11 }), refs, 'wizard') !== null, 'fighter below STR/DEX 13 may not multiclass');
+  eq(multiclassBlock(withScores(f1, { int: 12, str: 11, dex: 12 }), refs, 'wizard'), null, 'fighter needs STR or DEX 13, not both');
+  eq(multiclassBlock(withScores(f1, { int: 12 }), refs, 'wizard'), null, 'fighter with INT 13 may take wizard');
+  eq(multiclassBlock(lowInt, refs, 'fighter'), null, 'the first class is always open');
+  eq([multiclassBlock(withScores(f1, { wis: 12, dex: 11 }), refs, 'monk') !== null, multiclassBlock(withScores(f1, { wis: 12, dex: 12 }), refs, 'monk')], [true, null], 'monk needs both DEX 13 and WIS 13');
+  assert(multiclassBlock(withScores(f1, { int: 12 }), { ...refs, classes: [...refs.classes, { ...cls('fighter'), id: 'fighter-2024', name: 'Fighter 2024' }] }, 'fighter-2024') !== null, 'no multiclass into the other edition of a class');
+
+  // Fighter 3 / Wizard 2, then fighter 4 (ASI at fighter level 4, character level 6).
+  const history: CharacterData[] = [];
+  let c = withScores(f1, { int: 12 });
+  history.push(c);
+  for (const id of ['fighter', 'fighter', 'wizard', 'wizard', 'fighter']) { c = take(c, id); history.push(c); }
+  const d = deriveCharacter(c, refs);
+  eq(c.level, 6, 'multiclass reached character level 6');
+  eq(c.levels.map(r => r.classId ?? c.className), ['fighter', 'fighter', 'fighter', 'wizard', 'wizard', 'fighter'], 'each level records its class');
+  eq([c.className, c.subclass], ['fighter', 'champion'], 'first class and its subclass unchanged by multiclassing');
+  eq(c.levels.find(r => r.level === 5)?.subclass, 'evocation', 'wizard subclass chosen at wizard level 2 (character level 5)');
+  eq(d.prof, profBonus(6), 'proficiency from the character level');
+  const con = d.mods.con;
+  eq(d.maxHp, 10 + con + 3 * (6 + con) + 2 * (4 + con), 'max HP: fighter d10 in full at 1, average d10 for fighter levels, average d6 for wizard levels');
+  eq(d.hitDice.dice, [10, 10, 10, 10, 6, 6], 'hit dice per class');
+  eq(d.spellcasting?.slots, spellSlots('full', 2), 'one spellcasting class uses its own table (wizard 2)');
+  eq(['int', 'wis'].map(a => d.saves[a as Ability].proficient), [false, false], 'no saving throws from the new class');
+  eq(d.armorProfs.includes('all armor'), true, 'first class armor kept');
+  eq(c.levels.find(r => r.level === 6)?.asi !== undefined, true, 'ASI at fighter level 4 (character level 6)');
+  eq(c.levels.find(r => r.level === 4 || r.level === 5)?.asi, undefined, 'no ASI at character level 4/5 in wizard');
+  const wizFeatures = d.features.filter(f => f.source === 'Wizard').map(f => [f.id, f.level]);
+  eq(wizFeatures, (cls('wizard').progression ?? []).filter(f => f.level <= 2).map(f => [f.id, f.level]), 'wizard features listed by wizard level');
+  eq(d.features.filter(f => f.source === 'School of Evocation').map(f => f.id), cls('wizard').subclasses!.find(s => s.id === 'evocation')!.features.filter(f => f.level <= 2).map(f => f.id), 'wizard subclass features by wizard level');
+  eq(d.features.some(f => f.id === 'fighter-extra-attack-5'), false, 'no fighter level 5 features at fighter 4');
+  eq(d.features.filter(f => f.pending).map(f => f.name), [], 'no pending choices when multiclassed');
+  const wiz1 = history[3].levels.find(r => r.level === 4)!;
+  eq([wiz1.spells?.cantrips?.length, wiz1.spells?.spellbook?.length], [cls('wizard').spellcasting!.cantrips![0], 6], 'new wizard learns its 1st-level cantrips and six spellbook spells');
+  eq(deriveCharacter(history[3], refs).maxHp - deriveCharacter(history[2], refs).maxHp, 4 + con, 'the first wizard level adds an average d6, not a full die');
+
+  // Undo walks back one level at a time to the exact earlier state.
+  let back = c;
+  for (let i = history.length - 1; i > 0; i--) {
+    back = removeTopLevel(back, refs);
+    const pick = (x: CharacterData) => ({ level: x.level, subclass: x.subclass, levels: x.levels, hpGains: x.hpGains, known: [...x.spellsKnown].sort(), skills: [...x.skillProfs].sort(), tools: [...x.toolProfs].sort() });
+    eq(pick(back), pick(history[i - 1]), `multiclass undo to character level ${history[i - 1].level}`);
+  }
+
+  // Rogue as a new class: Thieves' tools and one rogue skill, both undone with the level.
+  const r0 = withScores(f1, { dex: 14 });
+  const r1 = take(r0, 'rogue');
+  const rec = r1.levels.find(x => x.level === 2)!;
+  eq([rec.tools, rec.skills?.length, rec.skills?.every(s => cls('rogue').skills.includes(s))], [["Thieves' tools"], 1, true], 'rogue multiclass: thieves tools and one rogue skill');
+  eq(deriveCharacter(r1, refs).saves.dex.proficient, false, 'rogue multiclass gives no DEX save');
+  const r1back = removeTopLevel(r1, refs);
+  eq([r1back.toolProfs, r1back.skillProfs], [r0.toolProfs, r0.skillProfs], 'undo removes the multiclass tool and skill');
+
+  // Multiclass spell slots: caster levels add up (half casters round down), pact magic stays apart.
+  const build = (first: string, scores: Partial<Record<Ability, number>>, ids: string[], primary: Ability) => {
+    let x = withScores(levelOne(cls(first)), scores);
+    for (const id of ids) x = take(x, id, primary);
+    return x;
+  };
+  const wc = build('wizard', { wis: 12 }, ['wizard', 'wizard', 'cleric', 'cleric'], 'int');
+  eq(deriveCharacter(wc, refs).spellcasting?.slots, multiclassSlots([{ caster: 'full', level: 5 }]), 'wizard 3 / cleric 2: caster level 5 slots');
+  eq(deriveCharacter(wc, refs).spellcasting?.classes.map(k => k.ability), ['int', 'wis'], 'each class keeps its own spellcasting ability');
+  const ps = build('paladin', { cha: 14, str: 12 }, ['paladin', 'sorcerer', 'sorcerer', 'sorcerer'], 'str');
+  eq(deriveCharacter(ps, refs).spellcasting?.slots, spellSlots('full', 4), 'paladin 2 / sorcerer 3: caster level 1 + 3 = 4');
+  const ws = build('warlock', {}, ['warlock', 'sorcerer', 'sorcerer', 'sorcerer'], 'cha');
+  const wsd = deriveCharacter(ws, refs).spellcasting!;
+  eq([wsd.slots, wsd.pact?.slots, wsd.shortRest], [spellSlots('full', 3), spellSlots('pact', 2), false], 'warlock 2 / sorcerer 3: sorcerer slots plus separate pact slots');
+  const wf = build('warlock', { str: 12 }, ['fighter'], 'cha');
+  const wfd = deriveCharacter(wf, refs).spellcasting!;
+  eq([wfd.slots, wfd.pact, wfd.shortRest], [spellSlots('pact', 1), undefined, true], 'warlock 1 / fighter 1: pact slots alone recover on a short rest');
+
+  // 2024 half casters (paladin-2024, ranger-2024) round their caster level up: paladin-2024 1 + cleric-2024 1 = 2.
+  const { characterSlots } = await import('../shared/character');
+  const c24 = (id: string) => fullRefs.classes.find(x => x.id === id)!;
+  eq(characterSlots([{ cls: c24('paladin-2024'), level: 1 }, { cls: c24('cleric-2024'), level: 1 }]).slots, spellSlots('full', 2), '2024 paladin 1 / cleric 1: caster level 2 (half rounded up)');
+  eq(characterSlots([{ cls: cls('paladin'), level: 1 }, { cls: cls('cleric'), level: 1 }]).slots, spellSlots('full', 1), '2014 paladin 1 / cleric 1: caster level 1 (half rounded down)');
+
+  // Class features scale with their class level: Unarmored Movement at monk 2 in a character of level 6.
+  const mf = build('monk', { str: 12, wis: 12 }, ['monk', 'fighter', 'fighter', 'fighter', 'fighter'], 'dex');
+  eq(deriveCharacter(mf, refs).speed, 30 + 10, 'monk 2 / fighter 4: Unarmored Movement +10 by monk level');
+  eq(deriveCharacter(mf, refs).features.find(f => f.id === 'monk-ki-2')?.uses?.max, 2, 'ki points follow monk level');
+
+  // Preparing: a single-class character keeps its limit rules (none for 2014 classes).
+  eq(togglePrepared(wc, refs, 'cure-wounds').includes('cure-wounds'), true, '2014 multiclass prepares without a table limit');
 }
 
 console.log(`${checks} checks, ${failures} failed`);

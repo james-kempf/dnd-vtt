@@ -7,7 +7,7 @@ import { useStore } from '../lib/store';
 import { useDeriveRefs } from '../lib/ruleset';
 import { live } from '../lib/socket';
 import { Avatar, Button, Card, Chip, EmptyState, Grid, Icon, LinkButton, ListItem, Page, PageHeader, PageBody, Row, Column, confirmDialog, H3, Caption, Label } from '../ui';
-import { deriveCharacter } from '../../../shared/character';
+import { deriveCharacter, levelClasses } from '../../../shared/character';
 import { characterDrop, DRAG_TYPE } from '../lib/rules-ui';
 import type { CharacterRecord } from '../../../shared/types';
 
@@ -57,7 +57,7 @@ export default function Characters() {
                     <Avatar as="div" size="lg" tone="gold" src={rec.data.portrait} initial={(rec.data.name || '?')[0]} />
                     <Column grow gap="none">
                       <H3 as="h2" className="truncate">{rec.data.name || 'Unnamed'}</H3>
-                      <Caption className="truncate capitalize">{rec.data.race} {rec.data.className} · level {rec.data.level}</Caption>
+                      <Caption className="truncate capitalize">{rec.data.race} {[...new Set(levelClasses(rec.data))].join(' / ')} · level {rec.data.level}</Caption>
                       <Caption className="mt-1">Played by {rec.owner}</Caption>
                     </Column>
                     {gm && <Icon icon={GripVertical} size="md" tone="muted" shrink />}
