@@ -56,12 +56,11 @@ export function Section({ delay = false, stack = 'none', children, ...rest }: { 
   return <section className={cx(SECTION.base, SPACE.stack[stack])} style={delay ? { animationDelay: '80ms' } : undefined} {...rest}>{children}</section>;
 }
 
-// Two regions side by side from the lg breakpoint, stacked below it.
+// Two regions side by side, stacked when narrow.
 // `listContainer` splits at 880px of the nearest `@container` instead of the window, so a page beside the rail and
 // dock follows its own width. The consumer sets `@container` on an ancestor; use `TwoColumnPane` for its second region.
 export const TWO_COLUMN_SPLIT_PX = 880;
 const TWO_COLUMN = {
-  intro: 'grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]',
   listContainer: 'grid gap-6 items-start @[880px]:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]',
   // As `listContainer`, but fills its parent's height in one row so each region can scroll on its own.
   listContainerFill: 'grid gap-6 h-full min-h-0 grid-rows-[minmax(0,1fr)] @[880px]:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]',

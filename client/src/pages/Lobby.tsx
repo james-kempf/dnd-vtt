@@ -7,7 +7,7 @@ import { useStore } from '../lib/store';
 import { bindSocket, leaveCampaign, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord, Ruleset } from '../../../shared/types';
 import { RULESET_LABEL } from '../lib/ruleset';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Input, List, ListItem, Page, PageBody, Row, Section, Toolbar, TwoColumn, confirmDialog, H1, H2, H3, P, Caption, Label } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Input, List, ListItem, Page, PageBody, Row, Section, Toolbar, confirmDialog, H1, H2, H3, P, Caption, Label } from '../ui';
 
 export default function Lobby() {
   const navigate = useNavigate();
@@ -61,14 +61,10 @@ export default function Lobby() {
     <Box height="minFull">
       <Page>
         <PageBody>
-          <TwoColumn ratio="intro">
+          <Column gap="2xl" className="mx-auto max-w-2xl">
             <Section>
-              <Label className="mb-3">Local tabletop · D&amp;D 5e SRD</Label>
+              <Label className="mb-3">Local tabletop · D&amp;D</Label>
               <H1>Grimoire</H1>
-              <P tone="muted" className="mt-4 max-w-md">
-                A virtual tabletop that lives on your machine. Build characters, run the map, roll in the open or in secret.
-                Everything persists in a single local file, and anyone on your network can join from a browser.
-              </P>
               <Card mt="2xl">
                 <Field label="Your name">
                   <Input size="lg" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} />
@@ -120,7 +116,7 @@ export default function Lobby() {
                 </Row>
               </Card>
             </Section>
-          </TwoColumn>
+          </Column>
         </PageBody>
       </Page>
 
