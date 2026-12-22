@@ -25,14 +25,14 @@ import { live } from '../lib/socket';
 import { rollModeFromEvent } from '../lib/rollMode';
 import { bus } from '../lib/bus';
 import { api } from '../lib/api';
-import { deriveCharacter, findSubclass, classSpells, characterSpellFilter, restFeatureUses } from '../../../shared/character';
+import { deriveCharacter, findSubclass, classSpells, classSummary, classLevels, normalizeInventory, characterSpellFilter, spellClassFilter, restFeatureUses } from '../../../shared/character';
 import { bookAbbr } from '../../../shared/sources';
 import { removeTopLevel, togglePrepared } from '../../../shared/levelup';
-import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, canLevelUp, slotsRecoverOnShortRest, xpProgress, type Ability } from '../../../shared/rules';
+import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, canLevelUp, xpProgress, type Ability } from '../../../shared/rules';
 import { LevelUpDialog } from '../components/LevelUp';
 import OutsideRulesetBadge from '../components/OutsideRulesetBadge';
 import { useDeriveRefs, useOutsideRuleset, useRulesetRefs } from '../lib/ruleset';
-import type { CharacterData, ClassDef, Derived, FeatureEntry, FeatureUses, RefData, Ruleset, SpellDef } from '../../../shared/types';
+import type { ArmorDef, CharacterData, ClassDef, Derived, FeatureEntry, FeatureUses, GearDef, InventoryItem, MagicProps, RefData, Ruleset, SpellDef, WeaponDef } from '../../../shared/types';
 import { roll as rollDice } from '../../../shared/dice';
 
 // Body tracks (see the layout note above). From 1200px the 280 | 280 | 616 split is kept as fractions with a 0 minimum.
@@ -45,7 +45,7 @@ const SHEET_ROWS = { '@1200': 'auto auto 1fr' };
 const VITALS_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr))';
 // The three tiles: at least 92px each (the Proficiency caption's width), so they wrap to two a line before they squeeze.
 const TILE_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr))';
-import { Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, GridItem, ImageUpload, Input, LinkButton, LineBreak, List, ListItem, NumberStepper, Dropdown, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextButton, Textarea, Toolbar, CardFooter, AttackHeader, ArmorTile, ConditionList, ConditionPopover, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter, TileLabel, TileValue, CombatStrip, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2, keepSelection } from '../ui';
+import { Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, GridItem, ImageUpload, Input, LinkButton, LineBreak, List, ListItem, NumberStepper, Dropdown, InfoTip, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextButton, Textarea, Toolbar, CardFooter, AttackHeader, ArmorTile, ConditionList, ConditionPicker, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter, TileLabel, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2, keepSelection } from '../ui';
 import { characterDrop, matchEquipment, uid } from '../lib/rules-ui';
 import { popOutSheet } from '../lib/windows';
 
@@ -84,27 +84,10 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const [mode, setMode] = useState<Mode>('normal');
   const [tab, setTab] = useState<SheetTab>('actions');
   const [spellFilter, setSpellFilter] = useState<'all' | 'prepared'>('all');
-  const [condOpen, setCondOpen] = useState(false);
   const [levelUpOpen, setLevelUpOpen] = useState(false);
-  const condRef = useRef<HTMLDivElement>(null);
-  const condBtnRef = useRef<HTMLButtonElement>(null);
   const tabsId = useId();
   const dirty = useRef(false);
   const timer = useRef<number | undefined>(undefined);
-
-  // Conditions popover dismisses on Escape or a pointer press outside its container.
-  useEffect(() => {
-    if (!condOpen) return;
-    // Escape closes the popover and hands focus back to the button that opened it.
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setCondOpen(false); condBtnRef.current?.focus(); } };
-    const onPointer = (e: MouseEvent) => { if (!condRef.current?.contains(e.target as Node)) setCondOpen(false); };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onPointer);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onPointer);
-    };
-  }, [condOpen]);
 
   // Adopt server state unless the user is mid-edit. XP changes only on the server (xp:award), so it is taken even
   // mid-edit; the pending save's stale XP is ignored by the server.
@@ -159,10 +142,11 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const cls = refs.classes.find(c => c.id === draft.className) ?? refs.classes[0];
   const background = refs.backgrounds.find(b => b.id === draft.background);
   const subclass = findSubclass(cls, draft.subclass);
-  const subclassName = subclass?.name;
   // Picks outside the campaign ruleset, named in the header (spells are marked in their own rows).
   const outsidePicks = ruleset ? [
-    ...[refs.races.find(r => r.id === draft.race), cls, subclass, background].filter(x => x && outside(x.id)).map(x => x!.name),
+    ...[refs.races.find(r => r.id === draft.race), cls, subclass, background,
+      ...classLevels(draft, refs).slice(1).flatMap(p => [p.cls, findSubclass(p.cls, p.subclass)])]
+      .filter(x => x && outside(x.id)).map(x => x!.name),
     ...[...new Set(draft.levels.flatMap(l => [l.feat, ...Object.values(l.featPicks ?? {})]))].filter(id => outside(id))
       .map(id => refs.feats.find(f => f.id === id)?.name ?? id!),
   ] : [];
@@ -188,7 +172,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
     const recover = Math.max(1, Math.floor(draft.level / 2));
     patch({
       hpCurrent: d.maxHp, hpTemp: 0, hitDiceUsed: Math.max(0, draft.hitDiceUsed - recover),
-      slotsUsed: Array(9).fill(0), exhaustion: Math.max(0, draft.exhaustion - 1),
+      slotsUsed: Array(9).fill(0), pactSlotsUsed: Array(9).fill(0), exhaustion: Math.max(0, draft.exhaustion - 1),
       deathSaves: { successes: 0, failures: 0 }, conditions: draft.conditions.filter(c => c !== 'unconscious'),
       featureUses: restFeatureUses(draft, refs, 'long'),
     });
@@ -199,22 +183,34 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
     let used = draft.hitDiceUsed;
     for (let i = 0; i < spend; i++) {
       if (used >= draft.level) break;
-      const r = rollDice(`1d${d.hitDice.die}${fmtMod(d.mods.con)}`);
+      // Multiclassed: spent dice come off the largest first (Derived.hitDice.dice).
+      const r = rollDice(`1d${d.hitDice.dice[used] ?? d.hitDice.die}${fmtMod(d.mods.con)}`);
       healed += Math.max(1, r.total);
       used += 1;
     }
-    // Pact magic and Visceral Surge come back on a short rest; other slots do not.
-    const slotsUsed = slotsRecoverOnShortRest(cls.caster) ? Array(9).fill(0) : draft.slotsUsed;
-    patch({ hpCurrent: Math.min(d.maxHp, draft.hpCurrent + healed), hitDiceUsed: used, slotsUsed, featureUses: restFeatureUses(draft, refs, 'short') });
+    // Pact magic and Visceral Surge come back on a short rest (kept apart when multiclassed); other slots do not.
+    const slotsUsed = d.spellcasting?.shortRest ? Array(9).fill(0) : draft.slotsUsed;
+    patch({ hpCurrent: Math.min(d.maxHp, draft.hpCurrent + healed), hitDiceUsed: used, slotsUsed, pactSlotsUsed: Array(9).fill(0), featureUses: restFeatureUses(draft, refs, 'short') });
     showToast(spend ? `Short rest: healed ${healed}.` : 'Short rest: no hit dice left to spend.');
   };
 
   // ---- inventory ----------------------------------------------------------------------
-  const inv = draft.inventory;
+  // Saves from when magic items were a list of their own are read as weapons, armor and gear (normalizeInventory).
+  const inv = normalizeInventory(draft.inventory, refs);
   const setInv = (next: typeof inv) => patch({ inventory: next });
+  const carriedDef = (it: InventoryItem): WeaponDef | ArmorDef | GearDef | undefined => {
+    const list = it.kind === 'weapon' ? refs.equipment.weapons : it.kind === 'armor' ? refs.equipment.armor : it.kind === 'gear' ? refs.equipment.gear : [];
+    return list.find(x => x.id === it.ref);
+  };
   const addFromCatalogue = (kind: 'weapon' | 'armor' | 'gear', refId: string) => {
-    const name = (kind === 'weapon' ? refs.equipment.weapons : kind === 'armor' ? refs.equipment.armor : refs.equipment.gear).find(x => x.id === refId)?.name ?? refId;
-    setInv([...inv, matchEquipment(name, refs.equipment)]);
+    const def = (kind === 'weapon' ? refs.equipment.weapons : kind === 'armor' ? refs.equipment.armor : refs.equipment.gear).find(x => x.id === refId);
+    if (def) setInv([...inv, { uid: uid(), name: def.name, kind, ref: def.id, qty: 1, weight: def.weight, equipped: false }]);
+  };
+  // A generic magic weapon or armor ("any sword") plays by the base the character picks; its weight is the base's.
+  const setBase = (i: number, baseId: string) => {
+    const it = inv[i];
+    const base = (it.kind === 'weapon' ? refs.equipment.weapons : refs.equipment.armor).find(x => x.id === baseId);
+    setInv(inv.map((x, j) => j === i ? { ...x, base: baseId, weight: base?.weight ?? x.weight } : x));
   };
 
   // ---- spells -------------------------------------------------------------------------
@@ -225,13 +221,22 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const knownSpells = [...new Set([...draft.spellsKnown, ...alwaysPrepared])].map(id => refs.spells.find(s => s.id === id)).filter((s): s is SpellDef => !!s);
   const masteryName = (m: string) => refs.options.find(g => g.id === 'weapon-mastery')?.options.find(o => o.id === m)?.name ?? m;
   const slots = d.spellcasting?.slots ?? [];
-  const slotsLeft = d.spellcasting?.slotsLeft ?? [];
+  const pact = d.spellcasting?.pact;
+  const pactUsed = draft.pactSlotsUsed ?? Array(9).fill(0);
+  // Slots a spell can be cast with: shared slots plus a multiclass character's separate pact slots.
+  const slotsLeft = (d.spellcasting?.slotsLeft ?? []).map((n, i) => n + (pact?.slotsLeft[i] ?? 0));
   const castSpell = (s: SpellDef, level: number) => {
     if (s.level === 0) return;
     const idx = level - 1;
-    if ((draft.slotsUsed[idx] ?? 0) >= (slots[idx] ?? 0)) return showToast(`No level ${level} slots left.`, 'error');
-    const used = [...draft.slotsUsed]; used[idx] = (used[idx] ?? 0) + 1;
-    patch({ slotsUsed: used });
+    if ((draft.slotsUsed[idx] ?? 0) < (slots[idx] ?? 0)) {
+      const used = [...draft.slotsUsed]; used[idx] = (used[idx] ?? 0) + 1;
+      return patch({ slotsUsed: used });
+    }
+    if (pact && (pactUsed[idx] ?? 0) < (pact.slots[idx] ?? 0)) {
+      const used = [...pactUsed]; used[idx] = (used[idx] ?? 0) + 1;
+      return patch({ pactSlotsUsed: used });
+    }
+    showToast(`No level ${level} slots left.`, 'error');
   };
 
   // Spent uses of a limited-use feature; zero drops the key so the record stays small.
@@ -252,7 +257,9 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           <Box column gap="sm">
             <AttackHeader>
               <Label as="h3">Attacks</Label>
-              {d.spellcasting && <Caption as="span" numeric>Spell attack {fmtMod(d.spellcasting.attack)} · DC {d.spellcasting.saveDc}</Caption>}
+              {d.spellcasting && (d.spellcasting.classes.length > 1
+                ? <Caption as="span" numeric>{d.spellcasting.classes.map(k => `${k.name}: spell attack ${fmtMod(k.attack)} · DC ${k.saveDc}`).join(' / ')}</Caption>
+                : <Caption as="span" numeric>Spell attack {fmtMod(d.spellcasting.attack)} · DC {d.spellcasting.saveDc}</Caption>)}
             </AttackHeader>
             {d.attacks.length === 0 ? (
               <P tone="muted">Equip a weapon to attack with it.</P>
@@ -295,31 +302,53 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
 
       case 'spells':
         if (!d.spellcasting) return <P tone="muted">This character has no spellcasting.</P>;
+        const spellClass = spellClassFilter(draft, refs);
         return (
           <Box column gap="md">
             <Row wrap gap="xs">
-              <Chip tone="gold">Attack {fmtMod(d.spellcasting.attack)}</Chip>
-              <Chip tone="gold">DC {d.spellcasting.saveDc}</Chip>
-              <Chip>{d.spellcasting.ability.toUpperCase()}</Chip>
+              {d.spellcasting.classes.length > 1 ? d.spellcasting.classes.map(k => (
+                <Chip key={k.id} tone="gold">{k.name}: Attack {fmtMod(k.attack)} · DC {k.saveDc} · {k.ability.toUpperCase()}</Chip>
+              )) : (
+                <>
+                  <Chip tone="gold">Attack {fmtMod(d.spellcasting.attack)}</Chip>
+                  <Chip tone="gold">DC {d.spellcasting.saveDc}</Chip>
+                  <Chip>{d.spellcasting.ability.toUpperCase()}</Chip>
+                </>
+              )}
             </Row>
             <Row wrap gap="xs" align="stretch">
               {slots.map((max, i) => max > 0 && (
-                <SlotLevel key={i} level={i + 1} max={max} used={draft.slotsUsed[i] ?? 0} left={slotsLeft[i]}
+                <SlotLevel key={i} level={i + 1} max={max} used={draft.slotsUsed[i] ?? 0} left={d.spellcasting!.slotsLeft[i]}
                   onToggle={(k, wasUsed) => { const u = [...draft.slotsUsed]; u[i] = wasUsed ? k : k + 1; patch({ slotsUsed: u }); }} />
               ))}
             </Row>
+            {pact && (
+              <Column gap="xs">
+                <Label>Pact magic · recovers on a short rest</Label>
+                <Row wrap gap="xs" align="stretch">
+                  {pact.slots.map((max, i) => max > 0 && (
+                    <SlotLevel key={i} level={i + 1} max={max} used={pactUsed[i] ?? 0} left={pact.slotsLeft[i]}
+                      onToggle={(k, wasUsed) => { const u = [...pactUsed]; u[i] = wasUsed ? k : k + 1; patch({ pactSlotsUsed: u }); }} />
+                  ))}
+                </Row>
+              </Column>
+            )}
             <SpellPicker known={draft.spellsKnown} cls={cls} character={draft} refs={refs} allSpells={offers.spells} ruleset={ruleset} onChange={ids => patch({ spellsKnown: ids, spellsPrepared: ids })} />
             <List gap="xs">
               {knownSpells
                 .filter(s => spellFilter === 'all' || isPrepared(s.id))
                 .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
-                .map(s => (
-                  <SpellRow key={s.id} spell={s} mod={d.spellcasting!.attack} dc={d.spellcasting!.saveDc} slotsLeft={slotsLeft}
+                .map(s => {
+                  // Roll with the class whose list has the spell; the first spellcasting class otherwise.
+                  const castsWith = d.spellcasting!.classes.find(k => k.id === spellClass(s)) ?? d.spellcasting!.classes[0] ?? d.spellcasting!;
+                  return (
+                  <SpellRow key={s.id} spell={s} mod={castsWith.attack} dc={castsWith.saveDc} slotsLeft={slotsLeft}
                     onCast={(lvl) => castSpell(s, lvl)} onRoll={(expr, label) => roll(expr, label)} onRollD20={rollD20}
                     onRemove={() => patch({ spellsKnown: draft.spellsKnown.filter(x => x !== s.id), spellsPrepared: draft.spellsPrepared.filter(x => x !== s.id) })}
                     prepared={isPrepared(s.id)} outsideOf={outside(s.id) && !alwaysPrepared.has(s.id) ? ruleset : undefined}
                     onPrepare={() => patch({ spellsPrepared: togglePrepared(draft, refs, s.id) })} />
-                ))}
+                  );
+                })}
             </List>
           </Box>
         );
@@ -350,8 +379,18 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   )}
                   {/* An explicit 8rem basis: the name truncates instead of pushing the controls down, until 8rem no longer fits. */}
                   <Column as="span" grow basis="8rem">
-                    <P as="span" tone="parch" className="truncate">{it.name}</P>
+                    <P as="span" tone="parch" className="truncate">{it.name}{carriedDef(it)?.description && <> <InfoTip>{carriedDef(it)!.description}</InfoTip></>}</P>
+                    {(() => {
+                      const d = carriedDef(it);
+                      const line = d?.rarity ? [d.itemType, d.rarity, d.attunement ? `attunement${d.attunementReq ? ` ${d.attunementReq}` : ''}` : ''].filter(Boolean).join(' · ') : it.notes;
+                      return line && <Caption as="span" className="truncate">{line}</Caption>;
+                    })()}
                   </Column>
+                  {(it.kind === 'weapon' || it.kind === 'armor') && (carriedDef(it) as WeaponDef | ArmorDef | undefined)?.generic && (
+                    <Dropdown size="sm" value={it.base} onChange={v => setBase(i, v)} placeholder={it.kind === 'weapon' ? 'Choose weapon…' : 'Choose armor…'} searchable
+                      options={(it.kind === 'weapon' ? offers.equipment.weapons.filter(w => !w.rarity) : offers.equipment.armor.filter(a => !a.rarity && a.type !== 'shield'))
+                        .map(x => ({ value: x.id, label: x.name })).sort((a, b) => a.label.localeCompare(b.label))} />
+                  )}
                   <Caption as="span" numeric className="whitespace-nowrap">{(it.weight * it.qty).toFixed(1)} lb</Caption>
                   <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
                   <ConfirmButton variant="ghost" size="sm" label={`Drop ${it.name}`} idle={<Trash2 size="sm" />} armed="Drop?" onConfirm={() => setInv(inv.filter((_, j) => j !== i))} />
@@ -410,7 +449,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       {/* minWidth0: a fieldset's default minimum width is its content's, which would push the sheet past a narrow pane. */}
       <Box as="fieldset" disabled={!canEdit} column gap="md" minWidth0>
 
-        {/* ---------- Header: portrait, name, level, XP, rests. ---------- */}
+        {/* ---------- Header: portrait, name, level, XP; roll mode, hit dice, rests, map. ---------- */}
         <Card>
           <Row wrap>
             {/* Stretch, so the auto-size portrait takes the height of the name/XP column beside it. */}
@@ -418,7 +457,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <Portrait size="auto" url={draft.portrait} disabled={!canEdit} onChange={url => patch({ portrait: url })} />
               <Column grow>
                 <SheetNameInput value={draft.name} onChange={e => patch({ name: e.target.value })} maxLength={60} />
-                <SheetSubtitle>{draft.race} · {cls.name} {draft.level}{subclassName ? ` (${subclassName})` : ''}{background ? ` · ${background.name}` : ''}</SheetSubtitle>
+                <SheetSubtitle>{draft.race} · {classSummary(draft, refs)}{background ? ` · ${background.name}` : ''}{draft.alignment?.trim() ? ` · ${draft.alignment}` : ''}</SheetSubtitle>
                 {ruleset && outsidePicks.length > 0 && (
                   <Row wrap gap="xs">{outsidePicks.map(n => <OutsideRulesetBadge key={n} ruleset={ruleset} name={n} />)}</Row>
                 )}
@@ -440,15 +479,30 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                 </Row>
               </Column>
             </Row>
-            <Row wrap>
-              {/* Actions stay enabled and explain a refusal in a toast, so nothing is disabled without a reason. */}
-              <Button size="sm" onClick={dropTheTable}><MapPin size="sm" /> Place on map</Button>
+            {/* Table controls: a label track and a control track, so each row's control starts on one edge.
+                Actions stay enabled and explain a refusal in a toast, so nothing is disabled without a reason. */}
+            <Grid columns="auto auto" columnGap="md" rowGap="sm" align="center">
+              <Label as="span">Rolls</Label>
+              <Segmented size="sm" label="Roll mode for d20 rolls" value={mode} onChange={setMode} options={[
+                { value: 'normal', label: 'Normal' },
+                { value: 'advantage', label: 'Adv' },
+                { value: 'disadvantage', label: 'Dis' },
+              ]} />
               <Label as="span">Hit dice</Label>
-              <Chip numeric title="Hit dice remaining">{d.hitDice.remaining} / {d.hitDice.total} d{d.hitDice.die}</Chip>
-              {/* With no hit dice left the rest still recovers short-rest features (and pact slots); it just heals nothing. */}
-              <Button size="sm" onClick={() => shortRest(d.hitDice.remaining < 1 ? 0 : 1)}><Coffee size="sm" /> Short rest</Button>
-              <Button size="sm" onClick={longRest}><BedDouble size="sm" /> Long rest</Button>
-            </Row>
+              <Row>
+                <Chip numeric title="Hit dice remaining">{d.hitDice.remaining} / {d.hitDice.total} {hitDiceLabel(d.hitDice.dice)}</Chip>
+              </Row>
+              <Label as="span">Rest</Label>
+              <Row wrap gap="xs">
+                {/* With no hit dice left the rest still recovers short-rest features (and pact slots); it just heals nothing. */}
+                <Button size="sm" onClick={() => shortRest(d.hitDice.remaining < 1 ? 0 : 1)}><Coffee size="sm" /> Short rest</Button>
+                <Button size="sm" onClick={longRest}><BedDouble size="sm" /> Long rest</Button>
+              </Row>
+              <Label as="span">Map</Label>
+              <Row>
+                <Button size="sm" onClick={dropTheTable}><MapPin size="sm" /> Place on map</Button>
+              </Row>
+            </Grid>
           </Row>
         </Card>
 
@@ -482,11 +536,16 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               </Grid>
               <HitPoints current={draft.hpCurrent} max={d.maxHp} temp={draft.hpTemp} onChange={patch} />
             </Grid>
-            <CombatStrip>
-              <StatTile onClick={e => rollD20(`1d20${fmtMod(d.initiative)}`, 'Initiative', e)}
-                top={<TileLabel>Initiative</TileLabel>}
-                value={<TileValue>{fmtMod(d.initiative)}</TileValue>} />
-              <ArmorTile ac={d.ac} source={d.acSource} />
+            {/* Combat row: the same two tracks as the row above, so the initiative and armor tiles size and wrap like the
+                proficiency tiles and the combat card takes the hit points' track. */}
+            <Grid columns={VITALS_COLUMNS} gap="md">
+              <Grid columns={TILE_COLUMNS} gap="md">
+                <StatTile onClick={e => rollD20(`1d20${fmtMod(d.initiative)}`, 'Initiative', e)}
+                  top={<Label>Initiative</Label>}
+                  value={<H2>{fmtMod(d.initiative)}</H2>}
+                  bottom={<Caption>Bonus</Caption>} />
+                <ArmorTile ac={d.ac} source={d.acSource} />
+              </Grid>
               <CombatCard>
                 <SheetSection>
                   <TileLabel>Exhaustion &amp; death</TileLabel>
@@ -500,26 +559,23 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                       onRoll={e => rollD20('1d20', 'Death save', e)} />
                   )}
                 </SheetSection>
-                <SheetSection relative ref={condRef}>
+                <SheetSection>
                   <Row justify="space-between">
                     <TileLabel>Conditions</TileLabel>
-                    <TextButton ref={condBtnRef} onClick={() => setCondOpen(o => !o)}>{condOpen ? 'Done' : 'Add active conditions'}</TextButton>
+                    <ConditionPicker label="Edit">
+                      {offers.conditions.map(c => {
+                        const on = draft.conditions.includes(c.id);
+                        return <Chip key={c.id} as="button" type="button" selected={on} title={c.description} onClick={() => patch({ conditions: on ? draft.conditions.filter(x => x !== c.id) : [...draft.conditions, c.id] })}>{c.name}</Chip>;
+                      })}
+                    </ConditionPicker>
                   </Row>
                   <ConditionList>
                     {activeConditions.length === 0 && <Caption as="span">None</Caption>}
                     {activeConditions.map(c => <Chip key={c.id} tone="gold" title={c.description}>{c.name}</Chip>)}
                   </ConditionList>
-                  {condOpen && (
-                    <ConditionPopover label="Conditions">
-                      {offers.conditions.map(c => {
-                        const on = draft.conditions.includes(c.id);
-                        return <Chip key={c.id} as="button" type="button" pressed={on} title={c.description} onClick={() => patch({ conditions: on ? draft.conditions.filter(x => x !== c.id) : [...draft.conditions, c.id] })} selected={on}>{c.name}</Chip>;
-                      })}
-                    </ConditionPopover>
-                  )}
                 </SheetSection>
               </CombatCard>
-            </CombatStrip>
+            </Grid>
           </GridItem>
 
           {/* Saving throws, senses, proficiencies & training. The last card takes the rest of the cell's height. */}
@@ -545,7 +601,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
             <SheetCard grow>
               <Box grow scroll="y" column gap="sm">
                 <ProfileGroup label="Armor" items={d.armorProfs} />
-                <ProfileGroup label="Weapons" items={cls.weapons} />
+                <ProfileGroup label="Weapons" items={d.weaponProfs} />
                 <ProfileGroup label="Tools" items={draft.toolProfs} />
                 <ProfileGroup label="Languages" items={draft.languages} />
               </Box>
@@ -556,15 +612,6 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           {/* Skills */}
           <GridItem rowSpan={{ '@1200': 2 }} column>
             <SheetCard grow>
-              <Box mb="xs">
-                <Row justify="end">
-                  <Segmented size="sm" label="Roll mode for checks" value={mode} onChange={setMode} options={[
-                    { value: 'normal', label: 'Normal' },
-                    { value: 'advantage', label: 'Adv' },
-                    { value: 'disadvantage', label: 'Dis' },
-                  ]} />
-                </Row>
-              </Box>
               <SkillHeader />
               <Box as="ul" grow scroll="y">
                 {SKILLS.map(s => {
@@ -809,20 +856,31 @@ function UsesMarker({ name, uses: u, onChange }: { name: string; uses: FeatureUs
 function AddItem({ onAdd, onCustom, refs }: { onAdd: (k: 'weapon' | 'armor' | 'gear', id: string) => void; onCustom: (n: string) => void; refs: import('../../../shared/types').RefData }) {
   const [pick, setPick] = useState('');
   const [custom, setCustom] = useState('');
+  // One list for the whole catalogue (about 600 entries with magic items): the kind and, for a magic item, its rarity
+  // are in the label, and typing filters it.
+  const options = useMemo(() => {
+    const label = (name: string, kind: string, d: MagicProps) => `${name} (${d.rarity ? `${d.rarity} ${kind}` : kind})`;
+    return [
+      ...refs.equipment.weapons.map(d => ({ value: `weapon:${d.id}`, label: label(d.name, 'weapon', d) })),
+      ...refs.equipment.armor.map(d => ({ value: `armor:${d.id}`, label: label(d.name, 'armor', d) })),
+      ...refs.equipment.gear.map(d => ({ value: `gear:${d.id}`, label: d.rarity ? label(d.name, 'item', d) : d.name })),
+    ].sort((a, b) => a.label.localeCompare(b.label));
+  }, [refs.equipment]);
   return (
     <FieldAndAction>
-      <Dropdown value={pick} onChange={v => { setPick(v); if (v) { const [k, id] = v.split(':') as ['weapon' | 'armor' | 'gear', string]; onAdd(k, id); setPick(''); } }} placeholder="Add equipment…"
-        options={[
-          ...refs.equipment.weapons.map(w => ({ value: `weapon:${w.id}`, label: `${w.name} (weapon)` })),
-          ...refs.equipment.armor.map(a => ({ value: `armor:${a.id}`, label: `${a.name} (armor)` })),
-          ...refs.equipment.gear.map(g => ({ value: `gear:${g.id}`, label: g.name })),
-        ]} />
+      <Dropdown searchable value={pick} onChange={v => { const [k, id] = v.split(':') as ['weapon' | 'armor' | 'gear', string]; onAdd(k, id); setPick(''); }} placeholder="Add equipment…" options={options} />
       <Row as="form" gap="xs" align="stretch" onSubmit={e => { e.preventDefault(); if (custom.trim()) { onCustom(custom.trim()); setCustom(''); } }}>
         <Input width="36" placeholder="Custom item" value={custom} onChange={e => setCustom(e.target.value)} maxLength={60} />
         <Button size="sm" type="submit"><Plus size="sm" /></Button>
       </Row>
     </FieldAndAction>
   );
+}
+
+/** "d10", or "4d10 + 2d6" for a multiclass character's mixed hit dice. */
+function hitDiceLabel(dice: number[]): string {
+  const sizes = [...new Set(dice)];
+  return sizes.length <= 1 ? `d${sizes[0] ?? ''}` : sizes.map(n => `${dice.filter(x => x === n).length}d${n}`).join(' + ');
 }
 
 /** Read-only XP inside the current level: the GM awards it from the table. Feeds the sheet's ProgressBar. */
