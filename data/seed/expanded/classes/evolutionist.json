@@ -30,12 +30,13 @@
     "survival"
   ],
   "startingEquipment": [
-    "(a) scale mail, (b) studded leather or (c) any simple weapon",
-    "(a) a maul, (b) two scimitars or (c) any martial weapon",
-    "(a) two spears, (b) two daggers or (c) a set of artisan's tools",
-    "An explorer's pack and a shield",
-    "Alternatively: 4d4 x 10 gp to buy equipment (instead of class and background equipment)"
+    "Scale mail",
+    "Maul",
+    "2 Spears",
+    "Explorer's pack",
+    "Shield"
   ],
+
   "features": [
     "Evolutionary Method",
     "Augmentation (stage 1-5)",

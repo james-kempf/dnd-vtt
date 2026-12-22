@@ -1,9 +1,9 @@
 // Step-by-step character creator: concept, abilities, proficiencies, class features, equipment, spells, review.
 // Characters are created at level 1; higher levels are taken one at a time with Level Up on the sheet, so every
 // level's choices go through the same flow (shared/levelup.ts).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Plus, Minus, X } from '../ui/icons';
+import { ArrowLeft, ArrowRight, Check, X } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
 import { bookAbbr } from '../../../shared/sources';
@@ -15,8 +15,8 @@ import { commitFirstLevel, emptyDraft, missingChoices, planLevel, type LevelDraf
 import { FirstLevelChoices } from '../components/LevelUp';
 import { ABILITIES, ABILITY_NAMES, POINT_BUY_BUDGET, POINT_BUY_COST, SKILLS, STANDARD_ARRAY, type Ability, fmtMod, abilityMod } from '../../../shared/rules';
 import type { CharacterData, ClassDef, RefData, Ruleset } from '../../../shared/types';
-import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, List, ListItem, NumberStepper, Page, PageHeader, PageBody, Row, Segmented, Dropdown, P, Caption, Label, H2, H3 } from '../ui';
-import { classStartingItems, matchEquipment } from '../lib/rules-ui';
+import { Box, Button, Card, Checkbox, Chip, Column, Field, Grid, Input, ListItem, NumberStepper, Page, PageHeader, PageBody, Row, Segmented, Dropdown, P, Caption, Label, H2, H3 } from '../ui';
+import { classStartingItems, equipmentOptions, type KitSelection } from '../lib/rules-ui';
 
 /** Picker options by name with the sourcebook after non-SRD entries, so an SRD entry and its 2024 twin
  *  ("Dwarf", "Dwarf (2024) · PHB '24") sit together and read apart. */
@@ -65,17 +65,21 @@ export default function Builder() {
   // the class kit once the catalogue is in.
   useEffect(() => {
     if (!offers) return;
+  const [kitSel, setKitSel] = useState<KitSelection>({ off: [], opt: {} });
+  // The offers effect reads the live kit selection without depending on it.
+  const kitSelRef = useRef(kitSel);
+  kitSelRef.current = kitSel;
     const race = offered(offers.races, draft.race);
     const className = offered(offers.classes, draft.className);
     const background = offered(offers.backgrounds, draft.background);
     const classChanged = className !== draft.className;
     if (!classChanged && race === draft.race && background === draft.background && draft.inventory.length) return;
     const c = offers.classes.find(x => x.id === className);
-    if (classChanged) { setClassPicks([]); setLevelDraft(emptyDraft()); }
+    if (classChanged) { setKitSel({ off: [], opt: {} }); setClassPicks([]); setLevelDraft(emptyDraft()); }
     if (background !== draft.background) setBgPick(defaultBackgroundIncrease(offers.backgrounds.find(b => b.id === background)));
     setDraft(d => ({
       ...d, race, className, background,
-      ...(c && (classChanged || !d.inventory.length) ? { inventory: classStartingItems(c, offers.equipment), slotsUsed: Array(9).fill(0) } : {}),
+      ...(c && (classChanged || !d.inventory.length) ? { inventory: classStartingItems(c, offers.equipment, classChanged ? undefined : kitSelRef.current), slotsUsed: Array(9).fill(0) } : {}),
     }));
   }, [offers]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -171,6 +175,7 @@ export default function Builder() {
 
   return (
     <Page>
+    setKitSel({ off: [], opt: {} });
       <PageHeader title={draft.name || 'New character'} actions={
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><X size="sm" /> Cancel</Button>
       } />
@@ -353,7 +358,7 @@ export default function Builder() {
         )}
 
         {step === 4 && (
-          <EquipmentStep draft={draft} update={update} refs={offers} cls={cls} />
+          <EquipmentStep draft={draft} update={update} refs={offers} cls={cls} sel={kitSel} setSel={setKitSel} />
         )}
 
         {step === 5 && (
@@ -422,46 +427,29 @@ function Mini({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
-function EquipmentStep({ draft, update, refs, cls }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef }) {
-  const [pick, setPick] = useState('');
-  const inv = draft.inventory;
-  const setInv = (next: typeof inv) => update({ inventory: next });
-  const catalogue = [
-    ...refs.equipment.weapons.map(w => ({ id: `weapon:${w.id}`, name: w.name })),
-    ...refs.equipment.armor.map(a => ({ id: `armor:${a.id}`, name: a.name })),
-    ...refs.equipment.gear.map(g => ({ id: `gear:${g.id}`, name: g.name })),
-  ].sort((a, b) => a.name.localeCompare(b.name));
-
-  const add = () => {
-    if (!pick) return;
-    const [, id] = pick.split(':');
-    const item = matchEquipment(refs.equipment.weapons.find(w => w.id === id)?.name ?? refs.equipment.armor.find(a => a.id === id)?.name ?? refs.equipment.gear.find(g => g.id === id)?.name ?? id, refs.equipment);
-    setInv([...inv, item]);
-    setPick('');
+function EquipmentStep({ draft, update, refs, cls, sel, setSel }: { draft: CharacterData; update: (p: Partial<CharacterData>) => void; refs: RefData; cls: ClassDef; sel: KitSelection; setSel: (s: KitSelection) => void }) {
+  // The list always shows the whole class kit; only checked entries become inventory when the character is created.
+  const apply = (next: KitSelection) => {
+    setSel(next);
+    update({ inventory: classStartingItems(cls, refs.equipment, next) });
   };
-
   return (
     <Box column gap="lg">
-      <P tone="muted">Starting kit for a {cls.name.toLowerCase()}. Toggle what you wear and wield; add anything else from the catalogue.</P>
-      <List gap="sm">
-        {inv.map((it, i) => (
-          <Card as="li" key={it.uid} surface="inset">
-            <Row gap="md">
-              <Checkbox checked={it.equipped} disabled={it.kind !== 'weapon' && it.kind !== 'armor'} onChange={e => setInv(inv.map((x, j) => j === i ? { ...x, equipped: e.target.checked } : x))} />
-              <Column grow>
-                <P as="span" tone="parch">{it.name} <Caption as="span">· {it.kind}</Caption></P>
-              </Column>
-              <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
-              <Button variant="ghost" size="sm" onClick={() => setInv(inv.filter((_, j) => j !== i))}><Minus size="sm" /></Button>
-            </Row>
-          </Card>
-        ))}
-      </List>
-      <Row gap="sm" align="stretch">
-        <Dropdown grow value={pick} onChange={setPick} placeholder="Add from the catalogue…"
-          options={catalogue.map(c => ({ value: c.id, label: c.name }))} />
-        <Button onClick={add} disabled={!pick}><Plus size="sm" /> Add</Button>
-      </Row>
+      <P tone="muted">Tick what your {cls.name.toLowerCase()} starts with. Unticked items are left out of the new character.</P>
+      {cls.startingEquipment.map(entry => {
+        const opts = equipmentOptions(entry);
+        const on = !sel.off.includes(entry);
+        const toggle = (checked: boolean) => apply({ ...sel, off: checked ? sel.off.filter(e => e !== entry) : [...sel.off, entry] });
+        if (opts.length < 2) return <Checkbox key={entry} checked={on} onChange={e => toggle(e.target.checked)} label={entry} />;
+        return (
+          <Column key={entry} gap="xs">
+            <Checkbox checked={on} onChange={e => toggle(e.target.checked)} label="Include" />
+            <Segmented size="sm" label={entry} value={String(sel.opt[entry] ?? 0)}
+              onChange={v => apply({ ...sel, opt: { ...sel.opt, [entry]: Number(v) } })}
+              options={opts.map((o, k) => ({ value: String(k), label: o }))} />
+          </Column>
+        );
+      })}
     </Box>
   );
 }
