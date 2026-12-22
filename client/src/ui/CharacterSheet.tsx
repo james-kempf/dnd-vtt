@@ -1,15 +1,16 @@
-import type { MouseEvent, ReactNode, Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { keepSelection } from './modifierClick';
 import { Badge, Dices } from './icons';
 import { cx } from './cx';
-import { Button } from './Button';
-import { Box, INSET } from './Box';
+import { Button, TextButton } from './Button';
+import { Box, INSET, boxClass } from './Box';
 import { Card } from './Card';
 import { Chip } from './Chip';
 import { Input, type InputProps } from './Input';
 import { Checkbox } from './Checkbox';
 import { Pill } from './Pill';
-import { P, Caption, Label } from './Text';
+import { P, Caption, Label, H2 } from './Text';
 import { Column, Row } from './Flex';
 import { Grid } from './Grid';
 import { StatTile } from './StatTile';
@@ -53,7 +54,7 @@ export function SheetNameInput(props: Omit<InputProps, 'className'>) {
   return <Input {...props} className={NAME_INPUT} />;
 }
 
-/** The race, class and background line under the name. */
+/** The race, class, background and alignment line under the name. */
 export function SheetSubtitle({ children }: { children: ReactNode }) {
   return <Caption className="capitalize">{children}</Caption>;
 }
@@ -91,35 +92,90 @@ export function InspirationMark({ on }: { on: boolean }) {
   );
 }
 
-/** Armor tile: armor class with its source underneath, captioned Class. */
+/** Armor tile: armor class, captioned with its source (cut short, the full text on hover). Built like the vitals tiles. */
 export function ArmorTile({ ac, source }: { ac: number; source: string }) {
   return (
     <StatTile
-      top={<TileLabel>AC</TileLabel>}
-      value={<>
-        <span className="font-display text-2xl leading-none stat-num text-parch">{ac}</span>
-      </>}
-      bottom={<span className="max-w-full truncate text-[9px] leading-none text-muted" title={source}>{source}</span>} />
+      top={<Label>Armor</Label>}
+      value={<H2>{ac}</H2>}
+      bottom={<Caption className="max-w-full truncate" title={source}>{source || 'Class'}</Caption>} />
   );
 }
 
 /** A stacked block inside the combat card. */
-export function SheetSection({ relative = false, ref, children }: { relative?: boolean; ref?: Ref<HTMLDivElement>; children: ReactNode }) {
-  return (
-    <div ref={ref} className={cx(INSET, 'py-2 min-w-0 flex flex-col gap-1.5', relative && 'relative')}>
-      {children}
-    </div>
-  );
+export function SheetSection({ children }: { children: ReactNode }) {
+  return <Column gap="sm" className={cx(INSET, 'py-2 min-w-0')}>{children}</Column>;
 }
 
-/** Wraps active conditions: a row of chips that wraps, capped at two lines and scrolling past them. */
+// The active list is always exactly two chip lines tall (a chip is ~24px, plus the 4px gap), whether it holds nothing,
+// one chip or many, so adding or removing a condition never changes the card's height. Past two lines it scrolls.
+// `content-start` keeps the chip lines packed at the top instead of stretched over the fixed height.
+const CONDITIONS = {
+  list: 'h-[52px] content-start overflow-y-auto',
+  // Portalled to <body> with fixed position (like Dropdown and ColorPicker): it floats over the page without
+  // lengthening it, so opening it never adds a scrollbar or reflows the sheet.
+  panel: 'fixed z-[70] w-72 panel-2 p-3 shadow-2xl',
+} as const;
+
+const PANEL_GAP = 4;
+const PANEL_EDGE = 8;
+
+/** Active conditions: a wrapping row of chips at a fixed two-line height. */
 export function ConditionList({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap gap-1 max-h-[52px] overflow-y-auto">{children}</div>;
+  return <Row wrap gap="xs" align="start" className={CONDITIONS.list}>{children}</Row>;
 }
 
-/** Condition picker that opens over the combat card. */
-export function ConditionPopover({ label, children }: { label: string; children: ReactNode }) {
-  return <Card surface="inset" className="absolute z-20 right-2 top-full mt-1 w-72 max-h-64 overflow-y-auto flex flex-wrap gap-1 shadow-2xl">{children}</Card>;
+/**
+ * Condition picker: a text button with a constant label that toggles a floating panel of option chips. The panel opens
+ * under the button, right-aligned to it (above when there is no room below), and follows it on scroll and resize.
+ * Escape closes it and returns focus to the button; a press outside closes it.
+ */
+export function ConditionPicker({ label, children }: { label: string; children: ReactNode }) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden' });
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = triggerRef.current?.getBoundingClientRect();
+      const panel = panelRef.current;
+      if (!r || !panel) return;
+      const w = panel.offsetWidth, h = panel.offsetHeight;
+      const left = Math.min(Math.max(PANEL_EDGE, r.right - w), window.innerWidth - w - PANEL_EDGE);
+      const down = r.bottom + PANEL_GAP + h <= window.innerHeight - PANEL_EDGE || r.top < window.innerHeight - r.bottom;
+      setPos(down ? { left, top: r.bottom + PANEL_GAP } : { left, bottom: window.innerHeight - r.top + PANEL_GAP });
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); triggerRef.current?.focus(); } };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!triggerRef.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
+  }, [open]);
+
+  return (
+    <>
+      <TextButton ref={triggerRef} onClick={() => { if (!open) setPos({ visibility: 'hidden' }); setOpen(o => !o); }}>{label}</TextButton>
+      {open && createPortal(
+        <div ref={panelRef} className={cx(CONDITIONS.panel, boxClass({ maxHeight: 'popover', scroll: 'y' }))} style={pos}>
+          <Row wrap gap="xs">{children}</Row>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
 }
 
 /** Death saves: three success and three failure boxes, and a death save roll. */
@@ -127,14 +183,14 @@ export function DeathSaves({ successes, failures, onChange, onRoll }: {
   successes: number; failures: number; onChange: (kind: 'successes' | 'failures', value: number) => void; onRoll: (e: MouseEvent) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+    <Row wrap gap="sm">
       <TileLabel>Death</TileLabel>
-      <span className="flex gap-1">{[0, 1, 2].map(i => <Checkbox key={`s${i}`} checked={successes > i} onChange={e => onChange('successes', e.target.checked ? i + 1 : i)} />)}</span>
-      <span className="flex gap-1">{[0, 1, 2].map(i => <Checkbox key={`f${i}`} checked={failures > i} onChange={e => onChange('failures', e.target.checked ? i + 1 : i)} />)}</span>
+      <Row as="span" gap="xs">{[0, 1, 2].map(i => <Checkbox key={`s${i}`} checked={successes > i} onChange={e => onChange('successes', e.target.checked ? i + 1 : i)} />)}</Row>
+      <Row as="span" gap="xs">{[0, 1, 2].map(i => <Checkbox key={`f${i}`} checked={failures > i} onChange={e => onChange('failures', e.target.checked ? i + 1 : i)} />)}</Row>
       <Button type="button" variant="ghost" size="sm" icon onClick={onRoll} onMouseDown={keepSelection} title="Roll death save">
         <Dices size="sm" />
       </Button>
-    </div>
+    </Row>
   );
 }
 
@@ -236,20 +292,11 @@ export function SkillRow({ name, ability, proficient, expertise, valueText, onPr
   );
 }
 
-/**
- * The combat strip under the hit points: initiative, armor and the CombatCard. It wraps by available space: the
- * CombatCard drops to its own line only when 280px does not fit beside the two tiles, then fills that line. Every item
- * is as tall as the line's tallest, so nothing overlaps.
- */
-export function CombatStrip({ children }: { children: ReactNode }) {
-  return <Row gap="md" align="stretch" wrap>{children}</Row>;
-}
-
-// The combat card starts from 0 with a 280px minimum width (capped at the row), so its chips' content width never forces a
-// wrap, and grows to fill its line. It is its own container: its two sections sit side by side from 384px of the card's
-// width (`@sm`) and stack below it, ruled apart either way.
+// The combat card fills its grid track (the page lays it out beside the initiative and armor tiles). It is its own
+// container: its two sections sit side by side from 384px of the card's width (`@sm`) and stack below it, ruled apart
+// either way.
 const COMBAT_CARD = {
-  frame: 'grow basis-0 min-w-[min(280px,100%)] @container',
+  frame: '@container',
   sections: 'grid h-full divide-y divide-line-soft @sm:grid-cols-2 @sm:divide-x @sm:divide-y-0',
 } as const;
 

@@ -12,6 +12,7 @@ export { Field } from './Field';
 export { Input, SearchInput, Textarea, type InputProps, type InputWidth, type InputSize, type TextareaProps } from './Input';
 export { Dropdown, type DropdownProps, type DropdownOption } from './Dropdown';
 export { ColorPicker, type ColorPickerProps, type ColorOption } from './ColorPicker';
+export { InfoTip } from './InfoTip';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { NumberStepper, type StepperSize } from './NumberStepper';
 export { Chip, type ChipProps, type ChipTone } from './Chip';
@@ -33,4 +34,4 @@ export { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, type
 export { Avatar, ImageUpload, MediaFrame, type AvatarSize, type AvatarTone } from './Media';
 export { Icon, type IconProps } from './Icon';
 export { keepSelection } from './modifierClick';
-export { TileLabel, TileValue, ScoreBadge, InspirationMark, ArmorTile, SheetSection, ConditionList, ConditionPopover, DeathSaves, SlotLevel, SavesGrid, SavePill, SenseList, SenseRow, ProfileGroup, SkillHeader, SkillRow, CombatStrip, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, SheetTabBar, SpellFilter, SheetPanel, HitPointsCard, RollChip, InventoryRow, SpellDisclosure, PickerOption, AttackHeader, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips } from './CharacterSheet';
+export { TileLabel, TileValue, ScoreBadge, InspirationMark, ArmorTile, SheetSection, ConditionList, ConditionPicker, DeathSaves, SlotLevel, SavesGrid, SavePill, SenseList, SenseRow, ProfileGroup, SkillHeader, SkillRow, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, SheetTabBar, SpellFilter, SheetPanel, HitPointsCard, RollChip, InventoryRow, SpellDisclosure, PickerOption, AttackHeader, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips } from './CharacterSheet';

@@ -36,6 +36,9 @@ export interface DropdownProps<T extends string | number> {
   grow?: boolean;
   /** Text size and padding, as on Input. Default `md`. */
   size?: Extract<Size, 'sm' | 'md'>;
+  /** For long lists: typing filters the options to those containing the text (Backspace edits it, Escape clears it)
+   *  instead of jumping to the first label that starts with it. */
+  searchable?: boolean;
   /** Set by Field so its label names the trigger. */
   id?: string;
   className?: string;
@@ -48,7 +51,7 @@ export interface DropdownProps<T extends string | number> {
  * A press outside closes it.
  */
 export function Dropdown<T extends string | number>({
-  options, value, onChange, placeholder = 'Choose…', disabled = false, width, grow = false, size = 'md', id, className,
+  options: allOptions, value, onChange, placeholder = 'Choose…', disabled = false, width, grow = false, size = 'md', searchable = false, id, className,
 }: DropdownProps<T>) {
   const listId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -57,9 +60,13 @@ export function Dropdown<T extends string | number>({
   const [active, setActive] = useState(-1);
   const [pos, setPos] = useState<CSSProperties>({});
   const typed = useRef({ text: '', at: 0 });
+  const [query, setQuery] = useState('');
 
+  // The options shown: all of them, or those containing the search text. Index logic below works on these.
+  const needle = query.trim().toLowerCase();
+  const options = searchable && needle ? allOptions.filter(o => o.label.toLowerCase().includes(needle)) : allOptions;
   const selectedIndex = options.findIndex(o => o.value === value);
-  const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+  const selected = allOptions.find(o => o.value === value);
   const optionId = (i: number) => `${listId}-${i}`;
 
   const enabled = (i: number) => i >= 0 && i < options.length && !options[i].disabled;
@@ -76,7 +83,7 @@ export function Dropdown<T extends string | number>({
     setActive(index);
     setOpen(true);
   };
-  const close = () => setOpen(false);
+  const close = () => { setOpen(false); setQuery(''); };
   const choose = (i: number) => {
     if (!enabled(i)) return;
     if (options[i].value !== value) onChange(options[i].value);
@@ -99,9 +106,20 @@ export function Dropdown<T extends string | number>({
     return -1;
   };
 
+  // Searchable: a typed character joins the search text and the first match becomes active.
+  const search = (text: string) => {
+    setQuery(text);
+    setActive(allOptions.findIndex(o => !o.disabled && o.label.toLowerCase().includes(text.trim().toLowerCase())) >= 0 ? 0 : -1);
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    const printable = e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey;
+    const typing = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+    // In a search a space is text; elsewhere it opens and chooses.
+    const printable = typing && (e.key !== ' ' || (searchable && open && query !== ''));
+    if (searchable && printable) { e.preventDefault(); if (!open) setOpen(true); search(query + e.key); return; }
+    if (searchable && open && e.key === 'Backspace' && query) { e.preventDefault(); search(query.slice(0, -1)); return; }
+    if (searchable && open && e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); search(''); return; }
     if (!open) {
       const opening: Record<string, () => number> = {
         ArrowDown: () => (selectedIndex >= 0 ? selectedIndex : first()),
@@ -185,7 +203,7 @@ export function Dropdown<T extends string | number>({
         onKeyUp={e => { if (e.key === ' ') e.preventDefault(); }}>
         {/* Every label sits in one grid cell, so the trigger is as wide as its longest option, like a native select. */}
         <span className={DROPDOWN.sizer}>
-          {options.map((o, i) => <span key={i} className={DROPDOWN.sizerItem}>{o.label}</span>)}
+          {allOptions.map((o, i) => <span key={i} className={DROPDOWN.sizerItem}>{o.label}</span>)}
           <span className={DROPDOWN.sizerItem}>{placeholder}</span>
           <span className={cx(DROPDOWN.sizerItem, 'visible', !selected && DROPDOWN.placeholder)}>{selected?.label ?? placeholder}</span>
         </span>
@@ -195,6 +213,11 @@ export function Dropdown<T extends string | number>({
         <ul ref={listRef} id={listId} tabIndex={-1} className={DROPDOWN.list} style={pos}
           // Keep focus on the trigger when an option is pressed.
           onMouseDown={e => e.preventDefault()}>
+          {searchable && (
+            <li data-disabled className={DROPDOWN.option}>
+              {query ? `Filter: ${query}${options.length ? '' : ' (no matches)'}` : 'Type to filter'}
+            </li>
+          )}
           {options.map((o, i) => (
             <li key={i} id={optionId(i)}
               data-active={i === active || undefined} data-selected={i === selectedIndex || undefined} data-disabled={o.disabled || undefined} className={DROPDOWN.option}
