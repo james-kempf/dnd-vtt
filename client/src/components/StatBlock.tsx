@@ -11,12 +11,35 @@ type Named = { name: string; desc: string };
 // Headings: Cinzel and stat-block red come from `.statblock h2, h3`, so no library tone is set.
 const HEADING_RULE = 'mt-3 border-b border-stat-red/40 pb-1';
 
-/** Monster name: the printed page's title, a stat-block-only step one size above H2 so it outranks the section headings. */
-function MonsterName({ children }: { children: ReactNode }) {
+// Parchment parts shared by the monster stat block and the spell detail (pages/Spells.tsx).
+
+/** The parchment ground. Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top. */
+export function StatBlockFrame({ children }: { children: ReactNode }) {
+  return <Box as="article" container enter tabIndex={0} className="statblock p-5 md:p-6 space-y-2">{children}</Box>;
+}
+
+/** The entry's name: the printed page's title, a stat-block-only step one size above H2 so it outranks the section headings. */
+export function StatBlockTitle({ children }: { children: ReactNode }) {
   return <h2 className="text-2xl leading-tight">{children}</h2>;
 }
 
-function SectionHeading({ children }: { children: ReactNode }) {
+/** The italic line under the title: a monster's size, type and alignment, or a spell's level and school. */
+export function StatBlockTypeLine({ children }: { children: ReactNode }) {
+  return <P className="italic text-stat-ink/75">{children}</P>;
+}
+
+/** "Source: Player's Handbook (PHB)", or the given label (homebrew has no book). */
+export function StatBlockSource({ book, label }: { book?: string; label?: string }) {
+  const text = label ?? (book ? `${findSource(book)?.name ?? book} (${bookAbbr(book)})` : '');
+  return text ? <Caption tone="inherit" className="text-stat-ink/75">Source: {text}</Caption> : null;
+}
+
+/** The red-to-brass divider between blocks. */
+export function StatBlockRule() {
+  return <div className="sb-rule" />;
+}
+
+export function SectionHeading({ children }: { children: ReactNode }) {
   return <H2 as="h3" tone="inherit" className={HEADING_RULE}>{children}</H2>;
 }
 
@@ -71,12 +94,12 @@ function runs(lines: string[]) {
   return out;
 }
 
-/** A trait or action: its name runs into the first paragraph; later lines become paragraphs or spell lists. */
-function Entry({ name, desc, children }: Named & { children?: ReactNode }) {
+/** A trait or action: its name (when given) runs into the first paragraph; later lines become paragraphs or spell lists. */
+export function StatBlockEntry({ name, desc, children }: { name?: string; desc: string; children?: ReactNode }) {
   const [first = '', ...rest] = desc.split('\n').map(l => l.trim()).filter(Boolean);
   return (
     <div className="space-y-1">
-      <p><span className="sb-tag italic">{name}.</span> {first}</p>
+      <p>{name && <span className="sb-tag italic">{name}.</span>} {first}</p>
       {runs(rest).map((run, i) => run.spells ? (
         <ul key={i} className="pl-3 space-y-0.5">
           {run.lines.map(l => {
@@ -136,20 +159,19 @@ export default function StatBlock({ m, onRoll, onDelete }: {
     ['Challenge', `${m.cr}${cr ? ` (${cr.xp.toLocaleString('en-US')} XP)` : ''}`],
     ...(cr ? [['Proficiency Bonus', fmtMod(cr.pb)] as const] : []),
   ];
-  // Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top.
   return (
-    <Box as="article" container enter tabIndex={0} className="statblock p-5 md:p-6 space-y-2">
+    <StatBlockFrame>
       <Row align="start" gap="md">
         <Box minWidth0 className="flex-1">
-          <MonsterName>{m.name}</MonsterName>
-          <P className="italic text-stat-ink/75">{m.size} {m.type}, {m.alignment}</P>
-          {m.book && <Caption tone="inherit" className="text-stat-ink/75">Source: {findSource(m.book)?.name ?? m.book} ({bookAbbr(m.book)})</Caption>}
+          <StatBlockTitle>{m.name}</StatBlockTitle>
+          <StatBlockTypeLine>{m.size} {m.type}, {m.alignment}</StatBlockTypeLine>
+          <StatBlockSource book={m.book} />
         </Box>
         {m.portrait && <img src={m.portrait} alt="" className="h-16 w-16 rounded-[var(--radius-soft)] object-cover border border-stat-rule" />}
       </Row>
-      <div className="sb-rule" />
+      <StatBlockRule />
       <KeyValueList variant="runIn" items={vitals} />
-      <div className="sb-rule" />
+      <StatBlockRule />
       {/* Three across in a narrow block (a dialog on a phone) so "14 (+2)" never breaks; six across from 384px. */}
       <Grid columns={{ xs: 3, '@sm': 6 }} columnGap="none" rowGap="sm" className="text-center text-sm">
         {ABILITIES.map(a => (
@@ -159,27 +181,27 @@ export default function StatBlock({ m, onRoll, onDelete }: {
           </div>
         ))}
       </Grid>
-      <div className="sb-rule" />
+      <StatBlockRule />
       <KeyValueList variant="runIn" items={details} />
-      {s.traits.length > 0 && <div className="sb-rule" />}
-      {s.traits.map(t => <Entry key={t.name} {...t} />)}
+      {s.traits.length > 0 && <StatBlockRule />}
+      {s.traits.map(t => <StatBlockEntry key={t.name} {...t} />)}
       {s.actions.length > 0 && (
         <section className="space-y-2">
           <SectionHeading>Actions</SectionHeading>
-          {s.actions.map(a => <Entry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></Entry>)}
+          {s.actions.map(a => <StatBlockEntry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></StatBlockEntry>)}
         </section>
       )}
       {s.reactions.length > 0 && (
         <section className="space-y-2">
           <SectionHeading>Reactions</SectionHeading>
-          {s.reactions.map(r => <Entry key={r.name} {...r} />)}
+          {s.reactions.map(r => <StatBlockEntry key={r.name} {...r} />)}
         </section>
       )}
       {(s.legendary.length > 0 || s.legendaryIntro) && (
         <section className="space-y-2">
           <SectionHeading>Legendary Actions</SectionHeading>
           {s.legendaryIntro && <p>{s.legendaryIntro}</p>}
-          {s.legendary.map(a => <Entry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></Entry>)}
+          {s.legendary.map(a => <StatBlockEntry key={a.name} {...a}><Rolls m={m} a={a} onRoll={onRoll} /></StatBlockEntry>)}
         </section>
       )}
       {onDelete && (
@@ -187,6 +209,6 @@ export default function StatBlock({ m, onRoll, onDelete }: {
           {onDelete && <ConfirmButton variant="danger" size="sm" label={`Delete ${m.name}`} idle={<><Trash2 size="sm" /> Delete custom monster</>} armed="Delete?" onConfirm={onDelete} />}
         </Row>
       )}
-    </Box>
+    </StatBlockFrame>
   );
 }

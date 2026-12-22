@@ -3,16 +3,17 @@
 // without one both show, told apart by their book badge.
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AlertTriangle, ScrollText, SearchX } from '../ui/icons';
+import { AlertTriangle, BookOpen, SearchX } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { useRuleset, useRulesetRefs } from '../lib/ruleset';
 import { api } from '../lib/api';
 import { useWiderThan } from '../lib/useWiderThan';
 import { ordinal } from '../../../shared/rules';
-import { classSpells, spellListId } from '../../../shared/character';
+import { classBrowseFilter, classSpells, onClassList } from '../../../shared/character';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ClassDef, SpellDef } from '../../../shared/types';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, TWO_COLUMN_SPLIT_PX, H2, H4, P, Caption } from '../ui';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, type KeyValue, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, TWO_COLUMN_SPLIT_PX, P, Caption } from '../ui';
+import { StatBlockEntry, StatBlockFrame, StatBlockRule, StatBlockSource, StatBlockTitle, StatBlockTypeLine } from '../components/StatBlock';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary).
 const CARD_TRACKS = 'repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr))';
@@ -47,21 +48,22 @@ export default function Spells() {
   };
   useEffect(() => { if (!refs) void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Each class's spells: its list plus those its features and options name (Evolutionist tags no spell itself).
+  const onList = useMemo(() => new Map(refs?.classes.map(c => [c.id, classBrowseFilter(c, refs.options)]) ?? []), [refs]);
   const casters = useMemo<ClassDef[]>(() => {
     if (!refs) return [];
-    const used = new Set(refs.spells.flatMap(s => s.classes));
-    return refs.classes.filter(c => used.has(c.id) || used.has(spellListId(c))).sort((a, b) => a.name.localeCompare(b.name));
-  }, [refs]);
+    return refs.classes.filter(c => refs.spells.some(onList.get(c.id)!)).sort((a, b) => a.name.localeCompare(b.name));
+  }, [refs, onList]);
   const className = useMemo(() => new Map(refs?.classes.map(c => [c.id, c.name]) ?? []), [refs]);
 
   const clsDef = useMemo(() => (cls ? refs?.classes.find(c => c.id === cls) : undefined), [refs, cls]);
   const list = useMemo(() => {
     if (!refs) return [];
     const needle = q.trim().toLowerCase();
-    return (clsDef ? classSpells(refs.spells, clsDef, undefined, ruleset) : refs.spells)
+    return (clsDef ? classSpells(refs.spells, clsDef, onList.get(clsDef.id), ruleset) : refs.spells)
       .filter(s => (!level || s.level === Number(level)) && matchesBook(s, book) && (!needle || s.name.toLowerCase().includes(needle)))
       .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
-  }, [refs, ruleset, q, clsDef, level, book]);
+  }, [refs, onList, ruleset, q, clsDef, level, book]);
   const bookOptions = useMemo(() => bookFilterOptions(refs?.spells ?? []), [refs]);
 
   const filtered = Boolean(q.trim() || cls || level || book);
@@ -69,7 +71,12 @@ export default function Spells() {
   const selected = useMemo(() => list.find(s => s.id === sel) ?? (wide ? list[0] : undefined) ?? null, [list, sel, wide]);
   const pick = (id: string) => { setSel(id); if (!wide) setSheetOpen(true); };
 
-  const detail = selected && <SpellDetail s={selected} classNames={selected.classes.map(c => className.get(c) ?? c)} />;
+  // The lists that tag the spell, then classes that reach it only through a feature or option (Evolutionist).
+  const detailClasses = useMemo(() => !selected || !refs ? [] : [
+    ...selected.classes.map(c => className.get(c) ?? c),
+    ...refs.classes.filter(c => !onClassList(selected, c) && onList.get(c.id)?.(selected)).map(c => c.name),
+  ], [selected, refs, className, onList]);
+  const detail = selected && <SpellDetail s={selected} classNames={detailClasses} />;
 
   return (
     <Page>
@@ -100,7 +107,7 @@ export default function Spells() {
                   <Button onClick={clearFilters}>Clear filters</Button>
                 </EmptyState>
               ) : (
-                <EmptyState icon={<ScrollText size="lg" />} title="No spells yet">The reference data has no spells.</EmptyState>
+                <EmptyState icon={<BookOpen size="lg" />} title="No spells yet">The reference data has no spells.</EmptyState>
               )
             ) : (
               <>
@@ -143,35 +150,29 @@ export default function Spells() {
   );
 }
 
+// Laid out as the bestiary's parchment stat block: header, facts, then the text.
 function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
-  const facts: [string, string][] = [
-    ['Casting time', s.ritual ? `${s.castingTime} (ritual)` : s.castingTime],
+  const casting: KeyValue[] = [
+    ['Casting Time', s.ritual ? `${s.castingTime} (ritual)` : s.castingTime],
     ['Range', s.range],
     ['Components', s.components],
     ['Duration', s.concentration ? `Concentration, ${s.duration[0].toLowerCase()}${s.duration.slice(1)}` : s.duration],
-    ['Classes', classNames.join(', ') || '—'],
-    ['Source', s.source === 'homebrew' ? 'Homebrew' : bookAbbr(s.book)],
   ];
   // The seed has no separate higher-level text; scaling is written into the description.
   const higher = (s as SpellDef & { higherLevels?: string }).higherLevels;
   return (
-    <Card as="article" column gap="lg">
-      <Column gap="xs">
-        <H2>{s.name}</H2>
-        <P tone="muted">{typeLine(s)}</P>
-        {(s.ritual || s.concentration || s.source === 'homebrew') && (
-          <Row gap="sm" wrap>
-            {s.source === 'homebrew' && <Chip tone="gold">Homebrew</Chip>}
-            {s.concentration && <Chip tone="gold">Concentration</Chip>}
-            {s.ritual && <Chip tone="gold">Ritual</Chip>}
-          </Row>
-        )}
-      </Column>
-      <KeyValueList items={facts} />
-      <P tone="soft">{s.description}</P>
-      {higher && (
-        <P tone="soft"><H4 as="span" tone="gold">At higher levels.</H4> {higher}</P>
-      )}
-    </Card>
+    <StatBlockFrame>
+      <StatBlockTitle>{s.name}</StatBlockTitle>
+      <StatBlockTypeLine>{typeLine(s)}</StatBlockTypeLine>
+      {/* No book means SRD 5.1 (bookAbbr), which the monster block leaves unsaid but the spell list always cited. */}
+      <StatBlockSource book={s.book} label={s.source === 'homebrew' ? 'Homebrew' : s.book ? undefined : bookAbbr(s.book)} />
+      <StatBlockRule />
+      <KeyValueList variant="runIn" items={casting} />
+      <StatBlockRule />
+      <KeyValueList variant="runIn" items={[['Classes', classNames.join(', ') || '—']]} />
+      <StatBlockRule />
+      <StatBlockEntry desc={s.description} />
+      {higher && <StatBlockEntry name="At Higher Levels" desc={higher} />}
+    </StatBlockFrame>
   );
 }
