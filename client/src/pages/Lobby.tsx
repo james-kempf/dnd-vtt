@@ -67,7 +67,7 @@ export default function Lobby() {
               <H1>Grimoire</H1>
               <Card mt="2xl">
                 <Field label="Your name">
-                  <Input size="lg" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Mara" maxLength={40} />
+                  <Input size="lg" value={name} onChange={e => setName(e.target.value)} maxLength={40} />
                 </Field>
               </Card>
             </Section>
@@ -79,7 +79,7 @@ export default function Lobby() {
               </Toolbar>
               {loading && <P tone="muted">Loading…</P>}
               {!loading && campaigns.length === 0 && (
-                <EmptyState icon={<Swords size="lg" />} title="No campaigns yet">Create one below, then sit down at the table.</EmptyState>
+                <EmptyState icon={<Swords size="lg" />} title="No campaigns yet">Create one below.</EmptyState>
               )}
               <List gap="md">
                 {campaigns.map(c => (
