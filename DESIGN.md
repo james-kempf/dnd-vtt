@@ -53,13 +53,17 @@ The drawing palette is the only set of colours for drawings and templates. The c
   - Props: `as`, `tone` (`inherit`, `muted`, `soft`, `parch`, `gold`, `enemy`, `ally`, `danger`), `numeric` (adds
     `stat-num`), and `className` for layout only (margins, truncation, alignment).
   - The character sheet's tile caption (9px) and tile value (1.7rem) are sheet-only steps: `TileLabel` and `TileValue`
-    in `ui/CharacterSheet.tsx`. The stat block's monster name (2xl, leading tight) is `MonsterName` in
+    in `ui/CharacterSheet.tsx`. The stat block's title (2xl, leading tight) is `StatBlockTitle` in
     `components/StatBlock.tsx`.
 - Stat-block serif ("Iowan Old Style", Georgia): body text inside the parchment stat block (`.statblock`) only, for the
   printed-page look; its headings stay Cinzel. Nowhere else.
 
 ## Space and shape
 - 4px grid. Radius scale: 0.25rem (chips, small buttons), 0.35rem (inputs, buttons), 0.4rem (panels).
+- Panel frame (`.panel` in `index.css`, `Card surface="raised"`): 1px `line` border plus an inset brass rule
+  (`gold-deep` 32%) 3px inside. `.panel-round` makes it a circle (inset shadows follow the radius); the dice menu's ring
+  (`.dice-fab`) uses it, with the same highlight as the sheet's ability tiles: `.card-hover` (border `gold-deep`, brass
+  rule `gold` 55%) on hover and while open (`.card-hover[data-open]`), and the base `:focus-visible` gold ring.
 - Card inset: one token per card, `INSET` in `ui/Box.tsx` (used by `ui/CharacterSheet.tsx`) = `px-4` (16px) below 1200px and `px-5` (20px) at 1200px+; vertical padding is set per card size.
   Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They have no fixed size: a tile fills its grid cell (`grow` sets a `flex-grow` share in a flex row) and keeps `p-2` padding.
 - Character sheet layout (`pages/Sheet.tsx`): no fixed heights or pixel tracks. A header card, then one body `Grid` of five items in reading order: abilities, vitals (proficiency/speed/inspiration, hit points, then the combat strip of initiative, armor class and conditions), the saves stack, skills, the tabbed box. One column below 576px of the sheet's container (`@xl`); two from 576px (abilities, vitals and the tabbed box span both); from 1200px (`@1200`) `minmax(0, 280fr) minmax(0, 280fr) minmax(0, 616fr)` with rows `auto auto 1fr`: abilities over the first two columns, vitals in the third over two rows, saves and skills below the abilities, the tabbed box under the vitals. The combat strip is inside the vitals item, so it stays under the hit points at every width. Wrapping groups use `repeat(auto-fit, minmax(min(N, 100%), 1fr))` tracks so they break onto new lines instead of squeezing. Cards are `SheetCard` (fills its slot; `grow`, `bleed`, `tall`) and `CombatCard` (its own `@container`; sections side by side from `@sm`) in `ui/CharacterSheet.tsx`; the page sets layout only through `Grid`/`GridItem`/`Row`/`Column` props.
@@ -85,7 +89,9 @@ The drawing palette is the only set of colours for drawings and templates. The c
   The list is a raised panel (`panel-2` gradient, `line` border) portalled to the page with fixed position, so scroll
   containers do not clip it; it opens upward when there is more room above. Options: active row `panel-3` with gold
   text, chosen option has a gold check, disabled option 45% opacity. Keys: closed, Enter, Space, arrows and Home/End open; open, arrows and
-  Home/End move, Enter or Space chooses, Escape or Tab closes; typing jumps to a matching option.
+  Home/End move, Enter or Space chooses, Escape or Tab closes; typing jumps to a matching option. `searchable` (long lists,
+  the sheet's equipment picker): typing filters the list to labels containing the text, shown in a first row ("Filter: …");
+  Backspace edits it, Escape clears it before closing.
 - Colour picker (`ui/ColorPicker.tsx`): the only way to choose a colour; there is no `<input type="color">` or system picker.
   Trigger is a ghost icon button holding a round swatch of the current colour; its name says the colour
   (`Drawing colour: Gold`). States: rest; hover (gold text tint like other ghost buttons); open (pressed look);
@@ -99,6 +105,8 @@ The drawing palette is the only set of colours for drawings and templates. The c
   States: unchecked (well, `line` border); hover (gold-deep border); checked (gold-leaf face, gold-ink tick);
   indeterminate (gold-leaf face, gold-ink dash); focus (2px gold outline); disabled (45% opacity, not-allowed).
   With `label`, the box and its muted xs text share one `<label>` row (`check`); text brightens to parch on hover.
+- Info tip (`ui/InfoTip.tsx`): a muted `Info` glyph (gold on hover or focus) that shows a `panel-2` text panel on hover or keyboard
+  focus. CSS only, text only; use it for descriptions that would otherwise sit inline (features, options, feats).
 - Feature row (`FeatureRow`, `FeatureHead`, `FeatureDisclosure`, `FeatureUsage`, `UsePips` in `ui/CharacterSheet.tsx`): an inset
   row whose header holds a disclosure button (muted chevron that turns a quarter and goes gold when open)
   and, beside it rather than inside it, the usage marker. Markers: `Checkbox` pips (ticked = spent),
@@ -131,3 +139,8 @@ The drawing palette is the only set of colours for drawings and templates. The c
   0.4rem (`--radius-soft`). One text size for traits, actions, reactions and legendary actions; the type line is
   `text-sm` in `stat-ink/75`. Sections in order: traits, Actions, Reactions, Legendary Actions. Rolls are `.sb-roll`
   links (dice icon, bold `text-sm`, dotted underline, `stat-red` on hover) on their own line under the action text.
+  Its parts are exported for other parchment entries: `StatBlockFrame` (the ground), `StatBlockTitle`,
+  `StatBlockTypeLine` (italic line under the title), `StatBlockSource` (source caption), `StatBlockRule` (divider),
+  `SectionHeading` and `StatBlockEntry` (run-in name and paragraphs); facts use `KeyValueList variant="runIn"`.
+  The spell detail (`pages/Spells.tsx`) is built from them: title, type line and source; a rule; Casting Time, Range,
+  Components and Duration; a rule; Classes; a rule; the description, then At Higher Levels when present.

@@ -10,8 +10,21 @@ no external requests. Campaigns, characters, homebrew content, custom monsters a
   spell slots, prepared spells, inventory, encumbrance, currency, death saves. Every roll goes to the log.
 - **Battlemap**: uploaded maps with calibration, square or flat-top hex grids, five layers (map, grid, drawings,
   tokens, fog), pan and zoom, snap-to-grid token drag, 5-10-5 diagonal measurement (hex: hex steps),
-  cone, circle, cube and line templates, freehand drawing, pings.
+  cone, circle, cube and line templates, freehand drawing, pings. Right-click while dragging a token to drop
+  waypoints: each leg and the total are measured, and on release the token walks the route for everyone, revealing
+  dynamic fog at every waypoint. Escape during a drag puts the token back.
 - **Fog of war**: brush, rectangle, circle and polygon, reveal or hide. Players only receive what the GM revealed.
+- **Dynamic fog (line of sight)**: turn it on per scene in scene settings. The GM draws walls and doors on the map
+  (click a door with the select tool to open or close it; a door placed on a wall replaces that part of it,
+  and erasing a door between two walls puts a wall in its place);
+  each player sees what their character's tokens can see past
+  them, and receives only the tokens in that sight (other PCs always). Lighting is bright, dim or dark: in bright and
+  dim light sight is unlimited, in darkness a token sees as far as its race's darkvision, plus whatever any token's
+  carried light (set in the token menu: candle, torch, lamp, lantern) lights within its line of sight; a hidden or
+  secret-layer token's light lights nothing. Explored areas are stored
+  per scene, shared by all players and stay dimmed when out of sight; "Cover the whole map" clears them, and the GM's
+  manual fog reveals count as explored too. The GM sees what all player characters see together, with explored areas
+  dimmed and unexplored ones slightly darker. Players never receive the walls, only their sight.
 - **Secret layer and hidden tokens**: filtered on the server, so players never receive them.
 - **Initiative**: the server rolls it (so the table cannot forge it), sorts it, highlights the active token, and counts rounds.
 - **Bestiary**: searchable SRD monsters (filter by name, CR, type). Parchment stat blocks with clickable attack
@@ -96,7 +109,7 @@ To keep it running in the background, use your OS's service manager or `pm2`.
 | Path | Contents |
 |---|---|
 | `data/vtt.db` | Everything you have created. Back this file up to keep a campaign. |
-| `data/seed/*.json` | SRD reference data (classes, races, backgrounds, spells, equipment, conditions, monsters). Class levels, subclasses and features are in `class-progression.json`, class options (Fighting Style, invocations, ...) in `class-options.json`, feats in `feats.json`. |
+| `data/seed/*.json` | Reference data (classes, races, backgrounds, spells, items (`items.json`: weapons, armor and gear; magic items are the entries with a rarity), conditions, monsters). Class levels, subclasses and features are in `class-progression.json`, class options (Fighting Style, invocations, ...) in `class-options.json`, feats in `feats.json`. Each content type is one file: SRD and sourcebook entries together (SRD entries have no `book`); `expanded/` holds only the per-class classes, subclasses and option groups. Sourcebook importers (`tools/books/`) append to these files. |
 | `uploads/` | Battlemaps, portraits, token art, audio. |
 
 Reload the SRD data (keeps campaigns, homebrew and custom monsters): `npm run seed`.
@@ -112,7 +125,7 @@ races and backgrounds work through the builder, Level Up and the sheet.
 shared/        Pure rules used by both sides: dice, ability and spell math, character derivation, protocol types,
                content schemas and validation (content.ts)
 server/        Express + Socket.io (index.ts), SQLite (db.ts), seeding, state rules and per-role filtering (game.ts)
-data/seed/     SRD JSON
+data/seed/     Reference data JSON (one file per content type)
 client/src/    React + Vite app
   lib/         Zustand store, socket client, REST helpers, audio
   ui/icons.ts  Icon-pack adapter and shared icon component contract
@@ -147,6 +160,9 @@ app is built for a trusted home network. Do not expose it to the internet.
   Domain's heavy armour. Others (Sneak Attack damage, Rage, Dueling, and so on) are text only. `npx tsx tools/levelup-check.ts`
   levels every class from 1 to 20 and checks the derived values.
 - **Dice are 2D.** The roll shows an animated die and plays a synthesized clatter, not a physics-based 3D roller.
+- **Dynamic fog is simple.** Sight comes from the character's race darkvision only (not feats or class features);
+  dim light is not drawn differently; sight is measured from the token's centre; the GM sees
+  the party's combined sight but has no preview of a single player's view.
 - **Hex grids** are flat-top. Snapping and distance follow the hex rules; hex templates are not implemented
   (cones, circles and cubes use pixel geometry on either grid).
 - **Spell preparation** is a toggle on the sheet, not a per-day limit check.
@@ -168,5 +184,5 @@ app is built for a trusted home network. Do not expose it to the internet.
 
 - Monster stat blocks are from the System Reference Document 5.1, © Wizards of the Coast, licensed under
   [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Converted from the Open5e `wotc-srd` document
-  (<https://open5e.com>). The 322 original seed monsters in `data/seed/monsters.json` are kept as they were. The 73 beast sheets added with the token pack (`Skull-Shell Crab`, `Tyrannosaurus`, `Cat`, and so on) are approximate, written by hand from creature names and the SRD-style stat pattern, not copied from a source. Check them before relying on them.
+  (<https://open5e.com>). `data/seed/monsters.json` holds 395 SRD monsters (no `book`), 20 index monsters and the sourcebook scans; the SRD ones are kept as converted. The 20 index monsters (listed in `monsters-approximate.json`) and the 73 beast sheets added with the token pack (`Skull-Shell Crab`, `Tyrannosaurus`, `Cat`, and so on) are approximate, written by hand from creature names and the SRD-style stat pattern, not copied from a source. Check them before relying on them.
 - Monster token art (`client/public/tokens/monsters/`, 143 images) is from the "1st D&D Token Collection" pack, extracted from the zip you supplied. Check its licence before sharing the project. Monsters without pack art keep their generated SVG tokens in `client/public/tokens/`.
