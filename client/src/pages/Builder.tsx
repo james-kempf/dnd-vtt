@@ -29,6 +29,13 @@ const sourced = (xs: readonly { id: string; name: string; book?: string; source?
 const offered = (xs: readonly { id: string }[], id: string) =>
   xs.some(x => x.id === id) ? id : xs.some(x => x.id === id + TWIN_SUFFIX) ? id + TWIN_SUFFIX : xs[0]?.id ?? id;
 
+/** Alignment is optional and stored as its label; '' is unset. */
+const ALIGNMENTS = [
+  { value: '', label: 'Not set' },
+  ...['Lawful good', 'Neutral good', 'Chaotic good', 'Lawful neutral', 'Neutral', 'Chaotic neutral',
+    'Lawful evil', 'Neutral evil', 'Chaotic evil', 'Unaligned'].map(a => ({ value: a, label: a })),
+];
+
 const STEPS = ['Concept', 'Abilities', 'Proficiencies', 'Features', 'Equipment', 'Spells', 'Review'];
 
 export default function Builder() {
@@ -58,6 +65,10 @@ export default function Builder() {
   const [flexPick, setFlexPick] = useState<FlexibleIncrease>({ mode: '2-1', plus2: 'str', plus1: 'dex' });
   const [extraLangs, setExtraLangs] = useState('');
   const [levelDraft, setLevelDraft] = useState<LevelDraft>(emptyDraft);
+  const [kitSel, setKitSel] = useState<KitSelection>({ off: [], opt: {} });
+  // The offers effect reads the live kit selection without depending on it.
+  const kitSelRef = useRef(kitSel);
+  kitSelRef.current = kitSel;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -65,10 +76,6 @@ export default function Builder() {
   // the class kit once the catalogue is in.
   useEffect(() => {
     if (!offers) return;
-  const [kitSel, setKitSel] = useState<KitSelection>({ off: [], opt: {} });
-  // The offers effect reads the live kit selection without depending on it.
-  const kitSelRef = useRef(kitSel);
-  kitSelRef.current = kitSel;
     const race = offered(offers.races, draft.race);
     const className = offered(offers.classes, draft.className);
     const background = offered(offers.backgrounds, draft.background);
@@ -168,6 +175,7 @@ export default function Builder() {
   };
 
   const pickClass = (c: ClassDef) => {
+    setKitSel({ off: [], opt: {} });
     setClassPicks([]);
     setLevelDraft(emptyDraft());
     setDraft(d => ({ ...d, className: c.id, slotsUsed: Array(9).fill(0), inventory: classStartingItems(c, offers.equipment) }));
@@ -175,7 +183,6 @@ export default function Builder() {
 
   return (
     <Page>
-    setKitSel({ off: [], opt: {} });
       <PageHeader title={draft.name || 'New character'} actions={
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><X size="sm" /> Cancel</Button>
       } />
@@ -209,7 +216,7 @@ export default function Builder() {
               <Dropdown value={draft.background} onChange={background => { update({ background }); setBgPick(defaultBackgroundIncrease(offers.backgrounds.find(b => b.id === background))); }} options={sourced(offers.backgrounds)} />
             </Field>
             <Field label="Alignment">
-              <Input value={draft.alignment} onChange={e => update({ alignment: e.target.value })} placeholder="e.g. Chaotic good" maxLength={40} />
+              <Dropdown value={draft.alignment} onChange={alignment => update({ alignment })} options={ALIGNMENTS} />
             </Field>
           </Grid>
         )}
