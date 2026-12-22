@@ -18,7 +18,7 @@ export interface RollResult {
   groups: DieGroup[];
   constant: number;
   mode: RollMode;
-  /** d20 natural value for single-d20 checks (drives crit / fumble highlight). */
+  /** Kept d20 of a lone d20 or advantage/disadvantage roll (see naturalD20); drives the crit / fumble highlight. */
   natural?: number;
   /** For advantage/disadvantage: both d20 results, the one used is first. */
   alternatives?: number[];
@@ -53,7 +53,6 @@ export function roll(
 
   const groups: DieGroup[] = [];
   let constant = 0;
-  let natural: number | undefined;
   let alternatives: number[] | undefined;
 
   for (const m of src.matchAll(PIECE)) {
@@ -91,9 +90,7 @@ export function roll(
     0,
   ) + constant;
 
-  const d20 = groups.find(g => g.sides === 20 && g.rolls.length >= 1);
-  if (groups.length === 1 && groups[0].sides === 20) natural = groups[0].kept[0];
-  else if (d20 && isSingleD20) natural = d20.kept[0];
+  const natural = naturalD20(groups);
 
   return {
     expression: src,
@@ -106,6 +103,19 @@ export function roll(
     crit: natural === 20 ? true : undefined,
     fumble: natural === 1 ? true : undefined,
   };
+}
+
+/**
+ * The kept d20 of a roll whose only d20 part is one d20 (1d20, 1d20+5, 1d20+1d4) or one two-dice keep-one pair
+ * (advantage, disadvantage, 2d20kh1, 2d20kl1); undefined for anything else (8d20, 2d20, 3d20kh1, 1d20+1d20).
+ * Crit and fumble styling key off this value, so a 20 or 1 inside a pool of d20s reads as a plain result.
+ */
+export function naturalD20(groups: Pick<DieGroup, 'sides' | 'rolls' | 'kept' | 'sign'>[]): number | undefined {
+  const d20s = groups.filter(g => g.sides === 20);
+  if (d20s.length !== 1) return undefined;
+  const g = d20s[0];
+  if (g.sign !== 1 || g.kept.length !== 1) return undefined;
+  return g.rolls.length === 1 || g.rolls.length === 2 ? g.kept[0] : undefined;
 }
 
 /** Human-readable breakdown, e.g. "1d20 [14] + 5 = 19". */
