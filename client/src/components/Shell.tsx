@@ -2,14 +2,13 @@
 // header holds the campaign name, live status, players and collapse; below it are the log and sound
 // tabs, plus a character sheet when one is opened to the side. The dice tray floats at the bottom left.
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Anvil, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Settings, Users, Wifi, WifiOff } from '../ui/icons';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Anvil, BookOpen, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Settings, Sword, Users, Wifi, WifiOff } from '../ui/icons';
 import { useStore } from '../lib/store';
 import Dock from './Dock';
 import { Box, Button, Column, Row, Toast, H4, Caption } from '../ui';
 import DiceOverlay from './DiceOverlay';
 import DiceMenu from './DiceMenu';
-import RulesetControl from './RulesetControl';
 const railLink = ({ isActive }: { isActive: boolean }) =>
   `grid place-items-center h-10 w-10 rounded-md border transition-colors ${isActive ? 'bg-panel-3 text-gold border-gold-deep' : 'border-transparent text-muted hover:text-gold hover:bg-panel-2'}`;
 
@@ -22,16 +21,22 @@ export default function Shell() {
   const toast = useStore(s => s.toast);
   const dockTab = useStore(s => s.dockTab);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [dockOpen, setDockOpen] = useState(true);
 
-  const rail = [
+  // My sheet sits directly under Characters. Its route is under characters/, so Characters stands down while my own
+  // sheet is open; it stays lit for the roster, the builder and anyone else's sheet.
+  const mySheet = identity?.characterId ? `characters/${identity.characterId}` : null;
+  const onMySheet = !!mySheet && /\/characters\/(\d+)\/?$/.exec(pathname)?.[1] === String(identity!.characterId);
+  const rail: { to: string; label: string; icon: typeof Users; active?: boolean }[] = [
     { to: 'table', label: 'Table', icon: MapIcon },
-    { to: 'characters', label: 'Characters', icon: Users },
+    { to: 'characters', label: 'Characters', icon: Users, active: onMySheet ? false : undefined },
+    ...(mySheet ? [{ to: mySheet, label: 'My sheet', icon: ScrollText }] : []),
     { to: 'bestiary', label: 'Bestiary', icon: Rabbit },
-    { to: 'spells', label: 'Spells', icon: ScrollText },
+    { to: 'spells', label: 'Spells', icon: BookOpen },
+    { to: 'items', label: 'Items', icon: Sword },
     { to: 'homebrew', label: 'Homebrew', icon: Anvil },
     ...(identity?.role === 'gm' ? [{ to: 'scenes', label: 'All scenes', icon: Layers }] : []),
-    ...(identity?.characterId ? [{ to: `characters/${identity.characterId}`, label: 'My sheet', icon: ScrollText }] : []),
   ];
   const width = !dockOpen ? 'w-12' : dockTab === 'sheet' ? 'w-[500px] max-w-[45vw]' : 'w-[340px]';
 
@@ -41,9 +46,9 @@ export default function Shell() {
         <Button variant="ghost" onClick={() => navigate('/')} title="Back to lobby" icon className="mb-1">
           <House size="md" />
         </Button>
-        {rail.map(({ to, label, icon: Icon }) => (
+        {rail.map(({ to, label, icon: Icon, active }) => (
           <NavLink key={to} to={to} title={label}
-            className={railLink}>
+            className={({ isActive }) => railLink({ isActive: active ?? isActive })}>
             <Icon size="md" />
           </NavLink>
         ))}
@@ -69,7 +74,6 @@ export default function Shell() {
               <H4 as="span" className="truncate min-w-0 flex-1" title={identity?.role === 'gm' ? 'Game Master' : identity?.name}>
                 {campaign?.name ?? '…'}
               </H4>
-              <RulesetControl />
               {/* Live only once the server has this tab back in the campaign, not merely when the socket is up. */}
               <Caption as="span" tone={connected && joined ? 'ally' : 'enemy'} title={connected && joined ? 'Live' : connected ? 'Connected, rejoining the table…' : 'Reconnecting…'} className="shrink-0 inline-flex items-center">
                 {connected && joined ? <Wifi size="sm" /> : <WifiOff size="sm" />}

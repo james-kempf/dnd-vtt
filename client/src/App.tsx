@@ -9,6 +9,7 @@ import Sheet from './pages/Sheet';
 import Bestiary from './pages/Bestiary';
 import Scenes from './pages/Scenes';
 import Spells from './pages/Spells';
+import Items from './pages/Items';
 import Homebrew from './pages/Homebrew';
 import Settings from './pages/Settings';
 
@@ -24,6 +25,7 @@ export const router = createBrowserRouter(createRoutesFromElements(
       <Route path="characters/:charId" element={<Sheet />} />
       <Route path="bestiary" element={<Bestiary />} />
       <Route path="spells" element={<Spells />} />
+      <Route path="items" element={<Items />} />
       <Route path="homebrew" element={<Homebrew />} />
       <Route path="scenes" element={<Scenes />} />
       <Route path="settings" element={<Settings />} />
