@@ -1,5 +1,5 @@
 // Content registry: one schema per kind of reference content (spells, feats, races, backgrounds, classes,
-// subclasses, class options, conditions, weapons, armor, gear, magic items, monsters). A schema lists the fields of the shape in shared/types.ts that the
+// subclasses, class options, conditions, weapons, armor, gear (magic items are those with a rarity), monsters). A schema lists the fields of the shape in shared/types.ts that the
 // existing consumers read (Spells tab, builder, level-up, sheet derivation, stat block), so the homebrew form
 // is generated from it and `validateContent` turns form input into exactly that shape. The server validates every
 // homebrew write with the same function; tools/content-check.ts checks that every SRD seed entry passes and comes
@@ -11,7 +11,7 @@ import type {
   ContentDataMap, ContentEntry, ContentType, FeatureDef, HomebrewSubclass, OptionGroupDef, RefData, SubclassDef, UsesDef,
 } from './types';
 
-export const CONTENT_TYPES: readonly ContentType[] = ['spell', 'feat', 'race', 'background', 'class', 'subclass', 'option', 'condition', 'weapon', 'armor', 'gear', 'magicItem', 'monster'];
+export const CONTENT_TYPES: readonly ContentType[] = ['spell', 'feat', 'race', 'background', 'class', 'subclass', 'option', 'condition', 'weapon', 'armor', 'gear', 'monster'];
 /** Homebrew ids start with this (custom monsters keep their `custom-` prefix); no SRD id does. */
 export const HOMEBREW_PREFIX = 'hb-';
 
@@ -39,6 +39,8 @@ export interface FieldDef {
   key: string; label: string; kind: FieldKind;
   /** Must not be empty: text not blank, a choice made, at least one item. */
   required?: boolean;
+  /** Not required (stored empty) when this boolean key of the same record is true (a generic magic weapon has no stats of its own). */
+  unlessKey?: string;
   /** Left out of the stored object when empty (the type's optional `?:` fields). */
   optional?: boolean;
   /** Stored as null when empty (the type's `| null` fields). */
@@ -106,6 +108,21 @@ export function fieldOptions(f: FieldDef, refs?: RefData | null, record?: Record
 }
 
 // ---------- shared field sets ----------
+/** The fields that make a weapon, armor or gear entry a magic item (a rarity marks it). */
+const MAGIC_FIELDS: FieldDef[] = [
+  { key: 'rarity', label: 'Rarity', kind: 'select', optional: true, options: opts(MAGIC_ITEM_RARITIES, cap), help: 'Set for a magic item.' },
+  { key: 'itemType', label: 'Item type', kind: 'text', optional: true, maxLength: 80, placeholder: 'Wondrous item' },
+  { key: 'attunement', label: 'Requires attunement', kind: 'boolean', optional: true },
+  { key: 'attunementReq', label: 'Attunement by', kind: 'text', optional: true, maxLength: 120, placeholder: 'by a wizard' },
+  { key: 'description', label: 'Description', kind: 'longtext', optional: true, maxLength: 8000 },
+];
+const BONUS: FieldDef = { key: 'bonus', label: 'Magic bonus', kind: 'number', optional: true, min: 1, max: 3 };
+/** Magic fields go together: attunement details need attunement, and a bonus or description needs a rarity. */
+const magicChecks: ContentSchema['finalize'] = (v, ctx) => {
+  if (v.attunementReq && !v.attunement) ctx.errors.attunement ??= 'An attunement requirement needs attunement.';
+  if ((v.attunement || v.bonus || v.description || v.itemType) && !v.rarity) ctx.errors.rarity ??= 'A magic item needs a rarity.';
+};
+
 const NAME: FieldDef = { key: 'name', label: 'Name', kind: 'text', required: true, maxLength: 80 };
 const FEATURE_ID: FieldDef = { key: 'id', label: 'Id', kind: 'text', optional: true, hidden: true };
 /** The sourcebook (shared/sources.ts). Blank: SRD 5.1, or homebrew. */
@@ -215,9 +232,9 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       NAME,
       { key: 'level', label: 'Level', kind: 'select', numeric: true, options: SPELL_LEVELS, default: 1 },
       { key: 'school', label: 'School', kind: 'select', required: true, options: SPELL_SCHOOLS, default: 'Evocation' },
-      { key: 'castingTime', label: 'Casting time', kind: 'text', required: true, maxLength: 80, default: '1 action' },
+      { key: 'castingTime', label: 'Casting time', kind: 'text', required: true, maxLength: 200, default: '1 action' },
       { key: 'range', label: 'Range', kind: 'text', required: true, maxLength: 80, default: '60 ft' },
-      { key: 'components', label: 'Components', kind: 'text', required: true, maxLength: 200, default: 'V, S' },
+      { key: 'components', label: 'Components', kind: 'text', required: true, maxLength: 500, default: 'V, S' },
       { key: 'duration', label: 'Duration', kind: 'text', required: true, maxLength: 80, default: 'Instantaneous' },
       { key: 'concentration', label: 'Concentration', kind: 'boolean' },
       { key: 'ritual', label: 'Ritual', kind: 'boolean' },
@@ -417,20 +434,25 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
     type: 'weapon', label: 'Weapon', plural: 'Weapons',
     fields: [
       NAME,
-      { key: 'category', label: 'Category', kind: 'select', required: true, default: 'simple melee', options: opts(['simple melee', 'simple ranged', 'martial melee', 'martial ranged'], cap) },
-      { key: 'damage', label: 'Damage', kind: 'text', required: true, maxLength: 20, default: '1d6' },
-      { key: 'damageType', label: 'Damage type', kind: 'select', required: true, options: DAMAGE_TYPES, default: 'slashing' },
+      { key: 'generic', label: 'Any weapon of a kind', kind: 'boolean', optional: true, help: 'A magic weapon with no single base ("any sword"): the character picks the base weapon, so the stats below stay blank.' },
+      { key: 'category', label: 'Category', kind: 'select', required: true, unlessKey: 'generic', default: 'simple melee', options: opts(['simple melee', 'simple ranged', 'martial melee', 'martial ranged'], cap) },
+      { key: 'damage', label: 'Damage', kind: 'text', required: true, unlessKey: 'generic', maxLength: 20, default: '1d6' },
+      { key: 'damageType', label: 'Damage type', kind: 'select', required: true, unlessKey: 'generic', options: DAMAGE_TYPES, default: 'slashing' },
       { key: 'cost', label: 'Cost', kind: 'text', maxLength: 20, default: '1 gp' },
       { key: 'weight', label: 'Weight (lb)', kind: 'number', integer: false, min: 0, max: 1000, default: 1 },
       { key: 'properties', label: 'Properties', kind: 'tags', help: 'finesse, light, thrown (20/60), versatile (1d8)…' },
       { key: 'mastery', label: 'Mastery property', kind: 'select', optional: true, options: opts(WEAPON_MASTERIES, cap), help: '2024 Weapon Mastery.' },
+      { ...BONUS, help: 'A magic weapon: added to attack and damage rolls.' },
+      ...MAGIC_FIELDS,
       BOOK,
     ],
+    finalize: magicChecks,
   },
   armor: {
     type: 'armor', label: 'Armor', plural: 'Armor',
     fields: [
       NAME,
+      { key: 'generic', label: 'Any armor of a kind', kind: 'boolean', optional: true, help: 'A magic armor with no single base ("light, medium, or heavy"): the character picks the base armor, so the stats below are ignored.' },
       { key: 'type', label: 'Type', kind: 'select', required: true, default: 'light', options: opts(['light', 'medium', 'heavy', 'shield'], cap) },
       { key: 'ac', label: 'Armor class', kind: 'number', min: 0, max: 30, default: 11, help: 'A shield adds 2 whatever this says.' },
       { key: 'dexCap', label: 'DEX bonus cap', kind: 'number', nullable: true, min: 0, max: 10, help: 'Blank: the full DEX modifier.' },
@@ -438,8 +460,11 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       { key: 'stealthDisadv', label: 'Disadvantage on Stealth', kind: 'boolean' },
       { key: 'cost', label: 'Cost', kind: 'text', maxLength: 20, default: '10 gp' },
       { key: 'weight', label: 'Weight (lb)', kind: 'number', integer: false, min: 0, max: 1000, default: 10 },
+      { ...BONUS, help: 'A magic armor or shield: added to AC.' },
+      ...MAGIC_FIELDS,
       BOOK,
     ],
+    finalize: magicChecks,
   },
   gear: {
     type: 'gear', label: 'Gear', plural: 'Gear',
@@ -447,23 +472,10 @@ export const CONTENT_SCHEMAS: Record<ContentType, ContentSchema> = {
       NAME,
       { key: 'cost', label: 'Cost', kind: 'text', maxLength: 20, default: '1 gp' },
       { key: 'weight', label: 'Weight (lb)', kind: 'number', integer: false, min: 0, max: 1000, default: 1 },
+      ...MAGIC_FIELDS,
       BOOK,
     ],
-  },
-  magicItem: {
-    type: 'magicItem', label: 'Magic item', plural: 'Magic items',
-    fields: [
-      NAME,
-      { key: 'rarity', label: 'Rarity', kind: 'select', required: true, default: 'uncommon', options: opts(MAGIC_ITEM_RARITIES, cap) },
-      { key: 'itemType', label: 'Item type', kind: 'text', required: true, maxLength: 80, default: 'Wondrous item', placeholder: 'Weapon (longsword)' },
-      { key: 'attunement', label: 'Requires attunement', kind: 'boolean' },
-      { key: 'attunementReq', label: 'Attunement by', kind: 'text', optional: true, maxLength: 120, placeholder: 'a wizard' },
-      { key: 'description', label: 'Description', kind: 'longtext', required: true, maxLength: 8000 },
-      BOOK,
-    ],
-    finalize: (v, ctx) => {
-      if (v.attunementReq && !v.attunement) ctx.errors.attunement ??= 'An attunement requirement needs attunement.';
-    },
+    finalize: magicChecks,
   },
   monster: {
     type: 'monster', label: 'Monster', plural: 'Monsters',
@@ -568,6 +580,8 @@ function validateFields(fields: FieldDef[], input: unknown, path: string, ctx: V
   return out;
 }
 
+const lifted = (f: FieldDef, record?: Rec) => !!f.unlessKey && record?.[f.unlessKey] === true;
+
 /** `record` is the raw record the field sits in (options that depend on a sibling field). */
 function validateField(f: FieldDef, raw: unknown, p: string, ctx: ValidateCtx, record?: Rec): unknown {
   const err = (m: string) => { ctx.errors[p] ??= m; return undefined; };
@@ -575,7 +589,7 @@ function validateField(f: FieldDef, raw: unknown, p: string, ctx: ValidateCtx, r
     case 'text': case 'longtext': case 'image': {
       if (raw !== undefined && raw !== null && typeof raw !== 'string' && typeof raw !== 'number') return err('Enter text.');
       const s = blank(raw) ? '' : String(raw);
-      if (!s.trim()) return f.required ? err(`${f.label} is required.`) : f.nullable ? null : f.optional ? undefined : '';
+      if (!s.trim()) return f.required && !lifted(f, record) ? err(`${f.label} is required.`) : f.nullable ? null : f.optional ? undefined : '';
       const max = f.maxLength ?? (f.kind === 'longtext' ? 8000 : 200);
       if (s.length > max) return err(`Keep it to ${max} characters.`);
       if (f.kind === 'image' && !/^\/(uploads|tokens)\/[\w./-]+$/.test(s)) return err('Upload an image file.');
@@ -592,7 +606,7 @@ function validateField(f: FieldDef, raw: unknown, p: string, ctx: ValidateCtx, r
       return raw === true ? true : f.optional ? undefined : false;
     }
     case 'select': {
-      if (blank(raw)) return f.nullable ? null : f.optional ? undefined : err(`Choose ${lower(f.label)}.`);
+      if (blank(raw)) return f.nullable ? null : f.optional ? undefined : lifted(f, record) ? '' : err(`Choose ${lower(f.label)}.`);
       const list = fieldOptions(f, ctx.refs, record);
       if (list && !list.some(o => o.value === String(raw))) return err(`Choose ${lower(f.label)} from the list.`);
       return f.numeric ? Number(raw) : String(raw);
@@ -741,7 +755,6 @@ export function srdContent(type: ContentType, refs: RefData): unknown[] {
     case 'weapon': return srd(refs.equipment.weapons);
     case 'armor': return srd(refs.equipment.armor);
     case 'gear': return srd(refs.equipment.gear);
-    case 'magicItem': return srd(refs.magicItems ?? []);
     case 'monster': return [];
   }
 }
@@ -785,7 +798,6 @@ export function mergeHomebrew(base: RefData, entries: ContentEntry[]): RefData {
     feats: [...base.feats, ...of('feat')],
     options,
     conditions: [...base.conditions, ...of('condition')],
-    magicItems: [...(base.magicItems ?? []), ...of('magicItem')],
     equipment: {
       weapons: [...base.equipment.weapons, ...of('weapon')],
       armor: [...base.equipment.armor, ...of('armor')],

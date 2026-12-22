@@ -8,13 +8,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CONTENT_TYPES, blankContent, mergeHomebrew, srdContent, validateContent } from '../shared/content';
-import { chosenOptions, deriveCharacter, emptyCharacter, onClassList } from '../shared/character';
+import { chosenOptions, deriveCharacter, emptyCharacter, normalizeInventory, onClassList } from '../shared/character';
 import { asiFeats, commitFirstLevel, commitLevel, emptyDraft, featAllowed, missingChoices, planLevel, preparedCount, type LevelDraft } from '../shared/levelup';
 import { casterLevel, multiclassSlots, slotsRecoverOnShortRest, spellSlots } from '../shared/rules';
 import { SOURCES, findSource } from '../shared/sources';
 import type { CharacterData, ClassDef, ContentDataMap, ContentEntry, ContentType, FeatDef, RefData } from '../shared/types';
 import { loadSeed, seedHash } from '../server/seedFiles';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
 import { backgroundIncrease, defaultBackgroundIncrease, finalScores } from '../shared/character';
 import { removeTopLevel, togglePrepared } from '../shared/levelup';
 import type { Ability } from '../shared/rules';
@@ -47,8 +47,7 @@ function same(a: unknown, b: unknown): boolean {
 // ---- 1. Every SRD entry validates and round-trips unchanged.
 for (const type of CONTENT_TYPES) {
   const entries = type === 'monster' ? monsters : srdContent(type, refs);
-  // Magic items are not in the SRD seed; they come only from the expanded tree.
-  assert(entries.length > 0 || type === 'magicItem', `${type}: has SRD entries`);
+  assert(entries.length > 0, `${type}: has SRD entries`);
   for (const e of entries as { id: string }[]) {
     const r = validateContent(type, e, { refs });
     if (!r.ok) { assert(false, `${type} ${e.id} validates: ${JSON.stringify(r.errors)}`); continue; }
@@ -268,8 +267,8 @@ assert(sheetText.includes('Storm Stance') && sheetText.includes('Sage Stance') &
 
 // ---- 5. Sourcebooks: the catalog has every book of the index, and a `book` must name one.
 // 36 books of the index plus the Evolutionist v3.2 homebrew (evo32), filed as an expansion.
-assert(SOURCES.length === 37 && new Set(SOURCES.map(b => b.id)).size === 37, `37 sourcebooks with unique ids: ${SOURCES.length}`);
-assert(['core', 'expansion', 'setting', 'adventure'].map(k => SOURCES.filter(b => b.kind === k).length).join() === '8,9,12,8', 'sourcebooks: 8 core, 9 expansions, 12 settings, 8 adventures');
+assert(SOURCES.length === 40 && new Set(SOURCES.map(b => b.id)).size === 40, `40 sourcebooks with unique ids: ${SOURCES.length}`);
+assert(['core', 'expansion', 'setting', 'adventure'].map(k => SOURCES.filter(b => b.kind === k).length).join() === '8,11,13,8', 'sourcebooks: 8 core, 11 expansions, 13 settings, 8 adventures');
 assert(findSource('evo32')?.edition === '2014' && findSource('evo32')?.srd === false, 'evo32 is a 2014, non-SRD book');
 assert(findSource("PHB '24")?.id === 'phb24' && findSource('tcoe')?.abbr === 'TCoE' && findSource('MM 25')?.id === 'mm25', 'sourcebook lookup by id or citation');
 assert(validateContent('spell', spell({ book: 'xgte' }), { refs, id: 'hb-x' }).ok, 'spell with a known book validates');
@@ -396,15 +395,92 @@ const refusesBg = (data: unknown, path: string, why: string) => {
 refusesBg(bg({ abilityOptions: ['con', 'int'] }), 'abilityOptions', 'background with two ability options');
 refusesBg(bg({ originFeat: ['nope'] }), 'originFeat', 'origin feat that does not exist');
 
-// ---- 9. Magic items: a content type of their own, validated and merged like other homebrew.
-const ring = entry('magicItem', 'hb-ring', { name: 'Ring of Sparks', rarity: 'rare', itemType: 'Ring', attunement: true, attunementReq: 'by a sorcerer', description: 'Sparks.', book: 'dmg24' }, refs);
-assert(ring.data.rarity === 'rare' && ring.data.attunement === true && ring.data.book === 'dmg24', `magic item validates: ${JSON.stringify(ring.data)}`);
+// ---- 9. Magic items are weapons, armor and gear with a rarity (no content type of their own). Catches: a magic field the
+// form drops, an attunement requirement without attunement, a rarity-less magic field, a generic weapon that demands stats.
+const ring = entry('gear', 'hb-ring', { name: 'Ring of Sparks', cost: '', weight: 0, rarity: 'rare', itemType: 'Ring', attunement: true, attunementReq: 'by a sorcerer', description: 'Sparks.', book: 'dmg24' }, refs);
+assert(ring.data.rarity === 'rare' && ring.data.attunement === true && ring.data.attunementReq === 'by a sorcerer' && ring.data.book === 'dmg24', `magic gear validates: ${JSON.stringify(ring.data)}`);
 const withRing = mergeHomebrew(refs, [ring]);
-assert(withRing.magicItems.some(x => x.id === 'hb-ring' && x.source === 'homebrew') && srdContent('magicItem', withRing).length === refs.magicItems.length, 'homebrew magic item merged, SRD view leaves it out');
-refuses('magicItem', { name: 'X', rarity: 'mythic', itemType: 'Ring', description: 'x' }, 'rarity', 'unknown rarity');
-refuses('magicItem', { name: 'X', rarity: 'rare', itemType: 'Ring', description: 'x', attunementReq: 'by a bard' }, 'attunement', 'attunement requirement without attunement');
-const relic = validateContent('magicItem', { name: 'Relic', rarity: 'artifact', itemType: 'Wondrous item', attunement: true, description: 'x' }, { refs, id: 'hb-relic' });
+assert(withRing.equipment.gear.some(x => x.id === 'hb-ring' && x.source === 'homebrew') && srdContent('gear', withRing).length === refs.equipment.gear.length, 'homebrew magic gear merged, SRD view leaves it out');
+refuses('gear', { name: 'X', cost: '', weight: 0, rarity: 'mythic' }, 'rarity', 'unknown rarity');
+refuses('gear', { name: 'X', cost: '', weight: 0, rarity: 'rare', attunementReq: 'by a bard' }, 'attunement', 'attunement requirement without attunement');
+refuses('gear', { name: 'X', cost: '', weight: 0, description: 'Does things.' }, 'rarity', 'magic text without a rarity');
+const relic = validateContent('gear', { name: 'Relic', cost: '', weight: 0, rarity: 'artifact', itemType: 'Wondrous item', attunement: true, description: 'x' }, { refs, id: 'hb-relic' });
 assert(relic.ok && relic.value.rarity === 'artifact' && relic.value.attunementReq === undefined, 'artifact rarity, optional attunement requirement left out');
+const plusSword = validateContent('weapon', { ...blankContent('weapon'), name: 'Longsword +1', damage: '1d8', damageType: 'slashing', category: 'martial melee', rarity: 'uncommon', bonus: 1 }, { refs, id: 'hb-sword' });
+assert(plusSword.ok && plusSword.value.bonus === 1 && plusSword.value.generic === undefined, `magic weapon keeps its bonus: ${JSON.stringify(plusSword)}`);
+refuses('weapon', { ...blankContent('weapon'), name: 'X', damage: '1d8', damageType: 'slashing', category: 'martial melee', rarity: 'rare', bonus: 7 }, 'bonus', 'magic bonus above +3');
+const anySword = validateContent('weapon', { name: 'Any Sword', generic: true, weight: 0, rarity: 'rare', itemType: 'Weapon (any sword)', description: 'x' }, { refs, id: 'hb-any' });
+assert(anySword.ok && anySword.value.generic === true && anySword.value.damage === '' && anySword.value.category === '', `a generic weapon needs no stats: ${JSON.stringify(anySword)}`);
+refuses('weapon', { name: 'Plain', damage: '', damageType: '', category: '', weight: 1 }, 'damage', 'a plain weapon still needs its damage');
+// The data: every magic item of the book index and scans sits in one of the three lists, once.
+{
+  const all = [...refs.equipment.weapons, ...refs.equipment.armor, ...refs.equipment.gear];
+  const magic = all.filter(x => x.rarity);
+  assert(!('magicItems' in refs) && new Set(all.map(x => x.id)).size === all.length, 'magic items are not a list of their own; ids unique across weapons, armor and gear');
+  assert(all.length === 616 && magic.length === 431, `185 plain and 431 magic entries (606 before: 5 +N families became 14 entries, Scimitar of Speed added by hand): ${all.length}/${magic.length}`);
+  const byId = (id: string) => all.find(x => x.id === id) as (typeof all)[number] & { bonus?: number; generic?: boolean; ac?: number; damage?: string; type?: string } | undefined;
+  // Classification: weapons, armor (shields included) and gear (ammunition too, as it has no attack of its own).
+  assert(refs.equipment.weapons.some(x => x.id === 'sun-blade') && refs.equipment.armor.some(x => x.id === 'dwarven-plate') && refs.equipment.armor.some(x => x.id === 'animated-shield') && refs.equipment.gear.some(x => x.id === 'bag-of-holding'), 'weapons, armor and wondrous items sit in their own lists');
+  assert(['unbreakable-arrow', 'arrow-of-slaying', 'ammunition-2', 'wand-of-the-war-mage-3', 'potion-of-healing'].every(id => refs.equipment.gear.some(x => x.id === id)), 'ammunition, wands and potions are gear');
+  // Specific named items carry the base item's stats; generic ones have none and flag it.
+  const sun = byId('sun-blade')!, longsword = refs.equipment.weapons.find(x => x.id === 'longsword')!;
+  assert(sun.damage === longsword.damage && sun.bonus === 2 && (sun as { damageType: string }).damageType === 'radiant' && (sun as { category: string }).category === longsword.category && !('mastery' in sun), `Sun Blade: longsword stats, +2, radiant: ${JSON.stringify(sun).slice(0, 200)}`);
+  const scim = byId('scimitar-of-speed') as (typeof sun) & { properties: string[]; attunement?: boolean } | undefined;
+  assert(scim?.bonus === 2 && scim.rarity === 'very rare' && scim.attunement === true && scim.damage === '1d6' && scim.properties.includes('finesse') && scim.properties.includes('light') && !scim.generic, `Scimitar of Speed: +2 scimitar, finesse, light: ${JSON.stringify(scim)}`);
+  assert((sun as unknown as { properties: string[] }).properties.includes('finesse'), 'Sun Blade is finesse');
+  const plate = byId('dwarven-plate')!, basePlate = refs.equipment.armor.find(x => x.id === 'plate')!;
+  assert(plate.ac === basePlate.ac && plate.bonus === 2 && (plate as { strReq: number }).strReq === basePlate.strReq && (plate as { stealthDisadv: boolean }).stealthDisadv === basePlate.stealthDisadv, 'Dwarven Plate: plate stats, +2 AC');
+  assert(byId('shield-2')!.type === 'shield' && byId('shield-2')!.bonus === 2 && byId('shield-2')!.rarity === 'rare' && !byId('shield-1-2-or-3'), 'Shield, +2 is a shield with a +2 bonus; the "+1, +2, or +3" entry is split');
+  assert(['weapon-1', 'weapon-2', 'weapon-3', 'armor-1', 'armor-2', 'armor-3'].every((id, i) => byId(id)?.bonus === (i % 3) + 1 && byId(id)?.generic === true), 'Weapon and Armor +1/+2/+3 are generic entries with their bonus');
+  assert(byId('armor-3')!.rarity === 'legendary' && byId('weapon-3')!.rarity === 'very rare', 'bonus entries carry the rarity of their bonus');
+  for (const w of refs.equipment.weapons) assert(w.generic ? !w.damage && !w.category && w.properties.length === 0 : !!w.damage && !!w.damageType && !!w.category, `weapon ${w.id}: stats exactly when not generic`);
+  for (const a of refs.equipment.armor) assert(a.generic ? a.ac === 0 : a.ac > 0, `armor ${a.id}: AC exactly when not generic`);
+  for (const x of [...refs.equipment.weapons, ...refs.equipment.armor]) assert(!x.bonus || (x.rarity && x.bonus >= 1 && x.bonus <= 3), `${x.id}: a bonus only on magic items, +1 to +3`);
+  // Catches: OCR page furniture (running heads like "CHAPTER 7 | TREASURE", all-caps item titles, "|" page rules) left in a description by the scan import.
+  const furniture = /\bC?HAPTER[ .]?\d|\b[A-Z]{4,}(?: [A-Z]{2,}){2,}\b|\w \| \w|\|\s*(?:TREASURES?|MAGICAL|MAGIC ITEMS)/;
+  const dirty = all.filter(x => x.description && furniture.test(x.description)).map(x => x.id);
+  assert(dirty.length === 0, `no scan page furniture in item descriptions: ${dirty.join(', ')}`);
+  // Catches: a scan's "(+3) (requires attunement ...)" line left at the head of a description instead of in attunement/attunementReq,
+  // glued words ("ona", "bya") and "- " broken hyphenation in attunement requirements.
+  const prefixed = all.filter(x => /^\s*\((?:requires attunement|\+\d\))/.test(x.description ?? '')).map(x => x.id);
+  assert(prefixed.length === 0, `no attunement/bonus prefix left in item descriptions: ${prefixed.join(', ')}`);
+  const glued = all.filter(x => /\b(?:on|as|in|to|if|and|with|by|of)a /i.test(`${x.description ?? ''} ${x.attunementReq ?? ''}`) || /\w- [a-z]/.test(x.attunementReq ?? '')).map(x => x.id);
+  assert(glued.length === 0, `no glued articles or broken hyphens in item text: ${glued.join(', ')}`);
+  for (const id of ['moon-sickle', 'rhythm-makers-drum', 'rod-of-the-pact-keeper', 'all-purpose-tool', 'arcane-grimoire', 'bloodwell-vial', 'crystal-ball'])
+    assert(all.find(x => x.id === id)?.attunement === true, `${id}: attunement set`);
+  for (const id of ['flame-tongue', 'holy-avenger', 'moon-touched-sword']) assert(byId(id)?.generic === true, `${id}: "any sword" is generic`);
+  assert(byId('rod-of-resurrection')!.itemType === 'Rod' && byId('sentinel-shield')!.type === 'shield' && byId('wand-of-the-war-mage-2')!.attunementReq === 'by a spellcaster', 'item types and the wand attunement cleaned up');
+  assert(!all.some(x => x.attunement === false) && all.every(x => !x.rarity || ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact'].includes(x.rarity)), 'attunement is stored only when true; rarities are valid');
+  // Mechanics: the bonus is applied by the derivation, other effects stay text.
+  const base = { ...emptyCharacter(), className: 'fighter', race: 'human', baseScores: { str: 16, dex: 14, con: 12, int: 10, wis: 10, cha: 10 } };
+  const worn = (...items: [string, 'weapon' | 'armor' | 'gear' | 'custom' | 'magic', string?][]) => ({
+    ...base, inventory: items.map(([ref, kind, b]) => ({ uid: ref + (b ?? ''), name: ref, kind: kind as 'weapon', ref, base: b, qty: 1, weight: 1, equipped: true })),
+  });
+  const plain = deriveCharacter(worn(['longsword', 'weapon']), refs).attacks[0];
+  const sunAtk = deriveCharacter(worn(['sun-blade', 'weapon']), refs).attacks[0];
+  assert(sunAtk.bonus === plain.bonus + 2 && sunAtk.damage === `${plain.damage}+2`.replace('+3+2', '+5') && sunAtk.damageType === 'radiant' && sunAtk.name === 'Sun Blade', `+2 weapon: attack and damage +2: ${JSON.stringify(plain)} / ${JSON.stringify(sunAtk)}`);
+  assert(deriveCharacter(worn(['flame-tongue', 'weapon']), refs).attacks.length === 0, 'a generic weapon with no base chosen makes no attack');
+  const ft = deriveCharacter(worn(['holy-avenger', 'weapon', 'rapier']), refs).attacks[0];
+  const rapier = deriveCharacter(worn(['rapier', 'weapon']), refs).attacks[0];
+  assert(ft.bonus === rapier.bonus + 3 && ft.damage.startsWith('1d8') && ft.name === 'Holy Avenger (Rapier)' && ft.finesse, `generic +3 sword plays by the chosen base (rapier): ${JSON.stringify(ft)}`);
+  const unarmored = deriveCharacter(base, refs).ac;
+  const acOf = (...items: Parameters<typeof worn>) => deriveCharacter(worn(...items), refs).ac;
+  assert(byId('demon-armor')!.bonus === 1 && acOf(['demon-armor', 'armor']) === 19, `Demon Armor is plate +1: ${acOf(['demon-armor', 'armor'])}`);
+  assert(['sentinel-shield', 'vicious-weapon', 'mace-of-smiting', 'luck-blade', 'defender'].every(id => !/CHAPTER \d|TREASURE|TRIDENT|VORPAL|\+\]|enti! /.test((byId(id) as { description?: string }).description ?? '')), 'cleaned descriptions carry no page headers or neighbouring entries');
+  assert(acOf(['plate', 'armor']) === 18 && acOf(['dwarven-plate', 'armor']) === 20, `Dwarven Plate is plate +2: ${acOf(['dwarven-plate', 'armor'])}`);
+  assert(acOf(['chain-shirt', 'armor'], ['shield-3', 'armor']) === acOf(['chain-shirt', 'armor'], ['shield', 'armor']) + 3 && acOf(['shield', 'armor']) === unarmored + 2, 'Shield, +3 adds 5 to AC, a plain shield 2');
+  assert(acOf(['armor-1', 'armor', 'plate']) === 19 && acOf(['armor-1', 'armor']) === unarmored, 'generic +1 armor: AC of the chosen base plus 1; with no base it gives nothing');
+  assert(acOf(['plate', 'armor'], ['armor-1', 'armor', 'chain-mail']) === 18, 'the best body armor counts, bonus included');
+  // Legacy: inventory saved with kind "magic" is read as the entry of the same id.
+  const old = deriveCharacter(worn(['sun-blade', 'magic']), refs);
+  assert(old.attacks.length === 1 && old.attacks[0].name === 'Sun Blade', 'legacy kind "magic" resolves to a weapon');
+  const gone = normalizeInventory([{ uid: 'x', name: 'Shield, +1, +2, or +3', kind: 'magic' as 'gear', ref: 'shield-1-2-or-3', qty: 1, weight: 0, equipped: false }, { uid: 'y', name: 'Bag', kind: 'magic' as 'gear', ref: 'bag-of-holding', qty: 1, weight: 0, equipped: false }], refs);
+  assert(gone[0].kind === 'custom' && gone[0].ref === undefined && gone[1].kind === 'gear' && gone[1].ref === 'bag-of-holding', `legacy magic item with a removed id becomes custom, others gear: ${JSON.stringify(gone)}`);
+  const plainInv = worn(['sun-blade', 'weapon']).inventory;
+  assert(normalizeInventory(plainInv, refs) === plainInv, 'a sheet with no legacy items is returned as is');
+  // Weapon mastery never offers a magic weapon (it is chosen by weapon kind).
+  assert(refs.equipment.weapons.filter(w => w.rarity).every(w => !w.mastery), 'magic weapons carry no mastery');
+}
 
 // ---- 10. A class with `spellList` uses the target class's spells (2024 classes on their SRD lists).
 const hbWiz24 = entry('class', 'hb-wizard-24', {
@@ -471,10 +547,12 @@ assert(!!w24Known && w24Known.pool.length > 0 && w24Known.pool.every(x => x.clas
   assert(chosenOptions(ac, art!, 'artificer-infusions').length === 12, `artificer knows 12 infusions at 20: ${chosenOptions(ac, art!, 'artificer-infusions').length}`);
 }
 
-// ---- 11. The expanded seed tree: a fixture of every file kind loads, validates and round-trips; overlays apply.
+// ---- 11. A fixture seed tree: copies of the flat seed files with one extra entry each, plus every expanded/ file kind, loads, validates and round-trips.
 const tmp = mkdtempSync(join(tmpdir(), 'dnd-vtt-expanded-'));
 try {
-  const put = (f: string, v: unknown) => { mkdirSync(join(tmp, f, '..'), { recursive: true }); writeFileSync(join(tmp, f), JSON.stringify(v)); };
+  for (const f of readdirSync(SEED).filter(n => n.endsWith('.json'))) copyFileSync(join(SEED, f), join(tmp, f));
+  const put = (f: string, v: unknown) => { mkdirSync(join(tmp, 'expanded', f, '..'), { recursive: true }); writeFileSync(join(tmp, 'expanded', f), JSON.stringify(v)); };
+  const append = (f: string, ...rows: unknown[]) => writeFileSync(join(tmp, f), JSON.stringify([...JSON.parse(readFileSync(join(tmp, f), 'utf8')), ...rows]));
   const fxClass = { ...hbWiz24.data, id: 'fx-class', name: 'Fixture Class', spellList: undefined, book: 'tcoe', progression: [] as unknown[], subclasses: [] as unknown[] };
   delete fxClass.spellList;
   put('classes/fx-class.json', fxClass);
@@ -482,28 +560,24 @@ try {
     { id: 'fx-champ', classId: 'fighter', name: 'Fixture Champ', description: 'x', features: [], book: 'xgte' }]);
   put('options/fx-group.json', { id: 'fx-group', name: 'Fixture Group', options: [{ id: 'fx-opt', name: 'Opt', description: 'x', book: 'phb24' }], book: 'phb24' });
   put('options/fighting-style.json', { id: 'fighting-style', name: 'Fighting Style', options: [{ id: 'fx-style', name: 'Fixture Style', description: 'x', book: 'tcoe' }] });
-  put('spells.json', [{ ...hbSpell.data, id: 'fx-spell', name: 'Fixture Spell', classes: ['fx-class'], book: 'xgte' }]);
-  put('feats.json', [{ id: 'fx-feat', name: 'Fixture Feat', description: 'x', category: 'origin', book: 'phb24' }]);
-  put('races.json', [{ ...hbRace.data, id: 'fx-race', name: 'Fixture Race', asi: {}, features: [{ id: 'fx-race-t', level: 1, name: 'T', description: 'x' }], book: 'mpmm' }]);
-  put('backgrounds.json', [{ ...bg({}), id: 'fx-bg', abilityOptions: ['str', 'dex', 'con'], originFeat: ['fx-feat'] }]);
-  put('magic-items.json', [{ id: 'fx-item', name: 'Fixture Item', rarity: 'legendary', itemType: 'Wondrous item', attunement: false, description: 'x', book: 'dmg24' }]);
-  put('monsters.json', { monsters: [{ ...monsters[0], id: 'fx-monster', name: 'Fixture Monster', book: 'mm25', portrait: null }], approximate: ['fx-monster'] });
-  put('spell-lists.json', { 'fx-class': ['magic-missile'] });
-  put('weapon-masteries.json', { longsword: 'sap' });
-  const fx = loadSeed(SEED, tmp);
+  append('spells.json', { ...hbSpell.data, id: 'fx-spell', name: 'Fixture Spell', classes: ['fx-class'], book: 'xgte' });
+  append('feats.json', { id: 'fx-feat', name: 'Fixture Feat', description: 'x', category: 'origin', book: 'phb24' });
+  append('races.json', { ...hbRace.data, id: 'fx-race', name: 'Fixture Race', asi: {}, features: [{ id: 'fx-race-t', level: 1, name: 'T', description: 'x' }], book: 'mpmm' });
+  append('backgrounds.json', { ...bg({}), id: 'fx-bg', abilityOptions: ['str', 'dex', 'con'], originFeat: ['fx-feat'] });
+  const items = JSON.parse(readFileSync(join(tmp, 'items.json'), 'utf8'));
+  items.gear.push({ id: 'fx-item', name: 'Fixture Item', cost: '', weight: 0, rarity: 'legendary', itemType: 'Wondrous item', description: 'x', book: 'dmg24' });
+  writeFileSync(join(tmp, 'items.json'), JSON.stringify(items));
+  append('monsters.json', { ...monsters[0], id: 'fx-monster', name: 'Fixture Monster', book: 'mm25', portrait: null });
+  const fx = loadSeed(tmp);
   const r = fx.refs;
   assert(r.classes.some(x => x.id === 'fx-class' && x.book === 'tcoe'), 'expanded class loads');
   assert(r.classes.find(x => x.id === 'fx-class')!.subclasses!.some(x => x.id === 'fx-sub' && !('classId' in x)), 'expanded subclass appended to its expanded class (classId dropped)');
   assert(r.classes.find(x => x.id === 'fighter')!.subclasses!.map(x => x.id).join() === 'champion,fx-champ', 'expanded subclass appended to an SRD class');
   assert(r.options.some(g => g.id === 'fx-group') && r.options.find(g => g.id === 'fighting-style')!.options.some(o => o.id === 'fx-style'), 'expanded option group loads; options join an existing group');
   assert(r.spells.some(x => x.id === 'fx-spell') && r.feats.some(x => x.id === 'fx-feat') && r.races.some(x => x.id === 'fx-race')
-    && r.backgrounds.some(x => x.id === 'fx-bg') && r.magicItems.some(x => x.id === 'fx-item'), 'expanded spells, feats, races, backgrounds, magic items load');
-  assert(fx.monsters.some(m => m.id === 'fx-monster') && fx.approximate.join() === 'fx-monster', 'expanded monsters and approximate ids load');
-  assert(fx.weaponMasteries.longsword === 'sap', 'weapon-masteries overlay loads');
-  assert(r.spells.find(x => x.id === 'magic-missile')!.classes.includes('fx-class') && !refs.spells.find(x => x.id === 'magic-missile')!.classes.includes('fx-class'), 'spell-lists overlay adds the class to an SRD spell in memory only');
-  // The fixture tree replaces expanded/spells.json, so compare with the top-level SRD spell file only.
-  const srdSpellCount = (JSON.parse(readFileSync(join(SEED, 'spells.json'), 'utf8')) as unknown[]).length;
-  assert(r.spells.length === srdSpellCount + 1 && r.classes.find(x => x.id === 'wizard')!.subclasses!.length === refs.classes.find(x => x.id === 'wizard')!.subclasses!.filter(x => !x.book).length, 'base entries unchanged by the overlay');
+    && r.backgrounds.some(x => x.id === 'fx-bg') && r.equipment.gear.some(x => x.id === 'fx-item'), 'expanded spells, feats, races, backgrounds, magic items load');
+  assert(fx.monsters.some(m => m.id === 'fx-monster'), 'fixture monster loads');
+  assert(r.spells.length === refs.spells.length + 1 && r.classes.find(x => x.id === 'wizard')!.subclasses!.length === refs.classes.find(x => x.id === 'wizard')!.subclasses!.filter(x => !x.book).length, 'fixture adds exactly its entries; SRD wizard subclasses unchanged');
   // Every loaded entry (base + fixtures) validates and round-trips.
   for (const type of CONTENT_TYPES) {
     for (const e of (type === 'monster' ? fx.monsters : srdContent(type, r)) as { id: string }[]) {
@@ -519,7 +593,7 @@ try {
   // A subclass of an unknown class is an error, not a silent drop.
   put('subclasses/fx-class.json', [{ id: 'fx-orphan', classId: 'nope', name: 'O', description: '', features: [] }]);
   let threw = false;
-  try { loadSeed(SEED, tmp); } catch { threw = true; }
+  try { loadSeed(tmp); } catch { threw = true; }
   assert(threw, 'subclass of an unknown class refused at load');
 } finally {
   rmSync(tmp, { recursive: true, force: true });
@@ -528,10 +602,8 @@ try {
 // ---- 12. 2024 rules engine (T02): weapon mastery, feat-granting features, option proficiencies, prepared tables,
 // background ability increases. SRD classes are untouched by all of it.
 {
-  // Weapon mastery data: the overlay sets SRD weapons' mastery in memory only; the option group lists the 8 properties.
-  const rawWeapons = (JSON.parse(readFileSync(join(SEED, 'equipment.json'), 'utf8')) as RefData['equipment']).weapons;
-  assert(refs.equipment.weapons.find(w => w.id === 'longsword')?.mastery === 'sap' && refs.equipment.weapons.find(w => w.id === 'greataxe')?.mastery === 'cleave'
-    && rawWeapons.every(w => !('mastery' in w)), 'weapon-masteries overlay sets mastery on SRD weapons in memory only');
+  // Weapon mastery data: items.json carries the mastery on SRD weapons; the option group lists the 8 properties.
+  assert(refs.equipment.weapons.find(w => w.id === 'longsword')?.mastery === 'sap' && refs.equipment.weapons.find(w => w.id === 'greataxe')?.mastery === 'cleave', 'SRD weapons carry their 2024 mastery');
   const masteryGroup = refs.options.find(g => g.id === 'weapon-mastery');
   assert(masteryGroup?.book === 'phb24' && masteryGroup.options.map(o => o.id).join() === 'cleave,graze,nick,push,sap,slow,topple,vex', `weapon-mastery group: ${masteryGroup?.options.map(o => o.id)}`);
   refuses('weapon', { ...blankContent('weapon'), name: 'W', mastery: 'smash' }, 'mastery', 'unknown mastery property');
@@ -1072,21 +1144,20 @@ try {
 // always-prepared features name real spells.
 {
   type SpellRow = ContentDataMap['spell'];
-  const srdSpells = JSON.parse(readFileSync(join(SEED, 'spells.json'), 'utf8')) as SpellRow[];
-  const expSpells = JSON.parse(readFileSync(join(SEED, 'expanded', 'spells.json'), 'utf8')) as SpellRow[];
-  const overlay = JSON.parse(readFileSync(join(SEED, 'expanded', 'spell-lists.json'), 'utf8')) as Record<string, string[]>;
+  // spells.json holds, in import order: 104 SRD spells (no book), 209 index spells, then the sourcebook scans (tools/books/spells.py).
+  const spellRows = JSON.parse(readFileSync(join(SEED, 'spells.json'), 'utf8')) as SpellRow[];
+  // SRD = no book. The index spells follow them; nothing marks where the index ends and the scans begin, so that boundary stays a count.
+  const srdSpells = spellRows.filter(s => !s.book);
+  const INDEX_SPELLS = 209;
+  const expSpells = spellRows.slice(srdSpells.length, srdSpells.length + INDEX_SPELLS);
+  const bookSpells = spellRows.slice(srdSpells.length + INDEX_SPELLS);
+  assert(srdSpells.every(s => !s.book) && [...expSpells, ...bookSpells].every(s => !!s.book), 'spells.json: SRD spells carry no book, every later spell does');
   const srdIds = new Set(srdSpells.map(s => s.id));
   const srdByName = new Map(srdSpells.map(s => [s.name.toLowerCase(), s.id]));
   const ids = (xs: { id: string }[]) => xs.map(x => x.id).sort().join();
 
-  // Catches an SRD spell edited (or an expanded entry reusing an SRD id): only overlay classes may differ in memory.
-  for (const s of srdSpells) {
-    const loaded = refs.spells.find(x => x.id === s.id)!;
-    const added = Object.keys(overlay).filter(c => overlay[c].includes(s.id));
-    assert(same(s, { ...loaded, classes: loaded.classes.filter(c => !added.includes(c)) }), `SRD spell ${s.id} unchanged by expanded content`);
-  }
   // Catches the collision rule broken either way: a -2024 id must shadow an SRD spell of the same name; a plain id must not.
-  for (const s of expSpells) {
+  for (const s of [...expSpells, ...bookSpells]) {
     assert(!!s.book && !srdIds.has(s.id), `expanded spell ${s.id} has a book and a non-SRD id`);
     const srdTwin = srdByName.get(s.name.toLowerCase());
     // A -2024 twin of a non-SRD 2014 spell (Command, Slow...) shadows its phb14 entry instead.
@@ -1100,15 +1171,15 @@ try {
     assert(expSpells.find(s => s.id === id)?.book === 'phb14' && expSpells.find(s => s.id === id + '-2024')?.book === 'phb24', `T05 R2: ${id} is phb14, ${id}-2024 is phb24`);
   }
 
-  // Catches a broken overlay or a lost artificer tag: Artificer list = tagged expanded spells + overlay SRD spells +
+  // Catches a lost artificer tag: Artificer list = tagged expanded spells + SRD spells tagged artificer in spells.json +
   // -2024 twins of artificer SRD spells (a twin inherits its original's classes).
   const art = refs.classes.find(c => c.id === 'artificer')!;
-  const srdHas = (s: SpellRow, cls: string) => { const o = srdSpells.find(x => x.id === s.id.slice(0, -5)); return !!o && s.id.endsWith('-2024') && (o.classes.includes(cls) || !!overlay[cls]?.includes(o.id)); };
-  const artWant = [...expSpells.filter(s => s.classes.includes('artificer') || srdHas(s, 'artificer')), ...srdSpells.filter(s => overlay.artificer.includes(s.id))];
-  assert(ids(refs.spells.filter(s => onClassList(s, art))) === ids(artWant) && artWant.some(s => s.id === 'green-flame-blade'), `Artificer list = expanded artificer spells + overlay: ${artWant.length}`);
+  const srdHas = (s: SpellRow, cls: string) => { const o = srdSpells.find(x => x.id === s.id.slice(0, -5)); return !!o && s.id.endsWith('-2024') && (o.classes.includes(cls)); };
+  const artWant = [...[...expSpells, ...bookSpells].filter(s => s.classes.includes('artificer') || srdHas(s, 'artificer')), ...srdSpells.filter(s => s.classes.includes('artificer'))];
+  assert(ids(refs.spells.filter(s => onClassList(s, art))) === ids(artWant) && artWant.some(s => s.id === 'green-flame-blade'), `Artificer list = expanded artificer spells + tagged SRD spells: ${artWant.length}`);
   // Catches a -2024 class whose spellList misses the expanded spells (or picks up another class's).
   for (const c of refs.classes.filter(k => k.id.endsWith('-2024') && k.spellList)) {
-    const want = [...srdSpells, ...expSpells].filter(s => s.classes.includes(c.spellList!) || srdHas(s, c.spellList!));
+    const want = [...srdSpells, ...expSpells, ...bookSpells].filter(s => s.classes.includes(c.spellList!) || srdHas(s, c.spellList!));
     assert(ids(refs.spells.filter(s => onClassList(s, c))) === ids(want) && want.some(s => expSpells.includes(s)), `${c.id} list = SRD ${c.spellList} list + expanded ${c.spellList} spells (${want.length})`);
   }
 
@@ -1305,17 +1376,19 @@ function SKILLS_UNTRAINED(c: CharacterData): string {
 // ---- T13. Index monsters: expanded entries carry a book and no portrait, never shadow an SRD id, and every one is
 // listed as approximate; the stat numbers the index prints (Beholder, Adult Red Dragon, Balor, Lich, Tarrasque) match.
 {
-  const exFile = JSON.parse(readFileSync(join(SEED, 'expanded', 'monsters.json'), 'utf8')) as { monsters: ContentDataMap['monster'][]; approximate: string[] };
-  const srdIds = new Set((JSON.parse(readFileSync(join(SEED, 'monsters.json'), 'utf8')) as { id: string }[]).map(m => m.id));
-  assert(exFile.monsters.length === 20, `T13: 20 expanded monsters (got ${exFile.monsters.length})`);
+  const approximate = JSON.parse(readFileSync(join(SEED, 'monsters-approximate.json'), 'utf8')) as string[];
+  const srdMonsters = monsters.filter(m => !m.book);
+  const exFile = { monsters: monsters.filter(m => approximate.includes(m.id)), approximate }; // the index monsters are exactly the approximate list
+  assert(srdMonsters.length === 395, 'T13: 395 SRD monsters (no book)');
+  const srdIds = new Set(srdMonsters.map(m => m.id));
+  assert(exFile.monsters.length === 20 && exFile.monsters.every(m => approximate.includes(m.id)), 'T13: 20 index monsters');
   assert(new Set(exFile.monsters.map(m => m.id)).size === exFile.monsters.length, 'T13: expanded monster ids unique');
   for (const m of exFile.monsters) {
     assert(!srdIds.has(m.id), `T13: ${m.id} does not shadow an SRD monster`);
     assert(!!m.book && !!findSource(m.book), `T13: ${m.id} has a known book`);
     assert(m.portrait === null, `T13: ${m.id} portrait null`);
-    assert(exFile.approximate.includes(m.id), `T13: ${m.id} listed approximate (stats beyond the index line)`);
   }
-  assert(exFile.approximate.every(id => exFile.monsters.some(m => m.id === id)), 'T13: approximate ids name expanded monsters');
+  assert(approximate.every(id => exFile.monsters.some(m => m.id === id)), 'T13: approximate ids name index monsters');
   const byId = new Map(monsters.map(m => [m.id, m]));
   const indexStats: [string, number, number, string, string][] = [
     ['beholder', 16, 180, '19d10+76', '13'], ['adult-red-dragon', 19, 256, '19d12+133', '17'],
@@ -1335,15 +1408,21 @@ function SKILLS_UNTRAINED(c: CharacterData): string {
 // known book, an artifact-section item filed under a lower rarity, an attunement requirement without attunement, an id
 // that shadows SRD gear (Potion of Healing stays SRD), and a missing facility/order.
 {
-  const items = refs.magicItems;
+  // The 61 items of the compendium index (the rest of the magic items come from the scanned books, tools/books/items_magic.py).
+  const t14Ids = new Set(['armor-of-gleaming', 'cast-off-armor', 'cloak-of-billowing', 'clockwork-amulet', 'enspelled-armor-level-0', 'enspelled-weapon-level-0', 'moon-touched-sword', 'pot-of-awakening', 'wand-of-pyrotechnics', 'bag-of-holding', 'boots-of-elvenkind', 'broom-of-flying', 'cloak-of-protection', 'enspelled-staff-level-1', 'gauntlets-of-ogre-power', 'headband-of-intellect', 'javelin-of-lightning', 'pearl-of-power', 'winged-boots', 'amulet-of-health', 'armor-of-resistance', 'belashyrras-beholder-eye', 'cloak-of-the-bat', 'cube-of-force', 'flame-tongue', 'hags-claw', 'mantis-bow', 'ring-of-spell-storing', 'sun-blade', 'weapon-2', 'amulet-of-the-planes', 'animated-shield', 'belt-of-fire-giant-strength', 'cloak-of-arachnida', 'enspelled-weapon-level-6', 'frost-brand', 'manual-of-bodily-health', 'ring-of-regeneration', 'staff-of-power', 'tome-of-clear-thought', 'apparatus-of-kwalish', 'armor-of-invulnerability', 'belt-of-storm-giant-strength', 'cloak-of-invisibility', 'holy-avenger', 'lute-of-thunderous-thundering', 'ring-of-three-wishes', 'rod-of-lordly-might', 'scarab-of-protection', 'vorpal-sword', 'axe-of-the-dwarvish-lords', 'book-of-exalted-deeds', 'book-of-vile-darkness', 'deck-of-many-things', 'eye-of-vecna', 'hand-of-vecna', 'mighty-servant-of-leuk-o', 'orrery-of-the-wanderer', 'sword-of-kas', 'teeth-of-dahlver-nar', 'wand-of-orcus']);
+  const magicAll = [...refs.equipment.weapons, ...refs.equipment.armor, ...refs.equipment.gear].filter(x => x.rarity);
+  const itemKind = (id: string) => (refs.equipment.weapons.some(x => x.id === id) ? 'weapon' : refs.equipment.armor.some(x => x.id === id) ? 'armor' : 'gear') as 'weapon' | 'armor' | 'gear';
+  const items = magicAll.filter(i => t14Ids.has(i.id));
+  // Items imported from the scanned books must validate and have a known book.
+  for (const i of magicAll.filter(x => !t14Ids.has(x.id))) assert(!!i.book && !!findSource(i.book) && validateContent(itemKind(i.id), i, { refs, id: i.id }).ok, `T14: book item ${i.id} validates`);
   assert(items.length === 61, `T14: 61 expanded magic items (59 index entries, two split) (got ${items.length})`);
   assert(new Set(items.map(i => i.id)).size === items.length, 'T14: magic item ids unique');
-  const gearIds = new Set([...refs.equipment.weapons, ...refs.equipment.armor, ...refs.equipment.gear].map(g => g.id));
+  const gearIds = new Set([...refs.equipment.weapons, ...refs.equipment.armor, ...refs.equipment.gear].filter(g => !g.rarity).map(g => g.id));
   for (const i of items) {
     assert(!!i.book && !!findSource(i.book), `T14: ${i.id} has a known book`);
     assert(!gearIds.has(i.id), `T14: ${i.id} does not shadow SRD equipment`);
     assert(!i.attunementReq || i.attunement, `T14: ${i.id} attunementReq implies attunement`);
-    assert(validateContent('magicItem', i, { refs, id: i.id }).ok, `T14: ${i.id} validates`);
+    assert(validateContent(itemKind(i.id), i, { refs, id: i.id }).ok, `T14: ${i.id} validates`);
   }
   const artifacts = ['axe-of-the-dwarvish-lords', 'book-of-exalted-deeds', 'book-of-vile-darkness', 'deck-of-many-things', 'eye-of-vecna',
     'hand-of-vecna', 'mighty-servant-of-leuk-o', 'orrery-of-the-wanderer', 'sword-of-kas', 'teeth-of-dahlver-nar', 'wand-of-orcus'];
@@ -1401,7 +1480,7 @@ function SKILLS_UNTRAINED(c: CharacterData): string {
   type Booked = { id: string; book?: string; source?: string };
   const allEntries = (r: RefData): Booked[] => [
     ...r.classes, ...r.classes.flatMap(c => c.subclasses ?? []), ...r.races, ...r.backgrounds, ...r.conditions, ...r.spells,
-    ...r.equipment.weapons, ...r.equipment.armor, ...r.equipment.gear, ...r.options, ...r.feats, ...r.magicItems,
+    ...r.equipment.weapons, ...r.equipment.armor, ...r.equipment.gear, ...r.options, ...r.feats,
   ];
   const hbFeat24 = entry('feat', 'hb-ruleset-feat', { name: 'Ruleset Feat', description: 'x', book: 'phb24' }, refs);
   const hbSub = entry('subclass', 'hb-ruleset-sub', { name: 'Ruleset Sub', classId: 'fighter', description: 'x', features: [] }, refs);

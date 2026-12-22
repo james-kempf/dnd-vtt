@@ -1,7 +1,7 @@
 // Compendium coverage gate. Parses the repo-root compendium index into (category, name, book) entries, checks the
 // parse against pinned counts (exit 2 on drift, so an edited index is noticed), then resolves every entry against the
-// base SRD seed (data/seed/*.json) plus the expanded seed tree (data/seed/expanded/, a missing folder or file counts
-// as empty) and lists what is missing (exit 1). Reads files directly (no database).
+// seed (data/seed/*.json, SRD entries without a `book`, non-SRD with one) plus the per-class tree (data/seed/expanded/, a missing
+// folder or file counts as empty) and lists what is missing (exit 1). Reads files directly (no database).
 // Usage: npx tsx tools/compendium-coverage.ts [--category <name>] [--approximate] [--self-test]
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -267,8 +267,12 @@ async function loadSources(): Promise<Rec[] | null> {
 }
 
 async function loadPools(): Promise<Pools> {
-  const base = (f: string) => rows(readJson(join(SEED, f)));
-  const equipment = readJson(join(SEED, 'equipment.json'));
+  // One seed file per type: SRD entries carry no `book`, the non-SRD ones do.
+  const base = (f: string) => rows(readJson(join(SEED, f))).filter(r => !r.book);
+  const booked = (f: string) => rows(readJson(join(SEED, f))).filter(r => !!r.book);
+  // items.json holds weapons, armor and gear; the ones with a rarity are magic items.
+  const allItems = Object.values(readJson(join(SEED, 'items.json')) as Rec).flatMap(rows);
+  const plainItems = allItems.filter(r => !r.rarity), magicItems = allItems.filter(r => !!r.rarity);
   const groups = dirRows(join(EXP, 'options'));
   const groupOptions = (id: string) => groups.filter(g => g.id === id).flatMap(g => rows(g.options));
   const subclassesByClass = new Map<string, Rec[]>();
@@ -281,13 +285,13 @@ async function loadPools(): Promise<Pools> {
       spells: makePool(base('spells.json')), monsters: makePool(base('monsters.json')), species: makePool(base('races.json')),
       backgrounds: makePool(base('backgrounds.json')), feats: makePool(base('feats.json')),
       // SRD equipment (e.g. Potion of Healing in gear) can represent a dual-cited magic item.
-      'magic-items': makePool(isRec(equipment) ? Object.values(equipment).flatMap(rows) : []),
+      'magic-items': makePool(plainItems),
     },
     exp: {
-      classes: makePool(dirRows(join(EXP, 'classes'))), spells: makePool(rows(readJson(join(EXP, 'spells.json')))),
-      monsters: makePool(rows(readJson(join(EXP, 'monsters.json')))), species: makePool(rows(readJson(join(EXP, 'races.json')))),
-      backgrounds: makePool(rows(readJson(join(EXP, 'backgrounds.json')))), feats: makePool(rows(readJson(join(EXP, 'feats.json')))),
-      'magic-items': makePool(rows(readJson(join(EXP, 'magic-items.json')))),
+      classes: makePool(dirRows(join(EXP, 'classes'))), spells: makePool(booked('spells.json')),
+      monsters: makePool(booked('monsters.json')), species: makePool(booked('races.json')),
+      backgrounds: makePool(booked('backgrounds.json')), feats: makePool(booked('feats.json')),
+      'magic-items': makePool(magicItems),
       'weapon-mastery': makePool(groupOptions('weapon-mastery')), bastion: makePool(groupOptions('bastion')),
     },
     subclassesByClass: new Map([...subclassesByClass].map(([k, v]) => [k, makePool(v)])),
@@ -369,11 +373,10 @@ async function main(): Promise<number> {
   if (args.includes('--self-test')) return selfTest();
 
   if (args.includes('--approximate')) {
-    const data = readJson(join(EXP, 'monsters.json'));
-    const ids = isRec(data) && Array.isArray(data.approximate) ? data.approximate.map(String) : [];
-    const byId = new Map(rows(data).map(m => [String(m.id), String(m.name ?? m.id)]));
+    const ids = (readJson(join(SEED, 'monsters-approximate.json')) as unknown[]).map(String);
+    const byId = new Map(rows(readJson(join(SEED, 'monsters.json'))).map(m => [String(m.id), String(m.name ?? m.id)]));
     console.log(`approximate monsters (${ids.length}):`);
-    for (const id of ids) console.log(`  - ${id}${byId.has(id) ? ` (${byId.get(id)})` : ' [no such monster in expanded/monsters.json]'}`);
+    for (const id of ids) console.log(`  - ${id}${byId.has(id) ? ` (${byId.get(id)})` : ' [no such monster in monsters.json]'}`);
     return ids.every(id => byId.has(id)) ? 0 : 1;
   }
 

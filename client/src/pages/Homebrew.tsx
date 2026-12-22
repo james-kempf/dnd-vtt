@@ -58,10 +58,9 @@ function summaryLine(type: ContentType, d: Rec, refs: RefData | null): string {
       return `${n} ${n === 1 ? 'option' : 'options'}${into ? ` · adds to ${into}` : ''}`;
     }
     case 'condition': return s('short');
-    case 'weapon': return `${s('damage')} ${s('damageType')} · ${s('category')}`;
-    case 'armor': return `AC ${s('ac')} · ${s('type')}`;
-    case 'gear': return [s('cost'), d.weight !== undefined ? `${s('weight')} lb` : ''].filter(Boolean).join(' · ');
-    case 'magicItem': return [s('rarity'), s('itemType'), d.attunement ? 'attunement' : ''].filter(Boolean).join(' · ');
+    case 'weapon': return [s('rarity'), d.generic ? s('itemType') : `${s('damage')} ${s('damageType')} · ${s('category')}`].filter(Boolean).join(' · ');
+    case 'armor': return [s('rarity'), d.generic ? s('itemType') : `AC ${s('ac')} · ${s('type')}`].filter(Boolean).join(' · ');
+    case 'gear': return [s('rarity'), s('itemType') || s('cost'), d.weight !== undefined && d.weight !== 0 ? `${s('weight')} lb` : ''].filter(Boolean).join(' · ');
     case 'monster': return `CR ${s('cr')} · ${s('size')} ${s('type')}`;
   }
 }

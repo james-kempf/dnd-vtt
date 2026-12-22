@@ -162,8 +162,12 @@ function contentInUse(campaignId: number, e: ContentEntry): InUse {
     return { characters, entries: [...new Set(tokens)] };
   }
   const field = ({ class: 'className', race: 'race', background: 'background', subclass: 'subclass' } as Partial<Record<ContentType, keyof CharacterData>>)[e.type];
+  // Equipment sits in a character's inventory by id (or as the base of a generic magic item).
+  if (e.type === 'weapon' || e.type === 'armor' || e.type === 'gear') return { characters: names(chars.filter(c => c.data.inventory?.some(i => i.ref === e.id || i.base === e.id))), entries: [] };
   if (!field) return { characters: [], entries: [] };
-  return { characters: names(chars.filter(c => c.data[field] === e.id)), entries: [] };
+  // A later class (multiclassing) and its subclass are on the level records.
+  const onRecord = (c: CharacterData) => (c.levels ?? []).some(r => (e.type === 'class' && r.classId === e.id) || (e.type === 'subclass' && r.subclass === e.id));
+  return { characters: names(chars.filter(c => c.data[field] === e.id || ((e.type === 'class' || e.type === 'subclass') && onRecord(c.data)))), entries: [] };
 }
 
 /** "Aria, Bo use this race. Change those characters first." `null` when nothing uses it. */

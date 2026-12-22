@@ -97,3 +97,20 @@ export function migrate(database: Database.Database): string[] {
 migrate(db);
 
 export const json = <T>(s: string): T => JSON.parse(s) as T;
+  // campaigns.hp_bars: JSON HpBars; '{}' reads as the default (every bar shown), so older campaigns look as before.
+  if (!cols.includes('hp_bars')) {
+    database.exec("ALTER TABLE campaigns ADD COLUMN hp_bars TEXT NOT NULL DEFAULT '{}'");
+    done.push('campaigns.hp_bars');
+  }
+  // Homebrew magic items were a content type of their own for a day; they are weapon, armor or gear entries now.
+  // A weapon or armor of no single kind is `generic` (the character picks the base on the sheet).
+  const old = database.prepare("SELECT id, data FROM homebrew WHERE type = 'magicItem'").all() as { id: string; data: string }[];
+  const move = database.prepare('UPDATE homebrew SET type = ?, data = ? WHERE id = ?');
+  for (const r of old) {
+    const d = JSON.parse(r.data) as { itemType?: string };
+    const t = /^weapon/i.test(d.itemType ?? '') ? 'weapon' : /^armor/i.test(d.itemType ?? '') ? 'armor' : 'gear';
+    const stats = t === 'weapon' ? { damage: '', damageType: '', properties: [], category: '', generic: true }
+      : t === 'armor' ? { type: 'light', ac: 0, dexCap: null, strReq: 0, stealthDisadv: false, generic: true } : {};
+    move.run(t, JSON.stringify({ cost: '', weight: 0, ...stats, ...d }), r.id);
+  }
+  if (old.length) done.push('homebrew.magicItem');

@@ -165,37 +165,45 @@ export interface SpellDef {
   source?: ContentSource;
   book?: BookId;
 }
-export interface WeaponDef {
-  id: string; name: string; cost: string; damage: string; damageType: string; weight: number;
-  properties: string[]; category: string;
-  /** 2024 mastery property (data/seed/expanded/weapon-masteries.json overlays the SRD weapons at load). */
-  mastery?: WeaponMastery;
-  source?: ContentSource;
-  book?: BookId;
-}
-export interface ArmorDef {
-  id: string; name: string; type: 'light' | 'medium' | 'heavy' | 'shield'; cost: string;
-  ac: number; dexCap: number | null; strReq: number; stealthDisadv: boolean; weight: number;
-  source?: ContentSource;
-  book?: BookId;
-}
-export interface GearDef { id: string; name: string; cost: string; weight: number; source?: ContentSource; book?: BookId }
-export const WEAPON_MASTERIES = ['cleave', 'graze', 'nick', 'push', 'sap', 'slow', 'topple', 'vex'] as const;
-export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
 export const MAGIC_ITEM_RARITIES = ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact'] as const;
 export type MagicItemRarity = (typeof MAGIC_ITEM_RARITIES)[number];
-/** A magic item, reference only (browsed in the Homebrew reference browser; not an inventory rule). */
-export interface MagicItemDef {
-  id: string; name: string; rarity: MagicItemRarity;
-  /** "Wondrous item", "Weapon (longsword)", "Armor (plate)". */
-  itemType: string;
-  attunement: boolean;
+/** What makes a weapon, armor or gear entry a magic item: it has a `rarity`. Plain items have none of these. */
+export interface MagicProps {
+  rarity?: MagicItemRarity;
+  /** As the book prints it: "Wondrous item", "Ring", "Weapon (any sword)", "Armor (plate)". */
+  itemType?: string;
+  attunement?: boolean;
   /** "by a wizard" and the like. */
   attunementReq?: string;
-  description: string;
+  /** The rules text (shown in the Items page and as a tip on the sheet). Effects other than `bonus` are not applied. */
+  description?: string;
+}
+export interface WeaponDef extends MagicProps {
+  id: string; name: string; cost: string; damage: string; damageType: string; weight: number;
+  properties: string[]; category: string;
+  /** 2024 mastery property (set on the weapons in data/seed/items.json). */
+  mastery?: WeaponMastery;
+  /** Magic bonus to attack and damage rolls. */
+  bonus?: number;
+  /** A magic weapon of no single kind ("any sword"): its stats above are blank and the character picks the base weapon
+   *  (InventoryItem.base). */
+  generic?: boolean;
   source?: ContentSource;
   book?: BookId;
 }
+export interface ArmorDef extends MagicProps {
+  id: string; name: string; type: 'light' | 'medium' | 'heavy' | 'shield'; cost: string;
+  ac: number; dexCap: number | null; strReq: number; stealthDisadv: boolean; weight: number;
+  /** Magic bonus to AC (a shield's adds to its own +2). */
+  bonus?: number;
+  /** Armor of no single kind ("light, medium, or heavy"): the character picks the base armor (InventoryItem.base). */
+  generic?: boolean;
+  source?: ContentSource;
+  book?: BookId;
+}
+export interface GearDef extends MagicProps { id: string; name: string; cost: string; weight: number; source?: ContentSource; book?: BookId }
+export const WEAPON_MASTERIES = ['cleave', 'graze', 'nick', 'push', 'sap', 'slow', 'topple', 'vex'] as const;
+export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
 export interface EquipmentRef { weapons: WeaponDef[]; armor: ArmorDef[]; gear: GearDef[] }
 
 export interface MonsterAction {
@@ -220,14 +228,14 @@ export type Ruleset = '2014' | '2024';
 export interface RefData {
   classes: ClassDef[]; races: RaceDef[]; backgrounds: BackgroundDef[];
   conditions: ConditionDef[]; spells: SpellDef[]; equipment: EquipmentRef;
-  options: OptionGroupDef[]; feats: FeatDef[]; magicItems: MagicItemDef[];
+  options: OptionGroupDef[]; feats: FeatDef[];
   /** The campaign ruleset the engine's rule switches read. Stamped only by withRuleset / rulesetRefs
    *  (shared/ruleset.ts); never stored, and GET /api/ref never sends it. Absent (tools): today's rules. */
   ruleset?: Ruleset;
 }
 
 // ---------- Content (SRD and homebrew), see shared/content.ts ----------
-export type ContentType = 'spell' | 'feat' | 'race' | 'background' | 'class' | 'subclass' | 'option' | 'condition' | 'weapon' | 'armor' | 'gear' | 'magicItem' | 'monster';
+export type ContentType = 'spell' | 'feat' | 'race' | 'background' | 'class' | 'subclass' | 'option' | 'condition' | 'weapon' | 'armor' | 'gear' | 'monster';
 /** A homebrew subclass names the class it belongs to; merged into RefData it sits in that class's `subclasses`. */
 export type HomebrewSubclass = SubclassDef & { classId: string };
 /** A homebrew class option group. With `group` its options join that existing group (homebrew invocations);
@@ -237,7 +245,7 @@ export type HomebrewOptionGroup = OptionGroupDef & { group?: string };
 export interface ContentDataMap {
   spell: SpellDef; feat: FeatDef; race: RaceDef; background: BackgroundDef; class: ClassDef; subclass: HomebrewSubclass;
   option: HomebrewOptionGroup; condition: ConditionDef;
-  weapon: WeaponDef; armor: ArmorDef; gear: GearDef; magicItem: MagicItemDef; monster: MonsterDef;
+  weapon: WeaponDef; armor: ArmorDef; gear: GearDef; monster: MonsterDef;
 }
 /** The common envelope of one piece of content. `data` holds the reference shape (its `id` and `name` match). */
 export interface ContentEntry<T extends ContentType = ContentType> {
@@ -249,8 +257,9 @@ export interface ContentEntry<T extends ContentType = ContentType> {
 export interface InventoryItem {
   uid: string;            // stable local id
   name: string;
-  kind: 'weapon' | 'armor' | 'gear' | 'custom';
-  ref?: string;           // ref id for weapon/armor/gear
+  kind: 'weapon' | 'armor' | 'gear' | 'custom';  // saved sheets may also say 'magic' (normalizeInventory)
+  ref?: string;           // ref id for weapon/armor/gear (magic items included)
+  base?: string;          // the base weapon/armor id chosen for a `generic` magic weapon/armor
   qty: number;
   weight: number;
   equipped: boolean;
