@@ -1,4 +1,4 @@
-// GM quick-edit popover for a token: HP (damage/heal), conditions, size, faction, visibility.
+// GM quick-edit popover for a token: HP (damage/heal), conditions, size, faction, carried light, visibility.
 import { useEffect, useRef } from 'react';
 import { Trash2, X } from '../ui/icons';
 import { useStore } from '../lib/store';
@@ -7,6 +7,11 @@ import type { Faction, Token } from '../../../shared/types';
 import { Box, Button, Chip, Field, Input, Card, Checkbox, Divider, Dropdown, Grid, Row, H3, H4, P, Label } from '../ui';
 
 const SIZES: { v: 1 | 2 | 3; label: string }[] = [{ v: 1, label: 'Medium 1×1' }, { v: 2, label: 'Large 2×2' }, { v: 3, label: 'Huge 3×3' }];
+/** Carried light, as the total radius (bright + dim) in feet: in a dark dynamic-fog scene it lights this far for every player. */
+const LIGHTS: { v: number; label: string }[] = [
+  { v: 0, label: 'None' }, { v: 10, label: 'Candle (10 ft)' }, { v: 40, label: 'Torch or Light (40 ft)' },
+  { v: 45, label: 'Lamp (45 ft)' }, { v: 60, label: 'Lantern (60 ft)' },
+];
 const FACTIONS: { v: Faction; label: string }[] = [{ v: 'ally', label: 'Ally' }, { v: 'enemy', label: 'Enemy' }, { v: 'neutral', label: 'Neutral' }];
 
 export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: number; token: Token; x: number; y: number; onClose: () => void }) {
@@ -25,7 +30,7 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
   const change = (delta: number) => {
     const amt = Number(amountRef.current?.value) || 0;
     if (!amt) return;
-    patch({ hp: Math.max(0, Math.min(max + 999, hp + delta * amt)) });
+    patch({ hp: Math.max(0, Math.min(token.maxHp ?? Infinity, hp + delta * amt)) });
     if (amountRef.current) amountRef.current.value = '';
   };
   const toggleCond = (id: string) => {
@@ -85,6 +90,12 @@ export default function TokenMenu({ sceneId, token, x, y, onClose }: { sceneId: 
           <Dropdown value={token.faction} onChange={faction => patch({ faction })} options={FACTIONS.map(f => ({ value: f.v, label: f.label }))} />
         </Field>
       </Grid>
+      {token.kind === 'pc' && (
+        <Field label="Carried light" className="mb-3">
+          <Dropdown value={token.light ?? 0} onChange={light => patch({ light })}
+            options={[...LIGHTS, ...(token.light && !LIGHTS.some(l => l.v === token.light) ? [{ v: token.light, label: `${token.light} ft` }] : [])].map(l => ({ value: l.v, label: l.label }))} />
+        </Field>
+      )}
 
       <Row wrap>
         <Checkbox label="Hidden from players" checked={token.hidden} onChange={e => patch({ hidden: e.target.checked })} />

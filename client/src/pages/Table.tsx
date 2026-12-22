@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Circle, Crosshair, Eraser, Eye, EyeOff, Layers, Minus, MousePointer2, Paintbrush, Pen, Pentagon,
-  Plus, Ruler, Scan, Award, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sun, Moon, Map as MapIcon,
+  Plus, Ruler, Scan, Award, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sun, Moon, Map as MapIcon, BrickWall, DoorOpen,
 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
@@ -210,6 +210,9 @@ export default function Table() {
                     </Button>
                     <Button variant="ghost" icon title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sun size="md" /></Button>
                     <Button variant="ghost" icon title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size="md" /></Button>
+                    <Divider />
+                    <Tb t="wall" label="Draw walls: click each corner; double-click, Esc or right-click ends. Erase removes one." icon={BrickWall} />
+                    <Tb t="door" label="Draw doors: click to open or close one with the select tool. Erasing one between two walls closes the gap with a wall." icon={DoorOpen} />
                     <Divider />
                     <Button variant="ghost" icon title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size="md" /></Button>
                     <Button variant="ghost" icon title="Scene settings" onClick={() => setSettings(true)}><Settings2 size="md" /></Button>

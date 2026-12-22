@@ -470,7 +470,17 @@ export interface Token {
   refId: string | null; // characterId (pc) or monster id (monster/npc)
   hidden: boolean;     // GM-only
   layer: TokenLayer;   // 'secret' is GM-only
+  /** Light the token carries (torch 40, lantern 60), in feet. In a dark scene it lights that far past the walls for
+   *  every player with line of sight there, not only its owner; a hidden or secret-layer token's light lights nothing.
+   *  Absent: none. */
+  light?: number;
 }
+
+/** A wall segment (map pixels) that blocks sight in a dynamic-fog scene; a door blocks only while closed. GM only. */
+export interface Wall { id: string; x1: number; y1: number; x2: number; y2: number; door?: boolean; open?: boolean }
+/** Scene lighting for dynamic fog: bright and dim leave sight unlimited, dark limits it to darkvision and the areas
+ *  tokens' carried light reaches. */
+export type Lighting = 'bright' | 'dim' | 'dark';
 
 export interface Drawing {
   id: string;
@@ -484,6 +494,10 @@ export interface Drawing {
   width?: number;
   angle?: number;
 }
+
+/** Areas explored under dynamic fog: a grid of w x h cells over the whole map, `runs` the start,length pairs of its
+ *  explored cells, counted row by row. */
+export interface Explored { w: number; h: number; runs: number[] }
 
 export interface Scene {
   id: number;
@@ -503,6 +517,20 @@ export interface Scene {
   fog: FogOp[];
   tokens: Token[];
   drawings: Drawing[];
+  /** Dynamic fog: players see only what their characters' tokens can see (line of sight past walls, lighting).
+   *  Absent on scenes made before it existed: off. Manual fog still applies and marks areas as already explored. */
+  vision?: boolean;
+  /** Absent: 'bright'. */
+  lighting?: Lighting;
+  /** GM only: players never receive walls (the server strips them and sends `sight` instead). */
+  walls?: Wall[];
+  /** Views of a dynamic-fog scene only: polygons (flat points, whole pixels) whose union is what the viewer sees (the
+   *  GM: what all player characters see together), computed by the server for each viewer and never stored in the
+   *  scene. null: no dynamic fog. */
+  sight?: number[][] | null;
+  /** Views of a dynamic-fog scene only: what the player characters have explored, the same for every viewer. Stored
+   *  apart from the scene (table `explored`). null: nothing yet, or no dynamic fog. */
+  explored?: Explored | null;
 }
 
 export interface CombatEntry { tokenId: string; name: string; initiative: number }
@@ -514,7 +542,12 @@ export interface SoundAsset { id: number; campaignId: number; name: string; url:
 /** One row of a campaign's scene list (no tokens or fog: just enough to pick and preview a scene). */
 export interface SceneSummary { id: number; name: string; mapUrl: string | null }
 
-export interface CampaignSummary { id: number; name: string; createdAt: number; activeSceneId: number | null; ruleset: Ruleset }
+/** Which tokens show their HP bar to players, by token kind; `hideAll` overrides the three. The GM always sees every
+ *  bar. Enforced on the server: a player's view of a token whose bar is off carries no hp or maxHp. */
+export interface HpBars { pc: boolean; npc: boolean; monster: boolean; hideAll: boolean }
+export const DEFAULT_HP_BARS: HpBars = { pc: true, npc: true, monster: true, hideAll: false };
+
+export interface CampaignSummary { id: number; name: string; createdAt: number; activeSceneId: number | null; ruleset: Ruleset; hpBars: HpBars }
 
 export interface Snapshot {
   role: Role;
@@ -542,9 +575,14 @@ export interface ClientToServer {
   'scene:create': (p: { name: string }, ack: (r: { ok: boolean; error?: string; scene?: Scene }) => void) => void;
   /** GM only. Removes the scene with its tokens, fog and drawings; if it was live, the first remaining scene goes live. */
   'scene:delete': (p: { sceneId: number }) => void;
-  'scene:update': (p: { sceneId: number; patch: Partial<Omit<Scene, 'id' | 'campaignId' | 'fog' | 'tokens' | 'drawings'>> }) => void;
+  /** GM only. `walls` replaces the scene's walls; `sight` and `explored` are ignored. */
+  'scene:update': (p: { sceneId: number; patch: Partial<Omit<Scene, 'id' | 'campaignId' | 'fog' | 'tokens' | 'drawings' | 'sight'>> }) => void;
   'token:upsert': (p: { sceneId: number; token: Token }) => void;
   'token:move': (p: { sceneId: number; id: string; x: number; y: number }) => void;
+  /** Moves a token along a route of top-left positions (2 to 32), one step every ~150 ms, as token:move would at each:
+   *  same permission, each viewer gets every step (and a player under dynamic fog the sight there). A token:move or a
+   *  new path for the token stops a route still running. */
+  'token:path': (p: { sceneId: number; id: string; path: { x: number; y: number }[] }) => void;
   'token:remove': (p: { sceneId: number; id: string }) => void;
   'token:patch': (p: { sceneId: number; id: string; patch: Partial<Token> }) => void;
   'fog:op': (p: { sceneId: number; op: FogOp }) => void;
@@ -570,6 +608,8 @@ export interface ClientToServer {
   'sound:delete': (p: { soundId: number }, ack: (r: { ok: boolean; error?: string }) => void) => void;
   /** GM only. Changes the campaign's ruleset; everyone at the table gets campaign:updated. */
   'campaign:update': (p: { ruleset: Ruleset }, ack?: (r: { ok: boolean; error?: string }) => void) => void;
+  /** GM only. Sets which tokens' HP bars players see; everyone at the table gets campaign:updated. */
+  'campaign:hpBars': (p: HpBars, ack?: (r: { ok: boolean; error?: string }) => void) => void;
 }
 
 export interface ServerToClient {
@@ -577,14 +617,19 @@ export interface ServerToClient {
   'scene:state': (s: Scene | null) => void;
   'scene:list': (p: { activeSceneId: number | null; scenes: SceneSummary[] }) => void;
   'scene:deleted': (p: { sceneId: number }) => void;
-  'token:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
+  /** `glide`: a step of a token:path route; the token slides there over that many ms instead of jumping. */
+  'token:moved': (p: { sceneId: number; id: string; x: number; y: number; glide?: number }) => void;
   /** A token added, changed, or come into this viewer's view (sent instead of the whole scene). `before` is the id
    *  of the token it is drawn under (null: on top); an existing token keeps its place. */
   'token:updated': (p: { sceneId: number; token: Token; before: string | null }) => void;
   /** A token removed, or gone out of this viewer's view (hidden or moved to the secret layer). */
   'token:removed': (p: { sceneId: number; id: string }) => void;
-  /** Scene fields changed by scene:update (map, grid, layers, name); tokens, fog and drawings are not included. */
+  /** Scene fields changed by scene:update (map, grid, layers, name, vision, lighting; walls to the GM only); tokens,
+   *  fog and drawings are not included. In a dynamic-fog scene it also carries `sight` whenever it changes, and the whole
+   *  `explored` when dynamic fog is switched or explored areas were taken back. */
   'scene:updated': (p: { sceneId: number; patch: Partial<Omit<Scene, 'id' | 'campaignId' | 'fog' | 'tokens' | 'drawings'>> }) => void;
+  /** Newly explored areas only, to be added to the scene's `explored`. */
+  'explored:added': (p: { sceneId: number; explored: Explored }) => void;
   'drawing:moved': (p: { sceneId: number; id: string; x: number; y: number }) => void;
   /** One fog op appended to a scene (sent instead of the whole scene). */
   'fog:added': (p: { sceneId: number; op: FogOp }) => void;
@@ -593,7 +638,7 @@ export interface ServerToClient {
   'sounds:list': (s: SoundAsset[]) => void;
   /** The campaign was deleted from the lobby; the server has already taken this socket out of it. */
   'campaign:deleted': (p: { campaignId: number }) => void;
-  /** The campaign's settings (ruleset) changed. */
+  /** The campaign's settings (ruleset, HP bars) changed. */
   'campaign:updated': (p: { campaign: CampaignSummary }) => void;
   'combat:state': (c: Combat) => void;
   'character:state': (c: CharacterRecord) => void;

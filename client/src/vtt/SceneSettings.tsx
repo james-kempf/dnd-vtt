@@ -1,12 +1,13 @@
-// GM settings for one scene: battlemap upload (with automatic grid detection), grid size/offset/colour, feet per cell, calibration.
+// GM settings for one scene: battlemap upload (with automatic grid detection), grid size/offset/colour, feet per cell,
+// calibration, dynamic fog and lighting.
 import { useEffect, useRef, useState } from 'react';
 import { Crosshair, ImagePlus, Trash2 } from '../ui/icons';
-import type { Scene } from '../../../shared/types';
+import type { Lighting, Scene } from '../../../shared/types';
 import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
 import { detectMapGrid } from './gridDetect';
-import { Button, ConfirmButton, Dialog, Divider, Field, Icon, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker, P, Caption } from '../ui';
+import { Button, Checkbox, ConfirmButton, Dialog, Divider, Field, Icon, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker, P, Caption } from '../ui';
 import { DRAW_COLORS } from '../../../shared/drawColors';
 
 export default function SceneSettings({ scene, onClose, onCalibrate }: {
@@ -63,6 +64,21 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
           </Grid>
           <Button block onClick={() => { onClose(); onCalibrate(); }}><Crosshair size="md" /> Calibrate from a known distance</Button>
           <Caption>Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</Caption>
+          <Divider orientation="horizontal" />
+          <Checkbox label="Dynamic fog (line of sight)" checked={!!scene.vision} onChange={e => set({ vision: e.target.checked })} />
+          <Field label="Lighting">
+            <Dropdown<Lighting> value={scene.lighting ?? 'bright'} onChange={lighting => set({ lighting })} disabled={!scene.vision}
+              options={[{ value: 'bright', label: 'Bright light' }, { value: 'dim', label: 'Dim light' }, { value: 'dark', label: 'Darkness' }]} />
+          </Field>
+          <Caption>
+            Players see only what their characters' tokens can see past the walls you draw. In darkness a token sees as far as its
+            darkvision or the light it carries. Explored areas are kept with the scene and shared by all players; "Cover the whole map"
+            clears them. {scene.walls?.length ? `${scene.walls.length} wall${scene.walls.length === 1 ? '' : 's'} on this map.` : 'No walls yet.'}
+          </Caption>
+          {!!scene.walls?.length && (
+            <ConfirmButton variant="danger" size="sm" label="Remove all walls" idle={<><Trash2 size="sm" /> Remove all walls</>} armed="Remove all walls?"
+              onConfirm={() => set({ walls: [] })} />
+          )}
         </div>
         <div className="space-y-4">
           <Field label={`Cell size · ${slide.value('gridPx')}px`}>

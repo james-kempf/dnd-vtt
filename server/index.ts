@@ -19,9 +19,10 @@ import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import { CONTENT_SCHEMAS, isContentType, newHomebrewId, validateContent } from '../shared/content';
 import type {
   CampaignSummary, CharacterData, ChatEntry, ClassDef, Combat, ContentEntry, ContentType, Drawing, FogOp, HomebrewOptionGroup, HomebrewSubclass, MonsterDef, Role,
-  Scene, SoundAsset, Snapshot, Token,
+  Scene, SoundAsset, Snapshot, Token, Wall,
 } from '../shared/types';
 import { isDiceThemeId } from '../shared/types';
+import { doorTolerance, fillDoor, placeDoor } from '../shared/walls';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const app = express();
@@ -161,9 +162,9 @@ function contentInUse(campaignId: number, e: ContentEntry): InUse {
     });
     return { characters, entries: [...new Set(tokens)] };
   }
-  const field = ({ class: 'className', race: 'race', background: 'background', subclass: 'subclass' } as Partial<Record<ContentType, keyof CharacterData>>)[e.type];
   // Equipment sits in a character's inventory by id (or as the base of a generic magic item).
   if (e.type === 'weapon' || e.type === 'armor' || e.type === 'gear') return { characters: names(chars.filter(c => c.data.inventory?.some(i => i.ref === e.id || i.base === e.id))), entries: [] };
+  const field = ({ class: 'className', race: 'race', background: 'background', subclass: 'subclass' } as Partial<Record<ContentType, keyof CharacterData>>)[e.type];
   if (!field) return { characters: [], entries: [] };
   // A later class (multiclassing) and its subclass are on the level records.
   const onRecord = (c: CharacterData) => (c.levels ?? []).some(r => (e.type === 'class' && r.classId === e.id) || (e.type === 'subclass' && r.subclass === e.id));
@@ -256,9 +257,12 @@ app.delete('/api/campaigns/:id/content/:eid', (req, res) => {
 
 // ----- campaigns -----
 function campaignSummary(id: number): CampaignSummary | null {
-  const r = db.prepare('SELECT id, name, created_at, active_scene_id, ruleset FROM campaigns WHERE id = ?')
-    .get(id) as { id: number; name: string; created_at: number; active_scene_id: number | null; ruleset: string } | undefined;
-  return r ? { id: r.id, name: r.name, createdAt: r.created_at, activeSceneId: r.active_scene_id, ruleset: isRuleset(r.ruleset) ? r.ruleset : '2014' } : null;
+  const r = db.prepare('SELECT id, name, created_at, active_scene_id, ruleset, hp_bars FROM campaigns WHERE id = ?')
+    .get(id) as { id: number; name: string; created_at: number; active_scene_id: number | null; ruleset: string; hp_bars: string } | undefined;
+  return r ? {
+    id: r.id, name: r.name, createdAt: r.created_at, activeSceneId: r.active_scene_id,
+    ruleset: isRuleset(r.ruleset) ? r.ruleset : '2014', hpBars: game.parseHpBars(r.hp_bars),
+  } : null;
 }
 app.get('/api/campaigns', (_req, res) => {
   const rows = db.prepare('SELECT id FROM campaigns ORDER BY created_at DESC').all() as { id: number }[];
@@ -359,7 +363,7 @@ function broadcastScene(campaignId: number, sceneId: number) {
   for (const s of campaignSessions(campaignId)) {
     const isActive = s.role === 'gm' || (campaignSummary(campaignId)?.activeSceneId === sceneId);
     if (!isActive) continue;
-    s.socket.emit('scene:state', scene ? game.viewFor(scene, s.role, s.characterId) : null);
+    s.socket.emit('scene:state', scene ? viewOf(scene, s) : null);
   }
 }
 
@@ -371,27 +375,156 @@ function broadcastSceneList(campaignId: number) {
   }
 }
 
-/** A player may see a token unless it is hidden or on the secret layer (the same rule as game.viewFor). */
-const playerSees = (t: Token) => !t.hidden && t.layer !== 'secret';
+/** A scene as one session may receive it (game.viewFor with the campaign's refs, for darkvision). */
+const viewOf = (scene: Scene, s: Session): Scene => game.viewFor(scene, s.role, s.characterId, refsOf(scene.campaignId));
+/** Every viewer's sight in a scene (game.sceneSights with the campaign's refs). */
+const sightsOf = (scene: Scene) => game.sceneSights(scene, refsOf(scene.campaignId));
+type Sights = ReturnType<typeof sightsOf>;
+/** Fields of a scene:update patch that can change a player's sight (see shared/vision.ts). */
+const SIGHT_KEYS = new Set<keyof Scene>(['vision', 'lighting', 'walls', 'gridPx', 'gridType', 'ftPerCell', 'mapWidth', 'mapHeight']);
+const sameSight = (a: number[][] | null, b: number[][] | null) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Adds the sight of the given characters (default: all in the scene) to the explored areas and sends every viewer what
+ * is new: cells only, never another player's sight, whose outline traces the walls. Only while the scene is the live
+ * one, so preparing another scene explores nothing.
+ */
+function recordExplored(scene: Scene, ids = game.partyIds(scene), sights = sightsOf(scene)) {
+  if (!scene.vision || campaignSummary(scene.campaignId)?.activeSceneId !== scene.id) return;
+  const explored = game.addExplored(scene, ids.flatMap(sights.shared));
+  if (explored) for (const s of sceneViewers(scene.campaignId, scene.id)) s.socket.emit('explored:added', { sceneId: scene.id, explored });
+}
+
+/** A character's sight is explored once it has stayed the same this long (a token at rest, not mid-drag). */
+const EXPLORED_SETTLE_MS = 300;
+/** Sight waiting to settle, by `${sceneId}:${characterId}`: per character, so one drag does not hold up another's. */
+const settling = new Map<string, ReturnType<typeof setTimeout>>();
+function settleExplored(sceneId: number, ids: number[]) {
+  for (const id of ids) {
+    const k = `${sceneId}:${id}`;
+    clearTimeout(settling.get(k));
+    settling.set(k, setTimeout(() => {
+      settling.delete(k);
+      // Timers run outside the socket handler's try: an error here must not end the process.
+      try {
+        const scene = game.getScene(sceneId);
+        if (scene) recordExplored(scene, [id]);
+      } catch (e) {
+        console.error('[socket] recording explored areas failed:', e);
+      }
+    }, EXPLORED_SETTLE_MS));
+  }
+}
 
 /**
  * Sends one token's change instead of the whole scene. `before` is the token as it was (null when new), `after`
- * as it is now (null when removed). Each viewer gets the token while they may see it, a removal when it just
- * left their view (hidden, moved to the secret layer, or deleted), and nothing when they never saw it.
- * `before` in the payload is the id of the next token this viewer has, so a token coming into view lands at the
- * same place in the draw order as in a fresh scene.
+ * as it is now (null when removed); `moved` sends a position-only change as token:moved where the viewer already had
+ * the token. Each viewer gets the token while they may see it, a removal when it just left their view (hidden,
+ * moved to the secret layer, out of sight, or deleted), and nothing when they never saw it. Under dynamic fog the
+ * change can also move sight: a player's (see syncSight), and with it the GM's and the explored areas. `before` in the payload is the id of the next token this
+ * viewer has, so a token coming into view lands at the same place in the draw order as in a fresh scene.
  */
-function broadcastToken(campaignId: number, scene: Scene, before: Token | null, after: Token | null) {
-  const sceneId = scene.id;
-  for (const s of sceneViewers(campaignId, sceneId)) {
-    const sees = (t: Token | null): t is Token => !!t && (s.role === 'gm' || playerSees(t));
-    if (sees(after)) {
-      const i = scene.tokens.findIndex(t => t.id === after.id);
-      const next = i < 0 ? undefined : scene.tokens.slice(i + 1).find(t => sees(t));
-      s.socket.emit('token:updated', { sceneId, token: after, before: next?.id ?? null });
-    } else if (sees(before)) {
-      s.socket.emit('token:removed', { sceneId, id: before.id });
+function broadcastToken(campaignId: number, scene: Scene, before: Token | null, after: Token | null, moved = false, step?: { glide: number }) {
+  // The scene as it was: the token's old state in its place (a removed one at the end: order does not matter here).
+  const prev: Scene = {
+    ...scene,
+    tokens: after
+      ? (before ? scene.tokens.map(t => (t.id === after.id ? before : t)) : scene.tokens.filter(t => t.id !== after.id))
+      : [...scene.tokens, ...(before ? [before] : [])],
+  };
+  const bars = game.campaignHpBars(campaignId);
+  const id = (after ?? before)?.id;
+  const sightsWas = sightsOf(prev), sightsNow = sightsOf(scene);
+  // In the dark, a token carrying light (before or after: covers lighting, dousing, hiding and moving it) changes
+  // what it lights, and so every player's sight. Otherwise only the player whose own token it is.
+  const lights = (scene.lighting ?? 'bright') === 'dark' && ((before?.light ?? 0) > 0 || (after?.light ?? 0) > 0);
+  const own = (t: Token | null, s: Session) => !!t && t.kind === 'pc' && s.characterId !== null && t.refId === String(s.characterId);
+  // The characters whose shared sight this may change, and those for whom it did.
+  const may = !scene.vision ? [] : lights
+    ? [...new Set([...game.partyIds(prev), ...game.partyIds(scene)])]
+    : [...new Set([before, after].filter(t => t?.kind === 'pc' && t.refId).map(t => Number(t!.refId)))];
+  const changed = may.filter(c => !sameSight(sightsWas.shared(c), sightsNow.shared(c)));
+  for (const s of sceneViewers(campaignId, scene.id)) {
+    const player = s.role !== 'gm' && !!scene.vision;
+    // Sight that cannot have changed is computed once; the token itself is still checked against it below.
+    const moves = player && (lights || own(before, s) || own(after, s));
+    const now = player ? sightsNow.own(s.characterId) : null;
+    const was = moves ? sightsWas.own(s.characterId) : now;
+    const sawIt = !!before && (s.role === 'gm' || game.playerCanSee(prev, before, was));
+    const seesIt = !!after && (s.role === 'gm' || game.playerCanSee(scene, after, now));
+    if (seesIt && moved && sawIt) {
+      s.socket.emit('token:moved', { sceneId: scene.id, id: after!.id, x: after!.x, y: after!.y, ...(step?.glide ? { glide: step.glide } : {}) });
+    } else if (seesIt) {
+      s.socket.emit('token:updated', { sceneId: scene.id, token: game.tokenFor(after!, s.role, bars), before: nextSeen(scene, after!.id, s, now) });
+    } else if (sawIt) {
+      s.socket.emit('token:removed', { sceneId: scene.id, id: before!.id });
     }
+    if (moves) syncSight(s, prev, scene, was, now, id);
+    if (s.role === 'gm' && changed.length) s.socket.emit('scene:updated', { sceneId: scene.id, patch: { sight: sightsNow.party() } });
+  }
+  // The token does not rest at the steps of a route, but each of them counts as explored.
+  if (step) recordExplored(scene, may, sightsNow);
+  else settleExplored(scene.id, changed);
+}
+
+/** token:path: time between steps of a route, and the most positions one route may hold. */
+const PATH_STEP_MS = 150;
+const PATH_MAX = 32;
+/** Routes still running, by `${sceneId}:${tokenId}`: the timer of the next step. */
+const paths = new Map<string, ReturnType<typeof setTimeout>>();
+function stopPath(sceneId: number, tokenId: string) {
+  const k = `${sceneId}:${tokenId}`;
+  clearTimeout(paths.get(k));
+  paths.delete(k);
+}
+
+/** Moves a token through `steps` one at a time, broadcast like token:move, each after the first gliding there. */
+function runPath(campaignId: number, sceneId: number, tokenId: string, steps: { x: number; y: number }[]) {
+  stopPath(sceneId, tokenId);
+  const k = `${sceneId}:${tokenId}`;
+  const step = (i: number) => {
+    paths.delete(k);
+    // Timers run outside the socket handler's try: an error here must not end the process.
+    try {
+      const scene = game.getScene(sceneId);
+      const t = scene?.tokens.find(x => x.id === tokenId);
+      if (!scene || scene.campaignId !== campaignId || !t) return;
+      const before = { ...t };
+      t.x = steps[i].x; t.y = steps[i].y;
+      game.saveScene(scene);
+      broadcastToken(campaignId, scene, before, t, true, { glide: i === 0 ? 0 : PATH_STEP_MS });
+    } catch (e) {
+      console.error('[socket] token:path step failed:', e);
+      return;
+    }
+    if (i + 1 < steps.length) paths.set(k, setTimeout(() => step(i + 1), PATH_STEP_MS));
+  };
+  step(0);
+}
+
+/** The id of the first token after `id` in the scene's draw order that a viewer has (null: none, draw on top). */
+function nextSeen(scene: Scene, id: string, s: Session, vision: number[][] | null): string | null {
+  const i = scene.tokens.findIndex(t => t.id === id);
+  const next = i < 0 ? undefined : scene.tokens.slice(i + 1).find(t => s.role === 'gm' || game.playerCanSee(scene, t, vision));
+  return next?.id ?? null;
+}
+
+/**
+ * Brings one player up to date after a change to a scene with dynamic fog (before or after it): their new sight
+ * when it changed, and every token (but `skip`, sent by the caller) that came into or went out of it.
+ */
+function syncSight(s: Session, prev: Scene, scene: Scene, was: number[][] | null, now: number[][] | null, skip?: string) {
+  if (!prev.vision && !scene.vision) return;
+  if (!sameSight(was, now)) s.socket.emit('scene:updated', { sceneId: scene.id, patch: { sight: now } });
+  const bars = game.campaignHpBars(scene.campaignId);
+  const old = new Map(prev.tokens.map(t => [t.id, t]));
+  for (const t of scene.tokens) {
+    if (t.id === skip) continue;
+    const o = old.get(t.id);
+    const saw = !!o && game.playerCanSee(prev, o, was);
+    const sees = game.playerCanSee(scene, t, now);
+    if (sees && !saw) s.socket.emit('token:updated', { sceneId: scene.id, token: game.tokenFor(t, s.role, bars), before: nextSeen(scene, t.id, s, now) });
+    else if (!sees && saw) s.socket.emit('token:removed', { sceneId: scene.id, id: t.id });
   }
 }
 
@@ -448,6 +581,38 @@ function cleanFogOp(op: unknown): FogOp | null {
   return null;
 }
 
+const LIGHTING = new Set<unknown>(['bright', 'dim', 'dark']);
+const WALL_CAP = 2000;
+/** Walls from a client, or null when the list is malformed. Coordinates are rounded like fog and drawings. */
+function cleanWalls(v: unknown): Wall[] | null {
+  if (!Array.isArray(v) || v.length > WALL_CAP) return null;
+  const out: Wall[] = [];
+  for (const w of v) {
+    if (!isObj(w) || ![w.x1, w.y1, w.x2, w.y2].every(isFiniteNum)) return null;
+    const wall: Wall = { id: typeof w.id === 'string' && w.id ? w.id.slice(0, 40) : game.newTokenId(), x1: Math.round(w.x1), y1: Math.round(w.y1), x2: Math.round(w.x2), y2: Math.round(w.y2) };
+    if (wall.x1 === wall.x2 && wall.y1 === wall.y2) continue;
+    if (w.door === true) { wall.door = true; wall.open = w.open === true; }
+    out.push(wall);
+  }
+  return out;
+}
+/**
+ * A scene's new walls, with each door that is gone from between two of them filled by a wall, then each door that was not
+ * there before replacing the walls it is placed on. Null past the cap.
+ */
+function applyDoors(scene: Scene, next: Wall[]): Wall[] | null {
+  const had = new Set(scene.walls?.map(w => w.id));
+  const has = new Set(next.map(w => w.id));
+  const tol = doorTolerance(scene.gridPx);
+  const isNew = (w: Wall) => !!w.door && !had.has(w.id);
+  const kept = next.filter(w => !isNew(w));
+  const fills = (scene.walls ?? []).filter(w => w.door && !has.has(w.id)).flatMap(w => fillDoor(kept, w, tol) ?? []);
+  const out = next.filter(isNew).reduce((walls, door) => placeDoor(walls, door, tol, game.newTokenId), [...kept, ...fills]);
+  return out.length > WALL_CAP ? null : out;
+}
+/** A token's carried light in feet: a whole number 0..300, or undefined (none) for anything else. */
+const cleanLight = (v: unknown): number | undefined => (isFiniteNum(v) && v > 0 ? Math.min(300, Math.round(v)) : undefined);
+
 const DRAWING_CAP = 400;
 const DRAWING_KINDS = new Set<Drawing['kind']>(['freehand', 'ping', 'ruler', 'cone', 'circle', 'cube', 'line']);
 function cleanDrawing(d: unknown): Drawing | null {
@@ -476,6 +641,7 @@ function cleanToken(t: unknown): Token | null {
     hp: isFiniteNum(t.hp) ? t.hp : null,
     maxHp: isFiniteNum(t.maxHp) ? t.maxHp : null,
     conditions: Array.isArray(t.conditions) ? t.conditions.map(String) : [],
+    light: cleanLight(t.light),
   } as Token);
 }
 
@@ -527,14 +693,17 @@ io.on('connection', (socket) => {
 
     const campaign = campaignSummary(campaignId)!;
     const activeId = campaign.activeSceneId;
+    // Nothing stored yet (a scene from before explored areas were): start from what is in sight now.
+    const live = activeId ? game.getScene(activeId) : null;
+    if (live?.vision && !game.exploredOf(live)) recordExplored(live);
     // A GM rejoining after a reconnect asks for the scene they had on screen; otherwise everyone starts on the live scene.
     const wanted = sess.role === 'gm' && p.viewSceneId != null ? game.getScene(Number(p.viewSceneId)) : null;
-    const shown = wanted?.campaignId === campaignId ? wanted : (activeId ? game.getScene(activeId) : null);
+    const shown = wanted?.campaignId === campaignId ? wanted : live;
     const snapshot: Snapshot = {
       role: sess.role,
       campaign,
       scenes: game.listScenesFor(campaignId, sess.role),
-      scene: shown ? game.viewFor(shown, sess.role, sess.characterId) : null,
+      scene: shown ? viewOf(shown, sess) : null,
       characters: game.getCharacters(campaignId),
       combat: game.getCombat(campaignId),
       chat: game.chatRows(campaignId, sess.role, sess.name),
@@ -556,7 +725,7 @@ io.on('connection', (socket) => {
 
   function viewOrNull(sceneId: number, s: Session): Scene | null {
     const scene = game.getScene(sceneId);
-    return scene ? game.viewFor(scene, s.role, s.characterId) : null;
+    return scene ? viewOf(scene, s) : null;
   }
 
   // ----- dice and chat -----
@@ -588,16 +757,17 @@ io.on('connection', (socket) => {
     if (sess.role !== 'gm' && id !== active) return;
     const scene = game.getScene(id);
     // Another campaign's scene answers like a missing one.
-    socket.emit('scene:state', scene && scene.campaignId === cid ? game.viewFor(scene, sess.role, sess.characterId) : null);
+    socket.emit('scene:state', scene && scene.campaignId === cid ? viewOf(scene, sess) : null);
   }));
   on('scene:activate', (p) => withCampaign((cid) => {
     if (!gmOnly(sess)) return fail('Only the GM can change the scene.');
     const scene = game.getScene(Number(p.sceneId));
     if (!scene || scene.campaignId !== cid) return fail('That scene no longer exists.');
     db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(scene.id, cid);
+    recordExplored(scene);
     for (const s of campaignSessions(cid)) {
       if (s.role === 'gm') continue;
-      s.socket.emit('scene:state', game.viewFor(scene, s.role, s.characterId));
+      s.socket.emit('scene:state', viewOf(scene, s));
     }
     broadcastSceneList(cid);
   }));
@@ -629,6 +799,8 @@ io.on('connection', (socket) => {
     // List first so a GM whose screen is cleared below falls back to the new active scene.
     broadcastSceneList(cid);
     const active = campaignSummary(cid)?.activeSceneId ?? null;
+    const live = removed.wasActive && active ? game.getScene(active) : null;
+    if (live) recordExplored(live);
     for (const s of campaignSessions(cid)) {
       s.socket.emit('scene:deleted', { sceneId: id });
       if (removed.wasActive && s.role !== 'gm') s.socket.emit('scene:state', active ? viewOrNull(active, s) : null);
@@ -640,22 +812,50 @@ io.on('connection', (socket) => {
     if (!isObj(p.patch)) return;
     const patch = p.patch;
     const applied: (keyof Scene)[] = [];
+    let prev = null as Scene | null;
     const scene = updateScene(cid, Number(p.sceneId), (s) => {
-      const allowed = ['name', 'mapUrl', 'mapWidth', 'mapHeight', 'gridPx', 'offsetX', 'offsetY', 'ftPerCell', 'gridType', 'gridColor', 'gridOpacity', 'layers'] as const;
+      prev = structuredClone(s);
+      const allowed = ['name', 'mapUrl', 'mapWidth', 'mapHeight', 'gridPx', 'offsetX', 'offsetY', 'ftPerCell', 'gridType', 'gridColor', 'gridOpacity', 'layers', 'vision', 'lighting', 'walls'] as const;
       for (const k of allowed) if (k in patch) {
         // The grid colour picker offers palette values only (all #rrggbb); stored legacy values are left alone.
         if (k === 'gridColor' && !isDrawColor(patch[k])) continue;
-        (s as any)[k] = patch[k];
+        let v = patch[k];
+        if (k === 'vision' && typeof v !== 'boolean') continue;
+        if (k === 'lighting' && !LIGHTING.has(v)) continue;
+        if (k === 'walls') {
+          const next = cleanWalls(v);
+          if (!next || !(v = applyDoors(s, next))) continue;
+        }
+        (s as any)[k] = v;
         applied.push(k);
       }
     });
-    if (!scene || !applied.length) return;
+    if (!scene || !prev || !applied.length) return;
     // Only the changed fields travel (grid sliders send many updates); tokens, fog and drawings are untouched.
     const changed = Object.fromEntries(applied.map(k => [k, scene[k]])) as Partial<Scene>;
+    const { walls: _walls, ...forPlayers } = changed;
+    const sightMay = applied.some(k => SIGHT_KEYS.has(k));
+    const was = sightsOf(prev), now = sightsOf(scene);
+    const newMap = prev.mapUrl !== scene.mapUrl || prev.mapWidth !== scene.mapWidth || prev.mapHeight !== scene.mapHeight;
+    const toggled = !!prev.vision !== !!scene.vision;
+    // The areas explored on another map would show parts of this one.
+    if (newMap) game.clearExplored(scene.id);
+    if (toggled) recordExplored(scene, undefined, now);
+    const explored = newMap || toggled ? { explored: game.exploredOf(scene) } : {};
     for (const s of sceneViewers(cid, scene.id)) {
-      // Players never see the secret layer, as in game.viewFor.
-      const forRole = s.role === 'gm' || !changed.layers ? changed : { ...changed, layers: { ...changed.layers, secret: false } };
-      s.socket.emit('scene:updated', { sceneId: scene.id, patch: forRole });
+      if (s.role === 'gm') {
+        const sight = sightMay && !sameSight(was.party(), now.party()) ? { sight: now.party() } : {};
+        s.socket.emit('scene:updated', { sceneId: scene.id, patch: { ...changed, ...sight, ...explored } });
+        continue;
+      }
+      // Players never see the secret layer or walls, as in game.viewFor.
+      const forRole = { ...forPlayers, ...(forPlayers.layers && { layers: { ...forPlayers.layers, secret: false } }), ...explored };
+      if (Object.keys(forRole).length) s.socket.emit('scene:updated', { sceneId: scene.id, patch: forRole });
+      // Walls, lighting, grid scale or turning dynamic fog on or off can change what the player sees.
+      if (sightMay) syncSight(s, prev, scene, was.own(s.characterId), now.own(s.characterId));
+    }
+    if (scene.vision && (newMap || sightMay)) {
+      settleExplored(scene.id, game.partyIds(scene).filter(c => newMap || !sameSight(was.shared(c), now.shared(c))));
     }
     // The list carries only id, name and map: grid tweaks (sliders send many) need not resend it.
     if ('name' in patch || 'mapUrl' in patch) broadcastSceneList(cid);
@@ -684,13 +884,27 @@ io.on('connection', (socket) => {
     if (!t) return;
     const ownsIt = t.kind === 'pc' && sess.characterId !== null && t.refId === String(sess.characterId);
     if (!gmOnly(sess) && !ownsIt) return fail('You can only move your own character.');
+    stopPath(sceneId, t.id); // a drag (or a cancelled one) wins over a route still running
+    const before = { ...t };
     t.x = Math.round(p.x); t.y = Math.round(p.y);
     game.saveScene(scene);
-    const activeId = campaignSummary(cid)?.activeSceneId ?? null;
-    for (const s of campaignSessions(cid)) {
-      if (s.role !== 'gm' && (sceneId !== activeId || t.hidden || t.layer === 'secret')) continue;
-      s.socket.emit('token:moved', { sceneId, id: t.id, x: t.x, y: t.y });
+    // Under dynamic fog a move can also bring tokens into or out of a player's sight.
+    broadcastToken(cid, scene, before, t, true);
+  }));
+
+  on('token:path', (p) => withCampaign((cid) => {
+    const sceneId = Number(p.sceneId);
+    const path: unknown = p.path;
+    if (!Array.isArray(path) || path.length < 2 || path.length > PATH_MAX || !path.every(q => isObj(q) && isFiniteNum(q.x) && isFiniteNum(q.y))) {
+      return fail('Invalid route.');
     }
+    const scene = game.getScene(sceneId);
+    if (!scene || scene.campaignId !== cid) return;
+    const t = scene.tokens.find(x => x.id === p.id);
+    if (!t) return;
+    const ownsIt = t.kind === 'pc' && sess.characterId !== null && t.refId === String(sess.characterId);
+    if (!gmOnly(sess) && !ownsIt) return fail('You can only move your own character.');
+    runPath(cid, sceneId, t.id, path.map(q => ({ x: Math.round(q.x), y: Math.round(q.y) })));
   }));
 
   on('token:remove', (p) => withCampaign((cid) => {
@@ -713,6 +927,7 @@ io.on('connection', (socket) => {
     if ('hp' in patch && patch.hp !== null && !isFiniteNum(patch.hp)) return;
     if ('maxHp' in patch && patch.maxHp !== null && !isFiniteNum(patch.maxHp)) return;
     if ('conditions' in patch && !Array.isArray(patch.conditions)) return;
+    if ('light' in patch) patch.light = cleanLight(patch.light);
     let before = null as Token | null;
     let after = null as Token | null;
     const scene = updateScene(cid, Number(p.sceneId), (s) => {
@@ -722,7 +937,8 @@ io.on('connection', (socket) => {
       after = t;
       Object.assign(t, patch);
       game.clampToken(t);
-      if (t.hp !== null && t.maxHp !== null) t.hp = Math.max(0, Math.min(t.hp, t.maxHp + 999));
+      // HP stays within 0..max, as character:save keeps a sheet's (temporary HP are not token HP).
+      if (t.hp !== null) t.hp = Math.max(0, t.maxHp !== null ? Math.min(t.hp, t.maxHp) : t.hp);
       // Keep PC sheets in step with the token (HP changes from the table end up on the sheet).
       if (t.kind === 'pc' && t.refId && 'hp' in patch) {
         const rec = game.getCharacter(Number(t.refId));
@@ -746,6 +962,11 @@ io.on('connection', (socket) => {
     const scene = updateScene(cid, sceneId, (s) => { s.fog.push(op); });
     // Only the new op travels: resending the whole scene for every brush stroke grows with the session.
     if (scene) for (const s of sceneViewers(cid, sceneId)) s.socket.emit('fog:added', { sceneId, op });
+    // Fog painted over explored ground takes it back for everyone.
+    if (scene && op.kind === 'hide' && game.hideExplored(scene, op.shape) && scene.vision) {
+      const patch = { explored: game.exploredOf(scene) };
+      for (const s of sceneViewers(cid, sceneId)) s.socket.emit('scene:updated', { sceneId, patch });
+    }
   }));
 
   on('fog:reset', (p) => withCampaign((cid) => {
@@ -756,7 +977,10 @@ io.on('connection', (socket) => {
         ? [{ kind: 'reveal', shape: { type: 'poly', points: [0, 0, s.mapWidth, 0, s.mapWidth, s.mapHeight, 0, s.mapHeight] } }]
         : [];
     });
-    if (scene) broadcastScene(cid, scene.id);
+    if (!scene) return;
+    // Covering the map also takes back the explored areas, but for what is in sight now.
+    if (!p.revealAll) { game.clearExplored(scene.id); recordExplored(scene); }
+    broadcastScene(cid, scene.id);
   }));
 
   on('drawing:add', (p) => withCampaign((cid) => {
@@ -906,6 +1130,12 @@ io.on('connection', (socket) => {
     })();
     io.to(`campaign:${cid}`).emit('character:state', next);
     for (const sceneId of changed) broadcastScene(cid, sceneId);
+    // A new race can change darkvision: under dynamic fog in the dark, players' sight follows it.
+    const active = campaignSummary(cid)?.activeSceneId ?? null;
+    if (rec.data.race !== data.race && active !== null && game.getScene(active)?.vision) {
+      if (!changed.includes(active)) broadcastScene(cid, active);
+      settleExplored(active, [rec.id]);
+    }
   }));
 
   // GM only. Every listed character gets the full amount, floored at its level's threshold. All or nothing.
@@ -962,6 +1192,18 @@ io.on('connection', (socket) => {
     io.to(`campaign:${cid}`).emit('campaign:updated', { campaign: campaignSummary(cid)! });
     if (clamped) broadcastCharacters(cid);
     for (const sceneId of scenes) broadcastScene(cid, sceneId);
+  }, ack));
+
+  on('campaign:hpBars', (p, ack) => withCampaign((cid) => {
+    if (!gmOnly(sess)) return refuse(ack, 'Only the GM changes who sees health bars.');
+    if (!isObj(p)) return refuse(ack, 'Invalid health bar setting.');
+    const bars = game.parseHpBars(JSON.stringify(p));
+    db.prepare('UPDATE campaigns SET hp_bars = ? WHERE id = ?').run(JSON.stringify(bars), cid);
+    ack?.({ ok: true });
+    io.to(`campaign:${cid}`).emit('campaign:updated', { campaign: campaignSummary(cid)! });
+    // Players' tokens gain or lose hp: resend the active scene, filtered per viewer (the GM's view is unchanged).
+    const active = campaignSummary(cid)?.activeSceneId ?? null;
+    if (active !== null) broadcastScene(cid, active);
   }, ack));
 
   // ----- sound -----

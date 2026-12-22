@@ -1,7 +1,7 @@
 // The single live connection. Same origin as the page (Vite proxies in dev, Express in prod),
 // so it works from any device on the LAN with no configuration.
 import { io, type Socket } from 'socket.io-client';
-import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, Role, Ruleset, Scene, Snapshot, SoundAsset } from '../../../shared/types';
+import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, HpBars, Role, Ruleset, Scene, Snapshot, SoundAsset } from '../../../shared/types';
 import { useStore } from './store';
 import { bus } from './bus';
 import { playTrack, stopTrack, stopAll } from './audio';
@@ -72,6 +72,7 @@ export const live = {
   updateScene: (sceneId: number, patch: Parameters<ClientToServer['scene:update']>[0]['patch']) => emit('scene:update', { sceneId, patch }),
   upsertToken: (sceneId: number, token: Token) => emit('token:upsert', { sceneId, token }),
   moveToken: (sceneId: number, id: string, x: number, y: number) => emit('token:move', { sceneId, id, x, y }),
+  pathToken: (sceneId: number, id: string, path: { x: number; y: number }[]) => emit('token:path', { sceneId, id, path }),
   removeToken: (sceneId: number, id: string) => emit('token:remove', { sceneId, id }),
   patchToken: (sceneId: number, id: string, patch: Partial<Token>) => emit('token:patch', { sceneId, id, patch }),
   fogOp: (sceneId: number, op: FogOp) => emit('fog:op', { sceneId, op }),
@@ -195,12 +196,18 @@ export function bindSocket(): void {
     if (st().scene?.id === p.sceneId) st().setScene(null);
     if (st().pendingSceneId === p.sceneId) st().setPendingScene(null);
   });
-  socket.on('token:moved', (p) => st().moveToken(p.sceneId, p.id, p.x, p.y));
+  // A step of a route glides (MapCanvas tweens the token): told before the store changes, so the canvas knows when it
+  // renders the new position.
+  socket.on('token:moved', (p) => {
+    if (p.glide) bus.emit('token:glide', { id: p.id, ms: p.glide });
+    st().moveToken(p.sceneId, p.id, p.x, p.y);
+  });
   socket.on('token:updated', (p) => st().putToken(p.sceneId, p.token, p.before));
   socket.on('token:removed', (p) => st().dropToken(p.sceneId, p.id));
   socket.on('scene:updated', (p) => st().patchScene(p.sceneId, p.patch));
   socket.on('drawing:moved', (p) => st().moveDrawing(p.sceneId, p.id, p.x, p.y));
   socket.on('fog:added', (p) => st().addFog(p.sceneId, p.op));
+  socket.on('explored:added', (p) => st().addExplored(p.sceneId, p.explored));
   socket.on('drawing:added', (p) => st().addDrawing(p.sceneId, p.drawing));
   socket.on('sounds:list', (s) => st().setSounds(s));
   socket.on('campaign:deleted', () => {

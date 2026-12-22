@@ -64,6 +64,14 @@ CREATE TABLE IF NOT EXISTS scenes (
   name TEXT NOT NULL,
   data TEXT NOT NULL
 );
+-- What the player characters have explored of a scene under dynamic fog: a w x h bit mask over the map (shared/vision.ts).
+-- Apart from the scene JSON, which is rewritten on every token move.
+CREATE TABLE IF NOT EXISTS explored (
+  scene_id INTEGER PRIMARY KEY REFERENCES scenes(id) ON DELETE CASCADE,
+  w INTEGER NOT NULL,
+  h INTEGER NOT NULL,
+  bits BLOB NOT NULL
+);
 CREATE TABLE IF NOT EXISTS chat (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
@@ -92,11 +100,6 @@ export function migrate(database: Database.Database): string[] {
     database.exec("ALTER TABLE campaigns ADD COLUMN ruleset TEXT NOT NULL DEFAULT '2014'");
     done.push('campaigns.ruleset');
   }
-  return done;
-}
-migrate(db);
-
-export const json = <T>(s: string): T => JSON.parse(s) as T;
   // campaigns.hp_bars: JSON HpBars; '{}' reads as the default (every bar shown), so older campaigns look as before.
   if (!cols.includes('hp_bars')) {
     database.exec("ALTER TABLE campaigns ADD COLUMN hp_bars TEXT NOT NULL DEFAULT '{}'");
@@ -114,3 +117,8 @@ export const json = <T>(s: string): T => JSON.parse(s) as T;
     move.run(t, JSON.stringify({ cost: '', weight: 0, ...stats, ...d }), r.id);
   }
   if (old.length) done.push('homebrew.magicItem');
+  return done;
+}
+migrate(db);
+
+export const json = <T>(s: string): T => JSON.parse(s) as T;

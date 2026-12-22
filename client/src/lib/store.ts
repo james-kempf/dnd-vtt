@@ -3,15 +3,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
-  CampaignSummary, ChatEntry, Combat, CharacterRecord, Drawing, FogOp, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot, Token,
+  CampaignSummary, ChatEntry, Combat, CharacterRecord, Drawing, Explored, FogOp, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot, Token,
 } from '../../../shared/types';
 import { CHAT_CAP } from '../../../shared/types';
+import { mergeExplored } from '../../../shared/vision';
 import { DEFAULT_DICE_THEME, isDiceTheme, type DiceThemeId } from '../dice3d/themes';
 import { DEFAULT_APP_THEME, applyAppTheme, isAppTheme, type AppThemeId } from './appTheme';
 
 /** The server keeps a scene's newest 400 drawings; appended drawings are capped the same way here. */
 const DRAWING_CAP = 400;
-
 /** Rolls the dice overlay animates at the same time. */
 const ROLL_LANES = 3;
 /**
@@ -26,6 +26,7 @@ function fillLanes(lanes: (ChatEntry | null)[], queue: ChatEntry[]): { rollLanes
   const rollLanes = lanes.map(l => l ?? (next < queue.length ? queue[next++] : null));
   return { rollLanes, rollQueue: next ? queue.slice(next) : queue };
 }
+
 export interface Identity { name: string; role: Role; characterId: number | null }
 
 export type DockTab = 'log' | 'sound' | 'sheet';
@@ -63,9 +64,9 @@ interface State {
   setDiceTheme: (t: DiceThemeId) => void;
   setAppTheme: (t: AppThemeId) => void;
   setFloatMenu: (m: 'dice' | null) => void;
-  setRefs: (r: RefData, campaignId: number) => void;
   /** Frees a lane once its roll has played (if it still holds that roll) and hands it the oldest waiting roll. */
   releaseLane: (slot: number, entry: ChatEntry) => void;
+  setRefs: (r: RefData, campaignId: number) => void;
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;
   applySnapshot: (s: Snapshot, campaignId: number) => void;
@@ -77,6 +78,7 @@ interface State {
   setScene: (s: Scene | null) => void;
   setPendingScene: (id: number | null) => void;
   addFog: (sceneId: number, op: FogOp) => void;
+  addExplored: (sceneId: number, added: Explored) => void;
   addDrawing: (sceneId: number, d: Drawing) => void;
   setSceneList: (activeSceneId: number | null, scenes: SceneSummary[]) => void;
   moveToken: (sceneId: number, id: string, x: number, y: number) => void;
@@ -126,11 +128,11 @@ export const useStore = create<State>()(
       setDiceTheme: (diceTheme) => set({ diceTheme }),
       setAppTheme: (appTheme) => set({ appTheme }),
       setFloatMenu: (floatMenu) => set({ floatMenu }),
-      setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
-      setConnected: (connected) => set({ connected }),
       releaseLane: (slot, entry) => set(st => (st.rollLanes[slot] === entry
         ? fillLanes(st.rollLanes.map((l, i) => (i === slot ? null : l)), st.rollQueue)
         : {})),
+      setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
+      setConnected: (connected) => set({ connected }),
       setJoined: (joined) => set({ joined }),
       applySnapshot: (s, campaignId) => set({
         joinedCampaignId: campaignId,
@@ -144,11 +146,11 @@ export const useStore = create<State>()(
         chat: s.chat.slice(-CHAT_CAP),
         sounds: s.sounds,
         presence: s.presence,
-      }),
-      setCampaign: (campaign) => set({ campaign }),
         // rolls left over from before this join (or from another campaign) are not replayed
         rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null),
         rollQueue: [],
+      }),
+      setCampaign: (campaign) => set({ campaign }),
       dockTab: 'log' as DockTab, dockSheetId: null,
       setDockTab: (dockTab) => set({ dockTab }),
       openSheetInDock: (dockSheetId) => set({ dockSheetId, dockTab: dockSheetId ? 'sheet' : 'log' }),
@@ -157,6 +159,10 @@ export const useStore = create<State>()(
       addFog: (sceneId, op) => {
         const sc = get().scene;
         if (sc && sc.id === sceneId) set({ scene: { ...sc, fog: [...sc.fog, op] } });
+      },
+      addExplored: (sceneId, added) => {
+        const sc = get().scene;
+        if (sc && sc.id === sceneId) set({ scene: { ...sc, explored: mergeExplored(sc.explored, added) } });
       },
       addDrawing: (sceneId, d) => {
         const sc = get().scene;
