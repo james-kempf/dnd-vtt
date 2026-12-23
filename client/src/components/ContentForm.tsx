@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { blankRecord, blankUses, fieldOptions, isWide, type FieldDef } from '../../../shared/content';
 import { ABILITIES } from '../../../shared/rules';
 import type { RefData } from '../../../shared/types';
-import { Box, Button, Card, Checkbox, Chip, Column, Disclosure, Dropdown, Field, FieldAndAction, Grid, GridItem, ImageUpload, Input, Row, Segmented, Textarea, P, Caption, Label } from '../ui';
+import { Avatar, Box, Button, Card, Checkbox, Chip, Column, Disclosure, Dropdown, Field, FieldAndAction, Grid, GridItem, Input, Row, Segmented, Textarea, P, Caption, Label } from '../ui';
 
 type Rec = Record<string, unknown>;
 type Errors = Record<string, string>;
@@ -403,7 +403,7 @@ function ImageField({ f, value, onChange, error }: { f: FieldDef; value: string 
   return (
     <Grouped f={f} error={uploadError || error}>
       <Row gap="md" align="end">
-        <ImageUpload src={value} size="sm" disabled={false} busy={busy} label={busy ? 'Uploading…' : value ? 'Replace' : 'Upload'}
+        <Avatar shape="square" src={value} alt="Portrait" label={busy ? 'Uploading…' : value ? 'Replace' : 'Upload'} busy={busy}
           onFile={async file => {
             setBusy(true); setUploadError('');
             try { onChange((await api.upload(file)).url); } catch (e) { setUploadError((e as Error).message); } finally { setBusy(false); }

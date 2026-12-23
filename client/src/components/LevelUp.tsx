@@ -392,7 +392,7 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
             const on = draft.feat === f.id;
             return (
               <ListItem key={f.id}>
-                <Card as="button" surface="choice" selected={on} onClick={() => ok && set({ feat: f.id })}>
+                <Card as="button" surface="choice" selected={on} className={ok ? undefined : 'cursor-not-allowed'} onClick={() => ok && set({ feat: f.id })}>
                   <P as="span" tone="parch" className="block">{f.name}{f.book && <Caption as="span">{bookTag(f.book)}</Caption>}</P>
                   {(req || !ok) && <Caption as="span" tone={ok ? 'muted' : 'enemy'} className="block">{req || 'Already taken'}{ok || !req ? '' : ' (not met, or already taken)'}</Caption>}
                   <InfoTip>{f.description}</InfoTip>

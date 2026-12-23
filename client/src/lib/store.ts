@@ -1,11 +1,12 @@
 // Client state. The server is the source of truth: every field here is either a snapshot
-// from `session:join` or a broadcast. Only identity and the dice theme (a per-viewer display choice) persist locally.
+// from `session:join` or a broadcast. Only identity and per-viewer choices (dice theme, app theme, tour off) persist locally.
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
   CampaignSummary, ChatEntry, Combat, CharacterRecord, Drawing, Explored, FogOp, RefData, Role, Scene, SceneSummary, SoundAsset, Snapshot, Token,
 } from '../../../shared/types';
 import { CHAT_CAP } from '../../../shared/types';
+import { emptyCombat } from '../../../shared/initiative';
 import { mergeExplored } from '../../../shared/vision';
 import { DEFAULT_DICE_THEME, isDiceTheme, type DiceThemeId } from '../dice3d/themes';
 import { DEFAULT_APP_THEME, applyAppTheme, isAppTheme, type AppThemeId } from './appTheme';
@@ -29,7 +30,7 @@ function fillLanes(lanes: (ChatEntry | null)[], queue: ChatEntry[]): { rollLanes
 
 export interface Identity { name: string; role: Role; characterId: number | null }
 
-export type DockTab = 'log' | 'sound' | 'sheet';
+export type DockTab = 'log' | 'tokens' | 'sound' | 'sheet';
 
 interface State {
   identity: Identity | null;
@@ -54,27 +55,39 @@ interface State {
   rollLanes: (ChatEntry | null)[];
   /** Rolls waiting for a free lane, oldest first (FIFO). */
   rollQueue: ChatEntry[];
+  /** Ids of the rolls whose dice have not settled on this screen yet: the log leaves these entries out until they do. */
+  heldRolls: number[];
+  /** A DiceOverlay is on screen to throw the dice; without one no roll is held. */
+  diceOverlay: boolean;
   toast: { id: number; text: string; tone: 'info' | 'error' } | null;
   diceTheme: DiceThemeId;
   appTheme: AppThemeId;
+  /** The home page's tour no longer opens by itself ("Don't show again"). */
+  hideTour: boolean;
+  /** The tour is showing whenever the home page is. True when the app is opened unless `hideTour`; not persisted. */
+  tourOpen: boolean;
   /** Which floating menu is open (the dice tray), if any. */
   floatMenu: 'dice' | null;
 
   setIdentity: (i: Identity | null) => void;
   setDiceTheme: (t: DiceThemeId) => void;
   setAppTheme: (t: AppThemeId) => void;
+  setHideTour: (hide: boolean) => void;
+  setTourOpen: (open: boolean) => void;
   setFloatMenu: (m: 'dice' | null) => void;
   /** Frees a lane once its roll has played (if it still holds that roll) and hands it the oldest waiting roll. */
   releaseLane: (slot: number, entry: ChatEntry) => void;
+  /** Lets a roll into the log: its dice settled, or will not be seen to. */
+  revealRoll: (id: number) => void;
+  revealAllRolls: () => void;
+  setDiceOverlay: (on: boolean) => void;
   setRefs: (r: RefData, campaignId: number) => void;
   setConnected: (c: boolean) => void;
   setJoined: (j: boolean) => void;
   applySnapshot: (s: Snapshot, campaignId: number) => void;
   setCampaign: (c: CampaignSummary) => void;
   dockTab: DockTab;
-  dockSheetId: number | null;
   setDockTab: (t: DockTab) => void;
-  openSheetInDock: (id: number | null) => void;
   setScene: (s: Scene | null) => void;
   setPendingScene: (id: number | null) => void;
   addFog: (sceneId: number, op: FogOp) => void;
@@ -113,24 +126,33 @@ export const useStore = create<State>()(
       scene: null,
       pendingSceneId: null,
       characters: [],
-      combat: { active: false, round: 0, turn: 0, entries: [] },
+      combat: emptyCombat(),
       chat: [],
       sounds: [],
       presence: [],
       rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null),
       rollQueue: [],
+      heldRolls: [],
+      diceOverlay: false,
       toast: null,
       diceTheme: DEFAULT_DICE_THEME,
       appTheme: DEFAULT_APP_THEME,
+      hideTour: false,
+      tourOpen: true,
       floatMenu: null,
 
       setIdentity: (identity) => set({ identity }),
       setDiceTheme: (diceTheme) => set({ diceTheme }),
       setAppTheme: (appTheme) => set({ appTheme }),
+      setHideTour: (hideTour) => set({ hideTour }),
+      setTourOpen: (tourOpen) => set({ tourOpen }),
       setFloatMenu: (floatMenu) => set({ floatMenu }),
       releaseLane: (slot, entry) => set(st => (st.rollLanes[slot] === entry
-        ? fillLanes(st.rollLanes.map((l, i) => (i === slot ? null : l)), st.rollQueue)
+        ? { ...fillLanes(st.rollLanes.map((l, i) => (i === slot ? null : l)), st.rollQueue), heldRolls: st.heldRolls.filter(id => id !== entry.id) }
         : {})),
+      revealRoll: (id) => set(st => (st.heldRolls.includes(id) ? { heldRolls: st.heldRolls.filter(x => x !== id) } : {})),
+      revealAllRolls: () => set({ heldRolls: [] }),
+      setDiceOverlay: (diceOverlay) => set(diceOverlay ? { diceOverlay } : { diceOverlay, heldRolls: [] }),
       setRefs: (refs, refsCampaignId) => set({ refs, refsCampaignId }),
       setConnected: (connected) => set({ connected }),
       setJoined: (joined) => set({ joined }),
@@ -149,11 +171,11 @@ export const useStore = create<State>()(
         // rolls left over from before this join (or from another campaign) are not replayed
         rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null),
         rollQueue: [],
+        heldRolls: [],
       }),
       setCampaign: (campaign) => set({ campaign }),
-      dockTab: 'log' as DockTab, dockSheetId: null,
+      dockTab: 'log' as DockTab,
       setDockTab: (dockTab) => set({ dockTab }),
-      openSheetInDock: (dockSheetId) => set({ dockSheetId, dockTab: dockSheetId ? 'sheet' : 'log' }),
       setScene: (scene) => set({ scene }),
       setPendingScene: (pendingSceneId) => set({ pendingSceneId }),
       addFog: (sceneId, op) => {
@@ -214,7 +236,11 @@ export const useStore = create<State>()(
       addChat: (e) => set(st => ({
         chat: [...st.chat.filter(x => x.id !== e.id), e].slice(-CHAT_CAP),
         ...(e.kind === 'roll' && !st.rollLanes.some(l => l?.id === e.id)
-          ? fillLanes(st.rollLanes, [...st.rollQueue.filter(x => x.id !== e.id), e].slice(document.hidden ? -HIDDEN_ROLL_QUEUE_CAP : 0))
+          ? {
+            ...fillLanes(st.rollLanes, [...st.rollQueue.filter(x => x.id !== e.id), e].slice(document.hidden ? -HIDDEN_ROLL_QUEUE_CAP : 0)),
+            // held only where the viewer is about to watch these dice tumble
+            ...(st.diceOverlay && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches ? { heldRolls: [...st.heldRolls, e.id] } : {}),
+          }
           : {}),
       })),
       setPresence: (presence) => set({ presence }),
@@ -224,11 +250,12 @@ export const useStore = create<State>()(
         set({ toast: { id, text, tone } });
         setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, 3200);
       },
-      clearJoin: () => set({ joinedCampaignId: null, joined: false, pendingSceneId: null, rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null), rollQueue: [] }),
+      // Every way to another table or character passes through the lobby, so each entry starts on the log.
+      clearJoin: () => set({ dockTab: 'log', joinedCampaignId: null, joined: false, pendingSceneId: null, rollLanes: Array<ChatEntry | null>(ROLL_LANES).fill(null), rollQueue: [], heldRolls: [] }),
     }),
     {
       name: 'grimoire.identity',
-      partialize: (s) => ({ identity: s.identity, diceTheme: s.diceTheme, appTheme: s.appTheme }),
+      partialize: (s) => ({ identity: s.identity, diceTheme: s.diceTheme, appTheme: s.appTheme, hideTour: s.hideTour }),
       // a theme id saved by another build that no longer exists falls back to the default
       merge: (saved, current) => {
         const p = (saved ?? {}) as Partial<State>;
@@ -236,6 +263,7 @@ export const useStore = create<State>()(
           ...current, ...p,
           diceTheme: isDiceTheme(p.diceTheme) ? p.diceTheme : current.diceTheme,
           appTheme: isAppTheme(p.appTheme) ? p.appTheme : current.appTheme,
+          tourOpen: !p.hideTour,
         };
       },
     },

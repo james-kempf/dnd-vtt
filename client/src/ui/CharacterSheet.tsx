@@ -4,8 +4,8 @@ import { keepSelection } from './modifierClick';
 import { Badge, Dices } from './icons';
 import { cx } from './cx';
 import { Button, TextButton } from './Button';
-import { Box, INSET, boxClass } from './Box';
-import { Card } from './Card';
+import { Box, boxClass } from './Box';
+import { Card, CARD_EDGE } from './Card';
 import { Chip } from './Chip';
 import { Input, type InputProps } from './Input';
 import { Checkbox } from './Checkbox';
@@ -24,19 +24,15 @@ import { Disclosure } from './Disclosure';
 // grid cell or stack slot, and `grow` fills the rest of a column stack (a GridItem with `column`).
 const SHEET_CARD = {
   base: 'flex flex-col',
-  // The card's 12px plus 4px: the 16px sheet inset, 20px at the sides from 1200px of the sheet's container.
-  inset: 'p-4 @[1200px]:px-5',
-  // No padding: the card's sections carry their own inset (INSET). Clipped to the frame's rounded corners.
-  bleed: 'p-0 overflow-hidden',
   grow: 'flex-1 min-h-0',
   // Keeps room for a scrolling panel (the tabbed box) when its cell is short.
   tall: 'min-h-[360px]',
 } as const;
 
-/** A sheet card: a framed section that fills its slot. `bleed` drops the padding for cards whose sections set their own. */
-export function SheetCard({ grow = false, bleed = false, tall = false, children }: { grow?: boolean; bleed?: boolean; tall?: boolean; children: ReactNode }) {
+/** A sheet card: a framed section that fills its slot. */
+export function SheetCard({ grow = false, tall = false, children }: { grow?: boolean; tall?: boolean; children: ReactNode }) {
   return (
-    <Card as="section" pad="none" className={cx(SHEET_CARD.base, bleed ? SHEET_CARD.bleed : SHEET_CARD.inset, grow && SHEET_CARD.grow, tall && SHEET_CARD.tall)}>
+    <Card as="section" className={cx(SHEET_CARD.base, grow && SHEET_CARD.grow, tall && SHEET_CARD.tall)}>
       {children}
     </Card>
   );
@@ -102,9 +98,9 @@ export function ArmorTile({ ac, source }: { ac: number; source: string }) {
   );
 }
 
-/** A stacked block inside the combat card. */
+/** A block inside the combat card. Sections share its width when side by side. */
 export function SheetSection({ children }: { children: ReactNode }) {
-  return <Column gap="sm" className={cx(INSET, 'py-2 min-w-0')}>{children}</Column>;
+  return <Column gap="sm" className="flex-1 min-w-0">{children}</Column>;
 }
 
 // The active list is always exactly two chip lines tall (a chip is ~24px, plus the 4px gap), whether it holds nothing,
@@ -199,7 +195,7 @@ export function SlotLevel({ level, max, used, left, onToggle }: {
   level: number; max: number; used: number; left: number; onToggle: (index: number, wasUsed: boolean) => void;
 }) {
   return (
-    <Card surface="inset" textCenter>
+    <Card surface="single" textCenter>
       <Caption className="uppercase">L{level}</Caption>
       <div className="flex flex-wrap justify-center gap-0.5 mt-1">
         {Array.from({ length: max }).map((_, k) => {
@@ -266,7 +262,7 @@ const SKILL_GRID = 'grid grid-cols-[22px_32px_minmax(0,1fr)_auto_29px] items-cen
 export function SkillHeader() {
   return (
     <div className={`${SKILL_GRID} pb-1 border-b border-line text-[9px] label`}>
-      <span className="text-center">Prof</span><span className="pl-[13px]">Mod</span><span className="pl-4">Skill</span><span /><span className="text-center">Bonus</span>
+      <span className="text-center">Prof</span><span className="pl-[13px]">Mod</span><span className="pl-4">Skill</span><span /><span className="justify-self-end">Bonus</span>
     </div>
   );
 }
@@ -292,18 +288,17 @@ export function SkillRow({ name, ability, proficient, expertise, valueText, onPr
   );
 }
 
-// The combat card fills its grid track (the page lays it out beside the initiative and armor tiles). It is its own
-// container: its two sections sit side by side from 384px of the card's width (`@sm`) and stack below it, ruled apart
-// either way.
+// The combat card fills its grid track (the page lays it out beside the initiative and armor tiles). Its two sections
+// always share the width side by side, with a `CardDivider split` between them.
 const COMBAT_CARD = {
   frame: '@container',
-  sections: 'grid h-full divide-y divide-line-soft @sm:grid-cols-2 @sm:divide-x @sm:divide-y-0',
+  sections: 'flex h-full flex-row',
 } as const;
 
-/** Exhaustion, death saves and conditions: the card in the combat strip. Children are its SheetSections. */
+/** Exhaustion, death saves and conditions: the card in the combat strip. Children are its SheetSections and the divider between them. */
 export function CombatCard({ children }: { children: ReactNode }) {
   return (
-    <Card as="section" pad="none" className={COMBAT_CARD.frame}>
+    <Card as="section" className={COMBAT_CARD.frame}>
       <div className={COMBAT_CARD.sections}>{children}</div>
     </Card>
   );
@@ -316,17 +311,17 @@ export function AttackHeader({ children }: { children: ReactNode }) {
 
 /** Section bar of the tabbed box. Its tabs are the box's title. */
 export function SheetTabBar({ label, children }: { label: string; children: ReactNode }) {
-  return <TabList variant="underline" className={`${INSET} pt-3 overflow-x-auto`}>{children}</TabList>;
+  return <TabList variant="underline" className={`${CARD_EDGE.sides} shrink-0`}>{children}</TabList>;
 }
 
 /** Chip row under the tab bar for the spell list filter. */
 export function SpellFilter({ label, children }: { label: string; children: ReactNode }) {
-  return <div className={`flex gap-1 ${INSET} pt-2`}>{children}</div>;
+  return <div className={`flex gap-1 ${CARD_EDGE.below}`}>{children}</div>;
 }
 
 /** Scroll region of the tabbed box: the active tab's panel. */
 export function SheetPanel({ id, labelledBy, children }: { id: string; labelledBy: string; children: ReactNode }) {
-  return <div id={id} className={`flex-1 min-h-0 overflow-y-auto ${INSET} py-3`}>{children}</div>;
+  return <div id={id} className={`flex-1 min-h-0 overflow-y-auto ${CARD_EDGE.fill}`}>{children}</div>;
 }
 
 // Hit points card: heal and damage on the left, current and max in the middle, temp on the right.
@@ -376,7 +371,7 @@ export function RollChip({ kind, onClick, children }: {
 
 /** Inventory line: a bordered row that wraps its controls. */
 export function InventoryRow({ children }: { children: ReactNode }) {
-  return <Card as="li" surface="inset" className="px-2.5 py-1.5 flex flex-wrap items-center gap-2 gap-y-1 text-sm">{children}</Card>;
+  return <Card as="li" surface="single" className="flex flex-wrap items-center gap-2 gap-y-1 text-sm">{children}</Card>;
 }
 
 /** Disclosure that opens a spell's description. */
@@ -387,7 +382,7 @@ export function SpellDisclosure({ open, onClick, children }: { open: boolean; on
 /** One feature on the Features & Traits tab: a bordered row. The header line holds the disclosure and the
  *  usage marker side by side (never nested), so using a marker does not open or close the row. */
 export function FeatureRow({ children }: { children: ReactNode }) {
-  return <Card as="li" surface="inset" className="px-2.5 py-1.5 text-sm">{children}</Card>;
+  return <Card as="li" surface="single" className="text-sm">{children}</Card>;
 }
 
 /** Header line of a FeatureRow: the disclosure, then the usage marker, wrapping below on a narrow pane. */
@@ -430,7 +425,7 @@ export function UsePips({ name, max, used, onChange }: { name: string; max: numb
 export function PickerOption({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <Card as="button" surface="row" selected={on} onClick={onClick}
-      className={cx('w-full text-left text-sm px-2 py-1 transition-colors', on ? 'text-gold' : 'text-parch hover:bg-panel-3')}>
+      className={cx('text-sm', on ? 'text-gold' : 'text-parch')}>
       {children}
     </Card>
   );

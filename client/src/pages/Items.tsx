@@ -159,7 +159,7 @@ export default function Items() {
                         <Card as="button" selected={selected !== null && keyOf(selected) === key}
                           onClick={() => pick(key)}>
                           <Row as="span" gap="md">
-                            <Avatar initial={INITIAL[i.kind]} />
+                            <Avatar fallback={INITIAL[i.kind]} />
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
                                 <P as="span" tone="parch" className="block">{i.def.name}</P>

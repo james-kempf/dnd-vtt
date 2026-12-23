@@ -511,7 +511,7 @@ export interface Scene {
   offsetY: number;
   ftPerCell: number;
   gridType: 'square' | 'hex';
-  layers: { map: boolean; grid: boolean; secret: boolean; tokens: boolean; fog: boolean };
+  layers: { map: boolean; grid: boolean; tokens: boolean; fog: boolean };
   gridColor: string;
   gridOpacity: number;
   fog: FogOp[];
@@ -533,8 +533,15 @@ export interface Scene {
   explored?: Explored | null;
 }
 
-export interface CombatEntry { tokenId: string; name: string; initiative: number }
-export interface Combat { active: boolean; round: number; turn: number; entries: CombatEntry[] }
+/** One token in the fight. `kind`, `faction` and `portrait` are filled in from the token when the server sends it, never
+ *  stored; absent when no scene has the token any more. */
+export interface CombatMember { tokenId: string; name: string; kind?: TokenKind; faction?: Faction; portrait?: string | null }
+/** One turn: a single creature, or every creature of one type acting together on one initiative. `key` is what the
+ *  bundle takes in (shared/initiative.ts bundleKey); absent on player characters, one-offs and creatures split off. */
+export interface CombatTurn { id: string; initiative: number; members: CombatMember[]; key?: string }
+/** `turns` is in initiative order; `current` is the id of the turn that is up. `begun`: a turn has been advanced (until
+ *  then the top of the order is up). Players get their own view of it (shared/initiative.ts playerCombat). */
+export interface Combat { active: boolean; round: number; current: string | null; turns: CombatTurn[]; begun?: boolean }
 
 export interface SoundCue { id: string; name: string; url: string; loop: boolean }
 export interface SoundAsset { id: number; campaignId: number; name: string; url: string }
@@ -592,9 +599,16 @@ export interface ClientToServer {
   'drawing:remove': (p: { sceneId: number; id: string }) => void;
   /** Moves a drawing so its anchor (points[0], points[1]) lands on x,y; every other point shifts with it. */
   'drawing:move': (p: { sceneId: number; id: string; x: number; y: number }) => void;
-  'combat:set': (p: { entries: CombatEntry[] }) => void;
-  'combat:add': (p: { entries: { tokenId: string; name: string; bonus: number }[] }) => void;
+  /** GM only, as every combat event. Rolls one d20 + bonus per turn; see shared/initiative.ts addToCombat. */
+  'combat:add': (p: { entries: { tokenId: string; bonus: number }[] }) => void;
+  'combat:remove': (p: { tokenIds: string[] }) => void;
+  'combat:initiative': (p: { turnId: string; initiative: number }) => void;
+  /** Swaps a turn with the one before (-1) or after (1) it. */
+  'combat:move': (p: { turnId: string; dir: 1 | -1 }) => void;
+  /** Splits a creature from its bundle, or (`split: false`) puts it back with its type. */
+  'combat:split': (p: { tokenId: string; split: boolean }) => void;
   'combat:next': () => void;
+  'combat:prev': () => void;
   'combat:end': () => void;
   /** Refused with error:msg on 'Invalid level.' or 'Not enough XP to level up.'. The sent xp is ignored: only xp:award changes it. */
   'character:save': (p: { characterId: number; data: CharacterData }) => void;

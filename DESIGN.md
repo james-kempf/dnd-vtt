@@ -64,9 +64,10 @@ The drawing palette is the only set of colours for drawings and templates. The c
   (`gold-deep` 32%) 3px inside. `.panel-round` makes it a circle (inset shadows follow the radius); the dice menu's ring
   (`.dice-fab`) uses it, with the same highlight as the sheet's ability tiles: `.card-hover` (border `gold-deep`, brass
   rule `gold` 55%) on hover and while open (`.card-hover[data-open]`), and the base `:focus-visible` gold ring.
-- Card inset: one token per card, `INSET` in `ui/Box.tsx` (used by `ui/CharacterSheet.tsx`) = `px-4` (16px) below 1200px and `px-5` (20px) at 1200px+; vertical padding is set per card size.
+- Card padding: equal on all four sides, set by the outline the card draws. A single outline takes 8px: `single` (in-page item cards and panels over the map: turn tracker, toolbars, token menu, popovers) and `row`. A double outline (border plus inset brass rule) takes 12px: `raised`, `inset` and `choice`. It never changes with state or width, and neither does the number of lines: an interactive double-outline card lights its brass rule on hover (`.card-hover`); an interactive `row` shows one `line` border on `panel-3` on hover, `gold-deep` when selected, `gold` when both, and its focus ring sits over the border. `Card` picks it from the surface (`ui/Card.tsx`) and there is no padding prop: do not pass `p-*` / `px-*` / `py-*` classes to a card, wrap its content in more padding, or leave a margin above its first or below its last child. A panel with its own drop shadow uses `surface="single"` plus `shadow-*`; a `shadow-*` class on another surface would erase its brass rule.
+  A card keeps its padding whatever is inside; the parts that reach the frame cancel it themselves through `--card-pad`, which each card sets, so they follow the card they are in. `CardDivider` (`ui/Card.tsx`) is the rule between two sections: it runs to the frame and brings the card's padding on each side, so put no `gap` or margin around it, and keep it at the card's full content width (a direct child, or inside wrappers that add no padding or width limit). `<CardDivider split />` stands upright when the card is an `@container` that lays its sections side by side from 384px (the combat card). The sheet's tab bar and scroll panel (`SheetTabBar`, `SheetPanel`) reach the frame through the library-internal `CARD_EDGE`. `Divider` is for toolbars and dialogs, not cards.
   Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They have no fixed size: a tile fills its grid cell (`grow` sets a `flex-grow` share in a flex row) and keeps `p-2` padding.
-- Character sheet layout (`pages/Sheet.tsx`): no fixed heights or pixel tracks. A header card, then one body `Grid` of five items in reading order: abilities, vitals (proficiency/speed/inspiration, hit points, then the combat strip of initiative, armor class and conditions), the saves stack, skills, the tabbed box. One column below 576px of the sheet's container (`@xl`); two from 576px (abilities, vitals and the tabbed box span both); from 1200px (`@1200`) `minmax(0, 280fr) minmax(0, 280fr) minmax(0, 616fr)` with rows `auto auto 1fr`: abilities over the first two columns, vitals in the third over two rows, saves and skills below the abilities, the tabbed box under the vitals. The combat strip is inside the vitals item, so it stays under the hit points at every width. Wrapping groups use `repeat(auto-fit, minmax(min(N, 100%), 1fr))` tracks so they break onto new lines instead of squeezing. Cards are `SheetCard` (fills its slot; `grow`, `bleed`, `tall`) and `CombatCard` (its own `@container`; sections side by side from `@sm`) in `ui/CharacterSheet.tsx`; the page sets layout only through `Grid`/`GridItem`/`Row`/`Column` props.
+- Character sheet layout (`pages/Sheet.tsx`): no fixed heights or pixel tracks. A header card, then one body `Grid` of five items in reading order: abilities, vitals (proficiency/speed/inspiration, hit points, then the combat strip of initiative, armor class and conditions), the saves stack, skills, the tabbed box. One column below 576px of the sheet's container (`@xl`); two from 576px (abilities, vitals and the tabbed box span both); from 1200px (`@1200`) `minmax(0, 280fr) minmax(0, 280fr) minmax(0, 616fr)` with rows `auto auto 1fr`: abilities over the first two columns, vitals in the third over two rows, saves and skills below the abilities, the tabbed box under the vitals. The combat strip is inside the vitals item, so it stays under the hit points at every width. Wrapping groups use `repeat(auto-fit, minmax(min(N, 100%), 1fr))` tracks so they break onto new lines instead of squeezing. Cards are `SheetCard` (fills its slot; `grow`, `tall`) and `CombatCard` (its own `@container`; sections side by side from `@sm`) in `ui/CharacterSheet.tsx`; the page sets layout only through `Grid`/`GridItem`/`Row`/`Column` props.
 - Skill row height exception: `SkillRow` is `h-[25.7px]` (off the 4px grid), kept to match the prior skill list. It is set in `ui/CharacterSheet.tsx`.
 - Container-sized layout (`ui/Layout.tsx`): a page that sits beside the rail and dock follows its own width, not the
   window's. Put `@container` on its wrapper, then use `TwoColumn ratio="listContainer"` (splits at 880px of the
@@ -80,8 +81,11 @@ The drawing palette is the only set of colours for drawings and templates. The c
 ## Controls
 - Buttons: `btn` (default), `btn-gold` (primary, one per view), `btn-ghost` (toolbar), `btn-danger` (destructive).
   No transform on hover or press. Press = inset shadow.
+- Cursor: every enabled `<button>` (cards, stat tiles, chips, tabs) shows the hand pointer from one base rule in `index.css`;
+  do not add `cursor-pointer` to a button. Disabled controls never show it.
 - Number fields: one look everywhere. Native spin arrows are hidden. A stepper (`NumberStepper`) is
   a single joined control: − | value | +. A bare `input` is for free entry only.
+  An `Input` fills its row by default; give it a fixed size with `width`, never a `w-*` class (the default would win).
 - Dropdown (`ui/Dropdown.tsx`): the only choose-one-from-a-list control; there is no native `<select>`.
   Trigger is an input well (`input dropdown`) with a muted chevron, as wide as its longest option unless `width` is set.
   States: rest; hover (chevron gold); focus (gold-deep border plus soft ring, like inputs); open (gold-deep border,
@@ -105,6 +109,49 @@ The drawing palette is the only set of colours for drawings and templates. The c
   States: unchecked (well, `line` border); hover (gold-deep border); checked (gold-leaf face, gold-ink tick);
   indeterminate (gold-leaf face, gold-ink dash); focus (2px gold outline); disabled (45% opacity, not-allowed).
   With `label`, the box and its muted xs text share one `<label>` row (`check`); text brightens to parch on hover.
+- Dialog (`ui/Dialog.tsx`): named by its title; Escape, the backdrop and Close dismiss it. `trapFocus` keeps Tab inside the
+  frame and marks it modal.
+- Welcome tour (`components/WelcomeTour.tsx`): a `lg` Dialog with `trapFocus` that opens on the home page when the app is opened,
+  and from the ghost "Take the tour" button there. One screenshot (16:9, `client/public/tour/*.webp`, 1536 x 864), a page count,
+  a title and one or two sentences per page; Back and Next (gold; Done on the last page), or the left and right arrows. The dialog
+  keeps one size on every page. "Don't show again" is a `Checkbox`, stored on the device. Screenshots show SRD content and invented
+  names only; retake them when a pictured screen changes.
+- Popover (`ui/Popover.tsx`): a floating card of controls under the button that opened it, portalled with fixed position and kept in
+  the window (above the button when only there it has room; it scrolls when taller than its room). It takes focus; Escape, or Tab past either end, closes it and returns
+  focus to the button; a press outside closes it, and with `backdrop` does nothing else (for a button among clickable things, such as the menu on a character card).
+  `below` names a second element it must clear. Widths `sm` 240px, `md` 320px.
+- Avatar (`ui/Avatar.tsx`): the picture of a character, creature or entry. Display: a circle, `sm` 36px, `md` 40px (default), `lg` 56px,
+  on `panel-2` with a 1px `line` border; the file picker shapes below share that border and ground.
+  No picture: `fallback`, a short gold text (initial, challenge rating, spell level). `size="fill"` fills a round parent that owns the ring,
+  size, ground and font size (the turn tracker); its fallback is parchment. With `onFile` it picks an image file:
+  `shape="token"` is an 80px circle (the sheet's portrait), `shape="square"` a 64px square with soft corners
+  (Homebrew token art). `label` is the caption at its foot. States: empty (upload icon and caption); with art (`square` keeps the caption,
+  `token` shows it on hover or focus, and always on touch screens); hover (pointer); focus (2px gold outline); busy (caption stays and
+  says so, `…` when empty, input disabled); disabled (not clickable, not-allowed cursor in a disabled `fieldset`).
+- Thumbnail (`ui/Thumbnail.tsx`): a 128px wide 16:9 map picture in a card row (the Scenes page), cover-fitted and lazy-loaded, on `panel-2`
+  with a `line-soft` border. No image, or one that fails to load: a muted image-off icon.
+- Turn tracker (`vtt/Initiative.tsx`, `ui/TurnPortrait.tsx`, `.turn-order` in `index.css`): a floating card at the top of the map
+  (`Overlay placement="top"`), only during a fight, centred. The card is only as tall as its text and buttons. Left to right: round and who acts, one portrait per turn, then
+  the GM's previous, next (gold), options, and hide. The portraits hang over the card's bottom edge onto the map; the space between
+  and around them lets the pointer through to the map, and popovers open below them. A portrait is a round token
+  (a circle with a 2px side-coloured ring) of 52px; the turn that is up is
+  72px with a gold ring and is kept in the middle of the row. Side: ring colour plus a badge at the lower left (shield ally, crossed
+  swords enemy, dashed circle neutral, people mixed). A bundle carries a gold `×N`, the creatures still standing. A bar
+  under the circle holds the HP left (all members together) when the viewer may see it. No art: initials. Everyone at 0 HP: grey with a skull.
+  Hidden from players (GM only): dashed ring and an eye-off mark. The row scrolls sideways and fades at an end with more beyond it
+  (a thin scrollbar where scroll-driven animations are missing); in a card under 384px it hangs whole from the bottom edge, below
+  the round and buttons. Keys: one tab stop, arrows and Home/End move, Enter opens the turn's popover (members, HP, conditions,
+  show on the map; for the GM also initiative, order, split, remove). Hidden, it is one button with the round and who acts.
+  Outside a fight the GM gets a "Roll initiative" button in its place and players nothing.
+- Scene button (`pages/Table.tsx`, GM only, layers icon) in the bottom toolbar: opens the scene dialog (`vtt/SceneSettings.tsx`), which starts with
+  the scene picker (`vtt/ScenePicker.tsx`): the scene on the GM's screen (the live one is marked "· live" in the list), a Live chip or
+  the name of the scene players are on with "Show to players" (gold), and a new scene's name with Create. Under a rule
+  follow the scene's own settings: map and grid on the left; dynamic fog, lighting, then layers (map, grid, tokens, fog;
+  one `Checkbox` each) and Delete on the right.
+  While players are on another scene the button carries a gold eye-off badge and its tooltip names that scene.
+  The Award XP icon button is next to it. The GM's toolbar starts beside the dice button and wraps. With no scene on screen the picker and an "Award XP" button stand in a card under the empty state.
+- Tokens tab (`components/Dock.tsx`, GM only, beside the log): the campaign's characters as `inset` cards (portrait, name, grip)
+  that drag onto the map. With no map on screen the cards do not drag (no grip or hover) and a caption says what to open.
 - Info tip (`ui/InfoTip.tsx`): a muted `Info` glyph (gold on hover or focus) that shows a `panel-2` text panel on hover or keyboard
   focus. CSS only, text only; use it for descriptions that would otherwise sit inline (features, options, feats).
 - Feature row (`FeatureRow`, `FeatureHead`, `FeatureDisclosure`, `FeatureUsage`, `UsePips` in `ui/CharacterSheet.tsx`): an inset

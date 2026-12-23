@@ -4,7 +4,7 @@ import { cx } from './cx';
 import { Column } from './Flex';
 
 // Quick-info tile: label or icon on top, value in the middle, caption at the bottom. The tile fills its grid cell.
-// Tiles are controls, not cards: they keep p-2 padding rather than the card INSET token.
+// Tiles are controls, not cards: they keep p-2 padding rather than a double-outline card's 12px.
 const STAT_TILE = {
   base: 'panel relative flex flex-col items-center p-2',
   captioned: 'justify-between',

@@ -19,7 +19,7 @@
 // its readout (a compact stat block).
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, AppWindow, PanelRight, ArrowUpCircle, Undo2 } from '../ui/icons';
+import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, AppWindow, ArrowUpCircle, Undo2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { rollModeFromEvent } from '../lib/rollMode';
@@ -45,8 +45,8 @@ const SHEET_ROWS = { '@1200': 'auto auto 1fr' };
 const VITALS_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr))';
 // The three tiles: at least 92px each (the Proficiency caption's width), so they wrap to two a line before they squeeze.
 const TILE_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr))';
-import { Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, GridItem, ImageUpload, Input, LinkButton, LineBreak, List, ListItem, NumberStepper, Dropdown, InfoTip, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextButton, Textarea, Toolbar, CardFooter, AttackHeader, ArmorTile, ConditionList, ConditionPicker, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter, TileLabel, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2, keepSelection } from '../ui';
-import { characterDrop, matchEquipment, uid } from '../lib/rules-ui';
+import { Avatar, Box, Button, Card, Chip, Column, ConfirmButton, EmptyState, Field, Grid, GridItem, Input, LinkButton, LineBreak, List, ListItem, NumberStepper, Dropdown, InfoTip, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Textarea, CardDivider, CardFooter, AttackHeader, ArmorTile, ConditionList, ConditionPicker, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellDisclosure, SpellFilter, TileLabel, CombatCard, SheetCard, CardHint, SheetNameInput, SheetSubtitle, FieldAndAction, FeatureRow, FeatureHead, FeatureDisclosure, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2, keepSelection } from '../ui';
+import { characterDrop, uid } from '../lib/rules-ui';
 import { popOutSheet } from '../lib/windows';
 
 type Mode = 'normal' | 'advantage' | 'disadvantage';
@@ -66,7 +66,6 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const campaignStoreId = useStore(s => s.campaign?.id);
   const cid = Number(params.campaignId ?? campaignStoreId);
   const id = Number(charId ?? params.charId);
-  const openSheetInDock = useStore(s => s.openSheetInDock);
   const identity = useStore(s => s.identity)!;
   // Full refs for every derived value and lookup (R2); `offers` only for the pickers (spells, items, conditions).
   const refs = useDeriveRefs();
@@ -265,36 +264,38 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <P tone="muted">Equip a weapon to attack with it.</P>
             ) : (
               <Box scroll="x">
-                <Table>
-                  <TableHead>
-                    <TableRow variant="head">
-                      <TableHeaderCell>Attack</TableHeaderCell>
-                      <TableHeaderCell width="sm">Range</TableHeaderCell>
-                      <TableHeaderCell width="xs" center>Hit</TableHeaderCell>
-                      <TableHeaderCell width="md">Damage</TableHeaderCell>
-                      <TableHeaderCell width="lg" last>Notes</TableHeaderCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {d.attacks.map(a => (
-                      <TableRow key={a.id} variant="body">
-                        <TableCell tone="parch">{a.name}</TableCell>
-                        <TableCell size="xs" tone="muted" numeric>{a.range}</TableCell>
-                        <TableCell center>
-                          <RollChip kind="attack" onClick={e => rollD20(`1d20${fmtMod(a.bonus)}`, `${a.name} attack`, e)}>{fmtMod(a.bonus)}</RollChip>
-                        </TableCell>
-                        <TableCell>
-                          <RollChip kind="damage" onClick={() => roll(a.damage, `${a.name} damage (${a.damageType})`)}>
-                            {a.damage} <Caption as="span">{a.damageType}</Caption>
-                          </RollChip>
-                        </TableCell>
-                        <TableCell last size="xs" tone="muted">
-                          {[a.finesse ? 'Finesse' : '', a.mastery ? `Mastery: ${masteryName(a.mastery)}` : ''].filter(Boolean).join(' · ')}
-                        </TableCell>
+                <Card surface="single">
+                  <Table>
+                    <TableHead>
+                      <TableRow variant="head">
+                        <TableHeaderCell>Attack</TableHeaderCell>
+                        <TableHeaderCell width="sm">Range</TableHeaderCell>
+                        <TableHeaderCell width="xs" center>Hit</TableHeaderCell>
+                        <TableHeaderCell width="md">Damage</TableHeaderCell>
+                        <TableHeaderCell width="lg" last>Notes</TableHeaderCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHead>
+                    <TableBody>
+                      {d.attacks.map(a => (
+                        <TableRow key={a.id} variant="body">
+                          <TableCell tone="parch">{a.name}</TableCell>
+                          <TableCell size="xs" tone="muted" numeric>{a.range}</TableCell>
+                          <TableCell center>
+                            <RollChip kind="attack" onClick={e => rollD20(`1d20${fmtMod(a.bonus)}`, `${a.name} attack`, e)}>{fmtMod(a.bonus)}</RollChip>
+                          </TableCell>
+                          <TableCell>
+                            <RollChip kind="damage" onClick={() => roll(a.damage, `${a.name} damage (${a.damageType})`)}>
+                              {a.damage} <Caption as="span">{a.damageType}</Caption>
+                            </RollChip>
+                          </TableCell>
+                          <TableCell last size="xs" tone="muted">
+                            {[a.finesse ? 'Finesse' : '', a.mastery ? `Mastery: ${masteryName(a.mastery)}` : ''].filter(Boolean).join(' · ')}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Card>
               </Box>
             )}
           </Box>
@@ -363,7 +364,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
             <Box measure="md">
               <Grid columns={5} gap="xs">
                 {(['cp', 'sp', 'ep', 'gp', 'pp'] as const).map(k => (
-                  <Card as="label" key={k} surface="inset" textCenter column gap="xs">
+                  <Card as="label" key={k} surface="single" textCenter column gap="xs">
                     <Label as="span">{k}</Label>
                     <Input type="number" min={0} numeric align="center" value={draft.currency[k]} onChange={e => patch({ currency: { ...draft.currency, [k]: Math.max(0, Number(e.target.value) || 0) } })} />
                   </Card>
@@ -393,7 +394,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   )}
                   <Caption as="span" numeric className="whitespace-nowrap">{(it.weight * it.qty).toFixed(1)} lb</Caption>
                   <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
-                  <ConfirmButton variant="ghost" size="sm" label={`Drop ${it.name}`} idle={<Trash2 size="sm" />} armed="Drop?" onConfirm={() => setInv(inv.filter((_, j) => j !== i))} />
+                  <ConfirmButton variant="ghost" size="sm" label={`Drop ${it.name}`} idle={<Trash2 size="sm" />} armed="Drop" onConfirm={() => setInv(inv.filter((_, j) => j !== i))} />
                 </InventoryRow>
               ))}
             </List>
@@ -452,9 +453,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         {/* ---------- Header: portrait, name, level, XP; roll mode, hit dice, rests, map. ---------- */}
         <Card>
           <Row wrap>
-            {/* Stretch, so the auto-size portrait takes the height of the name/XP column beside it. */}
             <Row grow>
-              <Portrait size="auto" url={draft.portrait} disabled={!canEdit} onChange={url => patch({ portrait: url })} />
+              <Portrait url={draft.portrait} disabled={!canEdit} onChange={url => patch({ portrait: url })} />
               <Column grow>
                 <SheetNameInput value={draft.name} onChange={e => patch({ name: e.target.value })} maxLength={60} />
                 <SheetSubtitle>{draft.race} · {classSummary(draft, refs)}{background ? ` · ${background.name}` : ''}{draft.alignment?.trim() ? ` · ${draft.alignment}` : ''}</SheetSubtitle>
@@ -559,6 +559,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                       onRoll={e => rollD20('1d20', 'Death save', e)} />
                   )}
                 </SheetSection>
+                <CardDivider split />
                 <SheetSection>
                   <Row justify="space-between">
                     <TileLabel>Conditions</TileLabel>
@@ -613,25 +614,23 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
           <GridItem rowSpan={{ '@1200': 2 }} column>
             <SheetCard grow>
               <SkillHeader />
-              <Box as="ul" grow scroll="y">
-                {SKILLS.map(s => {
-                  const v = d.skills[s.id];
-                  return (
-                    <SkillRow key={s.id} name={s.name} ability={s.ability} proficient={v.proficient} expertise={v.expertise} valueText={fmtMod(v.value)}
-                      onProficiency={() => {
-                        const profs = new Set(draft.skillProfs);
-                        v.proficient ? profs.delete(s.id) : profs.add(s.id);
-                        patch({ skillProfs: [...profs], skillExpertise: draft.skillExpertise.filter(x => x !== s.id || profs.has(s.id)) });
-                      }}
-                      onExpertise={() => {
-                        const ex = new Set(draft.skillExpertise);
-                        v.expertise ? ex.delete(s.id) : ex.add(s.id);
-                        patch({ skillExpertise: [...ex] });
-                      }}
-                      onRoll={e => skill(s.id, e)} />
-                  );
-                })}
-              </Box>
+              {SKILLS.map(s => {
+                const v = d.skills[s.id];
+                return (
+                  <SkillRow key={s.id} name={s.name} ability={s.ability} proficient={v.proficient} expertise={v.expertise} valueText={fmtMod(v.value)}
+                    onProficiency={() => {
+                      const profs = new Set(draft.skillProfs);
+                      v.proficient ? profs.delete(s.id) : profs.add(s.id);
+                      patch({ skillProfs: [...profs], skillExpertise: draft.skillExpertise.filter(x => x !== s.id || profs.has(s.id)) });
+                    }}
+                    onExpertise={() => {
+                      const ex = new Set(draft.skillExpertise);
+                      v.expertise ? ex.delete(s.id) : ex.add(s.id);
+                      patch({ skillExpertise: [...ex] });
+                    }}
+                    onRoll={e => skill(s.id, e)} />
+                );
+              })}
               <CardHint>Click a dot to toggle proficiency.</CardHint>
               <CardFooter>Skills</CardFooter>
             </SheetCard>
@@ -639,7 +638,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
 
           {/* Tabbed primary box: fixed tab bar and chip row, one scroll region. */}
           <GridItem colSpan={{ '@xl': 2, '@1200': 1 }} column>
-            <SheetCard grow bleed tall>
+            <SheetCard grow tall>
               <SheetTabBar label="Character sections">
                 {SHEET_TABS.map(t => (
                   <Tab key={t.id} variant="underline" id={`${tabsId}-tab-${t.id}`} selected={tab === t.id} onSelect={() => setTab(t.id)}>{t.label}</Tab>
@@ -674,10 +673,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   <P tone="muted">Read-only: only the owner or the GM can edit this sheet.</P>
                 )}
               </Row>
-              <Row wrap>
-                <Button size="sm" onClick={() => openSheetInDock(id)}><PanelRight size="sm" /> Open to the side</Button>
-                <Button size="sm" onClick={() => popOutSheet(cid, id)}><AppWindow size="sm" /> Pop out</Button>
-              </Row>
+              <Button size="sm" onClick={() => popOutSheet(cid, id)}><AppWindow size="sm" /> Pop out</Button>
             </Row>
             {sheetContent}
           </Column>
@@ -691,12 +687,12 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
 
 // ------------------------------------------------------------------------------------
 
-/** Portrait upload. The page owns the upload and its busy state; the frame and caption come from the library. */
-function Portrait({ url, onChange, disabled, size }: { url: string | null; onChange: (u: string | null) => void; disabled: boolean; size: 'sm' | 'md' | 'auto' }) {
+/** Portrait upload, shown as the character's map token. The page owns the upload and its busy state; the frame and caption come from the library. */
+function Portrait({ url, onChange, disabled }: { url: string | null; onChange: (u: string | null) => void; disabled: boolean }) {
   const [busy, setBusy] = useState(false);
   const showToast = useStore(s => s.showToast);
   return (
-    <ImageUpload src={url} size={size} disabled={disabled} busy={busy} label={busy ? 'Uploading…' : 'Portrait'}
+    <Avatar shape="token" src={url} alt="Portrait" label={busy ? 'Uploading…' : 'Portrait'} busy={busy} disabled={disabled}
       onFile={async file => {
         setBusy(true);
         try { const { url: u } = await api.upload(file); onChange(u); } catch (err) { showToast((err as Error).message, 'error'); } finally { setBusy(false); }
@@ -732,7 +728,7 @@ function SpellPicker({ known, cls, character, refs, allSpells, ruleset, onChange
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [allSpells, cls, onList, ruleset, q, level]);
   if (!open) return <Button size="sm" block onClick={() => setOpen(true)}><Plus size="sm" /> Add spells to your list</Button>;
   return (
-    <Card surface="inset" column gap="sm">
+    <Card surface="single" column gap="sm">
       <Row gap="sm" align="stretch">
         <Input grow placeholder="Search class spells" value={q} onChange={e => setQ(e.target.value)} />
         <Dropdown<'all' | number> width="28" value={level} onChange={setLevel}
@@ -767,7 +763,7 @@ function SpellRow({ spell: s, mod, dc, slotsLeft, onCast, onRoll, onRollD20, onR
   const castLevels = [s.level, ...Array.from({ length: 9 - s.level }, (_, i) => s.level + 1 + i)].filter(l => l >= 1 && (slotsLeft[l - 1] ?? 0) > 0);
   const [lvl, setLvl] = useState(castLevels[0] ?? s.level);
   return (
-    <Card as="li" surface="inset">
+    <Card as="li" surface="single">
       <Row gap="sm">
         {s.level > 0 && <Chip as="button" tone={prepared ? 'gold' : 'plain'} pressed={prepared} onClick={onPrepare}>{prepared ? 'prepared' : 'not prepared'}</Chip>}
         <SpellDisclosure open={open} onClick={() => setOpen(o => !o)}>

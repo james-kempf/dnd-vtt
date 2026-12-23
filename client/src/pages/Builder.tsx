@@ -192,7 +192,7 @@ export default function Builder() {
         <Row as="ol" wrap gap="sm" align="stretch">
           {STEPS.map((s, i) => (
             <ListItem key={s}>
-              <Chip as="button" size="lg" selected={i === step} tone={i < step ? 'plain' : 'muted'} onClick={() => i <= step && setStep(i)}>
+              <Chip as="button" size="lg" selected={i === step} tone={i < step ? 'plain' : 'muted'} className={i > step ? 'cursor-not-allowed' : undefined} onClick={() => i <= step && setStep(i)}>
                 <Caption as="span" tone="inherit" numeric>{i + 1}</Caption> {s}
               </Chip>
             </ListItem>
@@ -479,7 +479,7 @@ function SpellStep({ draft, update, refs, cls, ruleset, onList }: { draft: Chara
     <Box column gap="lg">
       <P tone="muted">Pick the spells {cls.name.toLowerCase()}s start with. Your sheet lets you change them later. {known.size} chosen.</P>
       <Input placeholder="Filter spells…" value={q} onChange={e => setQ(e.target.value)} />
-      <Box scroll="both" maxHeight="list" className="pr-1">
+      <Box scroll="both" maxHeight="list">
         <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="sm">
           {list.map(s => (
             <ListItem key={s.id}>

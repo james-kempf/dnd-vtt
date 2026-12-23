@@ -1,12 +1,13 @@
 // Entry screen: who you are, which campaign, and whether you sit as GM or a player.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Crown, Plus, Swords, Trash2, UserRound } from '../ui/icons';
+import { Crown, Info, Plus, Swords, Trash2, UserRound } from '../ui/icons';
 import { api } from '../lib/api';
 import { useStore } from '../lib/store';
 import { bindSocket, leaveCampaign, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord, Ruleset } from '../../../shared/types';
 import { RULESET_LABEL } from '../lib/ruleset';
+import { WelcomeTour } from '../components/WelcomeTour';
 import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Input, List, ListItem, Page, PageBody, Row, Section, Toolbar, confirmDialog, H1, H2, H3, P, Caption, Label } from '../ui';
 
 export default function Lobby() {
@@ -14,6 +15,8 @@ export default function Lobby() {
   const identity = useStore(s => s.identity);
   const setIdentity = useStore(s => s.setIdentity);
   const showToast = useStore(s => s.showToast);
+  const tourOpen = useStore(s => s.tourOpen);
+  const setTourOpen = useStore(s => s.setTourOpen);
   const [name, setName] = useState(identity?.name ?? '');
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [newName, setNewName] = useState('');
@@ -38,9 +41,10 @@ export default function Lobby() {
   };
 
   const joinAsPlayer = async (c: CampaignSummary) => {
-    if (!ensureName()) return;
+    const n = ensureName(); if (!n) return;
     const data = await api.campaign(c.id);
-    setPick({ campaign: c, characters: data.characters });
+    // The server refuses anyone else's character on join; this only leaves them off the list.
+    setPick({ campaign: c, characters: data.characters.filter(ch => ch.owner === n) });
   };
 
   const choose = (c: CampaignSummary, characterId: number | null) => {
@@ -63,7 +67,10 @@ export default function Lobby() {
         <PageBody>
           <Column gap="2xl" className="mx-auto max-w-2xl">
             <Section>
-              <Label className="mb-3">Local tabletop · D&amp;D</Label>
+              <Row justify="space-between" className="mb-3">
+                <Label>Local tabletop · D&amp;D</Label>
+                <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setTourOpen(true)}><Info size="sm" /> Take the tour</Button>
+              </Row>
               <H1>Grimoire</H1>
               <Card mt="2xl">
                 <Field label="Your name">
@@ -120,25 +127,35 @@ export default function Lobby() {
         </PageBody>
       </Page>
 
+      {tourOpen && <WelcomeTour onClose={() => setTourOpen(false)} />}
+
       {pick && (
         <Dialog title={`Sit down at ${pick.campaign.name}`} onClose={() => setPick(null)}>
           <Column gap="lg">
-            <P tone="muted">Choose the character you play, or sit as an observer.</P>
-            <List gap="sm">
-              {pick.characters.map(ch => (
-                <ListItem key={ch.id}>
-                  <Card as="button" surface="inset" onClick={() => choose(pick.campaign, ch.id)}>
-                    <Row gap="md" as="span">
-                      <Avatar size="sm" tone="plain" initial={(ch.data.name || '?').slice(0, 1)} />
-                      <Column grow as="span" gap="none">
-                        <P as="span" tone="parch" className="block">{ch.data.name || 'Unnamed'}</P>
-                        <Caption as="span">Level {ch.data.level} · played by {ch.owner}</Caption>
-                      </Column>
-                    </Row>
-                  </Card>
-                </ListItem>
-              ))}
-            </List>
+            {pick.characters.length === 0 ? (
+              <EmptyState icon={<UserRound size="lg" />} title="No characters of yours yet">
+                {`Nothing here was created by "${name.trim()}". Create a character, or sit as an observer.`}
+              </EmptyState>
+            ) : (
+              <>
+                <P tone="muted">Choose the character you play, or sit as an observer.</P>
+                <List gap="sm">
+                  {pick.characters.map(ch => (
+                    <ListItem key={ch.id}>
+                      <Card as="button" surface="inset" onClick={() => choose(pick.campaign, ch.id)}>
+                        <Row gap="md" as="span">
+                          <Avatar size="sm" fallback={(ch.data.name || '?').slice(0, 1)} />
+                          <Column grow as="span" gap="none">
+                            <P as="span" tone="parch" className="block">{ch.data.name || 'Unnamed'}</P>
+                            <Caption as="span">Level {ch.data.level}</Caption>
+                          </Column>
+                        </Row>
+                      </Card>
+                    </ListItem>
+                  ))}
+                </List>
+              </>
+            )}
             <Row wrap align="stretch">
               <Button onClick={() => choose(pick.campaign, null)}>Observe only</Button>
               <Button variant="primary" onClick={() => { setPick(null); const c = pick.campaign; setIdentity({ name: name.trim(), role: 'player', characterId: null }); navigate(`/c/${c.id}/characters/new`); }}>

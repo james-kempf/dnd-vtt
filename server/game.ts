@@ -3,11 +3,12 @@
 import { db, json } from './db';
 import type {
   Scene, SceneSummary, Token, Role, Combat, ChatEntry, CharacterRecord, CharacterData,
-  RefData, CombatEntry, HpBars, Explored, FogOp,
+  RefData, HpBars, Explored, FogOp,
 } from '../shared/types';
 import { CHAT_CAP, DEFAULT_HP_BARS } from '../shared/types';
 import { deriveCharacter, normalizeCharacter } from '../shared/character';
-import { darkvisionFeet, emptyMask, encodeMask, fillFogShape, fillPolygon, litAreas, playerSight, tokenInSight, type Mask } from '../shared/vision';
+import { readCombat } from '../shared/initiative';
+import { clearOfFog, darkvisionFeet, emptyMask, encodeMask, fillFogShape, fillPolygon, litAreas, playerSight, tokenInSight, type Mask } from '../shared/vision';
 
 export const sceneRow = (id: number) =>
   db.prepare('SELECT data FROM scenes WHERE id = ?').get(id) as { data: string } | undefined;
@@ -37,7 +38,7 @@ export function createScene(campaignId: number, name: string, mapUrl: string | n
   const base: Scene = {
     id: 0, campaignId, name, mapUrl, mapWidth: width, mapHeight: height,
     gridPx: 70, offsetX: 0, offsetY: 0, ftPerCell: 5, gridType: 'square', gridColor: '#c9a85c', gridOpacity: 0.35,
-    layers: { map: true, grid: true, secret: true, tokens: true, fog: true },
+    layers: { map: true, grid: true, tokens: true, fog: true },
     fog: [], tokens: [], drawings: [],
   };
   const info = db.prepare('INSERT INTO scenes (campaign_id, name, data) VALUES (?, ?, ?)')
@@ -62,7 +63,6 @@ export function viewFor(scene: Scene, role: Role, characterId: number | null, re
     ...rest,
     tokens: scene.tokens.filter(t => playerCanSee(scene, t, vision)).map(t => tokenFor(t, role, bars)),
     drawings: scene.drawings.filter(d => !d.gmOnly),
-    layers: { ...scene.layers, secret: false },
     sight: vision,
     explored,
   };
@@ -212,9 +212,39 @@ export function addChat(campaignId: number, entry: Omit<ChatEntry, 'id' | 'ts'>)
   })();
 }
 
+export interface Placed { token: Token; scene: Scene }
+
+/** The campaign's tokens with these ids and the scene each is in: `known` (a scene already loaded) first, then the live
+ *  scene, then the others, no further than needed. */
+export function findTokens(campaignId: number, ids: Iterable<string>, known?: Scene): Map<string, Placed> {
+  const want = new Set(ids);
+  const found = new Map<string, Placed>();
+  const take = (scene: Scene) => {
+    for (const token of scene.tokens) if (want.delete(token.id)) found.set(token.id, { token, scene });
+  };
+  if (known) take(known);
+  if (!want.size) return found;
+  const rows = db.prepare(`SELECT s.data FROM scenes s JOIN campaigns c ON c.id = s.campaign_id
+                           WHERE s.campaign_id = ? AND s.id != ? ORDER BY s.id = c.active_scene_id DESC, s.id`);
+  for (const r of rows.iterate(campaignId, known?.id ?? 0) as IterableIterator<{ data: string }>) {
+    take(json<Scene>(r.data));
+    if (!want.size) break;
+  }
+  return found;
+}
+
 export function getCombat(campaignId: number): Combat {
   const row = db.prepare('SELECT data FROM combat WHERE campaign_id = ?').get(campaignId) as { data: string } | undefined;
-  return row ? json<Combat>(row.data) : { active: false, round: 0, turn: 0, entries: [] };
+  const raw = row ? json<{ entries?: { tokenId: string }[] }>(row.data) : null;
+  const legacy = raw?.entries?.length ? findTokens(campaignId, raw.entries.map(e => e.tokenId)) : null;
+  return readCombat(raw, id => legacy?.get(id)?.token);
+}
+
+/** Whether the turn tracker may show a player this token: one they receive and that the manual fog, which only the
+ *  canvas paints over tokens, does not cover. Player characters always, unless the GM hides them. */
+export function trackerShows(scene: Scene, t: Token, vision: number[][] | null): boolean {
+  if (!playerCanSee(scene, t, vision)) return false;
+  return t.kind === 'pc' || (scene.layers.tokens && (vision !== null || clearOfFog(scene, t)));
 }
 
 export function saveCombat(campaignId: number, c: Combat): void {
@@ -229,27 +259,6 @@ export function tokensOnlyIn(scene: Scene | null, campaignId: number): Set<strin
   const rows = db.prepare('SELECT data FROM scenes WHERE campaign_id = ? AND id != ?').all(campaignId, scene?.id ?? 0) as { data: string }[];
   for (const r of rows) for (const t of json<Scene>(r.data).tokens) ids.delete(t.id);
   return ids;
-}
-
-/**
- * Combat without the entries of the given tokens; the same object when none of them is in it. The current turn
- * stays with the same combatant; if that one is removed it passes to the next remaining entry, wrapping to the
- * top of the order (and the next round) as combat:next does.
- */
-export function dropCombatants(c: Combat, tokenIds: Set<string>): Combat {
-  const entries = c.entries.filter(e => !tokenIds.has(e.tokenId));
-  if (entries.length === c.entries.length) return c;
-  const current = c.entries[c.turn];
-  // Entries before the current one that remain: the current entry's new index, or the next remaining one's.
-  let turn = c.entries.slice(0, c.turn).filter(e => !tokenIds.has(e.tokenId)).length;
-  let round = c.round;
-  if (current && tokenIds.has(current.tokenId) && turn >= entries.length && entries.length) { turn = 0; round += 1; }
-  return { ...c, round, turn: entries.length ? Math.min(turn, entries.length - 1) : 0, entries };
-}
-
-/** Highest initiative first; ties keep insertion order (SRD suggests DEX tie-break, we keep it simple). */
-export function sortEntries(entries: CombatEntry[]): CombatEntry[] {
-  return [...entries].sort((a, b) => b.initiative - a.initiative);
 }
 
 export function getCharacters(campaignId: number): CharacterRecord[] {

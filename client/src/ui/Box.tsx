@@ -4,8 +4,6 @@ import { SPACE, type Space } from './space';
 
 // Box model for a plain container: padding, flex fill, scroll regions, measure and motion.
 // Every class is a literal so Tailwind scans it. Card, Box and the sheet components build on boxClass.
-// One inset token for every sheet card: 16px sides below 1200px, 20px from 1200px of the container.
-export const INSET = 'px-4 @[1200px]:px-5';
 
 const BOX = {
   // Named padding sets owned here, beside the Space scale.

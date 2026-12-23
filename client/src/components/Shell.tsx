@@ -1,6 +1,6 @@
 // Campaign chrome: a slim icon rail for the workspaces (settings pinned at its foot), and one docked right panel. The panel
-// header holds the campaign name, live status, players and collapse; below it are the log and sound
-// tabs, plus a character sheet when one is opened to the side. The dice tray floats at the bottom left.
+// header holds the campaign name, live status, players and collapse; below it are the log and the
+// GM's tokens and sound tabs, plus the sheet of the character being played. The dice tray floats at the bottom left.
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Anvil, BookOpen, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Settings, Sword, Users, Wifi, WifiOff } from '../ui/icons';

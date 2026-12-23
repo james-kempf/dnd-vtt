@@ -13,6 +13,7 @@ no external requests. Campaigns, characters, homebrew content, custom monsters a
   cone, circle, cube and line templates, freehand drawing, pings. Right-click while dragging a token to drop
   waypoints: each leg and the total are measured, and on release the token walks the route for everyone, revealing
   dynamic fog at every waypoint. Escape during a drag puts the token back.
+  Shift-click selects several tokens; dragging one of them moves them all, in formation.
 - **Fog of war**: brush, rectangle, circle and polygon, reveal or hide. Players only receive what the GM revealed.
 - **Dynamic fog (line of sight)**: turn it on per scene in scene settings. The GM draws walls and doors on the map
   (click a door with the select tool to open or close it; a door placed on a wall replaces that part of it,
@@ -25,8 +26,10 @@ no external requests. Campaigns, characters, homebrew content, custom monsters a
   per scene, shared by all players and stay dimmed when out of sight; "Cover the whole map" clears them, and the GM's
   manual fog reveals count as explored too. The GM sees what all player characters see together, with explored areas
   dimmed and unexplored ones slightly darker. Players never receive the walls, only their sight.
-- **Secret layer and hidden tokens**: filtered on the server, so players never receive them.
-- **Initiative**: the server rolls it (so the table cannot forge it), sorts it, highlights the active token, and counts rounds.
+- **Secret layer and hidden tokens**: filtered on the server, so players never receive them. The GM always
+  sees them on the map, dimmed with a dashed ring, unless the Tokens layer is off.
+- **Initiative**: a strip of portraits across the top of the map. The server rolls it (so the table cannot forge it), sorts it and
+  counts rounds. Creatures with the same stat block share one roll and one turn; the GM can split one off.
 - **Bestiary**: searchable SRD monsters (filter by name, CR, type). Parchment stat blocks with clickable attack
   and damage rolls. Custom monsters with token art are made on the Homebrew page.
 - **Homebrew**: create, edit and delete a campaign's own spells, feats, races, backgrounds, classes (features by
@@ -93,11 +96,13 @@ To keep it running in the background, use your OS's service manager or `pm2`.
 
 1. **Lobby**: enter a name. Create a campaign.
    - **Run as GM** opens the table with full control.
-   - **Play** asks which character you play (or observe).
-2. **GM**: open **Table**, upload a battlemap in **Scene settings**, calibrate the grid, and drop tokens from
-   **Bestiary** or **Characters** onto the map. Right-click or double-click a token for HP, conditions, size and visibility.
-3. **Players** claim a character on join. They can move their own token, roll, and edit their sheet.
-4. Use **Show to players** in the scene bar to put a scene on every screen.
+   - **Play** asks which of the characters you created you play (or observe).
+2. **GM**: open **Table**, upload a battlemap in **Layers and scene settings**, calibrate the grid, and drop tokens from
+   **Bestiary**, or characters from the side panel's **Tokens** tab, onto the map. Right-click or double-click a token for HP, conditions, size and visibility.
+3. **Players** claim one of their own characters on join; its sheet is a tab in the side panel, beside the log. They can
+   move their own token, roll, and edit their sheet.
+4. **Layers and scene settings** in the bottom toolbar also turns the scene's layers on and off, switches
+   between scenes and creates new ones; **Show to players** there puts the scene on every screen.
 
 ### Keyboard shortcuts (on the Table)
 

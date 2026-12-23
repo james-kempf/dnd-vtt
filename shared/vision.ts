@@ -251,12 +251,42 @@ export function playerSight(scene: Scene, characterId: number | null, darkvision
   return out;
 }
 
-/** Whether any part of a token is in sight: its centre or a point a quarter in from each corner of its footprint. */
-export function tokenInSight(scene: Scene, t: Token, sight: number[][]): boolean {
+/** A token's centre and four points around it: it shows when any of them does. */
+function samplePoints(scene: Scene, t: Token): P[] {
   const s = t.size * scene.gridPx;
   const samples: P[] = [tokenCenter(scene, t)];
   for (const fx of [0.25, 0.75]) for (const fy of [0.25, 0.75]) samples.push({ x: t.x + s * fx, y: t.y + s * fy });
+  return samples;
+}
+
+/** Whether any part of a token is in sight: its centre or a point a quarter in from each corner of its footprint. */
+export function tokenInSight(scene: Scene, t: Token, sight: number[][]): boolean {
+  const samples = samplePoints(scene, t);
   return sight.some(poly => samples.some(p => pointInPolygon(p.x, p.y, poly)));
+}
+
+/** Whether a point lies in a manual fog shape. */
+function inFogShape(x: number, y: number, sh: FogOp['shape']): boolean {
+  if (sh.type === 'poly') return pointInPolygon(x, y, sh.points);
+  if (sh.type === 'circle') return Math.hypot(x - sh.x, y - sh.y) <= sh.r;
+  const p = sh.points;
+  if (p.length === 2) return Math.hypot(x - p[0], y - p[1]) <= sh.r;
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const dx = p[i + 2] - p[i], dy = p[i + 3] - p[i + 1];
+    const k = Math.max(0, Math.min(1, ((x - p[i]) * dx + (y - p[i + 1]) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(x - p[i] - k * dx, y - p[i + 1] - k * dy) <= sh.r) return true;
+  }
+  return false;
+}
+
+/** Whether any part of a token (tokenInSight's samples) shows through the GM's manual fog: the newest shape over a
+ *  point decides, and a map without any is covered. */
+export function clearOfFog(scene: Scene, t: Token): boolean {
+  if (!scene.layers.fog) return true;
+  return samplePoints(scene, t).some(p => {
+    for (let i = scene.fog.length - 1; i >= 0; i--) if (inFogShape(p.x, p.y, scene.fog[i].shape)) return scene.fog[i].kind === 'reveal';
+    return false;
+  });
 }
 
 // ----- explored areas -----

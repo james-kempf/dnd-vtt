@@ -19,6 +19,21 @@ export function snapTopLeft(scene: Scene, x: number, y: number, size: number): {
   };
 }
 
+/** Where tokens dragged together by (dx, dy) land; the first is the one held. All move by the same step, so they keep
+ *  their arrangement (hex centres are a lattice, so the step between two of them fits every other). The step snaps the
+ *  held token, or another one when the held one is off the grid, so tokens on the grid stay on it. */
+export function snapGroup(scene: Scene, tokens: { x: number; y: number; size: number }[], dx: number, dy: number): { x: number; y: number }[] {
+  // Positions are whole pixels, hex centres are not: this close to the grid is on it.
+  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2;
+  const ref = tokens.find(t => near(snapTopLeft(scene, t.x, t.y, t.size), t)) ?? tokens[0];
+  const to = snapTopLeft(scene, ref.x + dx, ref.y + dy, ref.size);
+  return tokens.map(t => {
+    const p = { x: t.x + to.x - ref.x, y: t.y + to.y - ref.y };
+    const q = snapTopLeft(scene, p.x, p.y, t.size);
+    return near(p, q) ? q : p; // takes out the rounding, which would add up over many moves
+  });
+}
+
 /** Flat-top hexes: circumradius R = gridPx / 2; odd columns sit half a row lower. */
 export function hexGeom(scene: Scene) {
   const R = scene.gridPx / 2;
@@ -44,6 +59,23 @@ export function nearestHexCenter(px: number, py: number, scene: Scene): { x: num
 }
 
 export const isOdd = (n: number) => ((n % 2) + 2) % 2 === 1;
+
+/** Grid size and offset from a line of `px` map pixels that spans `feet`, starting on a grid corner: a line crossing on
+ *  squares, the left corner of a hex on flat-top hexes (a hex has corners of two kinds, so the rule names one). A cell
+ *  is measured centre to centre, as movement counts it. The offset follows the rounded, clamped size. */
+export function calibrateGrid(scene: Pick<Scene, 'gridType' | 'ftPerCell'>, corner: { x: number; y: number }, px: number, feet: number): Pick<Scene, 'gridPx' | 'offsetX' | 'offsetY'> {
+  const pitch = (px * scene.ftPerCell) / feet;
+  const hex = scene.gridType === 'hex';
+  const gridPx = Math.max(20, Math.min(200, Math.round(hex ? pitch / (SQRT3 / 2) : pitch)));
+  if (!hex) return { gridPx, offsetX: wrap(corner.x, gridPx), offsetY: wrap(corner.y, gridPx) };
+  // The offset is a hex centre. One column over is half a row down, so moving it by whole columns keeps the same grid.
+  const R = gridPx / 2, colW = 1.5 * R, rowH = SQRT3 * R;
+  const x = corner.x + R;
+  return { gridPx, offsetX: wrap(x, colW), offsetY: wrap(corner.y - Math.floor(x / colW) * (rowH / 2), rowH) };
+}
+
+/** `v` moved into [0, period). */
+const wrap = (v: number, period: number) => { const o = ((v % period) + period) % period; return o < period ? o : 0; };
 
 /** Hex cell coordinates (odd-q offset) for a point. */
 export function hexCell(px: number, py: number, scene: Scene): { col: number; row: number } {

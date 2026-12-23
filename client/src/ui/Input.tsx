@@ -11,7 +11,7 @@ const INPUT = {
   grow: 'flex-1',
   width: {
     full: 'w-full',
-    '20': 'w-20', '24': 'w-24', '28': 'w-28', '32': 'w-32', '36': 'w-36', '44': 'w-44',
+    '14': 'w-14', '20': 'w-20', '24': 'w-24', '28': 'w-28', '32': 'w-32', '36': 'w-36', '44': 'w-44',
   },
   size: { sm: 'py-1 text-sm', md: '', lg: 'text-base' },
   leadingIcon: 'pl-9',
@@ -34,6 +34,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   /** Tabular figures, for values that are read as numbers. */
   numeric?: boolean;
   align?: keyof typeof INPUT.align;
+  /** Default `full`. Set a fixed width here: a `w-*` class loses to the default. */
   width?: InputWidth;
   /** Takes the remaining space in a flex row. */
   grow?: boolean;

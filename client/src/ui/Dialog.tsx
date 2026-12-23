@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { X } from './icons';
 import { Button } from './Button';
 import { cx } from './cx';
@@ -24,14 +24,15 @@ export type DialogSize = Extract<Size, keyof typeof DIALOG.size>;
 /**
  * Modal dialog. A press on the backdrop or Escape closes it. On mount, focus moves to the first
  * focusable control in the frame (or the frame itself) without scrolling, so the header stays in view;
- * on unmount, focus returns to the element that had it before. Tab is not trapped. With dialogs stacked, Escape
- * closes only the top one.
+ * on unmount, focus returns to the element that had it before. Tab is not trapped unless `trapFocus` is set, which
+ * keeps it cycling inside the frame and marks the dialog as modal. With dialogs stacked, Escape closes only the top one.
  */
-export function Dialog({ title, onClose, size = 'md', children }: {
-  title: string; onClose: () => void; size?: DialogSize; children: ReactNode;
+export function Dialog({ title, onClose, size = 'md', trapFocus = false, children }: {
+  title: string; onClose: () => void; size?: DialogSize; trapFocus?: boolean; children: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const token = useRef(Symbol('dialog')).current;
+  const titleId = useId();
 
   useEffect(() => {
     openDialogs.push(token);
@@ -52,12 +53,22 @@ export function Dialog({ title, onClose, size = 'md', children }: {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose, token]);
 
+  const cycleTab = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'Tab') return;
+    const items = [...frameRef.current!.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => !el.matches(':disabled'));
+    const [from, to] = e.shiftKey ? [items[0], items.at(-1)] : [items.at(-1), items[0]];
+    if (document.activeElement !== from && document.activeElement !== frameRef.current) return;
+    e.preventDefault();
+    to?.focus();
+  };
+
   return (
     <div className={DIALOG.overlay} onMouseDown={onClose}>
-      <div ref={frameRef} tabIndex={-1} className={cx(DIALOG.frame, DIALOG.size[size])} onMouseDown={e => e.stopPropagation()}>
+      <div ref={frameRef} tabIndex={-1} role="dialog" aria-modal={trapFocus || undefined} aria-labelledby={titleId}
+        onKeyDown={trapFocus ? cycleTab : undefined} className={cx(DIALOG.frame, DIALOG.size[size])} onMouseDown={e => e.stopPropagation()}>
         <div className={DIALOG.header}>
-          <h2 className={DIALOG.title}>{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}><X size="md" /></Button>
+          <h2 id={titleId} className={DIALOG.title}>{title}</h2>
+          <Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}><X size="md" /></Button>
         </div>
         <div className={DIALOG.body} data-dialog-body>{children}</div>
       </div>

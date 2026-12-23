@@ -120,7 +120,7 @@ export default function Spells() {
                         <Card as="button" selected={active}
                           onClick={() => pick(s.id)}>
                           <Row as="span" gap="md">
-                            <Avatar initial={s.level === 0 ? 'C' : String(s.level)} />
+                            <Avatar fallback={s.level === 0 ? 'C' : String(s.level)} />
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
                                 <P as="span" tone="parch" className="block">{s.name}</P>

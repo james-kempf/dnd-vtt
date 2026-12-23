@@ -1,7 +1,7 @@
 // The single live connection. Same origin as the page (Vite proxies in dev, Express in prod),
 // so it works from any device on the LAN with no configuration.
 import { io, type Socket } from 'socket.io-client';
-import type { CharacterData, ChatEntry, ClientToServer, CombatEntry, Drawing, FogOp, Token, HpBars, Role, Ruleset, Scene, Snapshot, SoundAsset } from '../../../shared/types';
+import type { CharacterData, ChatEntry, ClientToServer, Drawing, FogOp, Token, HpBars, Role, Ruleset, Scene, Snapshot, SoundAsset } from '../../../shared/types';
 import { useStore } from './store';
 import { bus } from './bus';
 import { playTrack, stopTrack, stopAll } from './audio';
@@ -29,6 +29,12 @@ const emit: Emit = (event, ...args) => {
   if (event === 'character:save') {
     const id = (args[0] as { characterId: number }).characterId;
     const i = held.findIndex(h => h.event === event && (h.args[0] as { characterId: number }).characterId === id);
+    if (i >= 0) held.splice(i, 1);
+  }
+  // Likewise a token's newest position: a group being dragged would push everything else out of the queue.
+  if (event === 'token:move') {
+    const { sceneId, id } = args[0] as { sceneId: number; id: string };
+    const i = held.findIndex(h => h.event === event && (h.args[0] as { sceneId: number; id: string }).sceneId === sceneId && (h.args[0] as { id: string }).id === id);
     if (i >= 0) held.splice(i, 1);
   }
   held.push({ event, args });
@@ -81,9 +87,13 @@ export const live = {
   clearDrawings: (sceneId: number, onlyMine = false) => emit('drawing:clear', { sceneId, onlyMine }),
   removeDrawing: (sceneId: number, id: string) => emit('drawing:remove', { sceneId, id }),
   moveDrawing: (sceneId: number, id: string, x: number, y: number) => emit('drawing:move', { sceneId, id, x, y }),
-  setCombat: (entries: CombatEntry[]) => emit('combat:set', { entries }),
-  addToCombat: (entries: { tokenId: string; name: string; bonus: number }[]) => emit('combat:add', { entries }),
+  addToCombat: (entries: { tokenId: string; bonus: number }[]) => emit('combat:add', { entries }),
+  removeFromCombat: (tokenIds: string[]) => emit('combat:remove', { tokenIds }),
+  setInitiative: (turnId: string, initiative: number) => emit('combat:initiative', { turnId, initiative }),
+  moveTurn: (turnId: string, dir: 1 | -1) => emit('combat:move', { turnId, dir }),
+  splitFromTurn: (tokenId: string, split: boolean) => emit('combat:split', { tokenId, split }),
   nextTurn: () => emit('combat:next'),
+  prevTurn: () => emit('combat:prev'),
   endCombat: () => emit('combat:end'),
   saveCharacter: (characterId: number, data: CharacterData) => emit('character:save', { characterId, data }),
   deleteCharacter: (characterId: number) => request<object>('character:delete', { characterId }),

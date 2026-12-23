@@ -1,4 +1,4 @@
-// Helpers shared by roster, sheet and bestiary: drag payloads, roll labels, item matching.
+// Helpers shared by roster, dock, sheet and bestiary: drag payloads, roll labels, item matching.
 import type { CharacterRecord, ClassDef, EquipmentRef, RefData, Derived, InventoryItem } from '../../../shared/types';
 import { deriveCharacter } from '../../../shared/character';
 import type { DropPayload } from '../vtt/MapCanvas';

@@ -51,7 +51,7 @@ export function buttonClass({ variant = 'default', size = 'md', icon = false, bl
   return cx(BUTTON.base, BUTTON.variant[variant], icon ? BUTTON.icon[size] : BUTTON.size[size], block && BUTTON.block, selected && BUTTON.selected, grow && BUTTON.grow, className);
 }
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle;
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle & { ref?: Ref<HTMLButtonElement> };
 
 export function Button({ variant, size, icon, block, selected, grow, className, ...rest }: ButtonProps) {
   return <button className={buttonClass({ variant, size, icon, block, selected, grow, className })} {...rest} />;

@@ -17,8 +17,9 @@ import { applyXpAward, guardCharacterSave, parseXpAward } from '../shared/rules'
 import { isRuleset, monstersForRuleset, withRuleset } from '../shared/ruleset';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
 import { CONTENT_SCHEMAS, isContentType, newHomebrewId, validateContent } from '../shared/content';
+import { addToCombat, bundleKey, dropMembers, emptyCombat, isDown, moveTurn, playerCombat, rejoinMember, setInitiative, splitMember, stepTurn, turnName } from '../shared/initiative';
 import type {
-  CampaignSummary, CharacterData, ChatEntry, ClassDef, Combat, ContentEntry, ContentType, Drawing, FogOp, HomebrewOptionGroup, HomebrewSubclass, MonsterDef, Role,
+  CampaignSummary, CharacterData, ChatEntry, ClassDef, Combat, CombatTurn, ContentEntry, ContentType, Drawing, FogOp, HomebrewOptionGroup, HomebrewSubclass, MonsterDef, Role,
   Scene, SoundAsset, Snapshot, Token, Wall,
 } from '../shared/types';
 import { isDiceThemeId } from '../shared/types';
@@ -328,7 +329,7 @@ if (fs.existsSync(clientDist)) {
 // =====================================================================
 // Live session (Socket.io)
 // =====================================================================
-interface Session { socket: Socket; campaignId: number | null; role: Role; name: string; characterId: number | null }
+interface Session { socket: Socket; campaignId: number | null; role: Role; name: string; characterId: number | null; /** The combat view last sent, as JSON. */ combatSent?: string }
 const sessions = new Map<string, Session>();
 
 const campaignSessions = (campaignId: number) =>
@@ -365,6 +366,7 @@ function broadcastScene(campaignId: number, sceneId: number) {
     if (!isActive) continue;
     s.socket.emit('scene:state', scene ? viewOf(scene, s) : null);
   }
+  syncCombat(campaignId, scene ?? undefined);
 }
 
 function broadcastSceneList(campaignId: number) {
@@ -465,6 +467,7 @@ function broadcastToken(campaignId: number, scene: Scene, before: Token | null, 
   // The token does not rest at the steps of a route, but each of them counts as explored.
   if (step) recordExplored(scene, may, sightsNow);
   else settleExplored(scene.id, changed);
+  syncCombat(campaignId, scene, sightsNow);
 }
 
 /** token:path: time between steps of a route, and the most positions one route may hold. */
@@ -528,8 +531,59 @@ function syncSight(s: Session, prev: Scene, scene: Scene, was: number[][] | null
   }
 }
 
-function broadcastCombat(campaignId: number) {
-  io.to(`campaign:${campaignId}`).emit('combat:state', game.getCombat(campaignId));
+/** The tokens of a combat by id, with their scenes. */
+const combatTokens = (campaignId: number, c: Combat, known?: Scene) =>
+  game.findTokens(campaignId, c.turns.flatMap(t => t.members.map(m => m.tokenId)), known);
+/** A turn is passed over when everyone in it is down. */
+const turnOut = (at: Map<string, game.Placed>) => (turn: CombatTurn) =>
+  turn.members.every(m => { const f = at.get(m.tokenId); return !!f && isDown(f.token); });
+
+/** The combat as each session may receive it. `known` and `sights`: a scene of the campaign, when the caller has it. */
+function combatViews(campaignId: number, known?: Scene, sights?: Sights): (s: Session) => Combat {
+  const c = game.getCombat(campaignId);
+  if (!c.turns.length) return () => emptyCombat();
+  const at = combatTokens(campaignId, c, known);
+  const activeId = campaignSummary(campaignId)?.activeSceneId ?? null;
+  let live = known?.id === activeId ? sights : undefined;
+  const sees = (s: Session) => (id: string) => {
+    const f = at.get(id);
+    if (!f) return false;
+    // Of another scene's tokens a player knows only the player characters.
+    if (f.scene.id !== activeId) return f.token.kind === 'pc' && game.trackerShows(f.scene, f.token, null);
+    return game.trackerShows(f.scene, f.token, f.scene.vision ? (live ??= sightsOf(f.scene)).own(s.characterId) : null);
+  };
+  const dressed = (v: Combat): Combat => ({
+    ...v,
+    turns: v.turns.map(t => ({
+      ...t,
+      members: t.members.map(m => {
+        const token = at.get(m.tokenId)?.token;
+        return token ? { ...m, name: token.name, kind: token.kind, faction: token.faction, portrait: token.portrait } : m;
+      }),
+    })),
+  });
+  return s => dressed(s.role === 'gm' ? c : playerCombat(c, sees(s)));
+}
+
+/** Sends everyone whose view of the combat changed their new view. Called after any change to the combat, or to what
+ *  tokens a player sees; a player is sent nothing when only something unseen changed. */
+function syncCombat(campaignId: number, known?: Scene, sights?: Sights) {
+  const view = combatViews(campaignId, known, sights);
+  for (const s of campaignSessions(campaignId)) {
+    const c = view(s), sent = JSON.stringify(c);
+    if (sent === s.combatSent) continue;
+    s.combatSent = sent;
+    s.socket.emit('combat:state', c);
+  }
+}
+
+/** Applies a change to the campaign's combat and sends it. */
+function changeCombat(campaignId: number, fn: (c: Combat, at: Map<string, game.Placed>) => Combat) {
+  const c = game.getCombat(campaignId);
+  const next = fn(c, combatTokens(campaignId, c));
+  if (next === c) return;
+  game.saveCombat(campaignId, next);
+  syncCombat(campaignId);
 }
 
 function gmOnly(s: Session | undefined): boolean {
@@ -684,11 +738,19 @@ io.on('connection', (socket) => {
   on('session:join', (p, ack) => {
     const campaignId = Number(p.campaignId);
     if (!campaignSummary(campaignId)) return ack?.({ ok: false, error: 'Campaign not found.' });
+    const role: Role = p.role === 'gm' ? 'gm' : 'player';
+    const name = String(p.name ?? 'Guest').trim().slice(0, 40) || 'Guest';
+    // A character that is gone or belongs to another campaign claims nothing, so a stale choice does not lock its player out.
+    const claimed = p.characterId ? game.getCharacter(Number(p.characterId)) : null;
+    const character = claimed?.campaignId === campaignId ? claimed : null;
+    if (role === 'player' && character && character.owner !== name) {
+      return ack?.({ ok: false, error: 'You can only play a character you created.' });
+    }
     leaveCampaign();
     sess.campaignId = campaignId;
-    sess.role = p.role === 'gm' ? 'gm' : 'player';
-    sess.name = String(p.name ?? 'Guest').trim().slice(0, 40) || 'Guest';
-    sess.characterId = p.characterId ? Number(p.characterId) : null;
+    sess.role = role;
+    sess.name = name;
+    sess.characterId = character?.id ?? null;
     socket.join(`campaign:${campaignId}`);
 
     const campaign = campaignSummary(campaignId)!;
@@ -699,13 +761,15 @@ io.on('connection', (socket) => {
     // A GM rejoining after a reconnect asks for the scene they had on screen; otherwise everyone starts on the live scene.
     const wanted = sess.role === 'gm' && p.viewSceneId != null ? game.getScene(Number(p.viewSceneId)) : null;
     const shown = wanted?.campaignId === campaignId ? wanted : live;
+    const combat = combatViews(campaignId, live ?? undefined)(sess);
+    sess.combatSent = JSON.stringify(combat);
     const snapshot: Snapshot = {
       role: sess.role,
       campaign,
       scenes: game.listScenesFor(campaignId, sess.role),
       scene: shown ? viewOf(shown, sess) : null,
       characters: game.getCharacters(campaignId),
-      combat: game.getCombat(campaignId),
+      combat,
       chat: game.chatRows(campaignId, sess.role, sess.name),
       sounds: listSounds(campaignId),
       presence: presence(campaignId),
@@ -769,6 +833,7 @@ io.on('connection', (socket) => {
       if (s.role === 'gm') continue;
       s.socket.emit('scene:state', viewOf(scene, s));
     }
+    syncCombat(cid, scene);
     broadcastSceneList(cid);
   }));
 
@@ -790,12 +855,12 @@ io.on('connection', (socket) => {
       const wasActive = campaignSummary(cid)?.activeSceneId === id;
       if (wasActive) db.prepare('UPDATE campaigns SET active_scene_id = ? WHERE id = ?').run(game.listScenes(cid)[0]?.id ?? null, cid);
       const combat = game.getCombat(cid);
-      const next = game.dropCombatants(combat, game.tokensOnlyIn(scene, cid));
+      const next = dropMembers(combat, game.tokensOnlyIn(scene, cid), turnOut(combatTokens(cid, combat)));
       if (next !== combat) game.saveCombat(cid, next);
-      return { wasActive, combatChanged: next !== combat };
+      return { wasActive };
     })();
     if (!removed) return;
-    if (removed.combatChanged) broadcastCombat(cid);
+    syncCombat(cid);
     // List first so a GM whose screen is cleared below falls back to the new active scene.
     broadcastSceneList(cid);
     const active = campaignSummary(cid)?.activeSceneId ?? null;
@@ -848,8 +913,8 @@ io.on('connection', (socket) => {
         s.socket.emit('scene:updated', { sceneId: scene.id, patch: { ...changed, ...sight, ...explored } });
         continue;
       }
-      // Players never see the secret layer or walls, as in game.viewFor.
-      const forRole = { ...forPlayers, ...(forPlayers.layers && { layers: { ...forPlayers.layers, secret: false } }), ...explored };
+      // Players never see walls, as in game.viewFor.
+      const forRole = { ...forPlayers, ...explored };
       if (Object.keys(forRole).length) s.socket.emit('scene:updated', { sceneId: scene.id, patch: forRole });
       // Walls, lighting, grid scale or turning dynamic fog on or off can change what the player sees.
       if (sightMay) syncSight(s, prev, scene, was.own(s.characterId), now.own(s.characterId));
@@ -859,6 +924,7 @@ io.on('connection', (socket) => {
     }
     // The list carries only id, name and map: grid tweaks (sliders send many) need not resend it.
     if ('name' in patch || 'mapUrl' in patch) broadcastSceneList(cid);
+    syncCombat(cid, scene, now);
   }));
 
   // ----- tokens -----
@@ -914,7 +980,13 @@ io.on('connection', (socket) => {
       before = s.tokens.find(t => t.id === p.id) ?? null;
       s.tokens = s.tokens.filter(t => t.id !== p.id);
     });
-    if (scene && before) broadcastToken(cid, scene, before, null);
+    if (!scene || !before) return;
+    // Its place in the fight goes with it (unless another scene has it too).
+    const gone = game.tokensOnlyIn({ ...scene, tokens: [before] }, cid);
+    const combat = game.getCombat(cid);
+    const next = dropMembers(combat, gone, turnOut(combatTokens(cid, combat, scene)));
+    if (next !== combat) game.saveCombat(cid, next);
+    broadcastToken(cid, scene, before, null);
   }));
 
   on('token:patch', (p) => withCampaign((cid) => {
@@ -967,6 +1039,7 @@ io.on('connection', (socket) => {
       const patch = { explored: game.exploredOf(scene) };
       for (const s of sceneViewers(cid, sceneId)) s.socket.emit('scene:updated', { sceneId, patch });
     }
+    if (scene) syncCombat(cid, scene);
   }));
 
   on('fog:reset', (p) => withCampaign((cid) => {
@@ -1058,56 +1131,56 @@ io.on('connection', (socket) => {
   }));
 
   // ----- combat -----
-  on('combat:set', (p) => withCampaign((cid) => {
-    if (!gmOnly(sess)) return fail('Only the GM runs combat.');
-    const prev = game.getCombat(cid);
-    if (!Array.isArray(p.entries)) return;
-    const entries = p.entries.filter(isObj).map((e) => ({ tokenId: String(e.tokenId), name: String(e.name).slice(0, 60), initiative: Number(e.initiative) || 0 }));
-    const next: Combat = {
-      active: entries.length > 0 || prev.active,
-      round: prev.round || (entries.length ? 1 : 0),
-      turn: 0,
-      entries: game.sortEntries(entries),
-    };
-    game.saveCombat(cid, next);
-    broadcastCombat(cid);
-  }));
+  const onCombat = (event: string, fn: (cid: number, p: Payload) => void) =>
+    on(event, (p) => withCampaign((cid) => (gmOnly(sess) ? fn(cid, p) : fail('Only the GM runs combat.'))));
 
-  // Server rolls initiative (d20 + bonus) so the table can't forge it. Each roll is posted to the log.
-  on('combat:add', (p) => withCampaign((cid) => {
-    if (!gmOnly(sess)) return fail('Only the GM runs combat.');
-    const c = game.getCombat(cid);
-    const byId = new Map(c.entries.map(e => [e.tokenId, e]));
-    for (const e of Array.isArray(p.entries) ? p.entries.filter(isObj) : []) {
-      const bonus = Math.max(-10, Math.min(20, Math.trunc(Number(e.bonus)) || 0));
+  // Server rolls initiative (d20 + bonus) so the table can't forge it: once per turn, so a bundle of creatures is one
+  // roll. Each roll is posted to the log, to the GM alone when the players may not know who it is for.
+  onCombat('combat:add', (cid, p) => {
+    const asked = (Array.isArray(p.entries) ? p.entries : []).filter(isObj);
+    const at = game.findTokens(cid, asked.map(e => String(e.tokenId)));
+    const activeId = campaignSummary(cid)?.activeSceneId ?? null;
+    // Under dynamic fog each player sees something else, and the log is the same for all: only player characters there.
+    const known = (id: string) => {
+      const f = at.get(id);
+      return !!f && (f.token.kind === 'pc' || (f.scene.id === activeId && !f.scene.vision)) && game.trackerShows(f.scene, f.token, null);
+    };
+    const joining = asked.flatMap((e) => {
+      const token = at.get(String(e.tokenId))?.token;
+      return token ? [{ tokenId: token.id, name: token.name, key: bundleKey(token), bonus: Math.max(-10, Math.min(20, Math.trunc(Number(e.bonus)) || 0)) }] : [];
+    });
+    if (!joining.length) return;
+    changeCombat(cid, c => addToCombat(c, joining, (turn, bonus) => {
       const r = roll('1d20', { mode: 'normal' });
       const total = r.total + bonus;
-      byId.set(String(e.tokenId), { tokenId: String(e.tokenId), name: String(e.name).slice(0, 60), initiative: total });
-      postChat(cid, { author: sess.name, role: 'gm', kind: 'roll', label: `Initiative: ${e.name}`, expression: bonus ? `1d20${bonus >= 0 ? '+' : ''}${bonus}` : '1d20', total, detail: describe(r) + (bonus ? ` ${bonus >= 0 ? '+' : ''}${bonus}` : ''), natural: r.natural, crit: r.crit, fumble: r.fumble, dice: diceOf(r), visibility: 'public' });
-    }
-    const entries = game.sortEntries([...byId.values()]);
-    const next: Combat = { active: true, round: c.round || 1, turn: 0, entries };
-    game.saveCombat(cid, next);
-    broadcastCombat(cid);
+      const plus = bonus ? `${bonus > 0 ? '+' : ''}${bonus}` : '';
+      const open = turn.members.filter(m => known(m.tokenId));
+      postChat(cid, {
+        author: sess.name, role: 'gm', kind: 'roll', label: `Initiative: ${turnName(open.length ? { members: open } : turn)}`,
+        expression: `1d20${plus}`, total, detail: describe(r) + (plus && ` ${plus}`), natural: r.natural, crit: r.crit, fumble: r.fumble,
+        dice: diceOf(r), visibility: open.length ? 'public' : 'gm',
+      });
+      return total;
+    }, game.newTokenId));
+  });
+  onCombat('combat:remove', (cid, p) => {
+    const ids = new Set((Array.isArray(p.tokenIds) ? p.tokenIds : []).map(String));
+    changeCombat(cid, (c, at) => dropMembers(c, ids, turnOut(at)));
+  });
+  onCombat('combat:initiative', (cid, p) => {
+    if (isFiniteNum(p.initiative)) changeCombat(cid, c => setInitiative(c, String(p.turnId), Math.max(-99, Math.min(99, Math.trunc(p.initiative)))));
+  });
+  onCombat('combat:move', (cid, p) => {
+    if (p.dir === 1 || p.dir === -1) changeCombat(cid, c => moveTurn(c, String(p.turnId), p.dir));
+  });
+  onCombat('combat:split', (cid, p) => changeCombat(cid, (c, at) => {
+    const id = String(p.tokenId);
+    const token = at.get(id)?.token;
+    return p.split === false ? rejoinMember(c, id, token ? bundleKey(token) : null) : splitMember(c, id, game.newTokenId);
   }));
-
-  on('combat:next', () => withCampaign((cid) => {
-    if (!gmOnly(sess)) return fail('Only the GM advances turns.');
-    const c = game.getCombat(cid);
-    if (!c.entries.length) return;
-    let turn = c.turn + 1;
-    let round = c.round || 1;
-    if (turn >= c.entries.length) { turn = 0; round += 1; }
-    const next = { ...c, active: true, round, turn };
-    game.saveCombat(cid, next);
-    broadcastCombat(cid);
-  }));
-
-  on('combat:end', () => withCampaign((cid) => {
-    if (!gmOnly(sess)) return fail('Only the GM ends combat.');
-    game.saveCombat(cid, { active: false, round: 0, turn: 0, entries: [] });
-    broadcastCombat(cid);
-  }));
+  onCombat('combat:next', cid => changeCombat(cid, (c, at) => stepTurn(c, 1, turnOut(at))));
+  onCombat('combat:prev', cid => changeCombat(cid, (c, at) => stepTurn(c, -1, turnOut(at))));
+  onCombat('combat:end', cid => changeCombat(cid, () => emptyCombat()));
 
   // ----- characters -----
   on('character:save', (p) => withCampaign((cid) => {

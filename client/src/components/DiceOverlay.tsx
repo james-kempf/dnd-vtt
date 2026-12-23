@@ -6,6 +6,7 @@
 // Every lane throws across the whole screen on its own full-screen stage, stacked as transparent canvases: each keeps
 // its own simulation (dice of different rolls never collide) and its roller's theme. The totals form one column at
 // the bottom middle: the newest at the bottom, older ones pushed up, each leaving when its roll ends.
+// The log holds a roll's entry back (the store's heldRolls) until its dice settle here, so it cannot give the result away.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { playDiceClatter } from '../lib/audio';
@@ -13,6 +14,10 @@ import type { ChatEntry } from '../../../shared/types';
 import type { DiceStage } from '../dice3d/view';
 import { isDiceTheme } from '../dice3d/themes';
 import { Card, Column, H2, H4, Label } from '../ui';
+
+/** A lane whose roll has not ended after this long is stuck (assets that never load, a dead canvas) and is freed. The
+ *  longest throw takes 8 s to settle and under 3 s to leave. */
+const LANE_TIMEOUT_MS = 20_000;
 
 interface Shown { entry: ChatEntry; mode: '3d' | 'card'; settled: boolean }
 /** A total on screen, tagged with the lane whose roll it belongs to. */
@@ -25,7 +30,7 @@ const ROLL_CARD = 'min-w-36 max-w-[min(20rem,86vw)] [overflow-wrap:anywhere]';
 function RollCard({ entry }: { entry: ChatEntry }) {
   const tone = entry.crit ? 'gold' : entry.fumble ? 'danger' : 'parch';
   return (
-    <Card pad="lg" column gap="xs" textCenter className={ROLL_CARD}>
+    <Card column gap="xs" textCenter className={ROLL_CARD}>
       {(entry.crit || entry.fumble) && <Label tone={tone}>{entry.crit ? 'Critical' : 'Fumble'}</Label>}
       <H2 as="p" numeric tone={tone}>{entry.total}</H2>
       <H4 as="p">{entry.label || entry.expression}</H4>
@@ -46,6 +51,7 @@ function DiceLane({ slot, entry, onShow, onDone }: {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<DiceStage | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
+  const reveal = useStore(s => s.revealRoll);
   const done = useRef(onDone);
   done.current = onDone;
 
@@ -65,12 +71,21 @@ function DiceLane({ slot, entry, onShow, onDone }: {
       setShown(null);
       done.current(slot, entry);
     };
+    // animation frames stop while the tab is hidden, so the time only runs while it shows
+    let guard: ReturnType<typeof setTimeout> | undefined;
+    const watch = (): void => {
+      clearTimeout(guard);
+      if (!document.hidden) guard = setTimeout(finish, LANE_TIMEOUT_MS);
+    };
+    watch();
+    document.addEventListener('visibilitychange', watch);
 
     const card = (): void => {
       if (cancelled) return;
       stage.current?.stop();
       playDiceClatter(Math.min(6, Math.max(2, (entry.expression ?? '').split('d').length)));
       setShown({ entry, mode: 'card', settled: true });
+      reveal(entry.id);
       timer = setTimeout(finish, 2400);
     };
 
@@ -88,14 +103,25 @@ function DiceLane({ slot, entry, onShow, onDone }: {
         seed: entry.id,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         theme: isDiceTheme(entry.diceTheme) ? entry.diceTheme : useStore.getState().diceTheme,
-        onSettle: () => { if (!cancelled) setShown(s => (s?.entry === entry ? { ...s, settled: true } : s)); },
+        onSettle: () => {
+          if (cancelled) return;
+          setShown(s => (s?.entry === entry ? { ...s, settled: true } : s));
+          reveal(entry.id);
+        },
         onDone: finish,
       });
     };
     throw3d().catch(card);
 
-    return () => { cancelled = true; clearTimeout(timer); stage.current?.cancel(); setShown(null); };
-  }, [entry, slot]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      clearTimeout(guard);
+      document.removeEventListener('visibilitychange', watch);
+      stage.current?.cancel();
+      setShown(null);
+    };
+  }, [entry, slot, reveal]);
 
   return <div ref={host} className="absolute inset-0" />;
 }
@@ -103,6 +129,8 @@ function DiceLane({ slot, entry, onShow, onDone }: {
 export default function DiceOverlay() {
   const lanes = useStore(s => s.rollLanes);
   const release = useStore(s => s.releaseLane);
+  const setDiceOverlay = useStore(s => s.setDiceOverlay);
+  const revealAll = useStore(s => s.revealAllRolls);
   // oldest first, so the column (anchored at the bottom) grows upward
   const [cards, setCards] = useState<Card[]>([]);
 
@@ -113,6 +141,13 @@ export default function DiceOverlay() {
     if (i >= 0 && cs[i].entry === shown.entry) return cs.map((c, j) => (j === i ? { ...shown, slot } : c));
     return [...cs.filter(c => c.slot !== slot), { ...shown, slot }];
   }), []);
+
+  useEffect(() => {
+    setDiceOverlay(true);
+    const onVisibility = (): void => { if (document.hidden) revealAll(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { document.removeEventListener('visibilitychange', onVisibility); setDiceOverlay(false); };
+  }, [setDiceOverlay, revealAll]);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40">

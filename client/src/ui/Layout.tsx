@@ -20,8 +20,6 @@ const HEADER = {
 const TOOLBAR = {
   base: 'flex flex-wrap items-center gap-2',
   justify: { start: '', end: 'justify-end', between: 'justify-between' },
-  // `strip` is the footer bar under a panel: ruled on top, on the well colour.
-  variant: { plain: '', strip: 'px-3 py-2 border-t border-line-soft bg-well' },
 } as const;
 
 export function Page({ className, children }: {
@@ -45,8 +43,8 @@ export function PageBody({ ref, className, children, ...rest }: HTMLAttributes<H
   return <div ref={ref} className={cx('@container', className)} {...rest}>{children}</div>;
 }
 
-export function Toolbar({ justify = 'start', variant = 'plain', className, children, ...rest }: { justify?: keyof typeof TOOLBAR.justify; variant?: keyof typeof TOOLBAR.variant; className?: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx(TOOLBAR.base, TOOLBAR.justify[justify], TOOLBAR.variant[variant], className)} {...rest}>{children}</div>;
+export function Toolbar({ justify = 'start', className, children, ...rest }: { justify?: keyof typeof TOOLBAR.justify; className?: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx(TOOLBAR.base, TOOLBAR.justify[justify], className)} {...rest}>{children}</div>;
 }
 
 const SECTION = { base: 'enter' } as const;
@@ -146,9 +144,8 @@ export function Centered({ height, pad, tone = 'default', center = false, childr
 const OVERLAY = {
   base: 'absolute z-20',
   placement: {
-    'top-left': 'top-3 left-3',
-    'top-right': 'top-3 right-3 max-w-[calc(100%-6rem)]',
-    // Full-width strip along the bottom edge. Clicks pass through it except on its floating children.
+    // Full-width strips along the top and bottom edges. Clicks pass through them except on their floating children.
+    top: 'top-3 inset-x-3 pointer-events-none flex justify-center',
     bottom: 'bottom-3 inset-x-3 pointer-events-none',
   },
 } as const;
@@ -162,7 +159,7 @@ const FLOATING = 'pointer-events-auto shadow-xl';
 
 /** A panel that floats over a canvas: accepts clicks even inside a click-through overlay. */
 export function Floating({ children }: { children: ReactNode }) {
-  return <Card className={FLOATING}>{children}</Card>;
+  return <Card surface="single" className={FLOATING}>{children}</Card>;
 }
 
 // An input or select beside a button: the field takes the free width, the button keeps its own. Stacks below 640px.

@@ -1,5 +1,5 @@
-// GM settings for one scene: battlemap upload (with automatic grid detection), grid size/offset/colour, feet per cell,
-// calibration, dynamic fog and lighting.
+// GM: the scene on screen (ScenePicker) and its settings: battlemap upload (with automatic grid detection), grid type and look,
+// feet per cell, calibration, dynamic fog and lighting, layers on or off.
 import { useEffect, useRef, useState } from 'react';
 import { Crosshair, ImagePlus, Trash2 } from '../ui/icons';
 import type { Lighting, Scene } from '../../../shared/types';
@@ -7,16 +7,35 @@ import { api, imageSize } from '../lib/api';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
 import { detectMapGrid } from './gridDetect';
-import { Button, Checkbox, ConfirmButton, Dialog, Divider, Field, Icon, Input, NumberStepper, Card, Dropdown, Grid, ColorPicker, P, Caption } from '../ui';
+import ScenePicker from './ScenePicker';
+import { Button, Checkbox, ConfirmButton, Dialog, Divider, Field, Icon, Input, Card, Dropdown, Grid, ColorPicker, P, Caption, Row } from '../ui';
 import { DRAW_COLORS } from '../../../shared/drawColors';
 
-export default function SceneSettings({ scene, onClose, onCalibrate }: {
-  scene: Scene; onClose: () => void; onCalibrate: () => void;
-}) {
+const LAYERS: { key: keyof Scene['layers']; label: string }[] = [
+  { key: 'map', label: 'Map' },
+  { key: 'grid', label: 'Grid' },
+  { key: 'tokens', label: 'Tokens' },
+  { key: 'fog', label: 'Fog' },
+];
+
+interface SceneSettingsProps { scene: Scene; onClose: () => void; onCalibrate: () => void }
+
+export default function SceneSettings(props: SceneSettingsProps) {
+  return (
+    <Dialog title={`Scene · ${props.scene.name}`} onClose={props.onClose} size="lg">
+      <ScenePicker />
+      <Divider orientation="horizontal" className="my-5" />
+      {/* Keyed: another scene starts with its own fields, and a slider value still waiting goes to the scene it was set on. */}
+      <SceneForm key={props.scene.id} {...props} />
+    </Dialog>
+  );
+}
+
+function SceneForm({ scene, onClose, onCalibrate }: SceneSettingsProps) {
   const showToast = useStore(s => s.showToast);
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<Scene>) => live.updateScene(scene.id, patch as never);
-  const slide = useSliderPatch(scene, set);
+  const opacity = useSlider(scene.gridOpacity, gridOpacity => set({ gridOpacity }));
 
   const onMap = async (file: File) => {
     setBusy(true);
@@ -39,13 +58,12 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
   };
 
   return (
-    <Dialog title={`Scene · ${scene.name}`} onClose={onClose} size="lg">
       <Grid columns={{ md: 2 }} gap="xl">
         <div className="space-y-4">
           <Field label="Scene name">
             <Input defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} />
           </Field>
-          <Card as="label" surface="inset" interactive pad="lg" gap="md" className={`flex items-center cursor-pointer ${busy ? 'opacity-60' : ''}`}>
+          <Card as="label" surface="inset" interactive gap="md" className={`flex items-center cursor-pointer has-disabled:cursor-not-allowed ${busy ? 'opacity-60' : ''}`}>
             <Icon icon={ImagePlus} size="md" tone="gold" />
             <P as="span" className="flex-1">
               <P as="span" tone="parch" className="block">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</P>
@@ -63,8 +81,18 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
             </Field>
           </Grid>
           <Button block onClick={() => { onClose(); onCalibrate(); }}><Crosshair size="md" /> Calibrate from a known distance</Button>
-          <Caption>Calibrate: click two points on the map that are a known distance apart, then enter that distance in feet.</Caption>
-          <Divider orientation="horizontal" />
+          <Caption>Click a grid corner first ({scene.gridType === 'hex' ? 'the left corner of a hex' : 'where two lines cross'}), then a second one a known distance away, and enter that distance in feet. This sets the cell size and lines the grid up with your first click.</Caption>
+          <Grid columns={2} gap="md">
+            {/* group: the picker's trigger names itself ("Grid colour: Gold"), so the caption cannot be a <label for>. */}
+            <Field label="Grid colour" group>
+              <ColorPicker label="Grid colour" options={DRAW_COLORS} value={scene.gridColor} onChange={v => set({ gridColor: v })} />
+            </Field>
+            <Field label={`Grid opacity · ${Math.round(opacity.value * 100)}%`}>
+              <input type="range" min={0} max={1} step={0.05} value={opacity.value} onChange={e => opacity.change(Number(e.target.value))} className="accent-[var(--color-gold)] mt-2" />
+            </Field>
+          </Grid>
+        </div>
+        <div className="space-y-4">
           <Checkbox label="Dynamic fog (line of sight)" checked={!!scene.vision} onChange={e => set({ vision: e.target.checked })} />
           <Field label="Lighting">
             <Dropdown<Lighting> value={scene.lighting ?? 'bright'} onChange={lighting => set({ lighting })} disabled={!scene.vision}
@@ -79,76 +107,47 @@ export default function SceneSettings({ scene, onClose, onCalibrate }: {
             <ConfirmButton variant="danger" size="sm" label="Remove all walls" idle={<><Trash2 size="sm" /> Remove all walls</>} armed="Remove all walls?"
               onConfirm={() => set({ walls: [] })} />
           )}
-        </div>
-        <div className="space-y-4">
-          <Field label={`Cell size · ${slide.value('gridPx')}px`}>
-            <input type="range" min={20} max={200} value={slide.value('gridPx')} onChange={e => slide.change({ gridPx: Number(e.target.value) })} className="accent-[var(--color-gold)]" />
+          <Field group label="Layers">
+            <Row wrap gap="lg" role="group" aria-label="Layers">
+              {LAYERS.map(({ key, label }) => (
+                <Checkbox key={key} label={label} checked={scene.layers[key]}
+                  onChange={e => set({ layers: { ...scene.layers, [key]: e.target.checked } })} />
+              ))}
+            </Row>
           </Field>
-          <Grid columns={2} gap="md">
-            <Field label="Offset X" group>
-              <NumberStepper label="Offset X" value={scene.offsetX} min={0} max={scene.gridPx} onChange={n => set({ offsetX: n })} />
-            </Field>
-            <Field label="Offset Y" group>
-              <NumberStepper label="Offset Y" value={scene.offsetY} min={0} max={scene.gridPx} onChange={n => set({ offsetY: n })} />
-            </Field>
-          </Grid>
-          <Grid columns={2} gap="md">
-            {/* group: the picker's trigger names itself ("Grid colour: Gold"), so the caption cannot be a <label for>. */}
-            <Field label="Grid colour" group>
-              <ColorPicker label="Grid colour" options={DRAW_COLORS} value={scene.gridColor} onChange={v => set({ gridColor: v })} />
-            </Field>
-            <Field label={`Grid opacity · ${Math.round(slide.value('gridOpacity') * 100)}%`}>
-              <input type="range" min={0} max={1} step={0.05} value={slide.value('gridOpacity')} onChange={e => slide.change({ gridOpacity: Number(e.target.value) })} className="accent-[var(--color-gold)] mt-2" />
-            </Field>
-          </Grid>
           <Divider orientation="horizontal" pad="lg">
             <ConfirmButton variant="danger" size="sm" label={`Delete ${scene.name}`} idle={<><Trash2 size="sm" /> Delete scene</>} armed="Delete scene?"
               onConfirm={() => { live.deleteScene(scene.id); onClose(); }} />
           </Divider>
         </div>
       </Grid>
-    </Dialog>
   );
 }
 
-type SliderKey = 'gridPx' | 'gridOpacity';
-
-/** Range inputs fire on every pixel of a drag. The thumb follows the pointer at once, while the scene (which every
- *  client re-renders) gets at most one update per 150 ms, always ending on the last value. A local value is dropped
- *  once the scene catches up with it, so later changes from elsewhere (map upload, calibration) show through. */
-function useSliderPatch(scene: Scene, send: (patch: Partial<Scene>) => void) {
-  const [local, setLocal] = useState<Partial<Pick<Scene, SliderKey>>>({});
-  const queued = useRef<Partial<Scene>>({});
+/** A range input fires on every pixel of a drag. The thumb follows the pointer at once, while the scene (which every
+ *  client re-renders) gets at most one update per 150 ms, always ending on the last value. The local value is dropped
+ *  once the scene catches up with it, so later changes from elsewhere show through. */
+function useSlider(saved: number, send: (value: number) => void) {
+  const [local, setLocal] = useState<number | null>(null);
+  const queued = useRef(saved);
   const timer = useRef<number | undefined>(undefined);
   const sendRef = useRef(send);
   sendRef.current = send;
 
   const flush = () => {
     timer.current = undefined;
-    const patch = queued.current;
-    queued.current = {};
-    if (Object.keys(patch).length) sendRef.current(patch);
+    sendRef.current(queued.current);
   };
   // Closing the dialog mid-throttle still sends the last value.
   useEffect(() => () => { if (timer.current !== undefined) { window.clearTimeout(timer.current); flush(); } }, []);
-  useEffect(() => {
-    setLocal(l => {
-      const next = { ...l };
-      for (const k of Object.keys(next) as SliderKey[]) if (next[k] === scene[k]) delete next[k];
-      return Object.keys(next).length === Object.keys(l).length ? l : next;
-    });
-  }, [scene.gridPx, scene.gridOpacity]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setLocal(l => (l === saved ? null : l)); }, [saved]);
 
   return {
-    value: (k: SliderKey) => local[k] ?? scene[k],
-    change: (patch: Partial<Pick<Scene, SliderKey>>) => {
+    value: local ?? saved,
+    change: (value: number) => {
       // A value equal to the scene's gets no echo that would clear it, so it must not become a local override.
-      setLocal(l => {
-        const next = { ...l, ...patch };
-        for (const k of Object.keys(patch) as SliderKey[]) if (patch[k] === scene[k]) delete next[k];
-        return next;
-      });
-      Object.assign(queued.current, patch);
+      setLocal(value === saved ? null : value);
+      queued.current = value;
       if (timer.current === undefined) timer.current = window.setTimeout(flush, 150);
     },
   };

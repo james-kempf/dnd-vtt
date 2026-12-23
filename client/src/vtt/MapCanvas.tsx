@@ -14,7 +14,8 @@ import { legacyDrawColor } from '../../../shared/drawColors';
 import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
 import { bus } from '../lib/bus';
-import { distanceFeet, feetToPx, hexGeom, hexPoints, snapTopLeft } from './geometry';
+import { distanceFeet, feetToPx, hexGeom, hexPoints, snapGroup, snapTopLeft } from './geometry';
+import TokenMenu from './TokenMenu';
 
 export type Tool =
   | 'select' | 'ruler' | 'ping' | 'draw' | 'cone' | 'circle' | 'cube' | 'line' | 'erase' | 'calibrate'
@@ -33,9 +34,10 @@ interface Props {
   drawColor?: string;
   selected: string[];
   onSelect: (ids: string[]) => void;
-  turnTokenId: string | null;
-  onTokenMenu: (id: string, x: number, y: number) => void;
-  onCalibrated: (px: number) => void;
+  /** Tokens acting now: ringed in gold. */
+  turnTokenIds: ReadonlySet<string>;
+  /** The two clicks: the first is on a grid corner. */
+  onCalibrated: (corner: P, px: number) => void;
   onZoomChange?: (scale: number) => void;
   onDropToken: (payload: DropPayload, at: P) => void;
 }
@@ -73,6 +75,8 @@ const WALL_SNAP_MIN = 12;
 const ERASE_REPEAT_MS = 500;
 /** Waypoints one token drag may drop: the server takes routes of up to 32 positions, start and end included. */
 const ROUTE_MAX_WAYPOINTS = 30;
+/** After a group drop, when the server's answer to every move is in (see settleGroup). */
+const GROUP_SETTLE_MS = 1000;
 const RULER_COLOR = '#e7c98a';
 
 /** Glides announced by token:moved (lib/socket.ts) for a step of a route, by token id; the token's next render takes it. */
@@ -127,13 +131,14 @@ const TOKEN = {
 } as const;
 
 export default function MapCanvas(props: Props) {
-  const { scene, gm, me, tool, fogMode, selected, onSelect, turnTokenId, onTokenMenu, onCalibrated, onZoomChange, onDropToken } = props;
+  const { scene, gm, me, tool, fogMode, selected, onSelect, turnTokenIds, onCalibrated, onZoomChange, onDropToken } = props;
   const drawColor = props.drawColor ?? legacyDrawColor(gm);
   const wrap = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ w: 0, h: 0 }); // 0 until the container is measured
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [menuId, setMenuId] = useState<string | null>(null); // the token whose menu is open (GM)
   const [poly, setPoly] = useState<number[]>([]);
   const [calib, setCalib] = useState<P[]>([]);
   const [pings, setPings] = useState<{ key: string; x: number; y: number }[]>([]);
@@ -184,6 +189,20 @@ export default function MapCanvas(props: Props) {
     });
     return () => off();
   }, [scene.id]);
+
+  // "Show on the map": the token moves to the middle of the view, at the same zoom, under a ping only this viewer sees.
+  const focusToken = useRef((_id: string) => {});
+  focusToken.current = (id) => {
+    const t = scene.tokens.find(x => x.id === id);
+    if (!t) return;
+    const half = (t.size * scene.gridPx) / 2;
+    const x = t.x + half, y = t.y + half;
+    setView(v => ({ ...v, x: size.w / 2 - x * v.scale, y: size.h / 2 - y * v.scale }));
+    const key = `focus-${Date.now()}`;
+    setPings(ps => [...ps, { key, x, y }]);
+    setTimeout(() => setPings(ps => ps.filter(q => q.key !== key)), 1700);
+  };
+  useEffect(() => bus.on('token:focus', (id: string) => focusToken.current(id)), []);
 
   const toMap = (): P | null => {
     const st = stageRef.current;
@@ -237,7 +256,7 @@ export default function MapCanvas(props: Props) {
     return { x: Math.round(p.x), y: Math.round(p.y) };
   };
   const endWall = () => { setWallFrom(null); setWallTo(null); };
-  useEffect(() => { endWall(); }, [tool, scene.id]);
+  useEffect(() => { endWall(); setCalib([]); }, [tool, scene.id]);
   useEffect(() => {
     if (!wallFrom) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') endWall(); };
@@ -279,11 +298,12 @@ export default function MapCanvas(props: Props) {
       }
       case 'ping': live.addDrawing(scene.id, { id: '', kind: 'ping', points: [p.x, p.y], color: '#e7c98a', gmOnly: false, author: me.name }); break;
       case 'calibrate': {
+        e.evt.preventDefault(); // the second press opens a prompt; the press must not take the focus from its field
         const next = [...calib, p];
         if (next.length === 2) {
           const d = Math.hypot(next[1].x - next[0].x, next[1].y - next[0].y);
           setCalib([]);
-          onCalibrated(d);
+          onCalibrated(next[0], d);
         } else setCalib(next);
         break;
       }
@@ -397,67 +417,102 @@ export default function MapCanvas(props: Props) {
   };
 
   // ---- token drag -----------------------------------------------------------------
-  // A drag remembers where the token started. Each right click during it drops a waypoint where the token is (snapped),
-  // and the route (start, waypoints, token) is measured on the overlay. Released with waypoints, the token walks the
-  // route on the server (token:path); Escape puts it back where it started instead. Without either, a plain drag.
-  const tokenDrag = useRef<{ id: string; node: Konva.Node; size: number; start: P; waypoints: P[]; measuring: boolean } | null>(null);
+  // A drag remembers where its tokens started: the one held first, then, when that one is selected, the rest of the
+  // selection the viewer may move. Each right click during it drops a waypoint where the held token is (snapped), and the
+  // route (start, waypoints, token) is measured on the overlay. Released with waypoints, the tokens walk the route on the
+  // server (token:path); Escape puts them back where they started instead. Without either, a plain drag.
+  const tokenDrag = useRef<{ node: Konva.Node; members: { id: string; size: number; x: number; y: number }[]; waypoints: P[]; measuring: boolean } | null>(null);
   const [route, setRoute] = useState<{ size: number; points: P[] } | null>(null);
   const endTokenDrag = () => { tokenDrag.current = null; tokenDragActive = false; setRoute(null); };
   useEffect(() => () => { tokenDragActive = false; }, []);
 
+  // The server applies the same rule to every token.
+  const canMoveToken = (t: Token) => gm || (t.kind === 'pc' && me.characterId !== null && t.refId === String(me.characterId));
+  const tokenNode = (id: string) => stageRef.current?.find('.token').find(n => n.id() === id);
+  /** Where the dragged tokens would land, the held one first. */
+  const landing = (d: NonNullable<typeof tokenDrag.current>) =>
+    snapGroup(scene, d.members, d.node.x() - d.members[0].x, d.node.y() - d.members[0].y);
+  /** Keeps the rest of the group in place around the held token on this screen. */
+  const carryGroup = () => {
+    const d = tokenDrag.current;
+    if (!d) return;
+    const [held, ...rest] = d.members;
+    for (const m of rest) tokenNode(m.id)?.position({ x: m.x + d.node.x() - held.x, y: m.y + d.node.y() - held.y });
+  };
+  // A render takes over positions the server sent on the way, which trail the pointer.
+  useLayoutEffect(carryGroup);
+
   const showRoute = (end: P) => {
     const d = tokenDrag.current;
     if (!d) return;
-    const points = [d.start, ...d.waypoints, end];
+    const points = [d.members[0], ...d.waypoints, end];
     // Only when the snapped end or the waypoints change, not on every pointer move.
-    setRoute(r => (r && r.points.length === points.length && r.points[r.points.length - 1].x === end.x && r.points[r.points.length - 1].y === end.y ? r : { size: d.size, points }));
+    setRoute(r => (r && r.points.length === points.length && r.points[r.points.length - 1].x === end.x && r.points[r.points.length - 1].y === end.y ? r : { size: d.members[0].size, points }));
   };
   const addWaypoint = () => {
     const d = tokenDrag.current;
     if (!d) return;
-    const p = snapTopLeft(scene, d.node.x(), d.node.y(), d.size);
-    const last = d.waypoints[d.waypoints.length - 1] ?? d.start;
+    const p = landing(d)[0];
+    const last = d.waypoints[d.waypoints.length - 1] ?? d.members[0];
     if ((p.x !== last.x || p.y !== last.y) && d.waypoints.length < ROUTE_MAX_WAYPOINTS) d.waypoints.push(p);
     d.measuring = true;
     showRoute(p);
   };
 
   const dragStart = (t: Token, node: Konva.Node) => {
-    tokenDrag.current = { id: t.id, node, size: t.size, start: { x: t.x, y: t.y }, waypoints: [], measuring: false };
+    const rest = selected.includes(t.id) ? visibleTokens.filter(o => o.id !== t.id && selected.includes(o.id) && canMoveToken(o)) : [];
+    tokenDrag.current = { node, members: [t, ...rest].map(({ id, size, x, y }) => ({ id, size, x, y })), waypoints: [], measuring: false };
     tokenDragActive = true;
   };
-  const dragTo = (t: Token, node: Konva.Node) => {
-    if (tokenDrag.current?.measuring) showRoute(snapTopLeft(scene, node.x(), node.y(), t.size));
+  const dragTo = () => {
+    const d = tokenDrag.current;
+    if (!d) return;
+    carryGroup();
+    if (d.measuring) showRoute(landing(d)[0]);
     const now = performance.now();
     if (now - lastMove.current < 60) return;
     lastMove.current = now;
-    live.moveToken(scene.id, t.id, Math.round(node.x()), Math.round(node.y()));
+    const dx = Math.round(d.node.x()) - d.members[0].x, dy = Math.round(d.node.y()) - d.members[0].y;
+    for (const m of d.members) live.moveToken(scene.id, m.id, m.x + dx, m.y + dy);
   };
-  const dragEnd = (t: Token, node: Konva.Node) => {
+  const dragEnd = () => {
     const d = tokenDrag.current;
     endTokenDrag();
     if (!d) return; // cancelled with Escape: already put back
-    const snapped = snapTopLeft(scene, node.x(), node.y(), t.size);
-    if (!d.waypoints.length) {
-      node.position(snapped);
-      live.moveToken(scene.id, t.id, snapped.x, snapped.y);
+    const { members, waypoints } = d;
+    const [held] = members;
+    const to = landing(d);
+    const put = (at: P[]) => members.forEach((m, i) => (i ? tokenNode(m.id) : d.node)?.position({ x: at[i].x, y: at[i].y }));
+    if (!waypoints.length) {
+      put(to);
+      members.forEach((m, i) => live.moveToken(scene.id, m.id, to[i].x, to[i].y));
+      if (members.length > 1) window.setTimeout(() => settleGroup(members.map(m => m.id)), GROUP_SETTLE_MS);
       return;
     }
-    // Back to the start at once; the server's steps then carry it along the route for everyone.
-    node.position(d.start);
-    const path = [d.start, ...d.waypoints, snapped].filter((q, i, a) => i === 0 || q.x !== a[i - 1].x || q.y !== a[i - 1].y);
-    live.pathToken(scene.id, t.id, path);
+    // Back to the start at once; the server's steps then carry them along the route for everyone.
+    put(members);
+    const stops = waypoints.map(q => snapGroup(scene, members, q.x - held.x, q.y - held.y));
+    const path = [members, ...stops, to].filter((q, i, a) => i === 0 || q[0].x !== a[i - 1][0].x || q[0].y !== a[i - 1][0].y);
+    members.forEach((m, i) => live.pathToken(scene.id, m.id, path.map(q => ({ x: q[i].x, y: q[i].y }))));
   };
-  // Escape during a token drag: no route and no move. The drag already sent positions on the way, so the token is
-  // moved back to its start for everyone, which also gives a player their sight from there again.
+  // A move the server refused gets no answer that would put the token back, so once the answers are in, the group's
+  // tokens go where the server has them. For all others that changes nothing.
+  const settleGroup = (ids: string[]) => {
+    if (tokenDrag.current) return;
+    for (const t of useStore.getState().scene?.tokens ?? []) if (ids.includes(t.id)) tokenNode(t.id)?.position({ x: t.x, y: t.y });
+  };
+  // Escape during a token drag: no route and no move. The drag already sent positions on the way, so the tokens are
+  // moved back to their start for everyone, which also gives a player their sight from there again.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const d = tokenDrag.current;
       if (e.key !== 'Escape' || !d) return;
       endTokenDrag();
       d.node.stopDrag(); // fires dragend, which finds no drag and does nothing
-      d.node.position(d.start);
-      live.moveToken(scene.id, d.id, d.start.x, d.start.y);
+      d.members.forEach((m, i) => {
+        (i ? tokenNode(m.id) : d.node)?.position({ x: m.x, y: m.y });
+        live.moveToken(scene.id, m.id, m.x, m.y);
+      });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -474,27 +529,29 @@ export default function MapCanvas(props: Props) {
     live.moveDrawing(scene.id, d.id, Math.round(node.x()), Math.round(node.y()));
   };
 
-  // Click-to-select, shared by tokens and drawings: shift-click toggles for the GM, a plain click selects just this one.
+  // Click-to-select, shared by tokens and drawings: shift-click adds or takes off, a plain click selects just this one.
   const clickSelect = (id: string, evt: Konva.KonvaEventObject<MouseEvent>) => {
     if (tool !== 'select') return;
     if (gm && 'button' in evt.evt && evt.evt.button === 2) return;
-    if (gm && 'shiftKey' in evt.evt && evt.evt.shiftKey) onSelect(selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id]);
+    if ('shiftKey' in evt.evt && evt.evt.shiftKey) onSelect(selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id]);
     else onSelect([id]);
   };
 
   // ---- render helpers ---------------------------------------------------------------
   const visibleTokens = useMemo(() => {
     return scene.tokens
-      .filter(t => layers.tokens && (gm || (!t.hidden && t.layer !== 'secret')))
-      .filter(t => gm || t.layer !== 'secret')
-      .map(t => t);
+      .filter(t => layers.tokens && (gm || !t.hidden))
+      // The secret layer is the GM's alone, who always sees it.
+      .filter(t => gm || t.layer !== 'secret');
   }, [scene.tokens, layers.tokens, gm]);
 
+  const menuToken = gm && menuId !== null ? scene.tokens.find(t => t.id === menuId) : undefined;
   const drawings = scene.drawings.filter(d => d.kind !== 'ping');
   const stageDraggable = tool === 'select';
   const cursor = tool === 'select' ? 'default' : 'crosshair';
 
   return (
+    <>
     <div ref={wrap} className="relative w-full h-full overflow-hidden bg-[#080706]" style={{ cursor }}
       onContextMenu={e => e.preventDefault()}
       onMouseDown={onRightDown}
@@ -589,15 +646,15 @@ export default function MapCanvas(props: Props) {
               token={t}
               scene={scene}
               gm={gm}
-              canDrag={tool === 'select' && (gm || (t.kind === 'pc' && me.characterId !== null && t.refId === String(me.characterId)))}
+              canDrag={tool === 'select' && canMoveToken(t)}
               selected={selected.includes(t.id)}
-              isTurn={turnTokenId === t.id}
+              isTurn={turnTokenIds.has(t.id)}
               onClick={(evt) => clickSelect(t.id, evt)}
               // Double-click opens directly; only the right-click path is gated by right-drag pan detection.
-              onMenu={(x, y, direct) => { if (!gm || tokenDrag.current) return; const open = () => onTokenMenu(t.id, x, y); if (direct) open(); else requestMenu(open); }}
+              onMenu={(direct) => { if (!gm || tokenDrag.current) return; const open = () => setMenuId(t.id); if (direct) open(); else requestMenu(open); }}
               onDragStart={n => dragStart(t, n)}
-              onDrag={n => dragTo(t, n)}
-              onDragEnd={n => dragEnd(t, n)}
+              onDrag={dragTo}
+              onDragEnd={dragEnd}
             />
           ))}
         </Layer>
@@ -652,6 +709,12 @@ export default function MapCanvas(props: Props) {
 
       <Hud scene={scene} view={view} preview={preview} />
     </div>
+    {/* Beside the canvas element, not in it, so the menu does not get its cursor, right-drag pan and drop handling. */}
+    {menuToken && (
+      <TokenMenu key={menuToken.id} sceneId={scene.id} token={menuToken} view={size} onClose={() => setMenuId(null)}
+        at={{ x: view.x + menuToken.x * view.scale, y: view.y + menuToken.y * view.scale, size: menuToken.size * scene.gridPx * view.scale }} />
+    )}
+    </>
   );
 }
 
@@ -745,6 +808,10 @@ function GridShape({ scene }: { scene: Scene }) {
           const { R, colW, rowH } = hexGeom(scene);
           const cols = Math.ceil(W / colW) + 2;
           const rows = Math.ceil(H / rowH) + 2;
+          ctx.beginPath();
+          ctx.rect(0, 0, W, H);
+          ctx.clip(); // hexes on the edge stop at the map, as square lines do
+          ctx.beginPath(); // one path for all: only the last path is stroked
           for (let c = -2; c < cols; c++) {
             const yShift = ((c % 2) + 2) % 2 === 1 ? rowH / 2 : 0;
             for (let r = -2; r < rows; r++) {
@@ -752,7 +819,6 @@ function GridShape({ scene }: { scene: Scene }) {
               const cy = scene.offsetY + yShift + r * rowH;
               if (cx < -R * 2 || cx > W + R * 2 || cy < -R * 2 || cy > H + R * 2) continue;
               const pts = hexPoints(cx, cy, R);
-              ctx.beginPath();
               ctx.moveTo(pts[0], pts[1]);
               for (let k = 2; k < pts.length; k += 2) ctx.lineTo(pts[k], pts[k + 1]);
               ctx.closePath();
@@ -896,7 +962,8 @@ function PingRing({ x, y }: { x: number; y: number }) {
   const ref = useRef<Konva.Circle>(null);
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    // With reduced motion the ring stands still until it is taken away.
+    if (!node || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const tw = new Konva.Tween({ node, duration: 1.5, scaleX: 3, scaleY: 3, opacity: 0, easing: Konva.Easings.EaseOut });
     tw.play();
     return () => tw.destroy();
@@ -907,10 +974,10 @@ function PingRing({ x, y }: { x: number; y: number }) {
 function TokenNode(props: {
   token: Token; scene: Scene; gm: boolean; canDrag: boolean; selected: boolean; isTurn: boolean;
   onClick: (e: Konva.KonvaEventObject<MouseEvent>) => void;
-  onMenu: (x: number, y: number, direct?: boolean) => void;
+  onMenu: (direct: boolean) => void;
   onDragStart: (n: Konva.Node) => void;
-  onDrag: (n: Konva.Node) => void;
-  onDragEnd: (n: Konva.Node) => void;
+  onDrag: () => void;
+  onDragEnd: () => void;
 }) {
   const { token: t, scene, gm, canDrag, selected, isTurn } = props;
   const conditions = useStore(st => st.refs?.conditions);
@@ -931,11 +998,9 @@ function TokenNode(props: {
     tween.current.play();
   }, [t.id, t.x, t.y]);
   useEffect(() => () => tween.current?.destroy(), []);
-  const openMenu = (e: Konva.KonvaEventObject<MouseEvent>, direct = false) => {
-    if (!gm) return;
-    const p = e.target.getStage()?.getPointerPosition();
-    if (p) props.onMenu(p.x, p.y, direct);
-  };
+  // Konva calls any two quick clicks a double click. A right click that opened the menu and a left one that closes it
+  // are not: only two left clicks open it.
+  const buttons = useRef([0, 0]);
   const px = t.size * scene.gridPx;
   const ringW = px * TOKEN.ringW;
   const r = px / 2 - ringW / 2;
@@ -957,18 +1022,18 @@ function TokenNode(props: {
   // hidden token's dashed ring would show through its condition badges. Badge fills are drawn opaque instead.
   return (
     <Group
-      ref={groupRef}
+      ref={groupRef} name="token" id={t.id}
       x={t.x} y={t.y}
       draggable={canDrag}
       // Stop the press from bubbling to the draggable Stage, which would otherwise pan the map with the token.
       onMouseDown={(e) => { if (canDrag) e.cancelBubble = true; }}
       onTouchStart={(e) => { if (canDrag) e.cancelBubble = true; }}
       onDragStart={e => { tween.current?.destroy(); tween.current = null; props.onDragStart(e.target); }}
-      onDragMove={e => props.onDrag(e.target)}
-      onDragEnd={e => props.onDragEnd(e.target)}
-      onClick={props.onClick}
-      onContextMenu={(e) => { e.evt.preventDefault(); openMenu(e); }}
-      onDblClick={(e) => openMenu(e, true)}
+      onDragMove={() => props.onDrag()}
+      onDragEnd={() => props.onDragEnd()}
+      onClick={(e) => { buttons.current = [buttons.current[1], e.evt.button]; props.onClick(e); }}
+      onContextMenu={(e) => { e.evt.preventDefault(); props.onMenu(false); }}
+      onDblClick={() => { if (buttons.current.every(b => b === 0)) props.onMenu(true); }}
       onMouseEnter={(e) => { const s = e.target.getStage(); if (s && canDrag) s.container().style.cursor = 'grab'; }}
       onMouseLeave={(e) => { const s = e.target.getStage(); if (s) s.container().style.cursor = ''; }}
     >

@@ -1,4 +1,4 @@
-// Scene creation shared by the Table's scene bar and the All scenes page: create over the socket (GM only), then open
+// Scene creation shared by the Table's scene settings and the All scenes page: create over the socket (GM only), then open
 // the new scene on the GM's screen (not shown to players). The list updates through the server's
 // scene:list broadcast, so nothing is patched into the store here. Errors propagate to the caller.
 import { useState } from 'react';

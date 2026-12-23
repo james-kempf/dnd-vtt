@@ -1,23 +1,22 @@
-// The VTT workspace: toolbar, battlemap canvas, floating initiative, scene bar (GM).
+// The VTT workspace: toolbar, battlemap canvas, turn tracker.
 import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Circle, Crosshair, Eraser, Eye, EyeOff, Layers, Minus, MousePointer2, Paintbrush, Pen, Pentagon,
-  Plus, Ruler, Scan, Award, Settings2, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sun, Moon, Map as MapIcon, BrickWall, DoorOpen,
+  Ruler, Scan, Award, Square, Trash2, Triangle, BoxSelect, CircleDashed, Sun, Moon, Map as MapIcon, BrickWall, DoorOpen,
 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
 import MapCanvas, { FOG_TOOLS, type DropPayload, type Tool } from '../vtt/MapCanvas';
-import TokenMenu from '../vtt/TokenMenu';
 import Initiative from '../vtt/Initiative';
 import SceneSettings from '../vtt/SceneSettings';
-import { useCreateScene } from '../vtt/useCreateScene';
+import ScenePicker from '../vtt/ScenePicker';
 import { XpAwardDialog } from '../components/XpAwardDialog';
-import { snapTopLeft } from '../vtt/geometry';
-import { Box, Button, Chip, ColorPicker, Column, Divider, EmptyState, Floating, Dropdown, Input, Overlay, Row, Toolbar, promptDialog } from '../ui';
+import { calibrateGrid, snapTopLeft } from '../vtt/geometry';
+import { Box, Button, Card, ColorPicker, Column, Divider, EmptyState, Floating, Overlay, P, Row, promptDialog } from '../ui';
 import type { IconComponent } from '../ui/icons';
 import { DRAW_COLORS, defaultDrawColor, isDrawColor } from '../../../shared/drawColors';
+import { isDown } from '../../../shared/initiative';
 import type { MonsterDef, Token } from '../../../shared/types';
 
 const SIZE_FOR: Record<string, 1 | 2 | 3> = { tiny: 1, small: 1, medium: 1, large: 2, huge: 3, gargantuan: 3 };
@@ -45,10 +44,9 @@ export default function Table() {
   const [tool, setTool] = useState<Tool>('select');
   const [fogMode, setFogMode] = useState<'reveal' | 'hide'>('reveal');
   const [selected, setSelected] = useState<string[]>([]);
-  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [settings, setSettings] = useState(false);
+  const [xpOpen, setXpOpen] = useState(false);
   const [initOpen, setInitOpen] = useState(true);
-  const [layersOpen, setLayersOpen] = useState(false);
   const [monsters, setMonsters] = useState<Map<string, MonsterDef>>(new Map());
   const [drawColor, setDrawColor] = useState(() => loadDrawColor(identity.name, gm));
   const chooseDrawColor = (c: string) => {
@@ -76,6 +74,7 @@ export default function Table() {
       // Dropdown triggers (data-combobox) consume typeahead and keys like native selects.
       // Radio groups (data-radiogroup), such as the colour picker's swatches, own their arrows, Enter, Space and Escape.
       if ((e.target as HTMLElement).closest('input,textarea,select,[data-combobox],[data-radiogroup]')) return;
+      if (e.key === 'Escape') setTool(t => (t === 'calibrate' ? 'select' : t));
       const map: Record<string, Tool> = { v: 'select', r: 'ruler', p: 'ping', d: 'draw', c: 'cone', o: 'circle', q: 'cube', l: 'line', e: 'erase', b: 'fog-brush' };
       const t = map[e.key.toLowerCase()];
       if (t && (gm || !FOG_TOOLS.includes(t))) setTool(t);
@@ -93,18 +92,35 @@ export default function Table() {
   }, [gm, selected, scene, identity.name]);
 
   const selectedTokens = useMemo(() => (scene?.tokens ?? []).filter(t => selected.includes(t.id)), [scene, selected]);
-  const turnId = combat.active ? combat.entries[combat.turn]?.tokenId ?? null : null;
+  // Everyone acting in the turn that is up, but those already down.
+  const turnTokenIds = useMemo(() => {
+    const up = new Set(combat.turns.find(t => t.id === combat.current)?.members.map(m => m.tokenId));
+    return new Set((scene?.tokens ?? []).filter(t => up.has(t.id) && !isDown(t)).map(t => t.id));
+  }, [combat, scene?.tokens]);
+
+  const xpDialog = gm && xpOpen && <XpAwardDialog onClose={() => setXpOpen(false)} />;
 
   if (!scene) {
     return (
       <Box pad="2xl">
         <EmptyState icon={<MapIcon size="lg" />} title={gm ? 'No scene is on screen' : 'Waiting for the GM to open a scene'}>
-          {gm && scenes.length === 0 ? 'Create a scene from the bar below.' : gm ? 'Pick a scene from the bar below.' : 'The table will appear here as soon as a map is shown.'}
+          {gm && scenes.length === 0 ? 'Create a scene below.' : gm ? 'Pick a scene below.' : 'The table will appear here as soon as a map is shown.'}
         </EmptyState>
-        {gm && <SceneBar />}
+        {gm && (
+          <Card className="mt-3">
+            <ScenePicker />
+            <Button size="sm" className="mt-3" onClick={() => setXpOpen(true)}><Award size="sm" /> Award XP</Button>
+          </Card>
+        )}
+        {xpDialog}
       </Box>
     );
   }
+
+  // The scene button tells the GM when the players are not on the scene shown here.
+  const onLive = scene.id === activeSceneId;
+  const liveName = scenes.find(s => s.id === activeSceneId)?.name;
+  const sceneLabel = `Layers and scene settings. ${onLive ? 'Players see this scene.' : liveName ? `Players are on ${liveName}, not this scene.` : 'Players see no scene.'}`;
 
   const placeToken = (p: DropPayload, at: { x: number; y: number }) => {
     if (!scene) return;
@@ -118,23 +134,21 @@ export default function Table() {
     live.upsertToken(scene.id, token);
   };
 
-  const calibrate = async (px: number) => {
+  const calibrate = async (corner: { x: number; y: number }, px: number) => {
     const raw = await promptDialog({
       title: 'Set the grid scale',
       label: 'Length of the line in feet',
-      hint: `The line you drew is ${Math.round(px)} map pixels long.`,
+      hint: `The line you drew is ${Math.round(px)} map pixels long. The grid will line up with its first point.`,
       defaultValue: '30',
       inputMode: 'decimal',
       confirmLabel: 'Set scale',
       validate: v => (Number(v) > 0 ? null : 'Enter a distance greater than 0 feet.'),
     });
     if (raw === null) return;
-    const feet = Number(raw);
-    const cells = feet / scene.ftPerCell;
-    const grid = Math.max(20, Math.min(200, Math.round(px / cells)));
-    live.updateScene(scene.id, { gridPx: grid });
+    const grid = calibrateGrid(scene, corner, px, Number(raw));
+    live.updateScene(scene.id, grid);
     setTool('select');
-    showToast(`Cell size set to ${grid}px (${scene.ftPerCell} ft per cell).`);
+    showToast(`Grid lined up with your first click: ${grid.gridPx}px cells (${scene.ftPerCell} ft per cell).`);
   };
 
   const Tb = ({ t, label, icon: Icon }: { t: Tool; label: string; icon: IconComponent }) => (
@@ -155,37 +169,29 @@ export default function Table() {
           drawColor={drawColor}
           selected={selected}
           onSelect={setSelected}
-          turnTokenId={turnId}
-          onTokenMenu={(id, x, y) => setMenu({ id, x, y })}
+          turnTokenIds={turnTokenIds}
           onCalibrated={calibrate}
           onDropToken={placeToken}
         />
-        <Overlay placement="top-left">
+        <Overlay placement="top">
           <Initiative gm={gm} selectedTokens={selectedTokens} monsters={monsters} collapsed={!initOpen} onToggle={() => setInitOpen(o => !o)} />
         </Overlay>
-        {gm && (
-          <Overlay placement="top-right">
-            <SceneBar floating />
-          </Overlay>
-        )}
-        {gm && menu && scene.tokens.some(t => t.id === menu.id) && (
-          <TokenMenu sceneId={scene.id} token={scene.tokens.find(t => t.id === menu.id)!} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />
-        )}
 
         <Overlay placement="bottom">
-          <Column gap="sm" align="center">
-            {gm && layersOpen && (
+          {/* The GM's toolbar is wide enough to reach the dice button in the corner (56px), so it starts beside it. */}
+          <Column gap="sm" align="center" className={gm ? 'pl-16' : undefined}>
+            {gm && tool === 'calibrate' && (
               <Floating>
-                <Row wrap justify="center" gap="xs">
-                  {(['map', 'grid', 'secret', 'tokens', 'fog'] as const).map(l => (
-                    <Chip key={l} as="button" tone={scene.layers[l] ? 'gold' : 'muted'} pressed={scene.layers[l]} className="capitalize"
-                      onClick={() => live.updateScene(scene.id, { layers: { ...scene.layers, [l]: !scene.layers[l] } })}>{l}</Chip>
-                  ))}
+                <Row wrap justify="center">
+                  <P as="span" role="status" className="max-w-prose">{scene.gridType === 'hex'
+                    ? 'Click the left corner of a hex, then the same corner of a hex straight above or below it. Count the distance from hex to hex.'
+                    : 'Click a grid corner, then a second corner a known distance away along the same line.'}</P>
+                  <Button size="sm" onClick={() => setTool('select')}>Cancel</Button>
                 </Row>
               </Floating>
             )}
             <Floating>
-              <Row wrap justify="center" gap="xs">
+              <Row wrap justify="center" gap="xs" className={gm ? 'gap-x-0.5' : undefined}>
                 <Tb t="select" label="Select and pan (V)" icon={MousePointer2} />
                 <Tb t="ruler" label="Measure distance (R)" icon={Ruler} />
                 <Tb t="ping" label="Ping a spot (P)" icon={Crosshair} />
@@ -215,8 +221,11 @@ export default function Table() {
                     <Tb t="door" label="Draw doors: click to open or close one with the select tool. Erasing one between two walls closes the gap with a wall." icon={DoorOpen} />
                     <Divider />
                     <Button variant="ghost" icon title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size="md" /></Button>
-                    <Button variant="ghost" icon title="Scene settings" onClick={() => setSettings(true)}><Settings2 size="md" /></Button>
-                    <Button variant="ghost" icon title="Layers" onClick={() => setLayersOpen(o => !o)}><Layers size="md" /></Button>
+                    <Button variant="ghost" icon className="relative" title={sceneLabel} aria-label={sceneLabel} aria-haspopup="dialog" onClick={() => setSettings(true)}>
+                      <Layers size="md" />
+                      {!onLive && <span className="absolute top-0 right-0 grid h-4 w-4 place-items-center rounded-full bg-gold text-ink"><EyeOff width={10} height={10} /></span>}
+                    </Button>
+                    <Button variant="ghost" icon title="Award XP to characters" aria-label="Award XP to characters" onClick={() => setXpOpen(true)}><Award size="md" /></Button>
                   </>
                 )}
               </Row>
@@ -228,41 +237,7 @@ export default function Table() {
       {gm && settings && scene && (
         <SceneSettings scene={scene} onClose={() => setSettings(false)} onCalibrate={() => setTool('calibrate')} />
       )}
+      {xpDialog}
     </Box>
   );
-}
-
-/** GM's scene control: pick the scene on screen, show it to players, add scenes, award XP. Floats over the map. */
-function SceneBar({ floating = false }: { floating?: boolean }) {
-  const scenes = useStore(s => s.scenes);
-  const activeSceneId = useStore(s => s.activeSceneId);
-  const scene = useStore(s => s.scene);
-  const [name, setName] = useState('');
-  const { create: createScene, busy } = useCreateScene();
-  const [xpOpen, setXpOpen] = useState(false);
-
-  const create = async () => {
-    if (await createScene(name)) setName('');
-  };
-
-  const controls = (
-    <>
-    {scene && scene.id !== activeSceneId && (
-        <Button variant="primary" size="sm" onClick={() => live.activateScene(scene.id)} title="Show this scene to players">Show to players</Button>
-      )}
-      <Dropdown width="44" size="sm" value={scene?.id} disabled={scenes.length === 0} placeholder={scenes.length ? 'Choose a scene' : 'No scenes yet'}
-        onChange={id => live.viewScene(id)}
-        options={scenes.map(s => ({ value: s.id, label: `${s.name}${s.id === activeSceneId ? ' · live' : ''}` }))} />
-      <Row as="form" gap="xs" align="stretch" onSubmit={e => { e.preventDefault(); void create(); }}>
-        <Input width="32" size="sm" placeholder="New scene" value={name} onChange={e => setName(e.target.value)} maxLength={60} />
-        <Button size="sm" type="submit" disabled={!name.trim() || busy}><Plus size="sm" /></Button>
-      </Row>
-      {/* SceneBar renders for the GM only, so players never see this. */}
-      <Button size="sm" onClick={() => setXpOpen(true)} title="Award XP to characters"><Award size="sm" /> XP</Button>
-      {/* Portalled: the floating bar sits in a z-20 overlay, which would cap the dialog's stacking. */}
-      {xpOpen && createPortal(<XpAwardDialog onClose={() => setXpOpen(false)} />, document.body)}
-    </>
-  );
-  if (floating) return <Floating><Row gap="xs">{controls}</Row></Floating>;
-  return <Toolbar variant="strip">{controls}</Toolbar>;
 }

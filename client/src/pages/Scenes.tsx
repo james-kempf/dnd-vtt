@@ -1,11 +1,11 @@
-// All scenes (GM only): every scene in the campaign, with the same create / open / show-to-players actions as the Table's scene bar, plus delete.
+// All scenes (GM only): every scene in the campaign, with the same create / open / show-to-players actions as the Table's scene settings, plus delete.
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Eye, ImageOff, Layers, Map as MapIcon, Plus, SearchX, Trash2 } from '../ui/icons';
+import { Eye, Layers, Map as MapIcon, Plus, SearchX, Trash2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { useCreateScene } from '../vtt/useCreateScene';
-import { Box, Button, Card, Chip, Column, ConfirmButton, Dialog, EmptyState, Field, Input, List, ListItem, MediaFrame, Page, PageHeader, PageBody, Row, SearchInput, H3 } from '../ui';
+import { Box, Button, Card, Chip, Column, ConfirmButton, Dialog, EmptyState, Field, Input, List, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Thumbnail, H3 } from '../ui';
 
 export default function Scenes() {
   const identity = useStore(s => s.identity)!;
@@ -56,7 +56,7 @@ export default function Scenes() {
                   <Card>
                     <Row gap="md">
                       {/* Keyed by URL so a replaced map gets a fresh load attempt instead of a stale error state. */}
-                      <SceneThumb key={s.mapUrl ?? ''} url={s.mapUrl} name={s.name} />
+                      <Thumbnail key={s.mapUrl ?? ''} src={s.mapUrl} alt={s.name} />
                       <H3 as="h2" className="truncate flex-1 min-w-0">{s.name}</H3>
                       {isLive && <Chip tone="ally">Live</Chip>}
                       {s.id === viewingId && !isLive && <Chip tone="muted">On your screen</Chip>}
@@ -84,16 +84,7 @@ export default function Scenes() {
   );
 }
 
-/** Map thumbnail; a placeholder fills it when there's no map or it fails to load. */
-function SceneThumb({ url, name }: { url: string | null; name: string }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <MediaFrame frame="thumbnail" src={failed ? null : url} alt={name} lazy onError={() => setFailed(true)}
-      fallback={<ImageOff size="md" className="text-muted" />} />
-  );
-}
-
-/** Name the new scene, then create it with the scene bar's flow. It opens on the GM's screen; we stay on this page. */
+/** Name the new scene, then create it as the Table's scene settings do. It opens on the GM's screen; we stay on this page. */
 function NewSceneDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
   const { create, busy } = useCreateScene();

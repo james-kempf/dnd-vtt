@@ -281,6 +281,8 @@
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0.03em; }
   :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  /* Tailwind's preflight leaves buttons on the default arrow. In the base layer, so component classes and utilities win. */
+  button:not(:disabled) { cursor: pointer; }
   ::selection { background: color-mix(in srgb, var(--color-gold) 32%, transparent); }
 }
 
@@ -297,6 +299,8 @@
   }
   /* Round variant (dice ring): the same border and inset brass rule; inset shadows follow the radius, so the rule is a circle. */
   .panel-round { border-radius: 9999px; }
+  /* One line, no brass rule: a panel that floats over the map (Card surface="floating"), which adds its own drop shadow. */
+  .panel-plain { box-shadow: none; }
   .panel-2 {
     background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
     border: 1px solid var(--color-line-soft);
@@ -396,7 +400,7 @@
   .stepper .step-btn {
     background: linear-gradient(180deg, var(--color-leather-hi), var(--color-leather)); color: var(--color-parch);
     font-family: var(--font-display); font-weight: 600; font-size: 1rem; line-height: 1;
-    border: 0; border-right: 1px solid var(--color-line); cursor: pointer;
+    border: 0; border-right: 1px solid var(--color-line);
     transition: background-color .15s, color .15s;
   }
   .stepper .step-btn + input + .step-btn { border-right: 0; border-left: 1px solid var(--color-line); }
@@ -522,6 +526,46 @@
 .die-anim { animation: die-roll .9s cubic-bezier(.2,.8,.2,1) both; transform-style: preserve-3d; }
 .reduce-motion * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 @media (prefers-reduced-motion: reduce) { .die-anim, .enter { animation: none; } }
+
+/* The turn tracker's row of portraits. It hangs over the foot of its card: the box is as tall as the portraits and their
+   badges, so scrolling sideways clips nothing, and negative margins keep that height out of the card. Only the portraits
+   take the pointer; the space around them is the map's. Each end fades while there is more that way, driven by the
+   scroll position; where that is unsupported a thin scrollbar shows instead. */
+@property --turn-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --turn-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.turn-order {
+  --turn-order-h: 5.875rem;
+  /* A narrow card has no room between the round and the buttons: the row hangs from its bottom edge. */
+  position: absolute; inset-inline: 0; top: calc(100% - 1rem);
+  display: flex; align-items: flex-start; justify-content: safe center; gap: 0.625rem;
+  height: var(--turn-order-h); padding: 0.75rem 0.5rem 0;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; pointer-events: none;
+  scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; scroll-padding-inline: 2rem;
+}
+.turn-order > li { pointer-events: auto; }
+/* 384px, as `@sm`: between the round and the buttons, from the card's top edge. */
+@container (min-width: 24rem) {
+  .turn-order {
+    position: relative; inset: auto; min-width: 0; align-self: flex-start; justify-content: flex-start;
+    margin-block: calc(-1 * var(--card-pad)) calc(var(--card-pad) + 1.75rem - var(--turn-order-h));
+  }
+}
+@supports not (animation-timeline: scroll()) { .turn-order { --turn-order-h: 6.5rem; } }
+@supports (animation-timeline: scroll()) {
+  .turn-order {
+    scrollbar-width: none;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--turn-fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--turn-fade-end) 100% no-repeat no-clip;
+    /* The scroll position sets the pace, not the 1ms: the build turns a duration left out into 0s, which never fades out. */
+    animation: turn-fade-start 1ms linear both, turn-fade-end 1ms linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 2rem, calc(100% - 2rem) 100%;
+  }
+}
+@keyframes turn-fade-start { to { --turn-fade-start: 2rem; } }
+@keyframes turn-fade-end { from { --turn-fade-end: 2rem; } }
 
 /* Floating dice tray (DiceMenu): a round panel at the bottom left of the workspace, opening a panel above it.
    It sits above the map overlays (z-20) and below the roll overlay (z-40), clear of the canvas HUD line. */

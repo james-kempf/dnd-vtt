@@ -13,7 +13,7 @@ const DISCLOSURE = {
   },
   // A feature row on the sheet: the chevron sits on the first line of a wrapping name and turns gold on row hover.
   feature: {
-    button: 'group flex flex-1 basis-[14rem] min-w-0 items-start gap-1.5 rounded-sm py-0.5 text-left',
+    button: 'group flex flex-1 basis-[14rem] min-w-0 items-start gap-1.5 rounded-sm text-left',
     chevron: 'mt-[3px] shrink-0 text-muted transition-transform motion-reduce:transition-none group-hover:text-gold',
     open: 'rotate-90 text-gold', closed: '',
   },

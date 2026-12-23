@@ -157,7 +157,7 @@ export default function Bestiary() {
                         onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drop(m))); e.dataTransfer.effectAllowed = 'copy'; }}
                         onClick={() => pick(m.id)}>
                         <Row as="span" gap="md">
-                          <Avatar initial={m.cr} />
+                          <Avatar fallback={m.cr} />
                           <Column as="span" grow gap="none">
                             {/* The name wraps rather than truncating; the chip sits beside it so it never gets cut. */}
                             <Row as="span" gap="sm" align="start" justify="space-between">

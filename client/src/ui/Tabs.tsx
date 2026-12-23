@@ -4,13 +4,13 @@ import { rovingKeyDown } from './roving';
 
 // `underline` is the sheet's section bar; `filled` is the dock's icon tabs.
 const TAB_LIST = {
-  underline: 'flex gap-4 border-b border-line-soft',
+  underline: 'flex gap-4 border-b border-line-soft overflow-x-auto overflow-y-hidden',
   filled: 'flex gap-1 p-2 border-b border-line-soft',
 } as const;
 
 const TAB = {
   underline: {
-    base: 'label whitespace-nowrap pb-2 -mb-px border-b-2 transition-colors',
+    base: 'label shrink-0 self-stretch whitespace-nowrap pb-3 -mb-px border-b-2 transition-colors',
     on: 'text-gold border-gold',
     off: 'border-transparent hover:text-parch',
   },

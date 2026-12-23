@@ -14,7 +14,7 @@ import { CONTENT_SCHEMAS, CONTENT_TYPES, blankContent, isContentType, srdContent
 import { ordinal } from '../../../shared/rules';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ContentEntry, ContentType, MonsterDef, RefData } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Catalogue, Chip, Column, ConfirmButton, Dialog, Divider, Dropdown, EmptyState, Grid, ListItem, Page, PageHeader, PageBody, Row, SearchInput, TWO_COLUMN_SPLIT_PX, confirmDialog, H2, P, Caption } from '../ui';
+import { Avatar, Box, Button, Card, CardDivider, Catalogue, Chip, Column, ConfirmButton, Dialog, Dropdown, EmptyState, Grid, ListItem, Page, PageHeader, PageBody, Row, SearchInput, TWO_COLUMN_SPLIT_PX, confirmDialog, H2, P, Caption } from '../ui';
 import { SchemaFields } from '../components/ContentForm';
 
 type Rec = Record<string, unknown>;
@@ -299,7 +299,7 @@ export default function Homebrew() {
                         <Card as="button" selected={active}
                           onClick={() => choose({ kind: 'item', type, id: i.id, source: i.source })}>
                           <Row as="span" gap="md">
-                            <Avatar initial={i.name.charAt(0).toUpperCase()} />
+                            <Avatar fallback={i.name.charAt(0).toUpperCase()} />
                             <Column as="span" grow gap="none">
                               <Row as="span" gap="sm" align="start" justify="space-between">
                                 <P as="span" tone="parch" className="block">{i.name}</P>
@@ -413,7 +413,8 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
         </Column>
 
         {!readOnly && (
-          <Divider orientation="horizontal" pad="lg" className="mt-5">
+          <>
+            <CardDivider />
             <Column gap="sm">
               {(errorCount > 0 || serverError) && (
                 <P tone="enemy">
@@ -437,7 +438,7 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
                 </Row>
               </Row>
             </Column>
-          </Divider>
+          </>
         )}
       </div>
     </Card>
