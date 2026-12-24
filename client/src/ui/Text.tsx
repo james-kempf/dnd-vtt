@@ -18,25 +18,22 @@ const TONE = {
   danger: 'text-wax-text',
 } as const;
 
-export type Tone = keyof typeof TONE;
+type Tone = keyof typeof TONE;
 
-const NUMERIC = 'stat-num';
+type TextTag = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span' | 'div';
 
-type TextTag = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span' | 'div' | 'label';
-
-export interface TypeProps extends HTMLAttributes<HTMLElement> {
+interface TypeProps extends HTMLAttributes<HTMLElement> {
   /** Element to render. Defaults to the component's semantic tag; change it to fit the document outline. */
   as?: TextTag;
   tone?: Tone;
   /** Tabular figures for numbers. */
   numeric?: boolean;
-  htmlFor?: string;
   children?: ReactNode;
 }
 
 function typography(name: string, base: string, defaultTag: TextTag, defaultTone: Tone) {
   function Typography({ as: Tag = defaultTag, tone = defaultTone, numeric = false, className, ...rest }: TypeProps) {
-    return <Tag className={cx(base, TONE[tone], numeric && NUMERIC, className)} {...rest} />;
+    return <Tag className={cx(base, TONE[tone], numeric && 'stat-num', className)} {...rest} />;
   }
   Typography.displayName = name;
   return Typography;
@@ -58,23 +55,3 @@ export const Caption = typography('Caption', 'text-xs', 'p', 'muted');
 
 /** Caption token (small uppercase display text): field captions, tile captions and section eyebrows. */
 export const Label = typography('Label', 'label', 'p', 'inherit');
-
-/** Forced line break inside a caption. */
-export function LineBreak() {
-  return <br />;
-}
-
-// Library-internal: lists and table cells set the text size and tone of their contents.
-const SIZE = { inherit: '', xs: 'text-xs', sm: 'text-sm' } as const;
-
-export type TextSize = keyof typeof SIZE;
-
-export interface TextStyle {
-  size?: TextSize;
-  tone?: Tone;
-  numeric?: boolean;
-}
-
-export function textClass({ size = 'inherit', tone = 'inherit', numeric = false }: TextStyle = {}): string {
-  return cx(SIZE[size], TONE[tone], numeric && NUMERIC);
-}

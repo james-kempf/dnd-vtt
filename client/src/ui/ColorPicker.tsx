@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { cx } from './cx';
 import { buttonClass } from './Button';
 import { rovingKeyDown } from './roving';
 
@@ -18,17 +17,13 @@ const COLOR = {
 const GAP = 6;
 const EDGE = 8;
 
-export interface ColorOption { value: string; name: string }
-
-export interface ColorPickerProps {
-  options: readonly ColorOption[];
+interface ColorPickerProps {
+  options: readonly { value: string; name: string }[];
   /** A value not among the options shows as a swatch named "Custom". */
   value: string;
   onChange: (value: string) => void;
   /** Names the trigger (with the current colour) and the swatch group, e.g. "Drawing colour". */
   label: string;
-  disabled?: boolean;
-  className?: string;
 }
 
 /**
@@ -36,7 +31,7 @@ export interface ColorPickerProps {
  * arrows and Home/End move and choose (roving focus), Enter or Space chooses and closes, a click chooses and closes,
  * Escape or Tab closes and returns focus to the trigger, a press outside closes.
  */
-export function ColorPicker({ options, value, onChange, label, disabled = false, className }: ColorPickerProps) {
+export function ColorPicker({ options, value, onChange, label }: ColorPickerProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -109,24 +104,22 @@ export function ColorPicker({ options, value, onChange, label, disabled = false,
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
 
-  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
-
   const tabStop = current ? current.value : options[0]?.value;
 
   return (
     <>
-      <button ref={triggerRef} type="button" disabled={disabled}
-        className={buttonClass({ variant: 'ghost', icon: true, selected: open, className })}
-        title={`${label}: ${currentName}`}
+      <button ref={triggerRef} type="button"
+        className={buttonClass({ variant: 'ghost', icon: true, selected: open })}
+        title={`${label}: ${currentName}`} aria-expanded={open}
         onClick={() => { if (open) { close(false); return; } setPos({ visibility: 'hidden' }); setOpen(true); }}>
         <span className={COLOR.triggerSwatch} style={{ backgroundColor: value }} />
       </button>
       {open && createPortal(
         <div ref={panelRef} className={COLOR.popover} style={pos} onKeyDown={onKeyDown}>
           <p className={COLOR.heading}>{label} · <span className={COLOR.name}>{currentName}</span></p>
-          <div data-radiogroup className={COLOR.grid}>
+          <div role="radiogroup" aria-label={label} data-radiogroup className={COLOR.grid}>
             {options.map(o => (
-              <button key={o.value} type="button" title={o.name}
+              <button key={o.value} type="button" role="radio" aria-checked={o.value === value} title={o.name}
                 data-value={o.value} data-checked={o.value === value || undefined} tabIndex={o.value === tabStop ? 0 : -1}
                 className={COLOR.swatch} style={{ backgroundColor: o.value }}
                 // A pointer click (detail > 0) chooses and closes; the roving keys' synthetic click (detail 0) only chooses.

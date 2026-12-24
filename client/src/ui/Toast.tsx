@@ -10,8 +10,6 @@ const TOAST = {
   },
 } as const;
 
-export type ToastTone = keyof typeof TOAST.tone;
-
-export function Toast({ tone = 'info', children }: { tone?: ToastTone; children: ReactNode }) {
+export function Toast({ tone = 'info', children }: { tone?: keyof typeof TOAST.tone; children: ReactNode }) {
   return <div className={cx(TOAST.base, TOAST.tone[tone])}>{children}</div>;
 }

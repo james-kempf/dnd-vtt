@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { blankRecord, blankUses, fieldOptions, isWide, type FieldDef } from '../../../shared/content';
 import { ABILITIES } from '../../../shared/rules';
 import type { RefData } from '../../../shared/types';
-import { Avatar, Box, Button, Card, Checkbox, Chip, Column, Disclosure, Dropdown, Field, FieldAndAction, Grid, GridItem, Input, Row, Segmented, Textarea, P, Caption, Label } from '../ui';
+import { Avatar, Box, Button, Card, Checkbox, Chip, Column, Disclosure, Dropdown, Field, Grid, GridItem, Input, Row, Segmented, Textarea, P, Caption, Label } from '../ui';
 
 type Rec = Record<string, unknown>;
 type Errors = Record<string, string>;
@@ -46,27 +46,25 @@ function ErrorText({ id, children }: { id?: string; children: ReactNode }) {
 /** A labelled single control with its help text, or its error in place of the help. */
 function Labelled({ f, error, children }: { f: FieldDef; error?: string; children: ReactNode }) {
   return (
-    <Column gap="xs">
-      <Field label={f.required ? `${f.label} *` : f.label} hint={error ? undefined : f.help}>
-        {children}
-      </Field>
-      {error && <ErrorText>{error}</ErrorText>}
-    </Column>
+    <Field label={f.required ? `${f.label} *` : f.label} hint={error ? undefined : f.help} error={error}>
+      {children}
+    </Field>
   );
 }
 
 /** A captioned group of controls (chips, a table, sub-records), with its help and error below. */
 function Grouped({ f, error, children, action }: { f: FieldDef; error?: string; children: ReactNode; action?: ReactNode }) {
   const captionId = useId();
+  const errorId = useId();
   return (
-    <Column as="fieldset" gap="sm" className="min-w-0">
+    <Column as="fieldset" aria-labelledby={captionId} aria-describedby={error ? errorId : undefined} gap="sm" className="min-w-0">
       <Row justify="space-between" gap="sm">
         <Label as="span" id={captionId}>{f.required ? `${f.label} *` : f.label}</Label>
         {action}
       </Row>
       {f.help && <Caption>{f.help}</Caption>}
       {children}
-      {error && <ErrorText>{error}</ErrorText>}
+      {error && <ErrorText id={errorId}>{error}</ErrorText>}
     </Column>
   );
 }
@@ -75,12 +73,13 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
   field: FieldDef; value: unknown; record: Rec; onChange: (v: unknown) => void; errors: Errors; path: string; refs: RefData | null; readOnly?: boolean;
 }) {
   const error = errors[path];
+  const errorId = useId();
   const numberValue = (v: unknown) => (typeof v === 'number' || typeof v === 'string' ? v : '');
   switch (f.kind) {
     case 'text':
       return (
         <Labelled f={f} error={error}>{(
-          <Input width="full" value={typeof value === 'string' ? value : value == null ? '' : String(value)} maxLength={f.maxLength}
+          <Input value={typeof value === 'string' ? value : value == null ? '' : String(value)} maxLength={f.maxLength}
             placeholder={f.placeholder} onChange={e => onChange(e.target.value)} />
         )}</Labelled>
       );
@@ -94,7 +93,7 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
     case 'number':
       return (
         <Labelled f={f} error={error}>{(
-          <Input type="number" numeric width="full" inputMode={f.integer === false ? 'decimal' : 'numeric'} step={f.integer === false ? 'any' : 1}
+          <Input type="number" numeric inputMode={f.integer === false ? 'decimal' : 'numeric'} step={f.integer === false ? 'any' : 1}
             min={f.min} max={f.max} value={numberValue(value)} placeholder={f.placeholder}
             onChange={e => onChange(e.target.value === '' ? undefined : Number(e.target.value))} />
         )}</Labelled>
@@ -127,7 +126,7 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
             {[...list, ...missing].map(o => {
               const on = chosen.includes(o.value);
               return (
-                <Chip key={o.value} as="button" type="button" size="sm" selected={on} pressed={on} onClick={() => toggle(o.value)}>
+                <Chip key={o.value} selected={on} aria-pressed={on} onClick={() => toggle(o.value)}>
                   {o.label}
                 </Chip>
               );
@@ -139,9 +138,9 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
     case 'boolean':
       return (
         <Column gap="xs">
-          <Checkbox label={f.label} checked={value === true} onChange={e => onChange(e.target.checked ? true : f.optional ? undefined : false)} />
+          <Checkbox label={f.label} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} checked={value === true} onChange={e => onChange(e.target.checked ? true : f.optional ? undefined : false)} />
           {f.help && <Caption>{f.help}</Caption>}
-          {error && <ErrorText>{error}</ErrorText>}
+          {error && <ErrorText id={errorId}>{error}</ErrorText>}
         </Column>
       );
     case 'tags':
@@ -183,7 +182,6 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
 
 function TagsInput({ f, value, onChange, error }: { f: FieldDef; value: string[]; onChange: (v: unknown) => void; error?: string }) {
   const [text, setText] = useState('');
-  const inputId = useId();
   const add = () => {
     // Several at once, comma separated, unless an entry has its own commas in brackets ("thrown (20/60)").
     const parts = text.split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean);
@@ -196,21 +194,21 @@ function TagsInput({ f, value, onChange, error }: { f: FieldDef; value: string[]
       {value.length > 0 && (
         <Row gap="xs" wrap>
           {value.map(t => (
-            <Chip key={t} size="sm">
+            <Chip key={t} className="py-1">
               {t}
-              <button type="button" className="ml-1 text-muted hover:text-parch" onClick={() => onChange(value.filter(x => x !== t))}>
+              <button type="button" aria-label={`Remove ${t}`} className="ml-1 text-muted hover:text-parch" onClick={() => onChange(value.filter(x => x !== t))}>
                 <X size="sm" />
               </button>
             </Chip>
           ))}
         </Row>
       )}
-      <FieldAndAction>
-        <Input id={inputId} width="full" value={text} placeholder={f.placeholder ?? 'Type, then Add (commas for several)'}
+      <Grid columns={{ xs: 1, sm: '1fr auto' }}>
+        <Input aria-label={f.label} value={text} placeholder={f.placeholder ?? 'Type, then Add (commas for several)'}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
         <Button size="sm" onClick={add} disabled={!text.trim()}><Plus size="sm" /> Add</Button>
-      </FieldAndAction>
+      </Grid>
     </Grouped>
   );
 }
@@ -235,7 +233,7 @@ function LevelsInput({ f, value, onChange, errors, path }: { f: FieldDef; value:
         {cells.map((v, i) => (
           <Column key={i} gap="none" align="center">
             <Caption as="span" numeric>{i + 1}</Caption>
-            <Input type="number" numeric align="center" size="sm" width="full" min={f.min} max={f.max}
+            <Input type="number" aria-label={`Level ${i + 1}`} numeric center size="sm" min={f.min} max={f.max}
               value={typeof v === 'number' || typeof v === 'string' ? v : ''}
               placeholder={f.nullItems ? '∞' : undefined} onChange={e => set(i, e.target.value)} />
           </Column>
@@ -258,7 +256,6 @@ function ListEditor({ f, value, onChange, errors, path, refs, readOnly }: {
   // Long lists start folded; new items and items with errors are open. Read-only lists are all open: the
   // disabled fieldset disables their toggles.
   const [open, setOpen] = useState<Set<number>>(() => new Set(readOnly || value.length <= 3 ? value.map((_, i) => i) : []));
-  const listId = useId();
   const replace = (next: Rec[]) => onChange(next.length ? next : f.optional ? undefined : []);
   const move = (i: number, d: -1 | 1) => {
     const j = i + d;
@@ -284,27 +281,29 @@ function ListEditor({ f, value, onChange, errors, path, refs, readOnly }: {
   return (
     <Grouped f={f} error={errors[path]}>
       {value.length === 0 && <P tone="muted">No {noun}s yet.</P>}
-      <Column as="ol" gap="sm" id={listId}>
+      <Column as="ol" gap="sm">
         {value.map((item, i) => {
           const p = `${path}.${i}`;
           const bad = errorsUnder(errors, p);
           const expanded = open.has(i) || bad;
-          const bodyId = `${listId}-${i}`;
+          const title = itemTitle(item, noun);
           return (
             <li key={i}>
               <Card surface="inset" column gap="md" className={bad ? 'border-wax-deep' : undefined}>
                 <Row gap="xs">
-                  <Disclosure variant="item" open={expanded} controls={bodyId}
+                  <Disclosure open={expanded}
                     onClick={() => setOpen(o => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); return n; })}>
-                    <P as="span" className="truncate">{itemTitle(item, noun)}</P>
-                    {bad && <Caption as="span" tone="enemy">needs fixing</Caption>}
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <P as="span" tone="parch" className="truncate">{title}</P>
+                      {bad && <Caption as="span" tone="enemy" className="shrink-0 whitespace-nowrap">needs fixing</Caption>}
+                    </span>
                   </Disclosure>
-                  <Button variant="ghost" size="sm" icon disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size="sm" /></Button>
-                  <Button variant="ghost" size="sm" icon disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown size="sm" /></Button>
-                  <Button variant="ghost" size="sm" icon onClick={() => remove(i)}><Trash2 size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon aria-label={`Move ${title} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon aria-label={`Move ${title} down`} disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown size="sm" /></Button>
+                  <Button variant="ghost" size="sm" icon aria-label={`Remove ${title}`} onClick={() => remove(i)}><Trash2 size="sm" /></Button>
                 </Row>
                 {expanded && (
-                  <div id={bodyId}>
+                  <div>
                     <SchemaFields fields={f.fields ?? []} value={item} errors={errors} path={p} refs={refs} readOnly={readOnly}
                       onChange={next => replace(value.map((x, j) => (j === i ? next : x)))} />
                   </div>
@@ -339,7 +338,7 @@ function UsesEditor({ value, onChange, errors, path }: { value: Rec; onChange: (
   const err = (k: string) => errors[`${path}.${k}`];
   const numField = (label: string, k: string, v: unknown, onSet: (n: number | undefined) => void, help?: string) => (
     <Labelled f={{ key: k, label, kind: 'number', help }} error={err(k)}>{(
-      <Input type="number" numeric width="full" value={typeof v === 'number' || typeof v === 'string' ? v : ''} onChange={e => onSet(num(e.target.value))} />
+      <Input type="number" numeric value={typeof v === 'number' || typeof v === 'string' ? v : ''} onChange={e => onSet(num(e.target.value))} />
     )}</Labelled>
   );
   const dc = isRec(value.dc) ? value.dc : {};
@@ -385,7 +384,7 @@ function UsesEditor({ value, onChange, errors, path }: { value: Rec; onChange: (
         )}</Labelled>
         {kind === 'pool' && (
           <Labelled f={{ key: 'unit', label: 'Unit', kind: 'text', placeholder: 'ki points' }} error={err('unit')}>{(
-            <Input width="full" value={typeof value.unit === 'string' ? value.unit : ''} placeholder="ki points" maxLength={40}
+            <Input value={typeof value.unit === 'string' ? value.unit : ''} placeholder="ki points" maxLength={40}
               onChange={e => set({ unit: e.target.value || undefined })} />
           )}</Labelled>
         )}

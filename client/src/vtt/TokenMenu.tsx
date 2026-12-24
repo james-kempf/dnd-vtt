@@ -85,23 +85,23 @@ export default function TokenMenu({ sceneId, token, at, view, onClose }: {
         onMouseDown={e => e.stopPropagation()}>
         <Row className="mb-3">
           <H4 as="span" className="truncate flex-1">{token.name}</H4>
-          <Button variant="ghost" size="sm" onClick={onClose}><X size="sm" /></Button>
+          <Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}><X size="sm" /></Button>
         </Row>
 
         {token.hp !== null && (
-          <Box mb="md">
+          <Box className="mb-3">
             <div className="flex items-baseline justify-between mb-1">
               <Label as="span">Hit points</Label>
               <P as="span" tone="parch" numeric><H3 as="span" numeric>{token.hp}</H3><P as="span" tone="muted"> / {max}</P></P>
             </div>
             <div className="flex gap-1.5">
-              <Input ref={amountRef} type="number" min={0} numeric width="20" placeholder="amount" />
-              <Button variant="danger" size="sm" grow onClick={() => change(-1)}>Damage</Button>
-              <Button size="sm" grow onClick={() => change(1)}>Heal</Button>
+              <Input ref={amountRef} type="number" min={0} numeric width="sm" aria-label="Amount of damage or healing" placeholder="amount" />
+              <Button variant="danger" size="sm" className="flex-1" onClick={() => change(-1)}>Damage</Button>
+              <Button size="sm" className="flex-1" onClick={() => change(1)}>Heal</Button>
             </div>
             {token.kind === 'monster' && (
               <label className="flex items-center gap-2 mt-2 text-xs text-muted">Max
-                <Input type="number" numeric width="20" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} />
+                <Input type="number" numeric width="sm" value={max} min={1} onChange={e => patch({ maxHp: Math.max(1, Number(e.target.value) || 1), hp: Math.min(hp, Math.max(1, Number(e.target.value) || 1)) })} />
               </label>
             )}
           </Box>
@@ -118,12 +118,11 @@ export default function TokenMenu({ sceneId, token, at, view, onClose }: {
           {adding ? conditions.map(c => {
             const on = token.conditions.includes(c.id);
             return (
-              <Chip key={c.id} as="button" selected={on} pressed={on} aria-pressed={on} title={c.description} onClick={() => toggleCond(c.id)}
-                className="transition-colors">{c.name}</Chip>
+              <Chip key={c.id} selected={on} aria-pressed={on} title={c.description} onClick={() => toggleCond(c.id)}>{c.name}</Chip>
             );
           }) : active.map(c => (
             // The chip goes away with its condition, so the focus moves to the button.
-            <Chip key={c.id} as="button" selected title={c.description} aria-label={`Remove ${c.name}`}
+            <Chip key={c.id} selected title={c.description} aria-label={`Remove ${c.name}`}
               onClick={() => { toggleCond(c.id); addRef.current?.focus({ preventScroll: true }); }}>{c.name} <X size="sm" /></Chip>
           ))}
           {!adding && !active.length && <Caption>None</Caption>}

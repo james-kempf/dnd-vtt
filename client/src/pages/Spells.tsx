@@ -12,7 +12,7 @@ import { ordinal } from '../../../shared/rules';
 import { classBrowseFilter, classSpells, onClassList } from '../../../shared/character';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ClassDef, SpellDef } from '../../../shared/types';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, type KeyValue, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, TWO_COLUMN_SPLIT_PX, P, Caption } from '../ui';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, type KeyValue, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, CATALOGUE_SPLIT_PX, P, Caption } from '../ui';
 import { StatBlockEntry, StatBlockFrame, StatBlockRule, StatBlockSource, StatBlockTitle, StatBlockTypeLine } from '../components/StatBlock';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary).
@@ -37,7 +37,7 @@ export default function Spells() {
   const [sel, setSel] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [retrying, setRetrying] = useState(false);
-  const [pageRef, wide] = useWiderThan(TWO_COLUMN_SPLIT_PX);
+  const [pageRef, wide] = useWiderThan(CATALOGUE_SPLIT_PX);
   const [sheetOpen, setSheetOpen] = useState(false);
   useEffect(() => { if (wide) setSheetOpen(false); }, [wide]);
 
@@ -85,11 +85,11 @@ export default function Spells() {
       <PageBody ref={pageRef}>
         <Catalogue pane={wide && detail} search={<>
             <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} />
-            <Dropdown value={cls} onChange={setCls}
+            <Dropdown label="Class" value={cls} onChange={setCls}
               options={[{ value: '', label: 'Any class' }, ...casters.map(c => ({ value: c.id, label: c.name }))]} />
-            <Dropdown value={level} onChange={setLevel}
+            <Dropdown label="Level" value={level} onChange={setLevel}
               options={[{ value: '', label: 'Any level' }, ...LEVELS.map(n => ({ value: String(n), label: levelLabel(n) }))]} />
-            <Dropdown value={book} onChange={setBook}
+            <Dropdown label="Book" value={book} onChange={setBook}
               options={bookOptions} />
           </>}>
             {!refs && error ? (
@@ -117,15 +117,15 @@ export default function Spells() {
                     const active = selected?.id === s.id;
                     return (
                       <ListItem key={s.id}>
-                        <Card as="button" selected={active}
+                        <Card as="button" selected={active} aria-current={active}
                           onClick={() => pick(s.id)}>
                           <Row as="span" gap="md">
                             <Avatar fallback={s.level === 0 ? 'C' : String(s.level)} />
                             <Column as="span" grow gap="none">
-                              <Row as="span" gap="sm" align="start" justify="space-between">
-                                <P as="span" tone="parch" className="block">{s.name}</P>
+                              <Row as="span" wrap gap="sm" align="start">
+                                <P as="span" tone="parch" className="block flex-1 min-w-min">{s.name}</P>
                                 {s.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
-                                  : s.book ? <Chip tone="muted">{bookAbbr(s.book)}</Chip> : null}
+                                  : s.book ? <Chip tone="muted" className="normal-nums">{bookAbbr(s.book)}</Chip> : null}
                               </Row>
                               <Caption as="span" className="block">{typeLine(s)}</Caption>
                               {(s.ritual || s.concentration) && (
@@ -161,15 +161,15 @@ function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
   // The seed has no separate higher-level text; scaling is written into the description.
   const higher = (s as SpellDef & { higherLevels?: string }).higherLevels;
   return (
-    <StatBlockFrame>
+    <StatBlockFrame label={s.name}>
       <StatBlockTitle>{s.name}</StatBlockTitle>
       <StatBlockTypeLine>{typeLine(s)}</StatBlockTypeLine>
       {/* No book means SRD 5.1 (bookAbbr), which the monster block leaves unsaid but the spell list always cited. */}
       <StatBlockSource book={s.book} label={s.source === 'homebrew' ? 'Homebrew' : s.book ? undefined : bookAbbr(s.book)} />
       <StatBlockRule />
-      <KeyValueList variant="runIn" items={casting} />
+      <KeyValueList items={casting} />
       <StatBlockRule />
-      <KeyValueList variant="runIn" items={[['Classes', classNames.join(', ') || '—']]} />
+      <KeyValueList items={[['Classes', classNames.join(', ') || '—']]} />
       <StatBlockRule />
       <StatBlockEntry desc={s.description} />
       {higher && <StatBlockEntry name="At Higher Levels" desc={higher} />}

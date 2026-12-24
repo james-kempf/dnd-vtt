@@ -39,7 +39,9 @@ The drawing palette is the only set of colours for drawings and templates. The c
 
 ## Type
 - Display (Cinzel 600/700): headings, buttons, labels.
-- Body (Inter Variable): everything else. Numbers use `stat-num` (tabular).
+- Body (Inter Variable): everything else. Numbers use `stat-num` (tabular). `Chip` sets it too; a source chip beside a name in a
+  list (`PHB '14`) turns it off with `normal-nums`, as its digits line up with nothing and the name needs the room. The chip goes below
+  a name whose longest word leaves it no room (`Antipathy/Sympathy`).
 - Type scale (`ui/Text.tsx`): text is set only through these components, each fixing size, face, leading and a default
   tone. There is no generic text component and no size prop; pick the component for the role.
   - `H1` hero title (Cinzel, `text-5xl md:text-6xl`, leading 1.02). `H2` detail title (Cinzel, xl). `H3` card title
@@ -52,9 +54,8 @@ The drawing palette is the only set of colours for drawings and templates. The c
     total, `<H3 as="p" numeric>` for dense grids of values.
   - Props: `as`, `tone` (`inherit`, `muted`, `soft`, `parch`, `gold`, `enemy`, `ally`, `danger`), `numeric` (adds
     `stat-num`), and `className` for layout only (margins, truncation, alignment).
-  - The character sheet's tile caption (9px) and tile value (1.7rem) are sheet-only steps: `TileLabel` and `TileValue`
-    in `ui/CharacterSheet.tsx`. The stat block's title (2xl, leading tight) is `StatBlockTitle` in
-    `components/StatBlock.tsx`.
+  - The character sheet's block caption (9px) is a sheet-only step: `TileLabel` in `ui/CharacterSheet.tsx`. The stat
+    block's title (2xl, leading tight) is `StatBlockTitle` in `components/StatBlock.tsx`.
 - Stat-block serif ("Iowan Old Style", Georgia): body text inside the parchment stat block (`.statblock`) only, for the
   printed-page look; its headings stay Cinzel. Nowhere else.
 
@@ -65,18 +66,27 @@ The drawing palette is the only set of colours for drawings and templates. The c
   (`.dice-fab`) uses it, with the same highlight as the sheet's ability tiles: `.card-hover` (border `gold-deep`, brass
   rule `gold` 55%) on hover and while open (`.card-hover[data-open]`), and the base `:focus-visible` gold ring.
 - Card padding: equal on all four sides, set by the outline the card draws. A single outline takes 8px: `single` (in-page item cards and panels over the map: turn tracker, toolbars, token menu, popovers) and `row`. A double outline (border plus inset brass rule) takes 12px: `raised`, `inset` and `choice`. It never changes with state or width, and neither does the number of lines: an interactive double-outline card lights its brass rule on hover (`.card-hover`); an interactive `row` shows one `line` border on `panel-3` on hover, `gold-deep` when selected, `gold` when both, and its focus ring sits over the border. `Card` picks it from the surface (`ui/Card.tsx`) and there is no padding prop: do not pass `p-*` / `px-*` / `py-*` classes to a card, wrap its content in more padding, or leave a margin above its first or below its last child. A panel with its own drop shadow uses `surface="single"` plus `shadow-*`; a `shadow-*` class on another surface would erase its brass rule.
-  A card keeps its padding whatever is inside; the parts that reach the frame cancel it themselves through `--card-pad`, which each card sets, so they follow the card they are in. `CardDivider` (`ui/Card.tsx`) is the rule between two sections: it runs to the frame and brings the card's padding on each side, so put no `gap` or margin around it, and keep it at the card's full content width (a direct child, or inside wrappers that add no padding or width limit). `<CardDivider split />` stands upright when the card is an `@container` that lays its sections side by side from 384px (the combat card). The sheet's tab bar and scroll panel (`SheetTabBar`, `SheetPanel`) reach the frame through the library-internal `CARD_EDGE`. `Divider` is for toolbars and dialogs, not cards.
-  Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They have no fixed size: a tile fills its grid cell (`grow` sets a `flex-grow` share in a flex row) and keeps `p-2` padding.
-- Character sheet layout (`pages/Sheet.tsx`): no fixed heights or pixel tracks. A header card, then one body `Grid` of five items in reading order: abilities, vitals (proficiency/speed/inspiration, hit points, then the combat strip of initiative, armor class and conditions), the saves stack, skills, the tabbed box. One column below 576px of the sheet's container (`@xl`); two from 576px (abilities, vitals and the tabbed box span both); from 1200px (`@1200`) `minmax(0, 280fr) minmax(0, 280fr) minmax(0, 616fr)` with rows `auto auto 1fr`: abilities over the first two columns, vitals in the third over two rows, saves and skills below the abilities, the tabbed box under the vitals. The combat strip is inside the vitals item, so it stays under the hit points at every width. Wrapping groups use `repeat(auto-fit, minmax(min(N, 100%), 1fr))` tracks so they break onto new lines instead of squeezing. Cards are `SheetCard` (fills its slot; `grow`, `tall`) and `CombatCard` (its own `@container`; sections side by side from `@sm`) in `ui/CharacterSheet.tsx`; the page sets layout only through `Grid`/`GridItem`/`Row`/`Column` props.
+  A card keeps its padding whatever is inside; the parts that reach the frame cancel it themselves through `--card-pad`, which each card sets, so they follow the card they are in. `CardDivider` (`ui/Card.tsx`) is the rule between two sections: it runs to the frame and brings the card's padding on each side, so put no `gap` or margin around it, and keep it at the card's full content width (a direct child, or inside wrappers that add no padding or width limit). `<CardDivider vertical />` stands upright between sections that sit side by side (the combat card). The sheet's tab bar and scroll panel (`SheetTabBar`, `SheetPanel`) reach the frame through the library-internal `CARD_EDGE`. `Divider` is for toolbars (upright, the default) and dialogs (`orientation="horizontal"`), not cards; it brings no space of its own above or below.
+  Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They have no fixed size: a tile fills its `Grid` cell and keeps `p-2` padding.
+- Character sheet layout (`pages/Sheet.tsx`): no fixed heights or pixel tracks. A header card, then one body `Grid` of five items in reading order: abilities, vitals (proficiency/speed/inspiration, hit points, then the combat strip of initiative, armor class and conditions), the saves stack, skills, the tabbed box. One column below 576px of the sheet's container (`@xl`); two from 576px (abilities, vitals and the tabbed box span both); from 1200px (`@1200`) `minmax(0, 280fr) minmax(0, 280fr) minmax(0, 616fr)` with rows `auto auto 1fr`: abilities over the first two columns, vitals in the third over two rows, saves and skills below the abilities, the tabbed box under the vitals. The combat strip is inside the vitals item, so it stays under the hit points at every width. Wrapping groups use `repeat(auto-fit, minmax(min(N, 100%), 1fr))` tracks so they break onto new lines instead of squeezing. Cards are `SheetCard` (fills its slot; `grow`, `tall`) and `CombatCard` (its two sections always side by side) in `ui/CharacterSheet.tsx`; the page sets layout only through `Grid`/`GridItem`/`Row`/`Column` props.
+  Read-only (a viewer who is neither the owner nor the GM): `EditControls` in `pages/Sheet.tsx` disables every control that edits or rolls; tabs, the spell filter, info tips and the disclosures of spell and feature rows keep working. A new control goes inside an `EditControls` unless it only reads.
+  A hint on how to edit shows only to who can. "Place on map" shows only to the GM, the one who places tokens.
+  Spell row: with less than 128px left for the name, the controls after it break onto the next line.
+  Coins: each field is at least 86px wide so four digits fit; the five share a row where there is room (446px), else they wrap.
 - Skill row height exception: `SkillRow` is `h-[25.7px]` (off the 4px grid), kept to match the prior skill list. It is set in `ui/CharacterSheet.tsx`.
 - Container-sized layout (`ui/Layout.tsx`): a page that sits beside the rail and dock follows its own width, not the
-  window's. Put `@container` on its wrapper, then use `TwoColumn ratio="listContainer"` (splits at 880px of the
-  container, `TWO_COLUMN_SPLIT_PX`), `TwoColumnPane` for its second region (side by side it sticks 16px from the top,
-  is capped to the window height and scrolls on its own), and `SearchBar responsive="container"` (field beside the
-  two selects from 448px, `@md`). The bestiary, spells and homebrew pages use all three; below the split their detail (stat block, spell, homebrew editor) opens in a `Dialog`.
+  window's. `PageBody` is the `@container`; inside it, `Catalogue` lays out a searchable list beside a detail `pane`,
+  splitting at 880px of the container (`CATALOGUE_SPLIT_PX`). Side by side, the pane sticks 16px from the top, is capped
+  to the window height and scrolls on its own; with `fill` (the bestiary) the catalogue is as tall as its parent, and list
+  and pane each scroll. `search` takes the search field and its dropdowns: field and first two dropdowns share a line from
+  448px of the list column (`@md`). The bestiary, items, spells and homebrew pages use it; below the split they leave
+  `pane` out and open the detail (stat block, item, spell, homebrew editor) in a `Dialog`.
+- Dice button: it floats over the bottom left of every campaign page. `Shell` sets `--dice-clear` (72px), and what scrolls ends that much
+  lower, so the last control can be scrolled clear of it: `Page` adds it to its bottom padding, and a `fill` page (the bestiary) to
+  the end of the `Catalogue` list instead. Outside the campaign there is no button and no extra room.
 - Gap: one gap token, `gap-3` (12px), between stacked cards and as the column gutter at 1200px+. No other off-grid gaps between cards.
-- Flex layout (`ui/Flex.tsx`, modelled on the salt-ds layouts): `Row` (FlexLayout: `gap`, `align`, `justify`, `wrap`) and `Column` (StackLayout: `gap`, `align`, `justify`). Either takes the FlexItem props `grow` and `basis` when it sits inside another flex container. Like salt FlexItem, an item defaults to grow 0, shrink 1, basis auto: it starts from its content size, so most items need no `basis`. `grow` (`true` or a ratio 1–4) adds a share of the leftover space (`<Column grow={2}>` takes twice the leftover of `<Column grow>` siblings) and lets the item shrink below its content (`min-w-0 min-h-0`) so it truncates or scrolls. `basis` is an optional override taking any CSS flex-basis value (a number is px), set inline: `basis={0}` for equal shares regardless of content, or a length as the wrap threshold in a `wrap` Row. Every prop is one plain value at every window size (no responsive objects). Fixed column tracks (the sheet's 280 | 280 | 616) are a grid, not a row: use `Grid`.
-- Grid layout (`ui/Grid.tsx`, modelled on salt-ds GridLayout / GridItem): `Grid` takes `columns` and `rows` (a number N is N equal tracks; a string is any `grid-template-columns` / `grid-template-rows` value, e.g. `repeat(auto-fit, minmax(…))` so it wraps to fewer columns, or `280px 280px 616px`), `gap` (default `sm`) with `columnGap` / `rowGap` overrides (both default to `gap`; `Space` tokens), and container-level `align` / `justify`. `GridItem` takes `colSpan`, `rowSpan`, `horizontalAlignment` and `verticalAlignment` (start | center | end | stretch, i.e. justify-self / align-self), and `column` with `gap` to stack its children in the cell (a child with `grow` fills the rest of the cell's height). `columns`, `rows`, `colSpan` and `rowSpan` are responsive: one value, or an object keyed by viewport (`xs`, `sm`, `md`, `lg`, `xl`) or container width (`@sm`, `@md`, `@lg`, `@xl`, `@1200`; needs an `@container` ancestor; `@1200` is the named container token `--container-1200: 75rem` in `index.css`, in rem so its rules sort after `@xl` and win when one prop sets both), e.g. `columns={{ xs: 1, md: 2, '@1200': '280px 280px 616px' }}`. Values go through per-key CSS variables read by literal classes, so any count or template works.
+- Flex layout (`ui/Flex.tsx`, modelled on the salt-ds layouts): `Row` (FlexLayout: `gap`, `align`, `justify`, `wrap`) and `Column` (StackLayout: `gap`, `align`, `justify`). Either takes `grow` when it sits inside another flex container. An item starts from its content size; `grow` (on or off) adds an equal share of the leftover space and lets the item shrink below its content (`min-w-0 min-h-0`) so it truncates or scrolls. The width at which an item of a `wrap` Row breaks onto a new line is a `basis-*` class in `className`. Every prop is one plain value at every window size (no responsive objects). Fixed column tracks (the sheet's 280 | 280 | 616) are a grid, not a row: use `Grid`.
+- Grid layout (`ui/Grid.tsx`, modelled on salt-ds GridLayout / GridItem): `Grid` takes `columns` and `rows` (a number N is N equal tracks; a string is any `grid-template-columns` / `grid-template-rows` value, e.g. `repeat(auto-fit, minmax(…))` so it wraps to fewer columns, or `280px 280px 616px`), `gap` (default `sm`) with a `rowGap` override (`Space` tokens), and `align` (`start` or `center`; cells stretch without it). `GridItem` takes `colSpan`, `rowSpan`, and `column` with `gap` to stack its children in the cell (a child with `grow` fills the rest of the cell's height). `columns`, `rows`, `colSpan` and `rowSpan` are responsive: one value, or an object keyed by viewport (`xs`, `sm`, `md`, `xl`) or container width (`@sm`, `@md`, `@xl`, `@1200`; needs an `@container` ancestor; `@1200` is the named container token `--container-1200: 75rem` in `index.css`, in rem so its rules sort after `@xl` and win when one prop sets both), e.g. `columns={{ xs: 1, md: 2, '@1200': '280px 280px 616px' }}`. Values go through per-key CSS variables read by literal classes, so any count or template works.
 
 ## Controls
 - Buttons: `btn` (default), `btn-gold` (primary, one per view), `btn-ghost` (toolbar), `btn-danger` (destructive).
@@ -85,7 +95,29 @@ The drawing palette is the only set of colours for drawings and templates. The c
   do not add `cursor-pointer` to a button. Disabled controls never show it.
 - Number fields: one look everywhere. Native spin arrows are hidden. A stepper (`NumberStepper`) is
   a single joined control: − | value | +. A bare `input` is for free entry only.
-  An `Input` fills its row by default; give it a fixed size with `width`, never a `w-*` class (the default would win).
+  Disabled: not-allowed cursor; the value of an `Input`, `Textarea` or stepper keeps full strength, as a read-only sheet or entry is
+  there to be read. Only the stepper's − and + dim (45% opacity) and do not light up on hover.
+  An `Input` fills its row by default; give it a fixed size with `width` (`sm` 80px, `md` 144px, `lg` 176px), never a
+  `w-*` class (the default would win). `size="sm"` is the dense field for tables.
+- Control labels: every control has an accessible name: its visible text, a `Field`, a `title`, or else an `aria-label` that names the
+  thing it acts on (`Delete Tavern music`). A lone search or entry field may take its name from a clear placeholder. `NumberStepper` and `Segmented` always take a `label`, rendered as the accessible name (the stepper's
+  buttons say "Decrease" or "Increase" and the label); a `Dropdown` outside a `Field` takes one too; `Segmented` is a
+  `radiogroup` of `radio` options and marks the chosen one with `aria-checked` (it is the tab stop; with none chosen, the first
+  option is); an icon-only `ConfirmButton` takes a
+  `label` for its idle state, one with visible text does not.
+- Field errors: pass `error` to `Field`. The message shows under the control in `enemy` text, and the control gets `aria-invalid` and is
+  described by it. A group of controls has no invalid state: its `fieldset` is described by the message.
+- Segmented (`ui/Segmented.tsx`): options share one row equally. None gets narrower than its longest word; where they do not all
+  fit (three long names on a phone) the last ones take a line of their own.
+- State for screen readers: a control that looks on, open or current says so. `Disclosure`, `Dropdown`, `ColorPicker` and
+  `ConditionPicker` set `aria-expanded`; `StatTile` (when given `selected`) and `PickerOption` set `aria-pressed`. `selected` on `Chip`, `Button` and
+  `Card` is only a look: a toggle or choice also passes `aria-pressed` and keeps one name in both states (a chip whose text
+  changes, equipped / stowed, takes an `aria-label`: `Dagger equipped`), a step of a wizard `aria-current="step"`, the open entry of a list `aria-current`.
+  One that looks unavailable but still takes the press passes `aria-disabled`.
+- Tabs (`ui/Tabs.tsx`): `TabList` and `Tab` are a `tablist` of `tab`s that mark the chosen one with `aria-selected`; arrows and Home/End move and choose.
+  Each `Tab` takes the `panelId` of the one `tabpanel` they share (the dock's body, `SheetPanel`), which is named after the chosen tab.
+- Confirm button (`ui/ConfirmButton.tsx`): the first press arms it (danger look, says what the second press does) and keeps the focus on it;
+  Escape or moving the focus away disarms it. Holding Enter arms it and no more: the second step takes a press of its own.
 - Dropdown (`ui/Dropdown.tsx`): the only choose-one-from-a-list control; there is no native `<select>`.
   Trigger is an input well (`input dropdown`) with a muted chevron, as wide as its longest option unless `width` is set.
   States: rest; hover (chevron gold); focus (gold-deep border plus soft ring, like inputs); open (gold-deep border,
@@ -96,12 +128,14 @@ The drawing palette is the only set of colours for drawings and templates. The c
   Home/End move, Enter or Space chooses, Escape or Tab closes; typing jumps to a matching option. `searchable` (long lists,
   the sheet's equipment picker): typing filters the list to labels containing the text, shown in a first row ("Filter: …");
   Backspace edits it, Escape clears it before closing.
+  For screen readers the trigger is a `combobox` that keeps the focus and points at the active `option` of its `listbox`; its value is the
+  chosen option. A `status` speaks the search text and the first match.
 - Colour picker (`ui/ColorPicker.tsx`): the only way to choose a colour; there is no `<input type="color">` or system picker.
   Trigger is a ghost icon button holding a round swatch of the current colour; its name says the colour
-  (`Drawing colour: Gold`). States: rest; hover (gold text tint like other ghost buttons); open (pressed look);
-  focus (2px gold outline); disabled (45% opacity). The panel is a raised panel (as the Dropdown list) portalled with
+  (`Drawing colour: Gold`). States: rest; hover (gold text tint like other ghost buttons); open (the `selected` button look);
+  focus (2px gold outline). The panel is a raised panel (as the Dropdown list) portalled with
   fixed position, centred on the trigger and above it when there is room. It shows the label and current colour name,
-  then a 5-column radio group of 24px round swatches. Swatch states: rest (dark hairline); hover (gold-deep ring);
+  then a 5-column `radiogroup` (named by the label) of 24px round `radio` swatches. Swatch states: rest (dark hairline); hover (gold-deep ring);
   chosen (4px gold ring, no glyph; a 2px CanvasText outline in forced-colors mode); focus (2px gold outline outside the ring). Keys: arrows and
   Home/End move and choose, Enter or Space chooses and closes, Escape or Tab closes and refocuses the trigger;
   a click chooses and closes, a press outside closes.
@@ -130,6 +164,7 @@ The drawing palette is the only set of colours for drawings and templates. The c
   says so, `…` when empty, input disabled); disabled (not clickable, not-allowed cursor in a disabled `fieldset`).
 - Thumbnail (`ui/Thumbnail.tsx`): a 128px wide 16:9 map picture in a card row (the Scenes page), cover-fitted and lazy-loaded, on `panel-2`
   with a `line-soft` border. No image, or one that fails to load: a muted image-off icon.
+  In a narrow pane the row's buttons break onto a line below the name, at the right.
 - Turn tracker (`vtt/Initiative.tsx`, `ui/TurnPortrait.tsx`, `.turn-order` in `index.css`): a floating card at the top of the map
   (`Overlay placement="top"`), only during a fight, centred. The card is only as tall as its text and buttons. Left to right: round and who acts, one portrait per turn, then
   the GM's previous, next (gold), options, and hide. The portraits hang over the card's bottom edge onto the map; the space between
@@ -152,17 +187,23 @@ The drawing palette is the only set of colours for drawings and templates. The c
   The Award XP icon button is next to it. The GM's toolbar starts beside the dice button and wraps. With no scene on screen the picker and an "Award XP" button stand in a card under the empty state.
 - Tokens tab (`components/Dock.tsx`, GM only, beside the log): the campaign's characters as `inset` cards (portrait, name, grip)
   that drag onto the map. With no map on screen the cards do not drag (no grip or hover) and a caption says what to open.
+- Toast (`ui/Toast.tsx`): a short message at the bottom of the window, `wax` border and text for an error. `showToast` in the store raises it;
+  `components/ToastHost.tsx`, mounted once at the root, shows it on every screen, the lobby and a popped-out sheet included. Do not mount another.
+  Screen readers hear it once from the host's own live regions: an error at once (`alert`), others politely (`status`).
 - Info tip (`ui/InfoTip.tsx`): a muted `Info` glyph (gold on hover or focus) that shows a `panel-2` text panel on hover or keyboard
-  focus. CSS only, text only; use it for descriptions that would otherwise sit inline (features, options, feats).
-- Feature row (`FeatureRow`, `FeatureHead`, `FeatureDisclosure`, `FeatureUsage`, `UsePips` in `ui/CharacterSheet.tsx`): an inset
-  row whose header holds a disclosure button (muted chevron that turns a quarter and goes gold when open)
+  focus; a click or tap pins it until the next press elsewhere. Its name is "Details" and the open text its description. Text only; use it for descriptions that
+  would otherwise sit inline (features, options, feats). Beside a name that can truncate it is a sibling of the name, never inside it.
+  It never goes inside a button. An option card with a tip is an `interactive`
+  `Card` holding a `CardButton` (it covers the whole card, which shows its focus ring) and then the tip; `PickerOption` does this with `info`.
+- Feature row (`FeatureRow`, `FeatureHead`, `FeatureUsage`, `UsePips` in `ui/CharacterSheet.tsx`): a `single` card
+  whose header holds a `Disclosure` (muted chevron, gold on hover, that turns a quarter and stays gold while open)
   and, beside it rather than inside it, the usage marker. Markers: `Checkbox` pips (ticked = spent),
-  a sm `NumberStepper` for pools (value = left, then `/ max`), or a stepper plus a gold DC chip; a `label` caption gives the
+  a `NumberStepper` for pools (value = left, then `/ max`), or a stepper plus a gold DC chip; a `label` caption gives the
   recharge (Short rest / Long rest). Markers stay visible when the row is collapsed; using one never toggles the row.
 - Schema form (`components/ContentForm.tsx`, used by the Homebrew page): generated from `shared/content.ts`, one control
   per field kind. Short fields (text, number, Dropdown) sit two to a row from 448px of the form's `@container`; long text,
-  chip sets, lists and groups take the whole row. Required captions end in ` *`. Multiselect is a row of sm `Chip`
-  toggles (`selected` tone when on); free-form lists are removable chips over an input and Add button.
+  chip sets, lists and groups take the whole row. Required captions end in ` *`. Multiselect is a row of `Chip`
+  toggles (`selected` and `aria-pressed` when on: gold text and border on a lighter ground); free-form lists are removable chips over an input and Add button.
   Optional groups (area of effect, limited uses, spellcasting) are switched on with a `Checkbox` beside their caption and
   sit in an `inset` card. Repeatable sub-records (features, traits, actions) are `inset` cards with a disclosure title
   (`Level 3 · Name`), move up, move down and remove; long lists start folded, new items and items with errors open
@@ -186,8 +227,8 @@ The drawing palette is the only set of colours for drawings and templates. The c
   0.4rem (`--radius-soft`). One text size for traits, actions, reactions and legendary actions; the type line is
   `text-sm` in `stat-ink/75`. Sections in order: traits, Actions, Reactions, Legendary Actions. Rolls are `.sb-roll`
   links (dice icon, bold `text-sm`, dotted underline, `stat-red` on hover) on their own line under the action text.
-  Its parts are exported for other parchment entries: `StatBlockFrame` (the ground), `StatBlockTitle`,
+  Its parts are exported for other parchment entries: `StatBlockFrame` (the ground, a focus stop named by its `label`, the entry's name), `StatBlockTitle`,
   `StatBlockTypeLine` (italic line under the title), `StatBlockSource` (source caption), `StatBlockRule` (divider),
-  `SectionHeading` and `StatBlockEntry` (run-in name and paragraphs); facts use `KeyValueList variant="runIn"`.
+  `SectionHeading` and `StatBlockEntry` (run-in name and paragraphs); facts use `KeyValueList`.
   The spell detail (`pages/Spells.tsx`) is built from them: title, type line and source; a rule; Casting Time, Range,
   Components and Duration; a rule; Classes; a rule; the description, then At Higher Levels when present.

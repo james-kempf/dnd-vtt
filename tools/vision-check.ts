@@ -67,7 +67,7 @@ function pure() {
   const scene = { gridPx: 70, ftPerCell: 5, lighting: 'dark' } as Scene;
   const tok = { light: 0 } as Token;
   assert(sightRangePx(scene, 60, tok) === 840, 'darkness: 60 ft darkvision is 12 cells of 70 px');
-  assert(sightRangePx(scene, 0, tok) === 0, 'darkness without darkvision or light: sees nothing');
+  assert(sightRangePx(scene, 0, tok) === 56, 'darkness without darkvision or light: sees a 4 ft radius');
   assert(sightRangePx(scene, 0, { light: 40 } as Token) === 560, 'darkness: carried light sets the range');
   assert(sightRangePx(scene, 60, { light: 120 } as Token) === 1680, 'darkness: the farther of darkvision and light');
   assert(sightRangePx({ ...scene, lighting: 'dim' }, 0, tok) === Infinity && sightRangePx({ ...scene, lighting: undefined }, 0, tok) === Infinity, 'dim and bright (and unset): unlimited');
@@ -114,7 +114,8 @@ function pure() {
   assert(tokenInSight(dark, target, monsterTorch), 'dark: a monster carrying light is seen from afar');
   const hiddenTorch = playerSight({ ...dark, tokens: [viewer, target, { ...torch, kind: 'npc', refId: null, hidden: true }] }, 1, 0);
   const secretTorch = playerSight({ ...dark, tokens: [viewer, target, { ...torch, kind: 'npc', refId: null, layer: 'secret' }] }, 1, 0);
-  assert(hiddenTorch.length === 0 && secretTorch.length === 0, 'dark: hidden and secret tokens\' light lights nothing');
+  assert(hiddenTorch.length > 0 && secretTorch.length > 0, 'dark: no-light fallback still gives the character a 4 ft radius');
+  assert(!tokenInSight(dark, target, hiddenTorch) && !tokenInSight(dark, target, secretTorch), 'dark: hidden and secret tokens\' light lights nothing');
   assert(playerSight({ ...dark, lighting: 'bright', tokens: [viewer, torch] }, 1, 0).length === 1, 'bright: one unlimited polygon, lights add nothing');
 
   // Explored mask: cells whose centre is in the shape, against a point-by-point test.
@@ -330,12 +331,12 @@ async function server() {
   await settle();
   assert(!ids(pd).includes('behind'), 'moved behind the wall: player loses it');
 
-  // Darkness: darkvision 60 ft (840 px) sees near and mid, not far; no darkvision sees nothing but PCs.
+  // Darkness: darkvision 60 ft (840 px) sees near and mid, not far; no darkvision sees only its 4-ft radius plus PCs.
   gm.s.emit('scene:update', { sceneId, patch: { lighting: 'dark' } });
   await settle();
   assert(ids(pd) === 'mid,near,pcD,pcH', `dark, dwarf (60 ft darkvision): near and mid only (${ids(pd)})`);
   assert(ids(ph) === 'pcD,pcH', `dark, human: no darkvision, no light, only PC tokens (${ids(ph)})`);
-  assert(Array.isArray(ph.scene?.sight) && ph.scene!.sight!.length === 0, 'dark, human: empty sight');
+  assert(Array.isArray(ph.scene?.sight) && ph.scene!.sight!.length === 1, 'dark, human: 4 ft sight around the own token');
 
   // The GM moves an unlit monster (sight unchanged for everyone) into the dwarf's darkvision and back out.
   const dwarfSight = JSON.stringify(pd.scene?.sight);

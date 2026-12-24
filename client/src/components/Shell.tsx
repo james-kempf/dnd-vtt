@@ -6,7 +6,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Anvil, BookOpen, ChevronLeft, ChevronRight, House, Layers, Map as MapIcon, Rabbit, ScrollText, Settings, Sword, Users, Wifi, WifiOff } from '../ui/icons';
 import { useStore } from '../lib/store';
 import Dock from './Dock';
-import { Box, Button, Column, Row, Toast, H4, Caption } from '../ui';
+import { Box, Button, Column, Row, H4, Caption } from '../ui';
 import DiceOverlay from './DiceOverlay';
 import DiceMenu from './DiceMenu';
 const railLink = ({ isActive }: { isActive: boolean }) =>
@@ -18,7 +18,6 @@ export default function Shell() {
   const connected = useStore(s => s.connected);
   const joined = useStore(s => s.joined);
   const presence = useStore(s => s.presence);
-  const toast = useStore(s => s.toast);
   const dockTab = useStore(s => s.dockTab);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -47,7 +46,7 @@ export default function Shell() {
           <House size="md" />
         </Button>
         {rail.map(({ to, label, icon: Icon, active }) => (
-          <NavLink key={to} to={to} title={label}
+          <NavLink key={to} to={to} title={label} aria-current={active === false ? 'false' : 'page'}
             className={({ isActive }) => railLink({ isActive: active ?? isActive })}>
             <Icon size="md" />
           </NavLink>
@@ -59,8 +58,9 @@ export default function Shell() {
         </div>
       </Column>
 
-      {/* The dice tray anchors to this frame, not the scrolling main, so it stays put while pages scroll. */}
-      <Box grow minWidth0 relative column>
+      {/* The dice tray anchors to this frame, not the scrolling main, so it stays put while pages scroll.
+          --dice-clear is the room its button takes above a page's own bottom padding (`.dice-dock`); Page and Catalogue leave it. */}
+      <Box grow minWidth0 column className="relative [--dice-clear:4.5rem]">
         <Box as="main" grow minWidth0 scroll="both">
           <Outlet />
         </Box>
@@ -90,8 +90,7 @@ export default function Shell() {
               </Row>
             </>
           )}
-          <Button variant="ghost" size="sm" className={dockOpen ? 'shrink-0' : 'shrink-0 mx-auto'} onClick={() => setDockOpen(o => !o)}
->
+          <Button variant="ghost" size="sm" className={dockOpen ? 'shrink-0' : 'shrink-0 mx-auto'} aria-label="Side panel" aria-expanded={dockOpen} onClick={() => setDockOpen(o => !o)}>
             {dockOpen ? <ChevronRight size="md" /> : <ChevronLeft size="md" />}
           </Button>
         </Row>
@@ -99,7 +98,6 @@ export default function Shell() {
       </Box>
 
       <DiceOverlay />
-      {toast && <Toast tone={toast.tone}>{toast.text}</Toast>}
     </Row>
   );
 }

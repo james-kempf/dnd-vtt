@@ -11,7 +11,7 @@ import { rollModeFromEvent } from '../lib/rollMode';
 import { bus } from '../lib/bus';
 import type { MonsterDef } from '../../../shared/types';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, TWO_COLUMN_SPLIT_PX, P, Caption } from '../ui';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, LinkButton, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, CATALOGUE_SPLIT_PX, P, Caption } from '../ui';
 import StatBlock from '../components/StatBlock';
 import { DRAG_TYPE } from '../lib/rules-ui';
 import { useWiderThan } from '../lib/useWiderThan';
@@ -46,7 +46,7 @@ export default function Bestiary() {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   // Side by side, the stat block is a pane beside the list. Stacked, it opens in a dialog so a click shows it.
-  const [pageRef, wide] = useWiderThan(TWO_COLUMN_SPLIT_PX);
+  const [pageRef, wide] = useWiderThan(CATALOGUE_SPLIT_PX);
   const [sheetOpen, setSheetOpen] = useState(false);
   // The pane replaces the dialog once wide; close it so narrowing again does not reopen it unasked.
   useEffect(() => { if (wide) setSheetOpen(false); }, [wide]);
@@ -113,7 +113,7 @@ export default function Bestiary() {
 
   return (
     // The page fills the main area: the header keeps its height and the body takes the rest, so only the columns scroll.
-    <Page className="h-full flex flex-col">
+    <Page fill>
       <PageHeader title="Bestiary" actions={
         <LinkButton variant="primary" to="../homebrew?type=monster&new=1"><Plus size="md" /> Custom monster</LinkButton>
       } />
@@ -122,11 +122,11 @@ export default function Bestiary() {
       <PageBody ref={pageRef} className="flex-1 min-h-0">
         <Catalogue fill pane={wide && statBlock} search={<>
             <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} />
-            <Dropdown value={cr} onChange={setCr}
+            <Dropdown label="Challenge rating" value={cr} onChange={setCr}
               options={[{ value: '', label: 'Any CR' }, ...crs.map(c => ({ value: c, label: `CR ${c}` }))]} />
-            <Dropdown value={type} onChange={setType}
+            <Dropdown label="Type" value={type} onChange={setType}
               options={TYPES.map(t => ({ value: t, label: t ? t[0].toUpperCase() + t.slice(1) : 'Any type' }))} />
-            <Dropdown value={book} onChange={setBook} options={bookOptions} />
+            <Dropdown label="Book" value={book} onChange={setBook} options={bookOptions} />
           </>}>
             {gm && !error && list.length > 0 && <Caption>Drag a monster onto the map, or use Place on map above its stat block.</Caption>}
             {error ? (
@@ -152,18 +152,18 @@ export default function Bestiary() {
                   const active = selected?.id === m.id;
                   return (
                     <ListItem key={m.id}>
-                      <Card as="button" selected={active}
+                      <Card as="button" selected={active} aria-current={active}
                         draggable={gm}
                         onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drop(m))); e.dataTransfer.effectAllowed = 'copy'; }}
                         onClick={() => pick(m.id)}>
                         <Row as="span" gap="md">
                           <Avatar fallback={m.cr} />
                           <Column as="span" grow gap="none">
-                            {/* The name wraps rather than truncating; the chip sits beside it so it never gets cut. */}
-                            <Row as="span" gap="sm" align="start" justify="space-between">
-                              <P as="span" tone="parch" className="block">{m.name}</P>
+                            {/* The name wraps rather than truncating; the chip sits beside it, or below it when its longest word leaves no room. */}
+                            <Row as="span" wrap gap="sm" align="start">
+                              <P as="span" tone="parch" className="block flex-1 min-w-min">{m.name}</P>
                               {m.campaignId ? <Chip tone="gold">homebrew</Chip>
-                                : m.book ? <Chip tone="muted">{bookAbbr(m.book)}</Chip> : null}
+                                : m.book ? <Chip tone="muted" className="normal-nums">{bookAbbr(m.book)}</Chip> : null}
                             </Row>
                             <Caption as="span" className="capitalize block">{m.size} {m.type.split(' (')[0]}</Caption>
                             <Caption as="span" tone="soft" numeric className="block">AC {m.ac} · {m.hp} HP</Caption>

@@ -8,7 +8,7 @@ import { bindSocket, leaveCampaign, socket } from '../lib/socket';
 import type { CampaignSummary, CharacterRecord, Ruleset } from '../../../shared/types';
 import { RULESET_LABEL } from '../lib/ruleset';
 import { WelcomeTour } from '../components/WelcomeTour';
-import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Input, List, ListItem, Page, PageBody, Row, Section, Toolbar, confirmDialog, H1, H2, H3, P, Caption, Label } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, Dialog, Dropdown, EmptyState, Field, Input, List, ListItem, Page, PageBody, Row, confirmDialog, H1, H2, H3, P, Caption, Label } from '../ui';
 
 export default function Lobby() {
   const navigate = useNavigate();
@@ -62,28 +62,28 @@ export default function Lobby() {
   };
 
   return (
-    <Box height="minFull">
+    <Box className="min-h-full">
       <Page>
         <PageBody>
           <Column gap="2xl" className="mx-auto max-w-2xl">
-            <Section>
+            <Box as="section" enter>
               <Row justify="space-between" className="mb-3">
                 <Label>Local tabletop · D&amp;D</Label>
                 <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setTourOpen(true)}><Info size="sm" /> Take the tour</Button>
               </Row>
               <H1>Grimoire</H1>
-              <Card mt="2xl">
+              <Card className="mt-8">
                 <Field label="Your name">
-                  <Input size="lg" value={name} onChange={e => setName(e.target.value)} maxLength={40} />
+                  <Input className="text-base" value={name} onChange={e => setName(e.target.value)} maxLength={40} />
                 </Field>
               </Card>
-            </Section>
+            </Box>
 
-            <Section stack="xl" delay>
-              <Toolbar justify="between">
+            <Box as="section" enter className="space-y-6" style={{ animationDelay: '80ms' }}>
+              <Row wrap justify="space-between">
                 <H2>Campaigns</H2>
                 <Caption as="span">{campaigns.length} saved</Caption>
-              </Toolbar>
+              </Row>
               {loading && <P tone="muted">Loading…</P>}
               {!loading && campaigns.length === 0 && (
                 <EmptyState icon={<Swords size="lg" />} title="No campaigns yet">Create one below.</EmptyState>
@@ -94,13 +94,13 @@ export default function Lobby() {
                     <Card interactive>
                       <Row wrap gap="md">
                         {/* An explicit 10rem basis, not the name's content width: the buttons wrap below the name only when 10rem does not fit beside them. */}
-                        <Column grow basis="10rem" gap="none">
+                        <Column grow gap="none" className="basis-40">
                           <H3 as="p">{c.name}</H3>
                           <Caption>Started {new Date(c.createdAt).toLocaleDateString()} <Chip tone="gold" className="ml-2">{RULESET_LABEL[c.ruleset]}</Chip></Caption>
                         </Column>
                         <Button variant="primary" size="sm" onClick={() => joinAsGm(c)}><Crown size="sm" /> Run as GM</Button>
                         <Button size="sm" onClick={() => joinAsPlayer(c)}><UserRound size="sm" /> Play</Button>
-                        <Button variant="ghost" size="sm" onClick={async () => {
+                        <Button variant="ghost" size="sm" aria-label={`Delete ${c.name}`} onClick={async () => {
                           const ok = await confirmDialog({
                             title: `Delete "${c.name}"?`,
                             message: 'Everything in the campaign is deleted with it. This can\'t be undone.',
@@ -117,12 +117,12 @@ export default function Lobby() {
               <Card as="form" onSubmit={(e) => { e.preventDefault(); void create(); }}>
                 <Row gap="sm" align="stretch">
                   <Input grow value={newName} onChange={e => setNewName(e.target.value)} placeholder="New campaign name" maxLength={80} />
-                  <Dropdown value={newRuleset} onChange={setNewRuleset}
+                  <Dropdown label="Rules" value={newRuleset} onChange={setNewRuleset}
                     options={[{ value: '2024' as Ruleset, label: RULESET_LABEL['2024'] }, { value: '2014' as Ruleset, label: RULESET_LABEL['2014'] }]} />
                   <Button variant="primary" type="submit" disabled={!newName.trim()}><Plus size="md" /> Create</Button>
                 </Row>
               </Card>
-            </Section>
+            </Box>
           </Column>
         </PageBody>
       </Page>
@@ -130,7 +130,7 @@ export default function Lobby() {
       {tourOpen && <WelcomeTour onClose={() => setTourOpen(false)} />}
 
       {pick && (
-        <Dialog title={`Sit down at ${pick.campaign.name}`} onClose={() => setPick(null)}>
+        <Dialog title="Select Character" onClose={() => setPick(null)}>
           <Column gap="lg">
             {pick.characters.length === 0 ? (
               <EmptyState icon={<UserRound size="lg" />} title="No characters of yours yet">

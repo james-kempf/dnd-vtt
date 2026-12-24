@@ -10,7 +10,7 @@ import { bus } from '../lib/bus';
 import { deriveCharacter } from '../../../shared/character';
 import { bundleKey, isDown, turnName } from '../../../shared/initiative';
 import type { CombatTurn, MonsterDef, Token } from '../../../shared/types';
-import { Button, Caption, Card, CardDivider, Chip, Column, H4, Icon, Input, Label, Popover, ProgressBar, Row, P, TurnPortrait, TURN_SIDES, confirmDialog, type TurnSide } from '../ui';
+import { Button, Caption, Card, CardDivider, Chip, Column, H4, Input, Label, Popover, ProgressBar, Row, P, TurnPortrait, TURN_SIDES, confirmDialog, type TurnSide } from '../ui';
 
 const TRACKER = {
   region: '@container flex w-full min-w-0 justify-center',
@@ -113,12 +113,12 @@ export default function Initiative({ gm, selectedTokens, monsters, collapsed, on
   if (collapsed) {
     return (
       <div className="min-w-0">
-        <Card as="button" surface="single" block={false} onClick={onToggle} aria-expanded={false} title="Show the turn order"
+        <Card as="button" surface="single" onClick={onToggle} aria-expanded={false} title="Show the turn order"
           className="pointer-events-auto flex max-w-full items-center gap-2 shadow-xl">
-          <Icon icon={Swords} size="md" tone="gold" />
+          <Swords size="md" className="text-gold" />
           <Label as="span" className="shrink-0">Round {combat.round}</Label>
           <P as="span" tone={mine ? 'gold' : 'parch'} className="truncate">{nowLabel}</P>
-          <Icon icon={ChevronDown} size="sm" tone="muted" shrink />
+          <ChevronDown size="sm" className="shrink-0 text-muted" />
         </Card>
         {announce}
       </div>
@@ -252,7 +252,7 @@ function TurnDetails({ gm, turn, tokenOf, first, last, onClose }: {
                 {gm && !turn.key && t && bundleKey(t) && <Button variant="ghost" size="sm" icon title="Act with others of its type" aria-label={`Make ${who} act with others of its type`} onClick={() => live.splitFromTurn(m.tokenId, false)}><Undo2 size="sm" /></Button>}
                 {gm && <Button variant="ghost" size="sm" icon title="Remove from the fight" aria-label={`Remove ${who} from the fight`} onClick={() => live.removeFromCombat([m.tokenId])}><X size="sm" /></Button>}
               </Row>
-              {t && t.hp !== null && <ProgressBar value={t.hp} max={t.maxHp ?? t.hp} tone="enemy" width="full" caption={`${t.hp} / ${t.maxHp ?? t.hp} HP`} />}
+              {t && t.hp !== null && <ProgressBar value={t.hp} max={t.maxHp ?? t.hp} tone="enemy" caption={`${t.hp} / ${t.maxHp ?? t.hp} HP`} />}
               {active.length > 0 && <Caption className="mt-0.5">{active.join(', ')}</Caption>}
             </li>
           );
@@ -276,6 +276,6 @@ function InitiativeInput({ turn }: { turn: CombatTurn }) {
     if (text.trim() === '' || !Number.isFinite(n)) return setText(String(turn.initiative));
     if (n !== turn.initiative) live.setInitiative(turn.id, n);
   };
-  return <Input type="number" numeric align="center" width="14" size="sm" aria-label="Initiative" value={text}
+  return <Input type="number" numeric center width="sm" size="sm" aria-label="Initiative" value={text}
     onChange={e => setText(e.target.value)} onBlur={send} onKeyDown={e => { if (e.key === 'Enter') send(); }} />;
 }

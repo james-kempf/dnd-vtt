@@ -1,5 +1,6 @@
 import { cloneElement, isValidElement, useId, type ReactNode } from 'react';
 import { cx } from './cx';
+import { Caption } from './Text';
 
 const FIELD = {
   wrap: 'flex flex-col gap-1.5 min-w-0',
@@ -7,38 +8,29 @@ const FIELD = {
   hint: 'text-xs text-muted',
 } as const;
 
+/** What a Field sets on its control. */
+type ControlProps = { id?: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string };
+
 /**
  * A labelled control. The caption is a `<label>` tied to the control by id, so the control takes its name
  * from the caption and a click on the caption focuses it. Pass `group` when the child is several controls,
- * such as a NumberStepper: a single label cannot name several controls, so the caption becomes a plain
- * text node.
+ * such as a Segmented: one label cannot name several controls, so the caption becomes plain text.
+ * `error` says why the value is refused: it shows under the control, marks it invalid and becomes its description.
  */
-export function Field({ label, hint, group = false, className, children }: {
-  label: string; hint?: string; group?: boolean; className?: string; children: ReactNode;
-}) {
-  const captionId = useId();
+export function Field({ label, hint, error, group = false, className, children }: {
+  label: string; hint?: string; className?: string; children: ReactNode;
+} & ({ group?: false; error?: string | null } | { group: true; error?: never })) {
   const controlId = useId();
-  const hintId = useId();
-  const hintEl = hint && <span id={hintId} className={FIELD.hint}>{hint}</span>;
-
-  if (group) {
-    return (
-      <div className={cx(FIELD.wrap, className)}>
-        <span id={captionId} className={FIELD.label}>{label}</span>
-        {children}
-        {hintEl}
-      </div>
-    );
-  }
-
-  const control = isValidElement<{ id?: string }>(children)
-    ? cloneElement(children, { id: controlId })
-    : children;
+  const errorId = useId();
+  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': errorId } : undefined;
   return (
     <div className={cx(FIELD.wrap, className)}>
-      <label htmlFor={controlId} className={FIELD.label}>{label}</label>
-      {control}
-      {hintEl}
+      {group
+        ? <span className={FIELD.label}>{label}</span>
+        : <label htmlFor={controlId} className={FIELD.label}>{label}</label>}
+      {!group && isValidElement<ControlProps>(children) ? cloneElement(children, { id: controlId, ...invalid }) : children}
+      {hint && <span className={FIELD.hint}>{hint}</span>}
+      {error && <Caption tone="enemy" id={errorId}>{error}</Caption>}
     </div>
   );
 }

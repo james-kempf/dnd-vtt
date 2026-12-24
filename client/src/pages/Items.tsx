@@ -9,7 +9,7 @@ import { api } from '../lib/api';
 import { useWiderThan } from '../lib/useWiderThan';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import { MAGIC_ITEM_RARITIES, type ArmorDef, type GearDef, type MagicProps, type RefData, type WeaponDef } from '../../../shared/types';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, type KeyValue, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, TWO_COLUMN_SPLIT_PX, P, Caption } from '../ui';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, type KeyValue, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, CATALOGUE_SPLIT_PX, P, Caption } from '../ui';
 import { StatBlockEntry, StatBlockFrame, StatBlockRule, StatBlockSource, StatBlockTitle, StatBlockTypeLine } from '../components/StatBlock';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary and spells).
@@ -87,7 +87,7 @@ export default function Items() {
   const [sel, setSel] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [retrying, setRetrying] = useState(false);
-  const [pageRef, wide] = useWiderThan(TWO_COLUMN_SPLIT_PX);
+  const [pageRef, wide] = useWiderThan(CATALOGUE_SPLIT_PX);
   const [sheetOpen, setSheetOpen] = useState(false);
   useEffect(() => { if (wide) setSheetOpen(false); }, [wide]);
 
@@ -123,11 +123,11 @@ export default function Items() {
       <PageBody ref={pageRef}>
         <Catalogue pane={wide && detail} search={<>
             <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} />
-            <Dropdown value={kind} onChange={setKind}
+            <Dropdown label="Category" value={kind} onChange={setKind}
               options={[{ value: '', label: 'Any category' }, ...KINDS.map(k => ({ value: k.value, label: k.label }))]} />
-            <Dropdown value={rarity} onChange={setRarity}
+            <Dropdown label="Rarity" value={rarity} onChange={setRarity}
               options={[{ value: '', label: 'Any rarity' }, { value: 'none', label: 'Not magic' }, ...MAGIC_ITEM_RARITIES.map(r => ({ value: r, label: cap(r) }))]} />
-            <Dropdown value={book} onChange={setBook}
+            <Dropdown label="Book" value={book} onChange={setBook}
               options={bookOptions} />
           </>}>
             {!refs && error ? (
@@ -156,15 +156,15 @@ export default function Items() {
                     const line = summary(i);
                     return (
                       <ListItem key={key}>
-                        <Card as="button" selected={selected !== null && keyOf(selected) === key}
+                        <Card as="button" selected={selected !== null && keyOf(selected) === key} aria-current={selected !== null && keyOf(selected) === key}
                           onClick={() => pick(key)}>
                           <Row as="span" gap="md">
                             <Avatar fallback={INITIAL[i.kind]} />
                             <Column as="span" grow gap="none">
-                              <Row as="span" gap="sm" align="start" justify="space-between">
-                                <P as="span" tone="parch" className="block">{i.def.name}</P>
+                              <Row as="span" wrap gap="sm" align="start">
+                                <P as="span" tone="parch" className="block flex-1 min-w-min">{i.def.name}</P>
                                 {i.def.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
-                                  : i.def.book ? <Chip tone="muted">{bookAbbr(i.def.book)}</Chip> : null}
+                                  : i.def.book ? <Chip tone="muted" className="normal-nums">{bookAbbr(i.def.book)}</Chip> : null}
                               </Row>
                               <Caption as="span" className="block">{typeLine(i)}</Caption>
                               {line && <Caption as="span" tone="soft" className="block">{line}</Caption>}
@@ -215,12 +215,12 @@ function ItemDetail({ item, showMastery }: { item: Item; showMastery: boolean })
   const { def } = item;
   const rows = facts(item, showMastery);
   return (
-    <StatBlockFrame>
+    <StatBlockFrame label={def.name}>
       <StatBlockTitle>{def.name}</StatBlockTitle>
       <StatBlockTypeLine>{typeLine(item)}</StatBlockTypeLine>
       {/* No book means SRD 5.1 (bookAbbr), cited as the spell page does. */}
       <StatBlockSource book={def.book} label={def.source === 'homebrew' ? 'Homebrew' : def.book ? undefined : bookAbbr(def.book)} />
-      {rows.length > 0 && <><StatBlockRule /><KeyValueList variant="runIn" items={rows} /></>}
+      {rows.length > 0 && <><StatBlockRule /><KeyValueList items={rows} /></>}
       {def.description?.trim() && <><StatBlockRule /><StatBlockEntry desc={def.description} /></>}
     </StatBlockFrame>
   );

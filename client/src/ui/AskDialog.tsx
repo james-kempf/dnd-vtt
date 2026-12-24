@@ -1,4 +1,4 @@
-import { useId, useState, useSyncExternalStore, type FormEvent, type HTMLAttributes, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type FormEvent, type HTMLAttributes, type ReactNode } from 'react';
 import { Dialog } from './Dialog';
 import { Button } from './Button';
 import { Field } from './Field';
@@ -9,7 +9,7 @@ import { P, Caption } from './Text';
 // In-app replacements for window.confirm and window.prompt. Call confirmDialog or promptDialog from anywhere and
 // await the answer; <AskDialogHost /> (mounted once at the root) shows one request at a time, in call order.
 
-export interface ConfirmOptions {
+interface ConfirmOptions {
   title: string;
   message?: ReactNode;
   /** A specific verb for the action, such as "Delete campaign"; never "OK". */
@@ -19,14 +19,12 @@ export interface ConfirmOptions {
   tone?: 'default' | 'danger';
 }
 
-export interface PromptOptions {
+interface PromptOptions {
   title: string;
-  message?: ReactNode;
   label: string;
   hint?: string;
   defaultValue?: string;
   confirmLabel: string;
-  cancelLabel?: string;
   inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
   /** Returns an error to show under the field, or null when the value is acceptable. */
   validate?: (value: string) => string | null;
@@ -80,10 +78,9 @@ function ConfirmView({ options, done }: { options: ConfirmOptions; done: (ok: bo
 }
 
 function PromptView({ options, done }: { options: PromptOptions; done: (value: string | null) => void }) {
-  const { title, message, label, hint, defaultValue = '', confirmLabel, cancelLabel = 'Cancel', inputMode, validate } = options;
+  const { title, label, hint, defaultValue = '', confirmLabel, inputMode, validate } = options;
   const [value, setValue] = useState(defaultValue);
   const [error, setError] = useState<string | null>(null);
-  const errorId = useId();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const problem = validate?.(value) ?? null;
@@ -93,16 +90,12 @@ function PromptView({ options, done }: { options: PromptOptions; done: (value: s
   return (
     <Dialog title={title} onClose={() => done(null)}>
       <Column as="form" gap="lg" onSubmit={submit}>
-        {message && <P tone="soft">{message}</P>}
-        <Column gap="xs">
-          <Field label={label} hint={hint}>
-            <Input value={value} inputMode={inputMode} onChange={e => { setValue(e.target.value); setError(null); }}
-              onFocus={e => e.currentTarget.select()} />
-          </Field>
-          {error && <Caption tone="danger" id={errorId}>{error}</Caption>}
-        </Column>
+        <Field label={label} hint={hint} error={error}>
+          <Input value={value} inputMode={inputMode} onChange={e => { setValue(e.target.value); setError(null); }}
+            onFocus={e => e.currentTarget.select()} />
+        </Field>
         <Row justify="end">
-          <Button type="button" onClick={() => done(null)}>{cancelLabel}</Button>
+          <Button onClick={() => done(null)}>Cancel</Button>
           <Button type="submit" variant="primary">{confirmLabel}</Button>
         </Row>
       </Column>

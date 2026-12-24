@@ -478,8 +478,8 @@ export interface Token {
 
 /** A wall segment (map pixels) that blocks sight in a dynamic-fog scene; a door blocks only while closed. GM only. */
 export interface Wall { id: string; x1: number; y1: number; x2: number; y2: number; door?: boolean; open?: boolean }
-/** Scene lighting for dynamic fog: bright and dim leave sight unlimited, dark limits it to darkvision and the areas
- *  tokens' carried light reaches. */
+/** Scene lighting for dynamic fog: bright and dim leave sight unlimited, dark limits it to darkvision, carried light,
+ *  or a 4-foot radius around tokens for characters with neither. */
 export type Lighting = 'bright' | 'dim' | 'dark';
 
 export interface Drawing {

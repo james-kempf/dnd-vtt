@@ -38,7 +38,7 @@ export default function Characters() {
             const mine = identity.characterId === rec.id || rec.owner === identity.name;
             return (
               <ListItem key={rec.id}>
-                <Card as="article" interactive height="full" column gap="md" enter className="relative">
+                <Card as="article" interactive column gap="md" enter className="relative h-full">
                   <Row align="start" gap="md">
                     <Avatar size="lg" src={rec.data.portrait} fallback={(rec.data.name || '?')[0]} />
                     <Column grow gap="none">
@@ -105,7 +105,7 @@ function CardMenu({ cid, rec, canDelete }: { cid: number; rec: CharacterRecord; 
 
 function Stat({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
   return (
-    <Card surface="inset" textCenter>
+    <Card surface="inset" className="text-center">
       <Row justify="center" gap="xs">{icon}<Label as="span">{label}</Label></Row>
       <H3 as="p" numeric>{value}</H3>
     </Card>

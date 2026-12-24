@@ -8,7 +8,7 @@ import { live } from '../lib/socket';
 import { useStore } from '../lib/store';
 import { detectMapGrid } from './gridDetect';
 import ScenePicker from './ScenePicker';
-import { Button, Checkbox, ConfirmButton, Dialog, Divider, Field, Icon, Input, Card, Dropdown, Grid, ColorPicker, P, Caption, Row } from '../ui';
+import { Button, Checkbox, Column, ConfirmButton, Dialog, Divider, Field, Input, Card, Dropdown, Grid, ColorPicker, P, Caption, Row } from '../ui';
 import { DRAW_COLORS } from '../../../shared/drawColors';
 
 const LAYERS: { key: keyof Scene['layers']; label: string }[] = [
@@ -23,10 +23,12 @@ interface SceneSettingsProps { scene: Scene; onClose: () => void; onCalibrate: (
 export default function SceneSettings(props: SceneSettingsProps) {
   return (
     <Dialog title={`Scene · ${props.scene.name}`} onClose={props.onClose} size="lg">
-      <ScenePicker />
-      <Divider orientation="horizontal" className="my-5" />
-      {/* Keyed: another scene starts with its own fields, and a slider value still waiting goes to the scene it was set on. */}
-      <SceneForm key={props.scene.id} {...props} />
+      <Column gap="xl">
+        <ScenePicker />
+        <Divider orientation="horizontal" />
+        {/* Keyed: another scene starts with its own fields, and a slider value still waiting goes to the scene it was set on. */}
+        <SceneForm key={props.scene.id} {...props} />
+      </Column>
     </Dialog>
   );
 }
@@ -64,7 +66,7 @@ function SceneForm({ scene, onClose, onCalibrate }: SceneSettingsProps) {
             <Input defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} />
           </Field>
           <Card as="label" surface="inset" interactive gap="md" className={`flex items-center cursor-pointer has-disabled:cursor-not-allowed ${busy ? 'opacity-60' : ''}`}>
-            <Icon icon={ImagePlus} size="md" tone="gold" />
+            <ImagePlus size="md" className="text-gold" />
             <P as="span" className="flex-1">
               <P as="span" tone="parch" className="block">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</P>
               <Caption as="span">PNG, JPG or WebP. Its pixel size becomes the map's size.</Caption>
@@ -100,11 +102,11 @@ function SceneForm({ scene, onClose, onCalibrate }: SceneSettingsProps) {
           </Field>
           <Caption>
             Players see only what their characters' tokens can see past the walls you draw. In darkness a token sees as far as its
-            darkvision or the light it carries. Explored areas are kept with the scene and shared by all players; "Cover the whole map"
+            darkvision or the light it carries. Characters with neither see only a 4-foot radius around their token. Explored areas are kept with the scene and shared by all players; "Cover the whole map"
             clears them. {scene.walls?.length ? `${scene.walls.length} wall${scene.walls.length === 1 ? '' : 's'} on this map.` : 'No walls yet.'}
           </Caption>
           {!!scene.walls?.length && (
-            <ConfirmButton variant="danger" size="sm" label="Remove all walls" idle={<><Trash2 size="sm" /> Remove all walls</>} armed="Remove all walls?"
+            <ConfirmButton variant="danger" idle={<><Trash2 size="sm" /> Remove all walls</>} armed="Remove all walls?"
               onConfirm={() => set({ walls: [] })} />
           )}
           <Field group label="Layers">
@@ -115,10 +117,9 @@ function SceneForm({ scene, onClose, onCalibrate }: SceneSettingsProps) {
               ))}
             </Row>
           </Field>
-          <Divider orientation="horizontal" pad="lg">
-            <ConfirmButton variant="danger" size="sm" label={`Delete ${scene.name}`} idle={<><Trash2 size="sm" /> Delete scene</>} armed="Delete scene?"
-              onConfirm={() => { live.deleteScene(scene.id); onClose(); }} />
-          </Divider>
+          <Divider orientation="horizontal" />
+          <ConfirmButton variant="danger" idle={<><Trash2 size="sm" /> Delete scene</>} armed="Delete scene?"
+            onConfirm={() => { live.deleteScene(scene.id); onClose(); }} />
         </div>
       </Grid>
   );

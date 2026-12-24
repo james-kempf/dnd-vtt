@@ -1,6 +1,6 @@
 // GM: award (or remove) XP for several characters at once over xp:award. The server floors each character at its
 // level's threshold, so a removal can apply less than asked; those characters are named before the dialog closes.
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { XP_AWARD_MAX, XP_AWARD_MAX_IDS } from '../../../shared/rules';
@@ -26,8 +26,6 @@ export function XpAwardDialog({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [clamped, setClamped] = useState<{ name: string; delta: number }[] | null>(null);
-  const errorId = useId();
-  const amountHintId = useId();
 
   // Characters deleted while the dialog is open drop out of the selection.
   const ids = characters.filter(c => picked.has(c.id)).map(c => c.id);
@@ -70,7 +68,7 @@ export function XpAwardDialog({ onClose }: { onClose: () => void }) {
       <Dialog title="XP awarded" onClose={onClose}>
         <Column gap="lg">
           <P tone="soft">XP never drops below the start of a character's level, so these characters changed by less:</P>
-          <List gap="xs" size="sm">
+          <List gap="xs" className="text-sm">
             {clamped.map((c, i) => (
               <ListItem key={i}><P as="span" tone="parch">{c.name}</P>: <P as="span" numeric>{signed(c.delta)} XP</P></ListItem>
             ))}
@@ -102,17 +100,13 @@ export function XpAwardDialog({ onClose }: { onClose: () => void }) {
             {tooMany && <Caption tone="enemy">Choose at most {XP_AWARD_MAX_IDS} characters at a time.</Caption>}
           </Column>
         )}
-        <Column gap="xs">
-          <Field label="XP amount" hint="Use a negative number to remove XP.">
-            <Input numeric width="32" inputMode="numeric" value={amount} placeholder="e.g. 300"
-              onChange={e => { setAmount(e.target.value); setError(null); }}
- />
-          </Field>
-          {problem && <Caption tone="enemy" id={amountHintId}>{problem}</Caption>}
-        </Column>
-        {error && <Caption tone="danger" id={errorId}>{error}</Caption>}
+        <Field label="XP amount" hint="Use a negative number to remove XP." error={problem}>
+          <Input numeric width="md" inputMode="numeric" value={amount} placeholder="e.g. 300"
+            onChange={e => { setAmount(e.target.value); setError(null); }} />
+        </Field>
+        {error && <Caption tone="danger">{error}</Caption>}
         <Row justify="end">
-          <Button type="button" onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={!canSubmit}>{busy ? 'Awarding…' : 'Award XP'}</Button>
         </Row>
       </Column>

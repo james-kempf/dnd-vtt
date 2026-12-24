@@ -61,10 +61,10 @@ npm run coverage       # tools/compendium-coverage.ts (against the repo-root com
 
 - Tokens live in `client/src/index.css` (`@theme`); add new tokens there and list them in `DESIGN.md`. The drawing palette is mirrored in `shared/drawColors.ts` (canvas paints literal hex); change both together.
 - Text only through `ui/Text.tsx` (`H1`-`H4`, `P`, `Caption`, `Label`); no generic text component and no size prop. `className` on them is for layout only.
-- Layout: `Row`/`Column` (`ui/Flex.tsx`) for flex, `Grid` with `tracks` for fixed columns. 4px grid, `gap-3` between cards. Pages beside the rail and dock use container queries (`TwoColumn ratio="listContainer"`, `TwoColumnPane`, `SearchBar`).
+- Layout: `Row`/`Column` (`ui/Flex.tsx`) for flex, `Grid` with `columns` for fixed columns. 4px grid, `gap-3` between cards. Pages beside the rail and dock use container queries (`PageBody`, `Catalogue`, `CATALOGUE_SPLIT_PX`).
 - Controls: `Dropdown` is the only select (no native `<select>`); `ColorPicker` is the only colour input; `NumberStepper` for steppers; one `btn-gold` primary per view. Use `confirmDialog`/`promptDialog` (`ui/AskDialog.tsx`), not native `confirm`/`prompt`.
 - Icons are imported through `client/src/ui/icons.ts` (adapter over `ui/icon-packs/lucide.ts`), never from `lucide-react` directly.
-- Components keep Tailwind classes as literal strings in per-component lookup tables (Tailwind scans source) and expose `*Class()` helpers (`boxClass`, `buttonClass`, ...) for reuse.
+- Components keep Tailwind classes as literal strings in per-component lookup tables (Tailwind scans source) and expose class helpers (`boxClass`, `buttonClass`) for elements that cannot be the component.
 
 ## Data
 

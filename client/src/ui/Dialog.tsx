@@ -19,7 +19,7 @@ const openDialogs: symbol[] = [];
 
 const FOCUSABLE = 'input:not([type="hidden"]), select, textarea, button, a[href], [tabindex]:not([tabindex="-1"])';
 
-export type DialogSize = Extract<Size, keyof typeof DIALOG.size>;
+type DialogSize = Extract<Size, keyof typeof DIALOG.size>;
 
 /**
  * Modal dialog. A press on the backdrop or Escape closes it. On mount, focus moves to the first

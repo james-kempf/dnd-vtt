@@ -2,8 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from './icons';
 import { cx } from './cx';
-import type { Size } from './size';
-import { INPUT_GROW, INPUT_SIZE, INPUT_WIDTH, type InputWidth } from './Input';
+import { INPUT_WIDTH } from './Input';
 
 // `input`, `dropdown*` are the token classes in index.css. The list is portalled to <body> with fixed
 // position, so a scrolling or overflow-hidden parent cannot clip it.
@@ -22,26 +21,26 @@ const GAP = 4;
 const MAX_HEIGHT = 256;
 const TYPEAHEAD_MS = 500;
 
-export interface DropdownOption<T extends string | number> { value: T; label: string; disabled?: boolean }
+interface DropdownOption<T extends string | number> { value: T; label: string; disabled?: boolean }
 
-export interface DropdownProps<T extends string | number> {
+interface DropdownProps<T extends string | number> {
   options: readonly DropdownOption<T>[];
   /** A value not among the options shows the placeholder. */
   value: T | undefined;
   onChange: (value: T) => void;
   placeholder?: string;
   disabled?: boolean;
-  width?: InputWidth;
-  /** Takes the remaining space in a flex row, as on Input. */
-  grow?: boolean;
-  /** Text size and padding, as on Input. Default `md`. */
-  size?: Extract<Size, 'sm' | 'md'>;
+  /** As on Input. Without it the trigger is as wide as its longest option. */
+  width?: keyof typeof INPUT_WIDTH;
   /** For long lists: typing filters the options to those containing the text (Backspace edits it, Escape clears it)
    *  instead of jumping to the first label that starts with it. */
   searchable?: boolean;
-  /** Set by Field so its label names the trigger. */
+  /** Accessible name, for a dropdown outside a Field. */
+  label?: string;
+  /** These three are set by Field: its label names the trigger, and its error describes it. */
   id?: string;
-  className?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
 }
 
 /**
@@ -51,7 +50,7 @@ export interface DropdownProps<T extends string | number> {
  * A press outside closes it.
  */
 export function Dropdown<T extends string | number>({
-  options: allOptions, value, onChange, placeholder = 'Choose…', disabled = false, width, grow = false, size = 'md', searchable = false, id, className,
+  options: allOptions, value, onChange, placeholder = 'Choose…', disabled = false, width, searchable = false, label, id, 'aria-invalid': invalid, 'aria-describedby': describedBy,
 }: DropdownProps<T>) {
   const listId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -195,8 +194,10 @@ export function Dropdown<T extends string | number>({
 
   return (
     <>
-      <button ref={triggerRef} id={id} type="button" data-combobox data-open={open || undefined} disabled={disabled}
-        className={cx(DROPDOWN.trigger, INPUT_SIZE[size], width && INPUT_WIDTH[width], grow && INPUT_GROW, className)}
+      <button ref={triggerRef} id={id} type="button" role="combobox" aria-label={label} aria-invalid={invalid} aria-describedby={describedBy} aria-expanded={open}
+        aria-controls={open ? listId : undefined} aria-activedescendant={open && options[active] ? optionId(active) : undefined}
+        data-combobox data-open={open || undefined} disabled={disabled}
+        className={cx(DROPDOWN.trigger, width && INPUT_WIDTH[width])}
         onClick={() => (open ? close() : show(selectedIndex >= 0 ? selectedIndex : first()))}
         onKeyDown={onKeyDown}
         // Space activates a button on key up; the key down already handled it.
@@ -209,24 +210,30 @@ export function Dropdown<T extends string | number>({
         </span>
         <ChevronDown size="sm" className={DROPDOWN.chevron} />
       </button>
-      {open && createPortal(
-        <ul ref={listRef} id={listId} tabIndex={-1} className={DROPDOWN.list} style={pos}
+      {open && createPortal(<>
+        {/* The filter row is not an option, so it is spoken from here, with the match it made active. */}
+        {searchable && (
+          <span role="status" className="sr-only top-0">{query && `Filter: ${query}. ${options[0]?.label ?? 'No matches'}`}</span>
+        )}
+        <ul ref={listRef} id={listId} role="listbox" aria-label={label ?? triggerRef.current?.labels[0]?.textContent ?? undefined}
+          tabIndex={-1} className={DROPDOWN.list} style={pos}
           // Keep focus on the trigger when an option is pressed.
           onMouseDown={e => e.preventDefault()}>
           {searchable && (
-            <li data-disabled className={DROPDOWN.option}>
+            <li aria-hidden data-disabled className={DROPDOWN.option}>
               {query ? `Filter: ${query}${options.length ? '' : ' (no matches)'}` : 'Type to filter'}
             </li>
           )}
           {options.map((o, i) => (
-            <li key={i} id={optionId(i)}
+            <li key={i} id={optionId(i)} role="option" aria-selected={i === selectedIndex} aria-disabled={o.disabled}
               data-active={i === active || undefined} data-selected={i === selectedIndex || undefined} data-disabled={o.disabled || undefined} className={DROPDOWN.option}
               onMouseMove={() => { if (enabled(i) && i !== active) setActive(i); }} onClick={() => choose(i)}>
               <Check size="sm" className={DROPDOWN.check} />
               {o.label}
             </li>
           ))}
-        </ul>,
+        </ul>
+      </>,
         document.body,
       )}
     </>

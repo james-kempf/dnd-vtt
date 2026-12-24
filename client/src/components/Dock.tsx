@@ -1,5 +1,5 @@
 // Right-hand dock: the shared log (rolls + chat), the sheet of the character being played and (GM) the character tokens and the soundboard. Dice live in the floating DiceMenu.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowDown, GripVertical, MessageSquare, Music, ScrollText, Send, Trash2, Upload, Square, Play, Users, Volume2 } from '../ui/icons';
 import type { IconComponent } from '../ui/icons';
@@ -9,7 +9,7 @@ import { live } from '../lib/socket';
 import { api } from '../lib/api';
 import { useDeriveRefs } from '../lib/ruleset';
 import { characterDrop, DRAG_TYPE } from '../lib/rules-ui';
-import { Avatar, Box, boxClass, Button, buttonClass, Checkbox, Chip, EmptyState, Icon, Input, Card, LinkButton, List, Tab, TabList, Row, H2, P, Caption } from '../ui';
+import { Avatar, Box, boxClass, Button, buttonClass, Checkbox, Chip, EmptyState, Input, Card, LinkButton, List, Tab, TabList, Row, H2, P, Caption } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
 
@@ -20,6 +20,7 @@ export default function Dock() {
   const setTab = useStore(s => s.setDockTab);
   const sheetId = identity?.characterId ?? null;
   const campaignId = useStore(s => s.campaign?.id);
+  const panelId = useId();
   const tabs: { id: DockTab; label: string; icon: IconComponent }[] = [
     { id: 'log', label: 'Log', icon: MessageSquare },
     ...(isGm ? [{ id: 'tokens' as DockTab, label: 'Tokens', icon: Users }] : []),
@@ -32,18 +33,20 @@ export default function Dock() {
     <Box column grow>
       <TabList variant="filled">
         {tabs.map(t => (
-          <Tab key={t.id} selected={tab === t.id} onSelect={() => setTab(t.id)}>
+          <Tab key={t.id} panelId={panelId} selected={tab === t.id} onSelect={() => setTab(t.id)}>
             <t.icon size="md" /> {t.label}
           </Tab>
         ))}
       </TabList>
-      {/* Keyed so another campaign's log starts at its own latest entry. */}
-      {tab === 'log' && <LogPane key={campaignId} />}
-      {tab === 'tokens' && isGm && <TokensPane />}
-      {tab === 'sound' && isGm && <SoundPane />}
-      {tab === 'sheet' && sheetId && (
-        <Box grow scroll="both" pad="sm"><Sheet charId={sheetId} variant="dock" /></Box>
-      )}
+      <Box column grow id={panelId} role="tabpanel" aria-label={tabs.find(t => t.id === tab)!.label}>
+        {/* Keyed so another campaign's log starts at its own latest entry. */}
+        {tab === 'log' && <LogPane key={campaignId} />}
+        {tab === 'tokens' && isGm && <TokensPane />}
+        {tab === 'sound' && isGm && <SoundPane />}
+        {tab === 'sheet' && sheetId && (
+          <Box grow scroll="both" pad="sm"><Sheet charId={sheetId} variant="dock" /></Box>
+        )}
+      </Box>
     </Box>
   );
 }
@@ -137,7 +140,7 @@ function LogPane() {
 
   return (
     <Box column grow>
-      <Box column grow relative>
+      <Box column grow className="relative">
         <div ref={scroller} onScroll={onScroll} tabIndex={0} role="region" aria-label="Log"
           className={`${boxClass({ grow: true, scroll: 'both', pad: 'md' })} [overflow-anchor:none] focus-visible:-outline-offset-2`}>
           <div ref={content} className="space-y-2">
@@ -158,7 +161,7 @@ function LogPane() {
       <Box as="form" pad="sm" column gap="sm" className="border-t border-line-soft" onSubmit={(ev) => { ev.preventDefault(); send(); }}>
         <Row gap="sm" align="stretch">
           <Input grow placeholder="Say something…" value={text} onChange={e => setText(e.target.value)} maxLength={500} />
-          <Button variant="primary" size="sm" type="submit"><Send size="md" /></Button>
+          <Button variant="primary" size="sm" type="submit" aria-label="Send"><Send size="md" /></Button>
         </Row>
         <Checkbox checked={whisper} onChange={e => setWhisper(e.target.checked)}
           label={identity?.role === 'gm' ? 'Whisper to GM only (shared with you)' : 'Private to the GM'} />
@@ -228,7 +231,7 @@ function TokensPane() {
                   } : undefined}>
                   <Avatar src={rec.data.portrait} fallback={name[0]} />
                   <P as="span" className="truncate flex-1" title={name}>{name}</P>
-                  {mapShown && <Icon icon={GripVertical} size="md" tone="muted" shrink />}
+                  {mapShown && <GripVertical size="md" className="shrink-0 text-muted" />}
                 </Card>
               );
             })}
@@ -271,23 +274,23 @@ function SoundPane() {
       <Caption>Tracks play for every connected player. Loops run until stopped.</Caption>
       <label className="flex items-center gap-2 text-xs text-muted">
         <Volume2 size="sm" />
-        <input type="range" min={0} max={1} step={0.05} value={volume} onChange={e => setVolume(Number(e.target.value))} className="flex-1 accent-[var(--color-gold)]" />
+        <input type="range" aria-label="Volume" min={0} max={1} step={0.05} value={volume} onChange={e => setVolume(Number(e.target.value))} className="flex-1 accent-[var(--color-gold)]" />
       </label>
       <List gap="sm">
         {sounds.map(s => (
           <Card as="li" key={s.id} surface="inset" gap="sm" className="flex items-center">
             <P as="span" className="truncate flex-1">{s.name}</P>
-            <Button size="sm" onClick={() => cue(s.id, !playing[s.id])}>
+            <Button size="sm" aria-label={`${playing[s.id] ? 'Stop' : 'Play'} ${s.name}`} onClick={() => cue(s.id, !playing[s.id])}>
               {playing[s.id] ? <Square size="sm" /> : <Play size="sm" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => live.deleteSound(s.id).catch(err => showToast((err as Error).message, 'error'))}>
+            <Button variant="ghost" size="sm" aria-label={`Delete ${s.name}`} onClick={() => live.deleteSound(s.id).catch(err => showToast((err as Error).message, 'error'))}>
               <Trash2 size="sm" />
             </Button>
           </Card>
         ))}
       </List>
       <Row align="stretch">
-        <label className={buttonClass({ grow: true, className: `cursor-pointer has-disabled:cursor-not-allowed ${busy ? 'opacity-50' : ''}` })}>
+        <label className={buttonClass({ className: `flex-1 cursor-pointer has-disabled:cursor-not-allowed ${busy ? 'opacity-50' : ''}` })}>
           <Upload size="md" /> {busy ? 'Uploading…' : 'Add track'}
           <input type="file" accept="audio/*" className="sr-only" disabled={busy}
             onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />

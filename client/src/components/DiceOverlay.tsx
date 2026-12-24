@@ -24,13 +24,13 @@ interface Shown { entry: ChatEntry; mode: '3d' | 'card'; settled: boolean }
 interface Card extends Shown { slot: number }
 
 // Width bounds for a roll card: wide enough that a short total does not look like a chip, capped on narrow screens.
-const ROLL_CARD = 'min-w-36 max-w-[min(20rem,86vw)] [overflow-wrap:anywhere]';
+const ROLL_CARD = 'text-center min-w-36 max-w-[min(20rem,86vw)] [overflow-wrap:anywhere]';
 
 /** The total on the framed (double-border) card: a crit reads in gold, a fumble in danger red. */
 function RollCard({ entry }: { entry: ChatEntry }) {
   const tone = entry.crit ? 'gold' : entry.fumble ? 'danger' : 'parch';
   return (
-    <Card column gap="xs" textCenter className={ROLL_CARD}>
+    <Card column gap="xs" className={ROLL_CARD}>
       {(entry.crit || entry.fumble) && <Label tone={tone}>{entry.crit ? 'Critical' : 'Fumble'}</Label>}
       <H2 as="p" numeric tone={tone}>{entry.total}</H2>
       <H4 as="p">{entry.label || entry.expression}</H4>

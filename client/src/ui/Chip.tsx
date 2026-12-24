@@ -1,11 +1,9 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, MouseEventHandler, ReactNode } from 'react';
 import { cx } from './cx';
-import type { Size } from './size';
 
-// A tag label. Button chips get a hover state unless they are selected or pressed.
 const CHIP = {
   // `chip` in index.css keeps its width in a flex row.
-  base: 'chip',
+  base: 'chip stat-num',
   tone: {
     plain: '',
     muted: 'text-muted',
@@ -15,32 +13,24 @@ const CHIP = {
   },
   // Replaces the tone class.
   selected: 'text-gold border-gold bg-panel-2',
-  interactive: 'transition-colors hover:text-parch',
-  size: { md: '', sm: 'py-1 transition-colors disabled:opacity-40', lg: 'py-1.5 px-3' },
-  numeric: 'stat-num',
+  button: 'py-1 transition-colors disabled:opacity-40',
+  // Only while not selected, so the chosen option keeps its gold text.
+  hover: 'hover:text-parch',
 } as const;
 
-export type ChipTone = keyof typeof CHIP.tone;
-
-export interface ChipProps extends HTMLAttributes<HTMLElement> {
-  type?: 'button' | 'submit' | 'reset';
-  tone?: ChipTone;
-  /** Lit as the chosen option. Replaces `tone`. */
+type ChipProps = Omit<HTMLAttributes<HTMLElement>, 'onClick'> & {
+  tone?: keyof typeof CHIP.tone;
+  /** Lit as the chosen option. Replaces `tone`. Looks only: a chip that toggles also passes `aria-pressed`, a step `aria-current`. */
   selected?: boolean;
-  /** A toggle chip that is on in its own tone (no hover), without the selected look. */
-  pressed?: boolean;
-  disabled?: boolean;
-  as?: 'span' | 'button';
-  size?: Extract<Size, keyof typeof CHIP.size>;
-  numeric?: boolean;
   children: ReactNode;
-}
+} & (
+  | { onClick: MouseEventHandler<HTMLElement>; disabled?: boolean }
+  | { onClick?: never; disabled?: never }
+);
 
-export function Chip({ tone = 'plain', selected = false, pressed = false, as: Tag = 'span', size = 'md', numeric = false, className, children, ...rest }: ChipProps & { className?: string }) {
-  // A toggle chip that is on (selected, or pressed in its own tone) shows no hover.
-  const on = selected || pressed;
-  const interactive = (Tag === 'button' || rest.onClick != null) && !on;
-  return (
-    <Tag className={cx(CHIP.base, selected ? CHIP.selected : CHIP.tone[tone], interactive && CHIP.interactive, CHIP.size[size], numeric && CHIP.numeric, className)} {...rest}>{children}</Tag>
-  );
+/** A small tag. With `onClick` it is a button: a toggle or one option of a set. */
+export function Chip({ tone = 'plain', selected = false, onClick, disabled, className, ...rest }: ChipProps) {
+  const look = cx(CHIP.base, selected ? CHIP.selected : CHIP.tone[tone]);
+  if (!onClick) return <span className={cx(look, className)} {...rest} />;
+  return <button type="button" onClick={onClick} disabled={disabled} className={cx(look, CHIP.button, !selected && CHIP.hover, className)} {...rest} />;
 }

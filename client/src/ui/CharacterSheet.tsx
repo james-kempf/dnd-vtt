@@ -1,29 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import type { InputHTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { keepSelection } from './modifierClick';
 import { Badge, Dices } from './icons';
 import { cx } from './cx';
-import { Button, TextButton } from './Button';
-import { Box, boxClass } from './Box';
-import { Card, CARD_EDGE } from './Card';
+import { Button } from './Button';
+import { Card, CardButton, CARD_EDGE } from './Card';
 import { Chip } from './Chip';
-import { Input, type InputProps } from './Input';
+import { Input } from './Input';
 import { Checkbox } from './Checkbox';
-import { Pill } from './Pill';
-import { P, Caption, Label, H2 } from './Text';
+import { InfoTip } from './InfoTip';
+import { P, Caption, Label } from './Text';
 import { Column, Row } from './Flex';
 import { Grid } from './Grid';
-import { StatTile } from './StatTile';
 import { TabList } from './Tabs';
-import { Disclosure } from './Disclosure';
 
-// Character sheet building blocks. The sheet's layout is set by the Grid/GridItem/Row/Column props in the page;
-// these components own the literal class strings for the sheet's card frames, tiles, rows and tabs.
+// Character sheet building blocks. The page sets the layout with Grid, GridItem, Row and Column; these components own
+// the class strings of the sheet's cards, rows and tabs.
 
 // Sheet cards. A card is a column (its CardFooter sits at the bottom) and never sizes itself: it takes the width of its
 // grid cell or stack slot, and `grow` fills the rest of a column stack (a GridItem with `column`).
 const SHEET_CARD = {
-  base: 'flex flex-col',
   grow: 'flex-1 min-h-0',
   // Keeps room for a scrolling panel (the tabbed box) when its cell is short.
   tall: 'min-h-[360px]',
@@ -32,69 +27,46 @@ const SHEET_CARD = {
 /** A sheet card: a framed section that fills its slot. */
 export function SheetCard({ grow = false, tall = false, children }: { grow?: boolean; tall?: boolean; children: ReactNode }) {
   return (
-    <Card as="section" className={cx(SHEET_CARD.base, grow && SHEET_CARD.grow, tall && SHEET_CARD.tall)}>
+    <Card as="section" column className={cx(grow && SHEET_CARD.grow, tall && SHEET_CARD.tall)}>
       {children}
     </Card>
   );
 }
 
-/** Centred hint above a card's footer ("Click a save to roll it."). */
-export function CardHint({ children }: { children: ReactNode }) {
-  return <Caption className="text-center mt-2">{children}</Caption>;
-}
-
-// The character's name in the header: an input that reads as a title until focused.
+// The character's name in the header: an input that reads as a title until focused, on a read-only sheet too.
 const NAME_INPUT = 'font-display text-lg bg-transparent border-transparent px-0 focus:bg-ink focus:px-2';
 
-export function SheetNameInput(props: Omit<InputProps, 'className'>) {
-  return <Input {...props} className={NAME_INPUT} />;
+export function SheetNameInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'width' | 'className'>) {
+  return <Input aria-label="Character name" {...props} className={NAME_INPUT} />;
 }
 
-/** The race, class, background and alignment line under the name. */
-export function SheetSubtitle({ children }: { children: ReactNode }) {
-  return <Caption className="capitalize">{children}</Caption>;
+// Smaller than the library's Label: 9px.
+const TILE_LABEL = 'label text-[9px] leading-none';
+
+/** Caption of a block inside a sheet card. */
+export function TileLabel({ children }: { children: ReactNode }) {
+  return <span className={TILE_LABEL}>{children}</span>;
 }
 
-// Tile caption and value: the sheet's own type steps, smaller and larger than the library scale.
-const TILE_TYPE = {
-  label: 'label text-[9px]',
-  oneLine: 'leading-none',
-  twoLine: 'text-center leading-[11px]',
-  parch: 'text-parch',
-  value: 'font-display stat-num text-parch text-[1.7rem] leading-none',
-} as const;
+const SCORE_BADGE = 'absolute -bottom-[6px] inset-x-2 h-[22px] rounded-full border border-line bg-panel-2 text-center text-sm leading-[20px] stat-num text-parch';
 
-/** Caption on a tile or a sheet row: small, uppercase, display face. `twoLine` centres a caption split by LineBreak. */
-export function TileLabel({ tone = 'muted', twoLine = false, children }: { tone?: 'muted' | 'parch'; twoLine?: boolean; children: ReactNode }) {
-  return <span className={cx(TILE_TYPE.label, twoLine ? TILE_TYPE.twoLine : TILE_TYPE.oneLine, tone === 'parch' && TILE_TYPE.parch)}>{children}</span>;
-}
-
-/** Tile value: the big number in a stat tile. */
-export function TileValue({ children }: { children: ReactNode }) {
-  return <span className={TILE_TYPE.value}>{children}</span>;
-}
-
-// Ability score on the bottom edge of its tile.
+/** Ability score on the bottom edge of its StatTile, which positions it. */
 export function ScoreBadge({ value }: { value: ReactNode }) {
-  return <span className="absolute -bottom-[6px] inset-x-2 h-[22px] rounded-full border border-line bg-panel-2 text-center text-sm leading-[20px] stat-num text-parch">{value}</span>;
+  return <span className={SCORE_BADGE}>{value}</span>;
 }
+
+const INSPIRATION_MARK = {
+  base: 'grid place-items-center h-6 w-6 rounded-sm border',
+  on: 'border-gold bg-gold/20 text-gold',
+  off: 'border-line text-muted',
+} as const;
 
 /** Inspiration mark: a square that lights gold when the hero is inspired. */
 export function InspirationMark({ on }: { on: boolean }) {
   return (
-    <span className={`grid place-items-center h-6 w-6 rounded-sm border ${on ? 'border-gold bg-gold/20 text-gold' : 'border-line text-muted'}`}>
+    <span className={cx(INSPIRATION_MARK.base, on ? INSPIRATION_MARK.on : INSPIRATION_MARK.off)}>
       <Badge size="sm" />
     </span>
-  );
-}
-
-/** Armor tile: armor class, captioned with its source (cut short, the full text on hover). Built like the vitals tiles. */
-export function ArmorTile({ ac, source }: { ac: number; source: string }) {
-  return (
-    <StatTile
-      top={<Label>Armor</Label>}
-      value={<H2>{ac}</H2>}
-      bottom={<Caption className="max-w-full truncate" title={source}>{source || 'Class'}</Caption>} />
   );
 }
 
@@ -106,72 +78,11 @@ export function SheetSection({ children }: { children: ReactNode }) {
 // The active list is always exactly two chip lines tall (a chip is ~24px, plus the 4px gap), whether it holds nothing,
 // one chip or many, so adding or removing a condition never changes the card's height. Past two lines it scrolls.
 // `content-start` keeps the chip lines packed at the top instead of stretched over the fixed height.
-const CONDITIONS = {
-  list: 'h-[52px] content-start overflow-y-auto',
-  // Portalled to <body> with fixed position (like Dropdown and ColorPicker): it floats over the page without
-  // lengthening it, so opening it never adds a scrollbar or reflows the sheet.
-  panel: 'fixed z-[70] w-72 panel-2 p-3 shadow-2xl',
-} as const;
-
-const PANEL_GAP = 4;
-const PANEL_EDGE = 8;
+const CONDITION_LIST = 'h-[52px] content-start overflow-y-auto';
 
 /** Active conditions: a wrapping row of chips at a fixed two-line height. */
 export function ConditionList({ children }: { children: ReactNode }) {
-  return <Row wrap gap="xs" align="start" className={CONDITIONS.list}>{children}</Row>;
-}
-
-/**
- * Condition picker: a text button with a constant label that toggles a floating panel of option chips. The panel opens
- * under the button, right-aligned to it (above when there is no room below), and follows it on scroll and resize.
- * Escape closes it and returns focus to the button; a press outside closes it.
- */
-export function ConditionPicker({ label, children }: { label: string; children: ReactNode }) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden' });
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    const place = () => {
-      const r = triggerRef.current?.getBoundingClientRect();
-      const panel = panelRef.current;
-      if (!r || !panel) return;
-      const w = panel.offsetWidth, h = panel.offsetHeight;
-      const left = Math.min(Math.max(PANEL_EDGE, r.right - w), window.innerWidth - w - PANEL_EDGE);
-      const down = r.bottom + PANEL_GAP + h <= window.innerHeight - PANEL_EDGE || r.top < window.innerHeight - r.bottom;
-      setPos(down ? { left, top: r.bottom + PANEL_GAP } : { left, bottom: window.innerHeight - r.top + PANEL_GAP });
-    };
-    place();
-    window.addEventListener('scroll', place, true);
-    window.addEventListener('resize', place);
-    return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); triggerRef.current?.focus(); } };
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (!triggerRef.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onDown);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
-  }, [open]);
-
-  return (
-    <>
-      <TextButton ref={triggerRef} onClick={() => { if (!open) setPos({ visibility: 'hidden' }); setOpen(o => !o); }}>{label}</TextButton>
-      {open && createPortal(
-        <div ref={panelRef} className={cx(CONDITIONS.panel, boxClass({ maxHeight: 'popover', scroll: 'y' }))} style={pos}>
-          <Row wrap gap="xs">{children}</Row>
-        </div>,
-        document.body,
-      )}
-    </>
-  );
+  return <Row wrap gap="xs" align="start" className={CONDITION_LIST}>{children}</Row>;
 }
 
 /** Death saves: three success and three failure boxes, and a death save roll. */
@@ -181,29 +92,37 @@ export function DeathSaves({ successes, failures, onChange, onRoll }: {
   return (
     <Row wrap gap="sm">
       <TileLabel>Death</TileLabel>
-      <Row as="span" gap="xs">{[0, 1, 2].map(i => <Checkbox key={`s${i}`} checked={successes > i} onChange={e => onChange('successes', e.target.checked ? i + 1 : i)} />)}</Row>
-      <Row as="span" gap="xs">{[0, 1, 2].map(i => <Checkbox key={`f${i}`} checked={failures > i} onChange={e => onChange('failures', e.target.checked ? i + 1 : i)} />)}</Row>
-      <Button type="button" variant="ghost" size="sm" icon onClick={onRoll} onMouseDown={keepSelection} title="Roll death save">
+      <Row as="span" gap="xs">{[0, 1, 2].map(i => <Checkbox key={`s${i}`} aria-label={`Death save success ${i + 1}`} checked={successes > i} onChange={e => onChange('successes', e.target.checked ? i + 1 : i)} />)}</Row>
+      <Row as="span" gap="xs">{[0, 1, 2].map(i => <Checkbox key={`f${i}`} aria-label={`Death save failure ${i + 1}`} checked={failures > i} onChange={e => onChange('failures', e.target.checked ? i + 1 : i)} />)}</Row>
+      <Button variant="ghost" size="sm" icon onClick={onRoll} onMouseDown={keepSelection} title="Roll death save">
         <Dices size="sm" />
       </Button>
     </Row>
   );
 }
 
+const SLOT = {
+  pips: 'flex flex-wrap justify-center gap-0.5 mt-1',
+  // The pseudo-element widens the press area.
+  pip: "relative h-3.5 w-3.5 rounded-sm border before:absolute before:-inset-2 before:content-[''] transition-colors",
+  used: 'bg-ink border-line',
+  free: 'bg-gold border-gold-deep',
+} as const;
+
 /** One spell-slot level: a card with its pips. Pips toggle used or free; `used` is the count spent. */
 export function SlotLevel({ level, max, used, left, onToggle }: {
   level: number; max: number; used: number; left: number; onToggle: (index: number, wasUsed: boolean) => void;
 }) {
   return (
-    <Card surface="single" textCenter>
+    <Card surface="single" className="text-center">
       <Caption className="uppercase">L{level}</Caption>
-      <div className="flex flex-wrap justify-center gap-0.5 mt-1">
+      <div className={SLOT.pips}>
         {Array.from({ length: max }).map((_, k) => {
           const wasUsed = k < used;
           return (
-            <button key={k} type="button"
+            <button key={k} type="button" aria-label={`Level ${level} slot ${k + 1} used`} aria-pressed={wasUsed}
               onClick={() => onToggle(k, wasUsed)}
-              className={`relative h-3.5 w-3.5 rounded-sm border before:absolute before:-inset-2 before:content-[''] ${wasUsed ? 'bg-ink border-line' : 'bg-gold border-gold-deep'} transition-colors`} />
+              className={cx(SLOT.pip, wasUsed ? SLOT.used : SLOT.free)} />
           );
         })}
       </div>
@@ -218,16 +137,27 @@ export function SavesGrid({ children }: { children: ReactNode }) {
   return <div className="grid grid-flow-col grid-rows-6 @2xs:grid-rows-3 gap-x-2 gap-y-[13px] content-start">{children}</div>;
 }
 
+const SAVE_PILL = {
+  base: 'flex items-center gap-2 h-[26px] rounded-full border border-line-soft bg-well pl-2 pr-1 text-sm transition-colors hover:text-gold hover:border-gold-deep',
+  dot: 'h-3 w-3 shrink-0 rounded-full border',
+  proficient: 'border-gold bg-gold',
+  untrained: 'border-line',
+  ability: 'label text-parch text-[10px] w-7',
+  value: 'ml-auto stat-num text-xs text-center px-1 py-px',
+} as const;
+
 /** Saving throw as a pill: proficiency dot, ability, modifier. Clicking rolls the save. */
 export function SavePill({ ability, value, proficient, onClick }: {
   ability: string; value: string; proficient: boolean; onClick: (e: MouseEvent) => void;
 }) {
   return (
-    <Pill onClick={onClick} onMouseDown={keepSelection}>
-      <span className={`h-3 w-3 shrink-0 rounded-full border ${proficient ? 'border-gold bg-gold' : 'border-line'}`} />
-      <span className="label text-parch text-[10px] w-7">{ability}</span>
-      <span className="ml-auto stat-num text-xs text-center px-1 py-px">{value}</span>
-    </Pill>
+    <button type="button" className={SAVE_PILL.base} onClick={onClick} onMouseDown={keepSelection}>
+      {/* The dot alone shows proficiency, so a filled one has a name; it becomes part of the button's. */}
+      <span role={proficient ? 'img' : undefined} aria-label={proficient ? 'Proficient' : undefined}
+        className={cx(SAVE_PILL.dot, proficient ? SAVE_PILL.proficient : SAVE_PILL.untrained)} />
+      <span className={SAVE_PILL.ability}>{ability}</span>
+      <span className={SAVE_PILL.value}>{value}</span>
+    </button>
   );
 }
 
@@ -236,12 +166,17 @@ export function SenseList({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-[13px]">{children}</div>;
 }
 
+const SENSE_ROW = {
+  value: 'relative z-10 w-[35px] h-5 shrink-0 grid place-items-center rounded-sm border border-line bg-well stat-num text-sm',
+  name: '-ml-2 flex-1 h-[26px] rounded-full border border-line-soft bg-panel-2 pl-4 pr-2 flex items-center label text-[10px] text-parch',
+} as const;
+
 /** Passive sense: its value in a square, its name in a pill that tucks under it. */
 export function SenseRow({ name, value }: { name: string; value: string }) {
   return (
     <div className="flex items-center">
-      <span className="relative z-10 w-[35px] h-5 shrink-0 grid place-items-center rounded-sm border border-line bg-well stat-num text-sm">{value}</span>
-      <span className="-ml-2 flex-1 h-[26px] rounded-full border border-line-soft bg-panel-2 pl-4 pr-2 flex items-center label text-[10px] text-parch">Passive {name}</span>
+      <span className={SENSE_ROW.value}>{value}</span>
+      <span className={SENSE_ROW.name}>Passive {name}</span>
     </div>
   );
 }
@@ -256,12 +191,28 @@ export function ProfileGroup({ label, items }: { label: string; items: string[] 
   );
 }
 
-// Skills table columns: proficiency, modifier, name, expertise, bonus.
-const SKILL_GRID = 'grid grid-cols-[22px_32px_minmax(0,1fr)_auto_29px] items-center gap-x-0';
+const SKILL = {
+  // Columns: proficiency, modifier, name, expertise, bonus.
+  grid: 'grid grid-cols-[22px_32px_minmax(0,1fr)_auto_29px] items-center gap-x-0',
+  header: 'pb-1 border-b border-line text-[9px] label',
+  row: 'h-[25.7px] border-b border-line-soft text-sm',
+  // The pseudo-element widens the press area.
+  dot: "relative justify-self-center h-3.5 w-3.5 rounded-full border grid place-items-center before:absolute before:-inset-2 before:content-['']",
+  dotOn: 'border-gold',
+  dotOff: 'border-line',
+  pip: 'h-1.5 w-1.5 rounded-full',
+  pipProficient: 'bg-gold-deep',
+  pipExpert: 'bg-gold',
+  ability: 'pl-[13px] text-[11px] text-muted uppercase stat-num',
+  name: 'pl-4 text-left truncate text-parch/90 hover:text-gold',
+  expertise: 'h-6 justify-self-end uppercase tracking-wider',
+  bonus: 'justify-self-end h-5 w-[29px] grid place-items-center border border-line rounded-sm bg-well stat-num text-xs',
+} as const;
 
+/** Column captions above the SkillRows. */
 export function SkillHeader() {
   return (
-    <div className={`${SKILL_GRID} pb-1 border-b border-line text-[9px] label`}>
+    <div className={cx(SKILL.grid, SKILL.header)}>
       <span className="text-center">Prof</span><span className="pl-[13px]">Mod</span><span className="pl-4">Skill</span><span /><span className="justify-self-end">Bonus</span>
     </div>
   );
@@ -273,33 +224,27 @@ export function SkillRow({ name, ability, proficient, expertise, valueText, onPr
   onProficiency: () => void; onExpertise: () => void; onRoll: (e: MouseEvent) => void;
 }) {
   return (
-    <li className={`${SKILL_GRID} h-[25.7px] border-b border-line-soft text-sm`}>
-      <button type="button" className={`relative justify-self-center h-3.5 w-3.5 rounded-full border grid place-items-center before:absolute before:-inset-2 before:content-[''] ${proficient ? 'border-gold' : 'border-line'}`}
- onClick={onProficiency}>
-        {proficient && <span className={`h-1.5 w-1.5 rounded-full ${expertise ? 'bg-gold' : 'bg-gold-deep'}`} />}
+    <li className={cx(SKILL.grid, SKILL.row)}>
+      <button type="button" aria-label={`${name} proficiency`} aria-pressed={proficient} className={cx(SKILL.dot, proficient ? SKILL.dotOn : SKILL.dotOff)} onClick={onProficiency}>
+        {proficient && <span className={cx(SKILL.pip, expertise ? SKILL.pipExpert : SKILL.pipProficient)} />}
       </button>
-      <span className="pl-[13px] text-[11px] text-muted uppercase stat-num">{ability}</span>
-      <button type="button" className="pl-4 text-left truncate text-parch/90 hover:text-gold" onClick={onRoll} onMouseDown={keepSelection}>{name}</button>
-      {proficient ? (
-        <Chip as="button" type="button" tone={expertise ? 'gold' : 'muted'} className="justify-self-end uppercase tracking-wider" pressed={expertise} onClick={onExpertise}>x2</Chip>
-      ) : <span />}
-      <span className="justify-self-end h-5 w-[29px] grid place-items-center border border-line rounded-sm bg-well stat-num text-xs">{valueText}</span>
+      <span className={SKILL.ability}>{ability}</span>
+      <button type="button" className={SKILL.name} onClick={onRoll} onMouseDown={keepSelection}>{name}</button>
+      {proficient ? <Chip tone="muted" selected={expertise} aria-pressed={expertise} aria-label={`${name} expertise x2`} className={SKILL.expertise} onClick={onExpertise}>x2</Chip> : <span />}
+      <span className={SKILL.bonus}>{valueText}</span>
     </li>
   );
 }
 
 // The combat card fills its grid track (the page lays it out beside the initiative and armor tiles). Its two sections
-// always share the width side by side, with a `CardDivider split` between them.
-const COMBAT_CARD = {
-  frame: '@container',
-  sections: 'flex h-full flex-row',
-} as const;
+// always share the width side by side, with a `CardDivider vertical` between them.
+const COMBAT_SECTIONS = 'flex h-full';
 
 /** Exhaustion, death saves and conditions: the card in the combat strip. Children are its SheetSections and the divider between them. */
 export function CombatCard({ children }: { children: ReactNode }) {
   return (
-    <Card as="section" className={COMBAT_CARD.frame}>
-      <div className={COMBAT_CARD.sections}>{children}</div>
+    <Card as="section">
+      <div className={COMBAT_SECTIONS}>{children}</div>
     </Card>
   );
 }
@@ -310,36 +255,34 @@ export function AttackHeader({ children }: { children: ReactNode }) {
 }
 
 /** Section bar of the tabbed box. Its tabs are the box's title. */
-export function SheetTabBar({ label, children }: { label: string; children: ReactNode }) {
-  return <TabList variant="underline" className={`${CARD_EDGE.sides} shrink-0`}>{children}</TabList>;
+export function SheetTabBar({ children }: { children: ReactNode }) {
+  return <TabList variant="underline" className={cx(CARD_EDGE.sides, 'shrink-0')}>{children}</TabList>;
 }
 
 /** Chip row under the tab bar for the spell list filter. */
-export function SpellFilter({ label, children }: { label: string; children: ReactNode }) {
-  return <div className={`flex gap-1 ${CARD_EDGE.below}`}>{children}</div>;
+export function SpellFilter({ children }: { children: ReactNode }) {
+  return <div className={cx('flex gap-1', CARD_EDGE.below)}>{children}</div>;
 }
 
-/** Scroll region of the tabbed box: the active tab's panel. */
-export function SheetPanel({ id, labelledBy, children }: { id: string; labelledBy: string; children: ReactNode }) {
-  return <div id={id} className={`flex-1 min-h-0 overflow-y-auto ${CARD_EDGE.fill}`}>{children}</div>;
+/** Scroll region of the tabbed box: the panel of the active tab. `id` is its tabs' `panelId`, `label` the tab's text. */
+export function SheetPanel({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return <div id={id} role="tabpanel" aria-label={label} className={cx('flex-1 min-h-0 overflow-y-auto', CARD_EDGE.fill)}>{children}</div>;
 }
 
-// Hit points card: heal and damage on the left, current and max in the middle, temp on the right.
-const HP_TONE = { parch: 'text-parch', gold: 'text-gold', enemy: 'text-enemy' } as const;
-
-export function HitPointsCard({ current, max, temp, amount, tone, onAmount, onHeal, onHurt, onStep, onCurrent, onTemp }: {
-  current: number; max: number; temp: number; amount: number; tone: keyof typeof HP_TONE;
+/** Hit points card: heal and damage on the left, current and max in the middle, temp on the right. */
+export function HitPointsCard({ current, max, temp, amount, onAmount, onHeal, onHurt, onCurrent, onTemp }: {
+  current: number; max: number; temp: number; amount: number;
   /** Numbers come back as typed (0 for an empty or invalid entry); the owner clamps them. */
-  onAmount: (n: number) => void; onHeal: () => void; onHurt: () => void; onStep: (delta: number) => void;
+  onAmount: (n: number) => void; onHeal: () => void; onHurt: () => void;
   onCurrent: (n: number) => void; onTemp: (n: number) => void;
 }) {
   return (
     <Card>
       <Row gap="md">
         <Column gap="none">
-          <Button type="button" size="sm" block onClick={onHeal}>Heal</Button>
-          <Input type="number" align="center" numeric min={0} value={amount} onChange={e => onAmount(Number(e.target.value) || 0)} />
-          <Button type="button" size="sm" block onClick={onHurt}>Hurt</Button>
+          <Button size="sm" block onClick={onHeal}>Heal</Button>
+          <Input type="number" aria-label="Amount to heal or hurt" center numeric min={0} value={amount} onChange={e => onAmount(Number(e.target.value) || 0)} />
+          <Button size="sm" block onClick={onHurt}>Hurt</Button>
         </Column>
         <Column grow>
           <Grid columns="minmax(0, 1fr) max-content max-content minmax(0, 1fr)" gap="sm" align="center">
@@ -347,10 +290,10 @@ export function HitPointsCard({ current, max, temp, amount, tone, onAmount, onHe
             <span />
             <Caption className="text-center">Max</Caption>
             <Caption className="text-center">Temp</Caption>
-            <Input type="number" align="center" numeric min={0} max={max} value={current} onChange={e => onCurrent(Number(e.target.value) || 0)} />
+            <Input type="number" aria-label="Current hit points" center numeric min={0} max={max} value={current} onChange={e => onCurrent(Number(e.target.value) || 0)} />
             <P tone="muted" className="text-center">/</P>
             <P tone="muted" className="text-center">{max}</P>
-            <Input type="number" align="center" numeric value={temp} onChange={e => onTemp(Number(e.target.value) || 0)} />
+            <Input type="number" aria-label="Temporary hit points" center numeric value={temp} onChange={e => onTemp(Number(e.target.value) || 0)} />
           </Grid>
           <Label className="text-center">Hit points</Label>
         </Column>
@@ -359,24 +302,22 @@ export function HitPointsCard({ current, max, temp, amount, tone, onAmount, onHe
   );
 }
 
+const ROLL_CHIP = {
+  base: 'stat-num border rounded-sm bg-well px-2 py-0.5',
+  attack: 'border-line hover:text-gold hover:border-gold-deep',
+  damage: 'border-gold-deep text-gold hover:border-gold text-left',
+} as const;
+
 /** Roll button inside an attack row: the to-hit bonus (attack) or the damage dice (damage). */
 export function RollChip({ kind, onClick, children }: {
   kind: 'attack' | 'damage'; onClick: (e: MouseEvent) => void; children: ReactNode;
 }) {
-  const cls = kind === 'attack'
-    ? 'stat-num border border-line rounded-sm bg-well px-2 py-0.5 hover:text-gold hover:border-gold-deep'
-    : 'stat-num border border-gold-deep rounded-sm bg-well px-2 py-0.5 text-gold hover:border-gold text-left';
-  return <button type="button" className={cls} onClick={onClick} onMouseDown={keepSelection}>{children}</button>;
+  return <button type="button" className={cx(ROLL_CHIP.base, ROLL_CHIP[kind])} onClick={onClick} onMouseDown={keepSelection}>{children}</button>;
 }
 
 /** Inventory line: a bordered row that wraps its controls. */
 export function InventoryRow({ children }: { children: ReactNode }) {
   return <Card as="li" surface="single" className="flex flex-wrap items-center gap-2 gap-y-1 text-sm">{children}</Card>;
-}
-
-/** Disclosure that opens a spell's description. */
-export function SpellDisclosure({ open, onClick, children }: { open: boolean; onClick: () => void; children: ReactNode }) {
-  return <Disclosure open={open} onClick={onClick}>{children}</Disclosure>;
 }
 
 /** One feature on the Features & Traits tab: a bordered row. The header line holds the disclosure and the
@@ -390,17 +331,8 @@ export function FeatureHead({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{children}</div>;
 }
 
-/** Disclosure that opens a feature's description: a chevron (turns a quarter when open) and the name line. */
-export function FeatureDisclosure({ open, controls, onClick, children }: { open: boolean; controls: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <Disclosure variant="feature" open={open} controls={controls} onClick={onClick}>
-      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">{children}</span>
-    </Disclosure>
-  );
-}
-
 /** Usage marker beside a feature: the control (pips or a counter) and its recharge caption. */
-export function FeatureUsage({ label, recharge, children }: { label: string; recharge: ReactNode; children: ReactNode }) {
+export function FeatureUsage({ recharge, children }: { recharge: ReactNode; children: ReactNode }) {
   return (
     <div className="ml-auto flex items-center gap-2">
       {children}
@@ -410,23 +342,29 @@ export function FeatureUsage({ label, recharge, children }: { label: string; rec
 }
 
 /** One checkbox per use; a ticked box is a spent use. Ticking box k spends uses up to k; clearing it gives back k and above. */
-export function UsePips({ name, max, used, onChange }: { name: string; max: number; used: number; onChange: (used: number) => void }) {
+export function UsePips({ label, max, used, onChange }: { /** The feature, for each box's accessible name. */ label: string; max: number; used: number; onChange: (used: number) => void }) {
   return (
     <span className="flex flex-wrap items-center gap-1">
       {Array.from({ length: max }, (_, k) => (
-        <Checkbox key={k} checked={k < used}
+        <Checkbox key={k} aria-label={`${label} use ${k + 1} spent`} checked={k < used}
           onChange={() => onChange(k < used ? k : k + 1)} />
       ))}
     </span>
   );
 }
 
-/** Option in the spell picker: a bordered row that shows the chosen state. */
-export function PickerOption({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+/** One option of a dense list (spells, feats, features): a row that lights up while chosen. */
+export function PickerOption({ selected, onClick, info, children }: {
+  selected: boolean; onClick: () => void;
+  /** A description, in an InfoTip after the text. */
+  info?: string;
+  children: ReactNode;
+}) {
+  const className = cx('text-sm', selected ? 'text-gold' : 'text-parch');
+  if (!info) return <Card as="button" surface="row" selected={selected} aria-pressed={selected} onClick={onClick} className={className}>{children}</Card>;
   return (
-    <Card as="button" surface="row" selected={on} onClick={onClick}
-      className={cx('text-sm', on ? 'text-gold' : 'text-parch')}>
-      {children}
+    <Card surface="row" interactive selected={selected} className={className}>
+      <CardButton aria-pressed={selected} onClick={onClick}>{children}</CardButton> <InfoTip>{info}</InfoTip>
     </Card>
   );
 }

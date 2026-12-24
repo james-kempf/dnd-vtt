@@ -13,9 +13,9 @@ const HEADING_RULE = 'mt-3 border-b border-stat-red/40 pb-1';
 
 // Parchment parts shared by the monster stat block and the spell detail (pages/Spells.tsx).
 
-/** The parchment ground. Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top. */
-export function StatBlockFrame({ children }: { children: ReactNode }) {
-  return <Box as="article" container enter tabIndex={0} className="statblock p-5 md:p-6 space-y-2">{children}</Box>;
+/** The parchment ground. Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top. `label` is the entry's name. */
+export function StatBlockFrame({ label, children }: { label: string; children: ReactNode }) {
+  return <Box as="article" aria-label={label} enter tabIndex={0} className="@container statblock p-5 md:p-6 space-y-2">{children}</Box>;
 }
 
 /** The entry's name: the printed page's title, a stat-block-only step one size above H2 so it outranks the section headings. */
@@ -160,7 +160,7 @@ export default function StatBlock({ m, onRoll, onDelete }: {
     ...(cr ? [['Proficiency Bonus', fmtMod(cr.pb)] as const] : []),
   ];
   return (
-    <StatBlockFrame>
+    <StatBlockFrame label={m.name}>
       <Row align="start" gap="md">
         <Box minWidth0 className="flex-1">
           <StatBlockTitle>{m.name}</StatBlockTitle>
@@ -170,10 +170,10 @@ export default function StatBlock({ m, onRoll, onDelete }: {
         {m.portrait && <img src={m.portrait} alt="" className="h-16 w-16 rounded-[var(--radius-soft)] object-cover border border-stat-rule" />}
       </Row>
       <StatBlockRule />
-      <KeyValueList variant="runIn" items={vitals} />
+      <KeyValueList items={vitals} />
       <StatBlockRule />
       {/* Three across in a narrow block (a dialog on a phone) so "14 (+2)" never breaks; six across from 384px. */}
-      <Grid columns={{ xs: 3, '@sm': 6 }} columnGap="none" rowGap="sm" className="text-center text-sm">
+      <Grid columns={{ xs: 3, '@sm': 6 }} gap="none" rowGap="sm" className="text-center text-sm">
         {ABILITIES.map(a => (
           <div key={a}>
             <Caption tone="inherit" className="uppercase font-semibold text-stat-red">{a}</Caption>
@@ -182,7 +182,7 @@ export default function StatBlock({ m, onRoll, onDelete }: {
         ))}
       </Grid>
       <StatBlockRule />
-      <KeyValueList variant="runIn" items={details} />
+      <KeyValueList items={details} />
       {s.traits.length > 0 && <StatBlockRule />}
       {s.traits.map(t => <StatBlockEntry key={t.name} {...t} />)}
       {s.actions.length > 0 && (
@@ -206,7 +206,7 @@ export default function StatBlock({ m, onRoll, onDelete }: {
       )}
       {onDelete && (
         <Row wrap align="stretch" className="pt-3">
-          {onDelete && <ConfirmButton variant="danger" size="sm" label={`Delete ${m.name}`} idle={<><Trash2 size="sm" /> Delete custom monster</>} armed="Delete?" onConfirm={onDelete} />}
+          {onDelete && <ConfirmButton variant="danger" idle={<><Trash2 size="sm" /> Delete custom monster</>} armed="Delete?" onConfirm={onDelete} />}
         </Row>
       )}
     </StatBlockFrame>

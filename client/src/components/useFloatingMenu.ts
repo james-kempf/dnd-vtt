@@ -40,6 +40,7 @@ export function useFloatingMenu(menu: MenuId, focusSelector: string) {
     open, fabRef, panelRef,
     dockProps: { onPointerDown: () => { pressedInside.current = true; }, onKeyDown },
     fabProps: {
+      'aria-expanded': open,
       'data-open': open || undefined,
       onClick: () => setFloatMenu(open ? null : menu),
     },

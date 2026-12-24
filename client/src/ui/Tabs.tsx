@@ -1,49 +1,42 @@
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { cx } from './cx';
 import { rovingKeyDown } from './roving';
 
 // `underline` is the sheet's section bar; `filled` is the dock's icon tabs.
-const TAB_LIST = {
-  underline: 'flex gap-4 border-b border-line-soft overflow-x-auto overflow-y-hidden',
-  filled: 'flex gap-1 p-2 border-b border-line-soft',
-} as const;
-
-const TAB = {
+const TABS = {
   underline: {
-    base: 'label shrink-0 self-stretch whitespace-nowrap pb-3 -mb-px border-b-2 transition-colors',
+    list: 'flex gap-4 border-b border-line-soft overflow-x-auto overflow-y-hidden',
+    tab: 'label shrink-0 self-stretch whitespace-nowrap pb-3 -mb-px border-b-2 transition-colors',
     on: 'text-gold border-gold',
     off: 'border-transparent hover:text-parch',
   },
   filled: {
-    base: 'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm transition-colors',
+    list: 'flex gap-1 p-2 border-b border-line-soft',
+    tab: 'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm transition-colors',
     on: 'bg-panel-3 text-gold',
     off: 'text-muted hover:text-parch',
   },
 } as const;
 
-export type TabVariant = keyof typeof TAB_LIST;
+type TabVariant = keyof typeof TABS;
 
-/** Arrow keys, Home and End move focus between the tabs and select the one reached. */
-export function TabList({ variant = 'filled', className, children, onKeyDown, ...rest }: HTMLAttributes<HTMLDivElement> & { variant?: TabVariant; children: ReactNode }) {
+const VariantContext = createContext<TabVariant>('filled');
+
+/** The row of Tabs; its `variant` styles them too. Arrow keys, Home and End move focus between the tabs and select the one reached. */
+export function TabList({ variant, className, children }: { variant: TabVariant; className?: string; children: ReactNode }) {
   return (
-    <div className={cx(TAB_LIST[variant], className)}
-      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => { onKeyDown?.(e); if (!e.defaultPrevented) rovingKeyDown(e, '[data-tab]'); }}
-      {...rest}>{children}</div>
+    <VariantContext value={variant}>
+      <div role="tablist" className={cx(TABS[variant].list, className)} onKeyDown={e => rovingKeyDown(e, '[data-tab]')}>{children}</div>
+    </VariantContext>
   );
 }
 
-export interface TabProps extends Omit<HTMLAttributes<HTMLButtonElement>, 'onSelect'> {
-  selected: boolean;
-  onSelect: () => void;
-  variant?: TabVariant;
-  children: ReactNode;
-}
-
-/** Roving tabindex: only the selected tab is in the tab order. */
-export function Tab({ selected, onSelect, variant = 'filled', className, children, ...rest }: TabProps) {
-  const style = TAB[variant];
+/** Roving tabindex: only the selected tab is in the tab order. `panelId` is the id of the `tabpanel` it shows; only the selected
+ *  tab points at it, as the other panels are not rendered. */
+export function Tab({ selected, onSelect, panelId, children }: { selected: boolean; onSelect: () => void; panelId: string; children: ReactNode }) {
+  const style = TABS[useContext(VariantContext)];
   return (
-    <button type="button" data-tab tabIndex={selected ? 0 : -1} onClick={onSelect}
-      className={cx(style.base, selected ? style.on : style.off, className)} {...rest}>{children}</button>
+    <button type="button" role="tab" aria-selected={selected} aria-controls={selected ? panelId : undefined} data-tab tabIndex={selected ? 0 : -1} onClick={onSelect}
+      className={cx(style.tab, selected ? style.on : style.off)}>{children}</button>
   );
 }

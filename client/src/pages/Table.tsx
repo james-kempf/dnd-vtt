@@ -31,6 +31,16 @@ function loadDrawColor(name: string, gm: boolean): string {
   return defaultDrawColor(gm);
 }
 
+/** A tool of the bottom toolbar. Outside Table: defined in its render it would be a new component each time, and the button
+ *  would be replaced and lose the focus. */
+function Tb({ t, label, icon: Icon, tool, setTool }: { t: Tool; label: string; icon: IconComponent; tool: Tool; setTool: (t: Tool) => void }) {
+  return (
+    <Button variant="ghost" icon onClick={() => setTool(t)} title={label} selected={tool === t} aria-pressed={tool === t}>
+      <Icon size="md" />
+    </Button>
+  );
+}
+
 export default function Table() {
   const identity = useStore(s => s.identity)!;
   const gm = identity.role === 'gm';
@@ -151,15 +161,11 @@ export default function Table() {
     showToast(`Grid lined up with your first click: ${grid.gridPx}px cells (${scene.ftPerCell} ft per cell).`);
   };
 
-  const Tb = ({ t, label, icon: Icon }: { t: Tool; label: string; icon: IconComponent }) => (
-    <Button variant="ghost" icon key={t} onClick={() => setTool(t)} title={label} selected={tool === t}>
-      <Icon size="md" />
-    </Button>
-  );
+  const tools = { tool, setTool };
 
   return (
-    <Box height="full" column minHeight0>
-      <Box grow relative>
+    <Box column minHeight0 className="h-full">
+      <Box grow className="relative">
         <MapCanvas
           scene={scene}
           gm={gm}
@@ -192,24 +198,24 @@ export default function Table() {
             )}
             <Floating>
               <Row wrap justify="center" gap="xs" className={gm ? 'gap-x-0.5' : undefined}>
-                <Tb t="select" label="Select and pan (V)" icon={MousePointer2} />
-                <Tb t="ruler" label="Measure distance (R)" icon={Ruler} />
-                <Tb t="ping" label="Ping a spot (P)" icon={Crosshair} />
+                <Tb {...tools} t="select" label="Select and pan (V)" icon={MousePointer2} />
+                <Tb {...tools} t="ruler" label="Measure distance (R)" icon={Ruler} />
+                <Tb {...tools} t="ping" label="Ping a spot (P)" icon={Crosshair} />
                 <Divider />
-                <Tb t="draw" label="Freehand draw (D)" icon={Pen} />
-                <Tb t="cone" label="Cone template (C)" icon={Triangle} />
-                <Tb t="circle" label="Circle template (O)" icon={Circle} />
-                <Tb t="cube" label="Cube template (Q)" icon={Square} />
-                <Tb t="line" label="Line template (L)" icon={Minus} />
-                <Tb t="erase" label="Erase a drawing (E)" icon={Eraser} />
+                <Tb {...tools} t="draw" label="Freehand draw (D)" icon={Pen} />
+                <Tb {...tools} t="cone" label="Cone template (C)" icon={Triangle} />
+                <Tb {...tools} t="circle" label="Circle template (O)" icon={Circle} />
+                <Tb {...tools} t="cube" label="Cube template (Q)" icon={Square} />
+                <Tb {...tools} t="line" label="Line template (L)" icon={Minus} />
+                <Tb {...tools} t="erase" label="Erase a drawing (E)" icon={Eraser} />
                 <ColorPicker label="Drawing color" options={DRAW_COLORS} value={drawColor} onChange={chooseDrawColor} />
                 {gm && (
                   <>
                     <Divider />
-                    <Tb t="fog-brush" label="Fog brush (B)" icon={Paintbrush} />
-                    <Tb t="fog-rect" label="Fog rectangle" icon={BoxSelect} />
-                    <Tb t="fog-circle" label="Fog circle" icon={CircleDashed} />
-                    <Tb t="fog-poly" label="Fog polygon (double-click to close)" icon={Pentagon} />
+                    <Tb {...tools} t="fog-brush" label="Fog brush (B)" icon={Paintbrush} />
+                    <Tb {...tools} t="fog-rect" label="Fog rectangle" icon={BoxSelect} />
+                    <Tb {...tools} t="fog-circle" label="Fog circle" icon={CircleDashed} />
+                    <Tb {...tools} t="fog-poly" label="Fog polygon (double-click to close)" icon={Pentagon} />
                     <Button variant="ghost" icon onClick={() => setFogMode(m => (m === 'reveal' ? 'hide' : 'reveal'))}
  title={fogMode === 'reveal' ? 'Painting reveals the map' : 'Painting covers the map again'}>
                       {fogMode === 'reveal' ? <Eye size="md" /> : <EyeOff size="md" />}
@@ -217,8 +223,8 @@ export default function Table() {
                     <Button variant="ghost" icon title="Reveal the whole map" onClick={() => live.fogReset(scene.id, true)}><Sun size="md" /></Button>
                     <Button variant="ghost" icon title="Cover the whole map" onClick={() => live.fogReset(scene.id, false)}><Moon size="md" /></Button>
                     <Divider />
-                    <Tb t="wall" label="Draw walls: click each corner; double-click, Esc or right-click ends. Erase removes one." icon={BrickWall} />
-                    <Tb t="door" label="Draw doors: click to open or close one with the select tool. Erasing one between two walls closes the gap with a wall." icon={DoorOpen} />
+                    <Tb {...tools} t="wall" label="Draw walls: click each corner; double-click, Esc or right-click ends. Erase removes one." icon={BrickWall} />
+                    <Tb {...tools} t="door" label="Draw doors: click to open or close one with the select tool. Erasing one between two walls closes the gap with a wall." icon={DoorOpen} />
                     <Divider />
                     <Button variant="ghost" icon title="Clear all drawings" onClick={() => live.clearDrawings(scene.id)}><Trash2 size="md" /></Button>
                     <Button variant="ghost" icon className="relative" title={sceneLabel} aria-label={sceneLabel} aria-haspopup="dialog" onClick={() => setSettings(true)}>

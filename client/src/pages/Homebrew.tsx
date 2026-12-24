@@ -14,7 +14,7 @@ import { CONTENT_SCHEMAS, CONTENT_TYPES, blankContent, isContentType, srdContent
 import { ordinal } from '../../../shared/rules';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
 import type { ContentEntry, ContentType, MonsterDef, RefData } from '../../../shared/types';
-import { Avatar, Box, Button, Card, CardDivider, Catalogue, Chip, Column, ConfirmButton, Dialog, Dropdown, EmptyState, Grid, ListItem, Page, PageHeader, PageBody, Row, SearchInput, TWO_COLUMN_SPLIT_PX, confirmDialog, H2, P, Caption } from '../ui';
+import { Avatar, Box, Button, Card, CardDivider, Catalogue, Chip, Column, ConfirmButton, Dialog, Dropdown, EmptyState, Grid, ListItem, Page, PageHeader, PageBody, Row, SearchInput, CATALOGUE_SPLIT_PX, confirmDialog, H2, P, Caption } from '../ui';
 import { SchemaFields } from '../components/ContentForm';
 
 type Rec = Record<string, unknown>;
@@ -90,7 +90,7 @@ export default function Homebrew() {
   // Bumped on every save, so the editor reopens on the stored entry (with the ids the server filled in), and on
   // every confirmed discard, so reopening the same entry starts from it again.
   const [saves, setSaves] = useState(0);
-  const [pageRef, wide] = useWiderThan(TWO_COLUMN_SPLIT_PX);
+  const [pageRef, wide] = useWiderThan(CATALOGUE_SPLIT_PX);
   const request = useRef(0);
 
   const load = async () => {
@@ -250,12 +250,12 @@ export default function Homebrew() {
       <PageBody ref={pageRef}>
         <Catalogue search={<>
             <SearchInput placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} />
-            <Dropdown value={type} onChange={setType}
+            <Dropdown label="Type" value={type} onChange={setType}
               options={CONTENT_TYPES.map(t => ({ value: t, label: counts[t] ? `${CONTENT_SCHEMAS[t].plural} (${counts[t]})` : CONTENT_SCHEMAS[t].plural }))} />
-            <Dropdown value={source} onChange={changeSource}
+            <Dropdown label="Source" value={source} onChange={changeSource}
               options={[{ value: 'homebrew', label: 'Homebrew' }, { value: 'srd', label: 'Reference' }]} />
             {source === 'srd' && bookOptions.length > 2 && (
-              <Dropdown value={bookOn} onChange={setBook} options={bookOptions} />
+              <Dropdown label="Book" value={bookOn} onChange={setBook} options={bookOptions} />
             )}
           </>} pane={wide && (editor ?? (
             <EmptyState icon={<Anvil size="lg" />} title={`Choose or create a ${schema.label.toLowerCase()}`}>
@@ -296,15 +296,15 @@ export default function Homebrew() {
                     const active = selected?.id === i.id && selected.source === i.source;
                     return (
                       <ListItem key={`${i.source}:${i.id}`}>
-                        <Card as="button" selected={active}
+                        <Card as="button" selected={active} aria-current={active}
                           onClick={() => choose({ kind: 'item', type, id: i.id, source: i.source })}>
                           <Row as="span" gap="md">
                             <Avatar fallback={i.name.charAt(0).toUpperCase()} />
                             <Column as="span" grow gap="none">
-                              <Row as="span" gap="sm" align="start" justify="space-between">
-                                <P as="span" tone="parch" className="block">{i.name}</P>
+                              <Row as="span" wrap gap="sm" align="start">
+                                <P as="span" tone="parch" className="block flex-1 min-w-min">{i.name}</P>
                                 {i.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
-                                  : typeof i.data.book === 'string' ? <Chip tone="muted">{bookAbbr(i.data.book)}</Chip> : null}
+                                  : typeof i.data.book === 'string' ? <Chip tone="muted" className="normal-nums">{bookAbbr(i.data.book)}</Chip> : null}
                               </Row>
                               <Caption as="span" className="block">{summary(type, i.data, refs)}</Caption>
                             </Column>
@@ -424,12 +424,12 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
               <Row gap="sm" justify="space-between" wrap>
                 <Row gap="sm">
                   {!isNew && (
-                    <ConfirmButton size="sm" variant="ghost" label={`Delete ${item!.name}`} onConfirm={() => void remove()}
+                    <ConfirmButton variant="ghost" onConfirm={() => void remove()}
                       idle={<><Trash2 size="sm" /> {busy === 'delete' ? 'Deleting…' : 'Delete'}</>} armed={<><Trash2 size="sm" /> Delete for good</>} />
                   )}
                 </Row>
                 <Row gap="sm">
-                  <Button type="button" onClick={() => (dirty && !isNew ? change(structuredClone(initial)) : onCancel())} disabled={busy !== null}>
+                  <Button onClick={() => (dirty && !isNew ? change(structuredClone(initial)) : onCancel())} disabled={busy !== null}>
                     {dirty && !isNew ? 'Discard changes' : 'Cancel'}
                   </Button>
                   <Button variant="primary" onClick={() => void save()} disabled={busy !== null || (!dirty && !isNew)}>

@@ -299,7 +299,7 @@
   }
   /* Round variant (dice ring): the same border and inset brass rule; inset shadows follow the radius, so the rule is a circle. */
   .panel-round { border-radius: 9999px; }
-  /* One line, no brass rule: a panel that floats over the map (Card surface="floating"), which adds its own drop shadow. */
+  /* One line, no brass rule: a panel that floats over the map (Card surface="single"), which adds its own drop shadow. */
   .panel-plain { box-shadow: none; }
   .panel-2 {
     background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
@@ -318,6 +318,9 @@
     transition: border-color .15s, box-shadow .15s;
   }
   .input:focus { outline: none; border-color: var(--color-gold-deep); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 0 0 3px color-mix(in srgb, var(--color-gold) 18%, transparent); }
+  /* A disabled field or stepper keeps its value at full strength: a read-only sheet or entry is there to be read.
+     Only the stepper's own buttons dim. */
+  .input:disabled { cursor: not-allowed; }
 
   /* Buttons are stamped, not floated: a bevelled face that darkens or brightens and sinks when pressed.
      They never translate or scale, so nothing shifts under the pointer. */
@@ -404,8 +407,10 @@
     transition: background-color .15s, color .15s;
   }
   .stepper .step-btn + input + .step-btn { border-right: 0; border-left: 1px solid var(--color-line); }
-  .stepper .step-btn:hover { color: var(--color-gold); background: linear-gradient(180deg, var(--color-leather-lit), var(--color-leather-lo)); }
-  .stepper .step-btn:active { background: var(--color-leather-press); box-shadow: inset 0 2px 5px rgba(0,0,0,0.65); }
+  .stepper :disabled { cursor: not-allowed; }
+  .stepper .step-btn:disabled { opacity: .45; }
+  .stepper .step-btn:hover:not(:disabled) { color: var(--color-gold); background: linear-gradient(180deg, var(--color-leather-lit), var(--color-leather-lo)); }
+  .stepper .step-btn:active:not(:disabled) { background: var(--color-leather-press); box-shadow: inset 0 2px 5px rgba(0,0,0,0.65); }
   .stepper .step-btn:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
   .stepper input {
     background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0.25rem 0.2rem;

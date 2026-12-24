@@ -8,3 +8,5 @@ uploads/*
 .env
 *.log
 /deploy.sh
+docs/
+material/

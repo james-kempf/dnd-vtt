@@ -1,4 +1,4 @@
-// All scenes (GM only): every scene in the campaign, with the same create / open / show-to-players actions as the Table's scene settings, plus delete.
+// Scenes (GM only): every scene in the campaign, with the same create / open / show-to-players actions as the Table's scene settings, plus delete.
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Eye, Layers, Map as MapIcon, Plus, SearchX, Trash2 } from '../ui/icons';
@@ -32,7 +32,7 @@ export default function Scenes() {
 
   return (
     <Page>
-      <PageHeader title="All scenes" actions={newScene} />
+      <PageHeader title="Scenes" actions={newScene} />
       <PageBody>
       <Box as="section" column gap="lg" minWidth0>
         {scenes.length > 0 && (
@@ -54,22 +54,27 @@ export default function Scenes() {
               return (
                 <ListItem key={s.id}>
                   <Card>
-                    <Row gap="md">
+                    {/* In a narrow pane the buttons break onto a line below the name, and a chip below the name. */}
+                    <Row wrap gap="md">
                       {/* Keyed by URL so a replaced map gets a fresh load attempt instead of a stale error state. */}
                       <Thumbnail key={s.mapUrl ?? ''} src={s.mapUrl} alt={s.name} />
-                      <H3 as="h2" className="truncate flex-1 min-w-0">{s.name}</H3>
-                      {isLive && <Chip tone="ally">Live</Chip>}
-                      {s.id === viewingId && !isLive && <Chip tone="muted">On your screen</Chip>}
-                      {!isLive && (
-                        <Button variant="primary" size="sm" onClick={() => live.activateScene(s.id)} title="Show this scene to players">
-                          <Eye size="sm" /> Show to players
+                      <Row wrap grow gap="md" className="basis-32">
+                        <H3 as="h2" className="wrap-anywhere grow basis-32 min-w-0">{s.name}</H3>
+                        {isLive && <Chip tone="ally">Live</Chip>}
+                        {s.id === viewingId && !isLive && <Chip tone="muted">On your screen</Chip>}
+                      </Row>
+                      <Row wrap gap="md" justify="end" className="ml-auto">
+                        {!isLive && (
+                          <Button variant="primary" size="sm" onClick={() => live.activateScene(s.id)} title="Show this scene to players">
+                            <Eye size="sm" /> Show to players
+                          </Button>
+                        )}
+                        <Button size="sm" onClick={() => open(s.id)}>
+                          <MapIcon size="sm" /> Open
                         </Button>
-                      )}
-                      <Button size="sm" onClick={() => open(s.id)}>
-                        <MapIcon size="sm" /> Open
-                      </Button>
-                      <ConfirmButton variant="ghost" size="sm" label={`Delete ${s.name}`} idle={<Trash2 size="sm" />} armed="Delete?"
-                        onConfirm={() => live.deleteScene(s.id)} />
+                        <ConfirmButton variant="ghost" label={`Delete ${s.name}`} idle={<Trash2 size="sm" />} armed="Delete?"
+                          onConfirm={() => live.deleteScene(s.id)} />
+                      </Row>
                     </Row>
                   </Card>
                 </ListItem>
@@ -105,7 +110,7 @@ function NewSceneDialog({ onClose }: { onClose: () => void }) {
           <Input value={name} onChange={e => setName(e.target.value)} maxLength={60} placeholder="e.g. Goblin cave" />
         </Field>
         <Row justify="end">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={!name.trim() || busy}>{busy ? 'Creating…' : 'Create scene'}</Button>
         </Row>
       </Column>

@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Info } from './icons';
 import { Caption } from './Text';
 
-// A small info glyph that pops a text panel on hover, focus or tap. Safe inside a button or card: clicks on the glyph
+// A small info glyph that pops a text panel on hover, focus or tap. It is a control of its own, so it never
+// goes inside a button: beside it, or after the CardButton of a card, which it sits on top of (`relative`). Clicks on the glyph
 // toggle the panel and never reach the parent. The panel is portalled with fixed positioning so the dialog it sits in
 // cannot clip it, and it is clamped to the viewport (flipped above the glyph near the bottom).
 const TIP = {
-  wrap: 'inline-flex align-middle text-muted hover:text-gold focus:text-gold outline-none cursor-pointer',
+  wrap: 'relative inline-flex align-middle text-muted hover:text-gold focus:text-gold outline-none cursor-pointer',
   panel: 'fixed z-[100] w-72 max-w-[calc(100vw-1rem)] rounded-md border border-line bg-panel-2 p-2 text-left font-normal shadow-2xl whitespace-normal pointer-events-none',
 } as const;
 
@@ -16,6 +17,7 @@ const M = 8;
 
 export function InfoTip({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const tipId = useId();
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
   const [pinned, setPinned] = useState(false);
 
@@ -36,13 +38,13 @@ export function InfoTip({ children }: { children: ReactNode }) {
   }, [pinned]);
 
   return (
-    <span ref={ref} className={TIP.wrap} tabIndex={0}
+    <span ref={ref} className={TIP.wrap} tabIndex={0} role="img" aria-label="Details" aria-describedby={pos ? tipId : undefined}
       onMouseEnter={show} onMouseLeave={() => { if (!pinned) setPos(null); }}
       onFocus={show} onBlur={hide}
       onPointerDown={e => e.stopPropagation()}
       onClick={e => { e.stopPropagation(); e.preventDefault(); if (pinned) hide(); else { show(); setPinned(true); } }}>
       <Info size="sm" />
-      {pos && createPortal(<span className={TIP.panel} style={pos}><Caption as="span" tone="soft">{children}</Caption></span>, document.body)}
+      {pos && createPortal(<span id={tipId} className={TIP.panel} style={pos}><Caption as="span" tone="soft">{children}</Caption></span>, document.body)}
     </span>
   );
 }

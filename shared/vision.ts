@@ -193,12 +193,12 @@ export const feetToPx = (scene: Scene, ft: number): number => (ft / scene.ftPerC
 /**
  * How far a token sees on its own, in map pixels. Bright and dim light: unlimited (walls still block; in dim light 5e
  * only imposes disadvantage on Perception). Darkness: the farther of the viewer's darkvision and the light the token
- * itself carries (Token.light, feet); 0 means it sees nothing but what other tokens' light shows (playerSight).
+ * itself carries (Token.light, feet). If neither is present, it sees a 4-foot radius around the token.
  */
 export function sightRangePx(scene: Scene, darkvisionFt: number, token: Token): number {
   if ((scene.lighting ?? 'bright') !== 'dark') return Infinity;
   const ft = Math.max(darkvisionFt, token.light ?? 0);
-  return ft > 0 ? feetToPx(scene, ft) : 0;
+  return feetToPx(scene, ft > 0 ? ft : 4);
 }
 
 const tokenCenter = (scene: Scene, t: Token): P => ({ x: t.x + (t.size * scene.gridPx) / 2, y: t.y + (t.size * scene.gridPx) / 2 });
