@@ -30,7 +30,7 @@ export default function Characters() {
       } />
       <PageBody>
         {characters.length === 0 && (
-          <EmptyState icon={<ScrollText size="lg" />} title="No characters yet">Build the first one with the step-by-step creator.</EmptyState>
+          <EmptyState icon={<ScrollText size="lg" />} title="No characters">Click "New Character" to create one.</EmptyState>
         )}
         <Grid as="ul" columns={{ xs: 1, sm: 2, xl: 3 }} gap="lg">
           {characters.map(rec => {

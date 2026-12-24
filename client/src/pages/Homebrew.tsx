@@ -280,7 +280,7 @@ export default function Homebrew() {
               ) : (
                 <EmptyState icon={<Anvil size="lg" />} title={`No homebrew ${schema.plural.toLowerCase()} yet`}>
                   <Column gap="md" align="center">
-                    <span>Create one from scratch, or start from an SRD {schema.label.toLowerCase()}.</span>
+                    <span>Create one from scratch, or start from an existing {schema.label.toLowerCase()}.</span>
                     <Row gap="sm" justify="center" wrap>
                       <Button variant="primary" onClick={startNew}><Plus size="sm" /> New {schema.label.toLowerCase()}</Button>
                       <Button onClick={() => changeSource('srd')}>Browse reference content</Button>

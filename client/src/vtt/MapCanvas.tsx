@@ -57,9 +57,14 @@ const FOG_COLOR = '#07060a';
 const SIGHT_EDGE_BLUR = 3;
 /** Dynamic fog: how dark explored areas out of sight stay for players (opacity of the fog over them). */
 const EXPLORED_FOG = 0.6;
-/** The GM's fog, see-through: over known areas out of sight, and what unexplored areas get on top (about 0.5 in all). */
-const GM_EXPLORED_FOG = 0.35;
-const GM_UNEXPLORED_FOG = 0.23;
+/** The GM's dynamic fog, see-through and grayscale: the three states differ in darkness. The map out of sight is
+ *  darkened; unexplored areas get the fog on top. Darkening alone barely shows on a dark map, so explored
+ *  areas are also lifted slightly with white, and what is in sight more. */
+const GM_EXPLORED_COLOR = '#000000';
+const GM_EXPLORED_FOG = 0.45;
+const GM_UNEXPLORED_FOG = 0.5;
+const GM_EXPLORED_LIFT = 0.05;
+const GM_SIGHT_LIFT = 0.1;
 /** The GM's fog on scenes without dynamic fog. */
 const GM_FOG = 0.55;
 const WALL_COLOR = '#5fa8d8';
@@ -146,10 +151,10 @@ export default function MapCanvas(props: Props) {
   const [wallFrom, setWallFrom] = useState<P | null>(null);
   const [wallTo, setWallTo] = useState<P | null>(null);
   const explored = useExplored(scene.explored);
-  // The GM's full fog under dynamic fog is made see-through as a finished picture (CSS on the layer's canvas): Konva's
-  // layer opacity applies to every shape, so cutouts would erase only part of it and repeated hides stack darker.
+  // The GM's full fog is made see-through as a finished picture (CSS on the layer's canvas): Konva's layer opacity
+  // applies to every shape, so reveals and cutouts would erase only part of it and repeated hides stack darker.
   const fogLayer = useRef<Konva.Layer>(null);
-  const fogOpacity = gm && scene.sight ? GM_UNEXPLORED_FOG : 1;
+  const fogOpacity = !gm ? 1 : scene.sight ? GM_UNEXPLORED_FOG : GM_FOG;
   useLayoutEffect(() => {
     const el = fogLayer.current?.getNativeCanvasElement();
     if (el) el.style.opacity = String(fogOpacity);
@@ -665,11 +670,16 @@ export default function MapCanvas(props: Props) {
           <Layer listening={false}>
             {/* Opacity on the rect, not the layer: Konva multiplies layer opacity into every shape, so the cutout
                 would only erase part of the fog and leave visible areas tinted. */}
-            <Rect x={-scene.mapWidth} y={-scene.mapHeight} width={scene.mapWidth * 3} height={scene.mapHeight * 3} fill={FOG_COLOR} opacity={gm ? GM_EXPLORED_FOG : EXPLORED_FOG} />
+            {gm
+              ? <Rect width={scene.mapWidth} height={scene.mapHeight} fill={GM_EXPLORED_COLOR} opacity={GM_EXPLORED_FOG} />
+              : <Rect x={-scene.mapWidth} y={-scene.mapHeight} width={scene.mapWidth * 3} height={scene.mapHeight * 3} fill={FOG_COLOR} opacity={EXPLORED_FOG} />}
             <SightCutout sight={scene.sight} />
+            {gm && explored && <Shape listening={false} opacity={GM_EXPLORED_LIFT}
+              sceneFunc={ctx => ctx._context.drawImage(explored, 0, 0, scene.mapWidth, scene.mapHeight)} />}
+            {gm && <SightLift sight={scene.sight} />}
           </Layer>
         )}
-        <Layer ref={fogLayer} listening={false} opacity={gm && !scene.sight ? GM_FOG : 1}>
+        <Layer ref={fogLayer} listening={false}>
           {layers.fog && (
             <>
               <Rect x={-scene.mapWidth} y={-scene.mapHeight} width={scene.mapWidth * 3} height={scene.mapHeight * 3} fill={FOG_COLOR} />
@@ -761,6 +771,26 @@ function SightCutout({ sight }: { sight: number[][] }) {
       listening={false}
       fill="#000"
       globalCompositeOperation="destination-out"
+      sceneFunc={(ctx, shape) => {
+        const native = ctx._context;
+        native.save();
+        native.filter = `blur(${SIGHT_EDGE_BLUR}px)`;
+        ctx.beginPath();
+        traceSight(ctx, sight);
+        ctx.fillShape(shape);
+        native.restore();
+      }}
+    />
+  );
+}
+
+/** Brightens the sight polygons a little, with the same soft edge as SightCutout (the GM's view only). */
+function SightLift({ sight }: { sight: number[][] }) {
+  return (
+    <Shape
+      listening={false}
+      fill="#fff"
+      opacity={GM_SIGHT_LIFT}
       sceneFunc={(ctx, shape) => {
         const native = ctx._context;
         native.save();

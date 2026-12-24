@@ -25,7 +25,7 @@ no external requests. Campaigns, characters, homebrew content, custom monsters a
   secret-layer token's light lights nothing. Explored areas are stored
   per scene, shared by all players and stay dimmed when out of sight; "Cover the whole map" clears them, and the GM's
   manual fog reveals count as explored too. The GM sees what all player characters see together, with explored areas
-  dimmed and unexplored ones slightly darker. Players never receive the walls, only their sight.
+  darkened and unexplored ones much darker, with explored areas and what is in sight slightly brightened. Players never receive the walls, only their sight.
 - **Secret layer and hidden tokens**: filtered on the server, so players never receive them. The GM always
   sees them on the map, dimmed with a dashed ring, unless the Tokens layer is off.
 - **Initiative**: a strip of portraits across the top of the map. The server rolls it (so the table cannot forge it), sorts it and

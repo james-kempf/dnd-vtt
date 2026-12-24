@@ -210,7 +210,7 @@ function TokensPane() {
   return (
     <Box pad="md" column gap="md" scroll="both" minHeight0>
       {characters.length === 0 ? (
-        <EmptyState icon={<Users size="lg" />} title="No characters yet">Characters made for this campaign appear here, ready to drag onto the map.</EmptyState>
+        <EmptyState icon={<Users size="lg" />} title="No characters">Characters made for this campaign appear here, ready to drag onto the map.</EmptyState>
       ) : (
         <>
           <Caption>
