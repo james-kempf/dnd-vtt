@@ -61,15 +61,24 @@ The drawing palette is the only set of colours for drawings and templates. The c
 
 ## Space and shape
 - 4px grid. Radius scale: 0.25rem (chips, small buttons), 0.35rem (inputs, buttons), 0.4rem (panels).
-- Panel frame (`.panel` in `index.css`, `Card surface="raised"`): 1px `line` border plus an inset brass rule
+- Card outlines: a card that stands on the page has a double outline; a card inside another card has a single one, at any depth,
+  and that includes the options one picks from (level up, character builder, spell and feature pickers).
+  `Card` (`ui/Card.tsx`) finds out from where it is rendered, so there is nothing to pass and a component looks right in either place. A `Dialog` or `Popover`
+  is itself the outer card, so cards in it are single. The dock and the page are not cards: cards in them are double.
+  `surface` is only for the two frames that ignore nesting: `toolbar` (tools over the map: the bottom toolbar, the turn tracker; always single)
+  and `floating` (popovers, the token menu; always double, with a deeper drop shadow, `.panel-float`, which `Dialog` and `ConditionPicker` also use).
+  Exempt: toolbars, the parchment stat block (monster, spell and item details), and controls and their popups (inputs, chips, dropdown list, colour picker, info tip).
+  Do not hand-roll a bordered box for a card. A library part with padding of its own takes its frame from `useCardFrame` (`EmptyState`).
+- Panel frame (`.panel` in `index.css`, the double outline): 1px `line` border plus an inset brass rule
   (`gold-deep` 32%) 3px inside. `.panel-round` makes it a circle (inset shadows follow the radius); the dice menu's ring
   (`.dice-fab`) uses it, with the same highlight as the sheet's ability tiles: `.card-hover` (border `gold-deep`, brass
   rule `gold` 55%) on hover and while open (`.card-hover[data-open]`), and the base `:focus-visible` gold ring.
-- Card padding: equal on all four sides, set by the outline the card draws. A single outline takes 8px: `single` (in-page item cards and panels over the map: turn tracker, toolbars, token menu, popovers) and `row`. A double outline (border plus inset brass rule) takes 12px: `raised`, `inset` and `choice`. It never changes with state or width, and neither does the number of lines: an interactive double-outline card lights its brass rule on hover (`.card-hover`); an interactive `row` shows one `line` border on `panel-3` on hover, `gold-deep` when selected, `gold` when both, and its focus ring sits over the border. `Card` picks it from the surface (`ui/Card.tsx`) and there is no padding prop: do not pass `p-*` / `px-*` / `py-*` classes to a card, wrap its content in more padding, or leave a margin above its first or below its last child. A panel with its own drop shadow uses `surface="single"` plus `shadow-*`; a `shadow-*` class on another surface would erase its brass rule.
+- Card padding: equal on all four sides, set by the outline the card draws: 8px inside a single outline (nested cards, toolbars), 12px inside a double one. It never changes with state or width, and neither does the number of lines. There is no padding prop: do not pass `p-*` / `px-*` / `py-*` classes to a card, wrap its content in more padding, or leave a margin above its first or below its last child. Only a `toolbar` takes a `shadow-*` class; on a double outline it would erase the brass rule.
+  Card states. Double: hover lights the brass rule (`.card-hover`), selected has a `gold-deep` border, focus is the gold ring outside it. Single (`.panel-nested`: `line` border on the `panel-2` gradient): hover `gold-deep` border; selected `gold-deep` border on flat `panel-3`, `gold` on hover; the focus ring sits over the border, so a scroll region does not clip it.
   A card keeps its padding whatever is inside; the parts that reach the frame cancel it themselves through `--card-pad`, which each card sets, so they follow the card they are in. `CardDivider` (`ui/Card.tsx`) is the rule between two sections: it runs to the frame and brings the card's padding on each side, so put no `gap` or margin around it, and keep it at the card's full content width (a direct child, or inside wrappers that add no padding or width limit). `<CardDivider vertical />` stands upright between sections that sit side by side (the combat card). The sheet's tab bar and scroll panel (`SheetTabBar`, `SheetPanel`) reach the frame through the library-internal `CARD_EDGE`. `Divider` is for toolbars (upright, the default) and dialogs (`orientation="horizontal"`), not cards; it brings no space of its own above or below.
   Exception: stat tiles (`ui/StatTile.tsx`) are controls, not cards. They have no fixed size: a tile fills its `Grid` cell and keeps `p-2` padding.
 - Character sheet layout (`pages/Sheet.tsx`): no fixed heights or pixel tracks. A header card, then one body `Grid` of five items in reading order: abilities, vitals (proficiency/speed/inspiration, hit points, then the combat strip of initiative, armor class and conditions), the saves stack, skills, the tabbed box. One column below 576px of the sheet's container (`@xl`); two from 576px (abilities, vitals and the tabbed box span both); from 1200px (`@1200`) `minmax(0, 280fr) minmax(0, 280fr) minmax(0, 616fr)` with rows `auto auto 1fr`: abilities over the first two columns, vitals in the third over two rows, saves and skills below the abilities, the tabbed box under the vitals. The combat strip is inside the vitals item, so it stays under the hit points at every width. Wrapping groups use `repeat(auto-fit, minmax(min(N, 100%), 1fr))` tracks so they break onto new lines instead of squeezing. Cards are `SheetCard` (fills its slot; `grow`, `tall`) and `CombatCard` (its two sections always side by side) in `ui/CharacterSheet.tsx`; the page sets layout only through `Grid`/`GridItem`/`Row`/`Column` props.
-  Read-only (a viewer who is neither the owner nor the GM): `EditControls` in `pages/Sheet.tsx` disables every control that edits or rolls; tabs, the spell filter, info tips and the disclosures of spell and feature rows keep working. A new control goes inside an `EditControls` unless it only reads.
+  Read-only (a viewer who is neither the owner nor the GM): `EditControls` in `pages/Sheet.tsx` disables every control that edits or rolls; tabs, the spell filter, opening and closing spell, inventory and feature rows and their "Post to chat" buttons keep working. A new control goes inside an `EditControls` unless it only reads.
   A hint on how to edit shows only to who can. "Place on map" shows only to the GM, the one who places tokens.
   Spell row: with less than 128px left for the name, the controls after it break onto the next line.
   Coins: each field is at least 86px wide so four digits fit; the five share a row where there is room (446px), else they wrap.
@@ -185,7 +194,7 @@ The drawing palette is the only set of colours for drawings and templates. The c
   one `Checkbox` each) and Delete on the right.
   While players are on another scene the button carries a gold eye-off badge and its tooltip names that scene.
   The Award XP icon button is next to it. The GM's toolbar starts beside the dice button and wraps. With no scene on screen the picker and an "Award XP" button stand in a card under the empty state.
-- Tokens tab (`components/Dock.tsx`, GM only, beside the log): the campaign's characters as `inset` cards (portrait, name, grip)
+- Tokens tab (`components/Dock.tsx`, GM only, beside the log): the campaign's characters as cards (portrait, name, grip)
   that drag onto the map. With no map on screen the cards do not drag (no grip or hover) and a caption says what to open.
 - Toast (`ui/Toast.tsx`): a short message at the bottom of the window, `wax` border and text for an error. `showToast` in the store raises it;
   `components/ToastHost.tsx`, mounted once at the root, shows it on every screen, the lobby and a popped-out sheet included. Do not mount another.
@@ -195,7 +204,10 @@ The drawing palette is the only set of colours for drawings and templates. The c
   would otherwise sit inline (features, options, feats). Beside a name that can truncate it is a sibling of the name, never inside it.
   It never goes inside a button. An option card with a tip is an `interactive`
   `Card` holding a `CardButton` (it covers the whole card, which shows its focus ring) and then the tip; `PickerOption` does this with `info`.
-- Feature row (`FeatureRow`, `FeatureHead`, `FeatureUsage`, `UsePips` in `ui/CharacterSheet.tsx`): a `single` card
+- Disclosure row (`DisclosureCard` in `ui/Disclosure.tsx`; spell, inventory and feature rows): a click anywhere on the card, its open details included,
+  opens or closes it. It has the hand pointer and the hover of an interactive card, but no role or tab stop: the `Disclosure` in it is the control for the keyboard and
+  screen readers. Controls in the row, disabled ones too, and the menus they open never toggle it; nor does dragging to select text, or a press that dismisses an open menu.
+- Feature row (`FeatureRow`, `FeatureHead`, `FeatureUsage`, `UsePips` in `ui/CharacterSheet.tsx`): a disclosure row
   whose header holds a `Disclosure` (muted chevron, gold on hover, that turns a quarter and stays gold while open)
   and, beside it rather than inside it, the usage marker. Markers: `Checkbox` pips (ticked = spent),
   a `NumberStepper` for pools (value = left, then `/ max`), or a stepper plus a gold DC chip; a `label` caption gives the
@@ -205,7 +217,7 @@ The drawing palette is the only set of colours for drawings and templates. The c
   chip sets, lists and groups take the whole row. Required captions end in ` *`. Multiselect is a row of `Chip`
   toggles (`selected` and `aria-pressed` when on: gold text and border on a lighter ground); free-form lists are removable chips over an input and Add button.
   Optional groups (area of effect, limited uses, spellcasting) are switched on with a `Checkbox` beside their caption and
-  sit in an `inset` card. Repeatable sub-records (features, traits, actions) are `inset` cards with a disclosure title
+  sit in a nested card. Repeatable sub-records (features, traits, actions) are nested cards with a disclosure title
   (`Level 3 · Name`), move up, move down and remove; long lists start folded, new items and items with errors open
   (read-only lists start all open, as their toggles are disabled).
   Per-level tables are 20 compact number boxes captioned 1–20. Errors: shown after the first save attempt, then live;
@@ -227,8 +239,12 @@ The drawing palette is the only set of colours for drawings and templates. The c
   0.4rem (`--radius-soft`). One text size for traits, actions, reactions and legendary actions; the type line is
   `text-sm` in `stat-ink/75`. Sections in order: traits, Actions, Reactions, Legendary Actions. Rolls are `.sb-roll`
   links (dice icon, bold `text-sm`, dotted underline, `stat-red` on hover) on their own line under the action text.
-  Its parts are exported for other parchment entries: `StatBlockFrame` (the ground, a focus stop named by its `label`, the entry's name), `StatBlockTitle`,
+  Its parts are exported for other parchment entries: `StatBlockFrame` (the ground, a focus stop named by its `label`, the entry's name; `compact` in the log: 12px padding, no focus stop), `StatBlockTitle`,
   `StatBlockTypeLine` (italic line under the title), `StatBlockSource` (source caption), `StatBlockRule` (divider),
   `SectionHeading` and `StatBlockEntry` (run-in name and paragraphs); facts use `KeyValueList`.
-  The spell detail (`pages/Spells.tsx`) is built from them: title, type line and source; a rule; Casting Time, Range,
+  `components/Listings.tsx` builds the spell, item and feature listings from them, for the detail panes and the log alike. The spell detail (`SpellDetail`): title, type line and source; a rule; Casting Time, Range,
   Components and Duration; a rule; Classes; a rule; the description, then At Higher Levels when present.
+- Posted listings: an open spell, inventory or feature row of the sheet ends with a small "Post to chat" button (message icon), which stays enabled for
+  read-only viewers. The log shows the entry as its author's name over a `compact` listing (`PostedListing`); a toast confirms it, since the log may be out of sight.
+- Inventory row (`InventoryRow` in `ui/CharacterSheet.tsx`): a disclosure row whose name line is the `Disclosure`; it opens the item's facts and description across the
+  full width of the row; the equipped chip directly after the name, then the base picker, weight, quantity and drop controls, sit beside it and stay visible.

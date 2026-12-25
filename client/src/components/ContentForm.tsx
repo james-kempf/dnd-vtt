@@ -156,7 +156,7 @@ function FieldControl({ field: f, value, record, onChange, errors, path, refs, r
             onChange={e => onChange(e.target.checked ? blankRecord(f.fields ?? []) : f.nullable ? null : undefined)} />
         )}>
           {present && (
-            <Card surface="inset">
+            <Card>
               <SchemaFields fields={f.fields ?? []} value={value} onChange={onChange} errors={errors} path={path} refs={refs} readOnly={readOnly} />
             </Card>
           )}
@@ -289,7 +289,7 @@ function ListEditor({ f, value, onChange, errors, path, refs, readOnly }: {
           const title = itemTitle(item, noun);
           return (
             <li key={i}>
-              <Card surface="inset" column gap="md" className={bad ? 'border-wax-deep' : undefined}>
+              <Card column gap="md" className={bad ? 'border-wax-deep' : undefined}>
                 <Row gap="xs">
                   <Disclosure open={expanded}
                     onClick={() => setOpen(o => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); return n; })}>
@@ -343,7 +343,7 @@ function UsesEditor({ value, onChange, errors, path }: { value: Rec; onChange: (
   );
   const dc = isRec(value.dc) ? value.dc : {};
   return (
-    <Card surface="inset" column gap="md">
+    <Card column gap="md">
       <Grid columns={{ xs: 1, '@md': 2 }} gap="md" align="start">
         <Column gap="xs">
           <Label as="span">Number of uses</Label>

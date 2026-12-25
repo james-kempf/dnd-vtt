@@ -80,7 +80,7 @@ export default function TokenMenu({ sceneId, token, at, view, onClose }: {
   return (
     <div ref={boxRef} className="absolute z-30" style={{ left, top }} onPointerDown={() => { pressedInside.current = true; }}>
       <Card
-        surface="single" enter className="w-[280px] overflow-y-auto overscroll-contain shadow-2xl text-sm"
+        surface="floating" enter className="w-[280px] overflow-y-auto overscroll-contain text-sm"
         style={{ maxWidth: view.w - 2 * EDGE, maxHeight: view.h - 2 * EDGE }}
         onMouseDown={e => e.stopPropagation()}>
         <Row className="mb-3">

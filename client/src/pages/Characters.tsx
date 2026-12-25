@@ -105,7 +105,7 @@ function CardMenu({ cid, rec, canDelete }: { cid: number; rec: CharacterRecord; 
 
 function Stat({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
   return (
-    <Card surface="inset" className="text-center">
+    <Card className="text-center">
       <Row justify="center" gap="xs">{icon}<Label as="span">{label}</Label></Row>
       <H3 as="p" numeric>{value}</H3>
     </Card>

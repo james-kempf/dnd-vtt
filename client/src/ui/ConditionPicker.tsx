@@ -6,7 +6,7 @@ const CONDITION_PICKER = {
   trigger: 'text-[11px] text-muted underline-offset-2 hover:text-gold hover:underline',
   // Portalled to <body> with fixed position (like Dropdown and ColorPicker): it floats over the page without
   // lengthening it, so opening it never adds a scrollbar or reflows the sheet.
-  panel: 'fixed z-[70] w-72 max-h-64 overflow-y-auto panel-2 p-3 shadow-2xl',
+  panel: 'fixed z-[70] w-72 max-h-64 overflow-y-auto panel panel-float p-3',
 } as const;
 
 // Pixels between the button and the panel, and between the panel and the window's edge.

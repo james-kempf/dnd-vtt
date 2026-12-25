@@ -191,3 +191,7 @@ app is built for a trusted home network. Do not expose it to the internet.
   [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Converted from the Open5e `wotc-srd` document
   (<https://open5e.com>). `data/seed/monsters.json` holds 395 SRD monsters (no `book`), 20 index monsters and the sourcebook scans; the SRD ones are kept as converted. The 20 index monsters (listed in `monsters-approximate.json`) and the 73 beast sheets added with the token pack (`Skull-Shell Crab`, `Tyrannosaurus`, `Cat`, and so on) are approximate, written by hand from creature names and the SRD-style stat pattern, not copied from a source. Check them before relying on them.
 - Monster token art (`client/public/tokens/monsters/`, 143 images) is from the "1st D&D Token Collection" pack, extracted from the zip you supplied. Check its licence before sharing the project. Monsters without pack art keep their generated SVG tokens in `client/public/tokens/`.
+- To download the first available token for a monster from Too Many Tokens, run
+  `python3 tools/download_toomanytokens.py "Goblin"`. It saves a WebP to
+  `client/public/tokens/toomanytokens/`; pass `--output-dir` to choose another destination.
+  Check the source's terms before sharing downloaded art.

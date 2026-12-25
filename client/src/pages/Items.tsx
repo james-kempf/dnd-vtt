@@ -8,9 +8,9 @@ import { useRuleset, useRulesetRefs } from '../lib/ruleset';
 import { api } from '../lib/api';
 import { useWiderThan } from '../lib/useWiderThan';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
-import { MAGIC_ITEM_RARITIES, type ArmorDef, type GearDef, type MagicProps, type RefData, type WeaponDef } from '../../../shared/types';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, type KeyValue, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, CATALOGUE_SPLIT_PX, P, Caption } from '../ui';
-import { StatBlockEntry, StatBlockFrame, StatBlockRule, StatBlockSource, StatBlockTitle, StatBlockTypeLine } from '../components/StatBlock';
+import { MAGIC_ITEM_RARITIES, type ArmorDef, type GearDef, type RefData, type WeaponDef } from '../../../shared/types';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, CATALOGUE_SPLIT_PX, P, Caption } from '../ui';
+import { armorClass, attunementText, cap, ItemDetail, itemTypeLine } from '../components/Listings';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary and spells).
 const CARD_TRACKS = 'repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr))';
@@ -30,7 +30,6 @@ const INITIAL = Object.fromEntries(KINDS.map(k => [k.value, k.initial])) as Reco
 
 // Ids are unique within a type only, so the key carries the kind.
 const keyOf = (i: Item) => `${i.kind}:${i.def.id}`;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function allItems(refs: RefData): Item[] {
   return [
@@ -40,22 +39,6 @@ function allItems(refs: RefData): Item[] {
   ];
 }
 
-const attunementText = (d: MagicProps) => (d.attunement ? `requires attunement${d.attunementReq ? ` ${d.attunementReq}` : ''}` : '');
-
-/** "Martial melee weapon", "Medium armor", "Wondrous item, rare (requires attunement by a wizard)". */
-function typeLine(i: Item): string {
-  const d = i.def;
-  if (d.rarity) {
-    const att = attunementText(d);
-    return `${d.itemType || cap(i.kind)}, ${d.rarity}${att ? ` (${att})` : ''}`;
-  }
-  switch (i.kind) {
-    case 'weapon': return `${cap(i.def.category)} weapon`;
-    case 'armor': return i.def.type === 'shield' ? 'Shield' : `${cap(i.def.type)} armor`;
-    case 'gear': return 'Adventuring gear';
-  }
-}
-
 /** The card's second line: what matters at a glance for each kind. */
 function summary(i: Item): string {
   switch (i.kind) {
@@ -63,14 +46,6 @@ function summary(i: Item): string {
     case 'armor': return i.def.generic ? (i.def.bonus ? `+${i.def.bonus} AC` : '') : `AC ${armorClass(i.def)}`;
     case 'gear': return i.def.rarity ? cap(attunementText(i.def)) : [i.def.cost, i.def.weight ? `${i.def.weight} lb.` : ''].filter(Boolean).join(' · ');
   }
-}
-
-/** "11 + Dex modifier", "14 + Dex modifier (max 2)", "18", "+2". */
-function armorClass(a: ArmorDef): string {
-  if (a.type === 'shield') return `+${a.ac}`;
-  if (a.dexCap === null) return `${a.ac} + Dex modifier`;
-  if (a.dexCap > 0) return `${a.ac} + Dex modifier (max ${a.dexCap})`;
-  return String(a.ac);
 }
 
 export default function Items() {
@@ -156,7 +131,7 @@ export default function Items() {
                     const line = summary(i);
                     return (
                       <ListItem key={key}>
-                        <Card as="button" selected={selected !== null && keyOf(selected) === key} aria-current={selected !== null && keyOf(selected) === key}
+                        <Card as="button" column className="h-full" selected={selected !== null && keyOf(selected) === key} aria-current={selected !== null && keyOf(selected) === key}
                           onClick={() => pick(key)}>
                           <Row as="span" gap="md">
                             <Avatar fallback={INITIAL[i.kind]} />
@@ -166,7 +141,7 @@ export default function Items() {
                                 {i.def.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
                                   : i.def.book ? <Chip tone="muted" className="normal-nums">{bookAbbr(i.def.book)}</Chip> : null}
                               </Row>
-                              <Caption as="span" className="block">{typeLine(i)}</Caption>
+                              <Caption as="span" className="block">{itemTypeLine(i)}</Caption>
                               {line && <Caption as="span" tone="soft" className="block">{line}</Caption>}
                             </Column>
                           </Row>
@@ -184,44 +159,5 @@ export default function Items() {
         <Dialog title="Item details" onClose={() => setSheetOpen(false)}>{detail}</Dialog>
       )}
     </Page>
-  );
-}
-
-/** The facts each kind has, skipping blanks. Mastery is a 2024 rule, so it shows only under 2024 rules. */
-function facts(i: Item, showMastery: boolean): KeyValue[] {
-  const rows: [string, string | undefined | false][] = [];
-  if (i.kind === 'weapon' && !i.def.generic) {
-    rows.push(
-      ['Damage', `${i.def.damage} ${i.def.damageType}`],
-      ['Properties', i.def.properties.map(cap).join(', ')],
-      ['Mastery', showMastery && i.def.mastery && cap(i.def.mastery)],
-    );
-  }
-  if (i.kind === 'armor' && !i.def.generic) {
-    rows.push(
-      ['Armor Class', armorClass(i.def)],
-      ['Strength', i.def.strReq > 0 && `Str ${i.def.strReq}`],
-      ['Stealth', i.def.stealthDisadv && 'Disadvantage'],
-    );
-  }
-  if (i.kind !== 'gear' && i.def.bonus) rows.push([i.kind === 'weapon' ? 'Attack and damage' : 'Armor Class bonus', `+${i.def.bonus}`]);
-  if (i.kind !== 'gear' && i.def.generic) rows.push(['Base', `You choose the ${i.kind === 'weapon' ? 'weapon' : 'armor'} on your character sheet.`]);
-  rows.push(['Cost', i.def.cost], ['Weight', i.def.weight > 0 && `${i.def.weight} lb.`]);
-  return rows.flatMap(([k, v]): KeyValue[] => (v && v.trim() ? [[k, v]] : []));
-}
-
-// Laid out as the bestiary's parchment stat block: header, facts, then the text.
-function ItemDetail({ item, showMastery }: { item: Item; showMastery: boolean }) {
-  const { def } = item;
-  const rows = facts(item, showMastery);
-  return (
-    <StatBlockFrame label={def.name}>
-      <StatBlockTitle>{def.name}</StatBlockTitle>
-      <StatBlockTypeLine>{typeLine(item)}</StatBlockTypeLine>
-      {/* No book means SRD 5.1 (bookAbbr), cited as the spell page does. */}
-      <StatBlockSource book={def.book} label={def.source === 'homebrew' ? 'Homebrew' : def.book ? undefined : bookAbbr(def.book)} />
-      {rows.length > 0 && <><StatBlockRule /><KeyValueList items={rows} /></>}
-      {def.description?.trim() && <><StatBlockRule /><StatBlockEntry desc={def.description} /></>}
-    </StatBlockFrame>
   );
 }

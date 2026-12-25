@@ -121,7 +121,7 @@ export function LevelUpDialog({ character: c, refs, onConfirm, onClose }: {
         {step === 'summary' && (
           <Column gap="md">
             {missing.length > 0 && (
-              <Card surface="inset">
+              <Card>
                 <P tone="gold">Still to choose: {missing.join(', ')}.</P>
               </Card>
             )}
@@ -160,7 +160,7 @@ function ClassStep({ character: c, refs, classes, plan, onChange }: {
       <Dropdown<string> label="Class" width="full" value={plan.cls.id} onChange={onChange} options={options} />
       {plan.blocked && <P tone="enemy">{plan.blocked}</P>}
       {rule && !plan.blocked && (
-        <Card surface="inset" column gap="xs">
+        <Card column gap="xs">
           <Label>First {plan.cls.name} level</Label>
           <Caption>Requires {multiclassReqText(plan.cls)}. Gains: {profs.length ? profs.join(', ') : 'no proficiencies'}.</Caption>
         </Card>
@@ -191,7 +191,7 @@ function SubclassPicker({ plan, value, onChange }: { plan: LevelPlan; value?: st
         {(plan.cls.subclasses ?? []).map(s => (
           <ListItem key={s.id}>
             {/* Picking the chosen subclass again changes nothing: onChange clears the picks that depend on it. */}
-            <Card surface="choice" interactive selected={value === s.id} className="text-sm">
+            <Card interactive selected={value === s.id} className="text-sm">
               <CardButton aria-pressed={value === s.id} onClick={() => value !== s.id && onChange(s.id)}>
                 <P as="span" tone="parch">{s.name}{s.book && <Caption as="span">{bookTag(s.book)}</Caption>}</P>
               </CardButton> <InfoTip>{s.description} {s.features.map(f => `${ordinal(f.level)}: ${f.name}`).join(' · ')}</InfoTip>
@@ -217,7 +217,7 @@ function FeatureChoices({ character: c, plan, draft, set }: {
         const chosen = draft.options[f.id] ?? [];
         return (
           <ListItem key={f.id}>
-            <Card surface="inset" column gap="sm">
+            <Card column gap="sm">
               <Row wrap gap="sm">
                 <P as="span" tone="parch">{f.name}</P>
                 <InfoTip>{f.description}</InfoTip>
@@ -374,7 +374,7 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
               const add = draft.asi[a] ?? 0;
               const max = Math.min(2, 20 - scores[a], add + 2 - spent);
               return (
-                <Card key={a} surface="inset">
+                <Card key={a}>
                   <Row gap="md">
                     <Column grow gap="none">
                       <P tone="parch">{ABILITY_NAMES[a]}</P>
@@ -395,7 +395,7 @@ function AsiStep({ character: c, refs, plan, draft, set }: { character: Characte
             const on = draft.feat === f.id;
             return (
               <ListItem key={f.id}>
-                <Card surface="choice" interactive selected={on}>
+                <Card interactive selected={on}>
                   <CardButton aria-pressed={on} aria-disabled={!ok || undefined} onClick={() => ok && set({ feat: f.id })}>
                     <P as="span" tone="parch" className="block">{f.name}{f.book && <Caption as="span">{bookTag(f.book)}</Caption>}</P>
                     {(req || !ok) && <Caption as="span" tone={ok ? 'muted' : 'enemy'} className="block">{req || 'Already taken'}{ok || !req ? '' : ' (not met, or already taken)'}</Caption>}
@@ -504,7 +504,7 @@ function Summary({ before, after, plan, refs }: { before: CharacterData; after: 
   if (d1 && d1.ac !== d0.ac) rows.push(['Armor class', `${d0.ac} → ${d1.ac}`]);
   if (d1 && d1.speed !== d0.speed) rows.push(['Speed', `${d0.speed} → ${d1.speed} ft.`]);
   return (
-    <Card surface="inset">
+    <Card>
       <Grid columns={{ xs: 1, sm: 2 }} gap="sm">
         {rows.map(([k, v]) => (
           <Column key={k} gap="none">

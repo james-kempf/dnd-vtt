@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { X } from './icons';
 import { Button } from './Button';
+import { NestedCards } from './Card';
 import { cx } from './cx';
 import type { Size } from './size';
 
 const DIALOG = {
   overlay: 'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4',
-  frame: 'panel w-full max-h-[88vh] overflow-auto shadow-2xl enter outline-none',
+  frame: 'panel panel-float w-full max-h-[88vh] overflow-auto enter outline-none',
   size: { md: 'max-w-md', lg: 'max-w-3xl' },
   header: 'flex items-center justify-between px-5 py-3 border-b border-line-soft',
   title: 'text-lg text-parch',
@@ -70,7 +71,7 @@ export function Dialog({ title, onClose, size = 'md', trapFocus = false, childre
           <h2 id={titleId} className={DIALOG.title}>{title}</h2>
           <Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}><X size="md" /></Button>
         </div>
-        <div className={DIALOG.body} data-dialog-body>{children}</div>
+        <div className={DIALOG.body} data-dialog-body><NestedCards>{children}</NestedCards></div>
       </div>
     </div>
   );

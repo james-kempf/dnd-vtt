@@ -24,6 +24,7 @@ npm run coverage       # tools/compendium-coverage.ts (against the repo-root com
   - `ruleset-server-check.ts`: starts a real server on a temp DB and checks ruleset migration and endpoints over HTTP and socket.io.
   - `hpbars-check.ts`: real server; the GM's health bar setting strips hp/maxHp from players' tokens per kind, `hideAll` overrides.
   - `claim-check.ts`: real server; a player joins only with a character they created (or none).
+  - `listing-check.ts`: sheet entries posted to the log (`shared/listing.ts`): real server; built from the stored sheet, never from client text, and readable after the entry is gone.
   - `initiative-check.ts`: turn order (`shared/initiative.ts`): one turn per creature type, stepping, removal, old rows; then a real server: players learn nothing of tokens they cannot see.
   - `group-move-check.ts`: tokens dragged together (`snapGroup` in `client/src/vtt/geometry.ts`) keep their arrangement and stay on the square or hex grid.
   - `calibration-check.ts`: grid calibration (`client/src/vtt/geometry.ts`): the clicked corner lands on the new square or hex grid.
@@ -32,7 +33,7 @@ npm run coverage       # tools/compendium-coverage.ts (against the repo-root com
 
 ## Architecture
 
-- `shared/`: pure TypeScript used by both sides (imported by relative path, no alias). Protocol and data types (`types.ts`), dice (`dice.ts`), rules math (`rules.ts`), character derivation (`character.ts`), level-up (`levelup.ts`), content schemas and validation (`content.ts`), ruleset view (`ruleset.ts`), turn order (`initiative.ts`), books and editions (`sources.ts`).
+- `shared/`: pure TypeScript used by both sides (imported by relative path, no alias). Protocol and data types (`types.ts`), dice (`dice.ts`), rules math (`rules.ts`), character derivation (`character.ts`), level-up (`levelup.ts`), content schemas and validation (`content.ts`), ruleset view (`ruleset.ts`), turn order (`initiative.ts`), sheet entries posted to the log (`listing.ts`), books and editions (`sources.ts`).
 - `server/`: Express 5 + Socket.io in `index.ts` (REST, uploads via multer, all socket handlers). `game.ts` holds campaign state operations and `viewFor`, the per-role scene filter. `db.ts` is better-sqlite3 (synchronous, WAL) on `data/vtt.db`; scenes, characters and chat are stored as JSON documents whose shapes live in `shared/types.ts`. `refs.ts` merges a campaign's homebrew and custom monsters into the SRD refs. `seed.ts`/`seedFiles.ts` load `data/seed/*.json` (one file per content type, SRD and book entries together; per-class files in `data/seed/expanded/`) on start when the files change.
 - `client/src/`: React 19 + Vite + Tailwind 4, react-router.
   - `lib/store.ts`: Zustand store. The server is the source of truth; store fields are the `session:join` snapshot plus broadcasts. Only identity and per-viewer display choices (dice theme, app theme) persist locally.

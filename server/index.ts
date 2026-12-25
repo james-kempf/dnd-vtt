@@ -16,6 +16,7 @@ import { deriveCharacter, newCharacterData, normalizeCharacter } from '../shared
 import { applyXpAward, guardCharacterSave, parseXpAward } from '../shared/rules';
 import { isRuleset, monstersForRuleset, withRuleset } from '../shared/ruleset';
 import { isDrawColor, legacyDrawColor } from '../shared/drawColors';
+import { chatListing, isListingType } from '../shared/listing';
 import { CONTENT_SCHEMAS, isContentType, newHomebrewId, validateContent } from '../shared/content';
 import { addToCombat, bundleKey, dropMembers, emptyCombat, isDown, moveTurn, playerCombat, rejoinMember, setInitiative, splitMember, stepTurn, turnName } from '../shared/initiative';
 import type {
@@ -813,6 +814,17 @@ io.on('connection', (socket) => {
     if (!text) return;
     postChat(cid, { author: sess.name, role: sess.role, kind: 'message', text, visibility: p.whisper ? 'gm' : 'public' });
   }));
+
+  // Everyone at the table can read every sheet, so anyone may post from one. The client only names the entry; its text
+  // comes from the stored character and the campaign's reference data.
+  on('chat:listing', (p, ack) => withCampaign((cid) => {
+    const rec = game.getCharacter(Number(p.characterId));
+    if (!rec || rec.campaignId !== cid) return refuse(ack, 'Character not found.');
+    const listing = isListingType(p.type) && typeof p.id === 'string' ? chatListing(p.type, p.id, rec.data, refsOf(cid)) : null;
+    if (!listing) return refuse(ack, 'That entry is no longer on the sheet.');
+    postChat(cid, { author: sess.name, role: sess.role, kind: 'listing', listing, visibility: 'public' });
+    ack?.({ ok: true });
+  }, ack));
 
   // ----- scenes (GM) -----
   on('scene:view', (p) => withCampaign((cid) => {

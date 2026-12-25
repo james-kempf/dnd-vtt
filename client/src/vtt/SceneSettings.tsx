@@ -65,7 +65,7 @@ function SceneForm({ scene, onClose, onCalibrate }: SceneSettingsProps) {
           <Field label="Scene name">
             <Input defaultValue={scene.name} onBlur={e => e.target.value.trim() && e.target.value !== scene.name && set({ name: e.target.value.trim() } as Partial<Scene>)} maxLength={60} />
           </Field>
-          <Card as="label" surface="inset" interactive gap="md" className={`flex items-center cursor-pointer has-disabled:cursor-not-allowed ${busy ? 'opacity-60' : ''}`}>
+          <Card as="label" interactive gap="md" className={`flex items-center cursor-pointer has-disabled:cursor-not-allowed ${busy ? 'opacity-60' : ''}`}>
             <ImagePlus size="md" className="text-gold" />
             <P as="span" className="flex-1">
               <P as="span" tone="parch" className="block">{scene.mapUrl ? 'Replace battlemap' : 'Upload battlemap'}</P>

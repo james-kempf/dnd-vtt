@@ -152,7 +152,7 @@ export default function Bestiary() {
                   const active = selected?.id === m.id;
                   return (
                     <ListItem key={m.id}>
-                      <Card as="button" selected={active} aria-current={active}
+                      <Card as="button" column className="h-full" selected={active} aria-current={active}
                         draggable={gm}
                         onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drop(m))); e.dataTransfer.effectAllowed = 'copy'; }}
                         onClick={() => pick(m.id)}>

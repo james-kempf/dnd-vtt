@@ -5,7 +5,7 @@ import { Card } from './Card';
 
 // Portalled to <body> with fixed position, like Dropdown and ColorPicker, so nothing around the anchor clips it.
 const POPOVER = {
-  base: 'fixed z-30 shadow-2xl overflow-y-auto overscroll-contain outline-none',
+  base: 'fixed z-30 overflow-y-auto overscroll-contain outline-none',
   backdrop: 'fixed inset-0 z-30',
   width: { sm: 'w-60', md: 'w-80 max-w-[calc(100vw-1rem)]' },
 } as const;
@@ -83,7 +83,7 @@ export function Popover({ anchor, below, label, width = 'md', backdrop = false, 
   return createPortal(<>
     {backdrop && <div ref={backdropRef} className={POPOVER.backdrop} onClick={() => { onClose(); anchor.focus({ preventScroll: true }); }} />}
     <div ref={panelRef}>
-      <Card surface="single" role="dialog" aria-label={label} tabIndex={-1} style={pos} onKeyDown={onKeyDown}
+      <Card surface="floating" role="dialog" aria-label={label} tabIndex={-1} style={pos} onKeyDown={onKeyDown}
         className={cx(POPOVER.base, POPOVER.width[width])}>{children}</Card>
     </div>
   </>,

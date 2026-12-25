@@ -1,4 +1,4 @@
-// Right-hand dock: the shared log (rolls + chat), the sheet of the character being played and (GM) the character tokens and the soundboard. Dice live in the floating DiceMenu.
+// Right-hand dock: the shared log (rolls, chat and entries posted from a sheet), the sheet of the character being played and (GM) the character tokens and the soundboard. Dice live in the floating DiceMenu.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowDown, GripVertical, MessageSquare, Music, ScrollText, Send, Trash2, Upload, Square, Play, Users, Volume2 } from '../ui/icons';
@@ -7,11 +7,12 @@ import { useStore, type DockTab } from '../lib/store';
 import Sheet from '../pages/Sheet';
 import { live } from '../lib/socket';
 import { api } from '../lib/api';
-import { useDeriveRefs } from '../lib/ruleset';
+import { useDeriveRefs, useRuleset } from '../lib/ruleset';
 import { characterDrop, DRAG_TYPE } from '../lib/rules-ui';
-import { Avatar, Box, boxClass, Button, buttonClass, Checkbox, Chip, EmptyState, Input, Card, LinkButton, List, Tab, TabList, Row, H2, P, Caption } from '../ui';
+import { Avatar, Box, boxClass, Button, buttonClass, Checkbox, Chip, Column, EmptyState, Input, Card, LinkButton, List, Tab, TabList, Row, H2, P, Caption } from '../ui';
 import type { ChatEntry } from '../../../shared/types';
 import { stopAll } from '../lib/audio';
+import { PostedListing } from './Listings';
 
 export default function Dock() {
   const identity = useStore(s => s.identity);
@@ -171,6 +172,15 @@ function LogPane() {
 }
 
 function LogItem({ e, mine }: { e: ChatEntry; mine: boolean }) {
+  const ruleset = useRuleset();
+  if (e.kind === 'listing') {
+    return e.listing ? (
+      <Column gap="xs">
+        <P as="span" className="text-gold-deep font-semibold">{e.author}</P>
+        <PostedListing listing={e.listing} showMastery={ruleset === '2024'} />
+      </Column>
+    ) : null;
+  }
   if (e.kind === 'message') {
     return (
       <P as="div" className="enter">
@@ -182,7 +192,7 @@ function LogItem({ e, mine }: { e: ChatEntry; mine: boolean }) {
   }
   const tone = e.crit ? 'border-gold text-gold' : e.fumble ? 'border-wax-deep text-wax-text' : 'border-line text-parch';
   return (
-    <Card surface="inset" className={`enter border-l-2 ${e.crit ? 'border-l-gold' : e.fumble ? 'border-l-enemy' : 'border-l-line'}`}>
+    <Card className={`enter border-l-2 ${e.crit ? 'border-l-gold' : e.fumble ? 'border-l-enemy' : 'border-l-line'}`}>
       <Row className="text-xs text-muted">
         <Caption as="span" tone={mine ? 'gold' : 'parch'}>{e.author}</Caption>
         {e.label && <Caption as="span" className="truncate">· {e.label}</Caption>}
@@ -223,7 +233,7 @@ function TokensPane() {
             {characters.map(rec => {
               const name = rec.data.name || 'Unnamed';
               return (
-                <Card as="li" key={rec.id} surface="inset" interactive={mapShown} draggable={mapShown}
+                <Card as="li" key={rec.id} interactive={mapShown} draggable={mapShown}
                   className={`flex items-center gap-3 ${mapShown ? 'cursor-grab' : ''}`}
                   onDragStart={mapShown ? (e) => {
                     e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(characterDrop(rec, refs)));
@@ -278,7 +288,7 @@ function SoundPane() {
       </label>
       <List gap="sm">
         {sounds.map(s => (
-          <Card as="li" key={s.id} surface="inset" gap="sm" className="flex items-center">
+          <Card as="li" key={s.id} gap="sm" className="flex items-center">
             <P as="span" className="truncate flex-1">{s.name}</P>
             <Button size="sm" aria-label={`${playing[s.id] ? 'Stop' : 'Play'} ${s.name}`} onClick={() => cue(s.id, !playing[s.id])}>
               {playing[s.id] ? <Square size="sm" /> : <Play size="sm" />}

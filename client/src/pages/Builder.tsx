@@ -246,7 +246,7 @@ export default function Builder() {
                 const fromBg = bgBonus[a] ?? 0;
                 const final = Math.min(20, base + racial + fromBg);
                 return (
-                  <Card key={a} surface="inset">
+                  <Card key={a}>
                     <Row wrap gap="md" className={method === 'standard' ? undefined : '@xl:flex-nowrap'}>
                       <Column grow gap="none" className={method === 'standard' ? 'basis-24' : 'basis-24 @xl:basis-auto'}>
                         <P tone="parch">{ABILITY_NAMES[a]} <Caption as="span" className="uppercase">{a}</Caption></P>
@@ -278,7 +278,7 @@ export default function Builder() {
             )}
             {flexOffered && <FlexibleRacePicker race={race!.name} pick={flexPick} onChange={setFlexPick} />}
             {bgOffered && bgChoice && (
-              <Card surface="inset" column gap="sm">
+              <Card column gap="sm">
                 <Label>{bg!.name}: increase {bg!.abilityOptions!.map(a => ABILITY_NAMES[a]).join(', ')}</Label>
                 <Box measure="lg">
                   <Segmented size="sm" label="Background increase" value={bgChoice.mode}
@@ -304,7 +304,7 @@ export default function Builder() {
               </Card>
             )}
             {halfElfAsi && (
-              <Card surface="inset" column gap="sm">
+              <Card column gap="sm">
                 <Label>Half-elf: +1 to two abilities other than Charisma</Label>
                 <Row wrap gap="md" align="stretch">
                   {[0, 1].map(i => (
@@ -384,7 +384,7 @@ export default function Builder() {
               <Mini label="Speed" value={`${derived.speed} ft`} />
             </Grid>
             <Grid columns={{ xs: 1, sm: 2 }} gap="lg">
-              <Card surface="inset" column gap="sm">
+              <Card column gap="sm">
                 <Label>Abilities</Label>
                 <Box className="text-center">
                   <Grid columns={3} gap="sm">
@@ -398,7 +398,7 @@ export default function Builder() {
                   </Grid>
                 </Box>
               </Card>
-              <Card surface="inset" column gap="xs">
+              <Card column gap="xs">
                 <P><P as="span" tone="muted">Race</P> {race?.name} · <P as="span" tone="muted">Class</P> {cls.name} {draft.level}{findSubclass(cls, levelDraft.subclass) ? ` (${findSubclass(cls, levelDraft.subclass)!.name})` : ''} · <P as="span" tone="muted">Background</P> {bg?.name}</P>
                 <P><P as="span" tone="muted">Saves</P> {cls.saves.map(s => s.toUpperCase()).join(', ')}</P>
                 <P><P as="span" tone="muted">Skills</P> {finalDraft.skillProfs.map(s => SKILLS.find(x => x.id === s)?.name ?? s).join(', ')}</P>
@@ -429,7 +429,7 @@ export default function Builder() {
 
 function Mini({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <Card surface="inset" className="text-center">
+    <Card className="text-center">
       <Label>{label}</Label>
       <H2 as="p" numeric>{value}</H2>
       {hint && <Caption className="truncate">{hint}</Caption>}
@@ -486,7 +486,7 @@ function SpellStep({ draft, update, refs, cls, ruleset, onList }: { draft: Chara
         <Grid as="ul" columns={{ xs: 1, sm: 2 }} gap="sm">
           {list.map(s => (
             <ListItem key={s.id}>
-              <Card as="button" surface="choice" selected={known.has(s.id)} aria-pressed={known.has(s.id)} onClick={() => toggle(s.id)}>
+              <Card as="button" selected={known.has(s.id)} aria-pressed={known.has(s.id)} onClick={() => toggle(s.id)}>
                 <Row as="span" gap="sm">
                   <Column as="span" grow><P as="span" tone="parch">{s.name}</P></Column>
                   <Caption as="span">{s.level === 0 ? 'cantrip' : `level ${s.level}`}</Caption>
@@ -506,7 +506,7 @@ function SpellStep({ draft, update, refs, cls, ruleset, onList }: { draft: Chara
 function FlexibleRacePicker({ race, pick, onChange }: { race: string; pick: FlexibleIncrease; onChange: (p: FlexibleIncrease) => void }) {
   const three = pick.mode === '1-1-1' ? pick.abilities : [];
   return (
-    <Card surface="inset" column gap="sm">
+    <Card column gap="sm">
       <Label>{race}: increase one ability by 2 and another by 1, or three abilities by 1</Label>
       <Box measure="lg">
         <Segmented size="sm" label="Racial increase" value={pick.mode}

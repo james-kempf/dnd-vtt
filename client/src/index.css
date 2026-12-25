@@ -220,40 +220,40 @@
   --color-ally-line: #2c5a50;
 }
 :root[data-theme="ashen"] {
-  --color-ink: #070707;
-  --color-ink-top: #141414;
-  --color-well: #090909;
-  --color-panel: #151515;
-  --color-panel-2: #1d1d1d;
-  --color-panel-2-top: #232323;
-  --color-panel-3: #2a2a2a;
-  --color-chip: #0e0e0e;
-  --color-line: #6d6964;
-  --color-line-soft: #34322f;
-  --color-parch: #ece6da;
-  --color-muted: #aaa398;
-  --color-gold: #d8d2c4;
-  --color-gold-deep: #7d776c;
+  --color-ink: #060709;
+  --color-ink-top: #101419;
+  --color-well: #07090c;
+  --color-panel: #11151b;
+  --color-panel-2: #191d23;
+  --color-panel-2-top: #1f2329;
+  --color-panel-3: #262a30;
+  --color-chip: #0c0e12;
+  --color-line: #636a74;
+  --color-line-soft: #2e3339;
+  --color-parch: #e3e7ed;
+  --color-muted: #9da5af;
+  --color-gold: #fb9853;
+  --color-gold-deep: #d76732;
   --color-ember: #d0503a;
   --color-wax-deep: #4a1c18;
   --color-ally: #8fbf7a;
-  --color-enemy: #ea6f60;
-  --color-leather: #1e1e1e;
-  --color-leather-hi: #2c2b2a;
-  --color-leather-lit: #363533;
-  --color-leather-lo: #242322;
-  --color-leather-press: #111111;
-  --color-leather-edge: #6d6964;
+  --color-enemy: #e76e7a;
+  --color-leather: #1a1e24;
+  --color-leather-hi: #272c31;
+  --color-leather-lit: #31363b;
+  --color-leather-lo: #1f2429;
+  --color-leather-press: #0e1116;
+  --color-leather-edge: #636a74;
   --color-bevel: #020202;
-  --color-gold-leaf-hi: #f0ebe0;
-  --color-gold-leaf: #bdb5a5;
-  --color-gold-leaf-lo: #8d8678;
-  --color-gold-shade: #2b2924;
-  --color-gold-ink: #141311;
-  --color-gold-hover-hi: #f6f2ea;
-  --color-gold-hover: #cdc6b7;
-  --color-gold-hover-lo: #9d9688;
-  --color-gold-hover-rim: #f8f4ec;
+  --color-gold-leaf-hi: #fca864;
+  --color-gold-leaf: #f0772d;
+  --color-gold-leaf-lo: #d86027;
+  --color-gold-shade: #411e0f;
+  --color-gold-ink: #180904;
+  --color-gold-hover-hi: #ffbf87;
+  --color-gold-hover: #f98e46;
+  --color-gold-hover-lo: #e16b2d;
+  --color-gold-hover-rim: #ffd5ae;
   --color-wax: #4a1a16;
   --color-wax-lo: #32100d;
   --color-wax-edge: #7c342c;
@@ -287,7 +287,8 @@
 }
 
 @layer components {
-  /* Cards read as framed sheets: a brass rule set just inside the edge, like a character sheet border. */
+  /* Cards read as framed sheets: a brass rule set just inside the edge, like a character sheet border. `ui/Card.tsx`
+     gives this double outline to a card on the page and `.panel-nested` to a card inside another. */
   .panel {
     background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
     border: 1px solid var(--color-line);
@@ -295,17 +296,20 @@
     box-shadow:
       inset 0 0 0 3px var(--color-panel),
       inset 0 0 0 4px color-mix(in srgb, var(--color-gold-deep) 32%, transparent),
-      0 14px 32px -20px rgba(0,0,0,0.9);
+      var(--panel-drop, 0 14px 32px -20px rgba(0,0,0,0.9));
   }
+  /* A panel over the page (dialog, popover, menu): the same double outline with a deeper drop shadow. A `shadow-*`
+     utility would replace the whole box-shadow and erase the brass rule. */
+  .panel-float { --panel-drop: 0 25px 50px -12px rgba(0,0,0,0.6); }
   /* Round variant (dice ring): the same border and inset brass rule; inset shadows follow the radius, so the rule is a circle. */
   .panel-round { border-radius: 9999px; }
-  /* One line, no brass rule: a panel that floats over the map (Card surface="single"), which adds its own drop shadow. */
+  /* One line, no brass rule: a toolbar over the map (Card surface="toolbar"), which adds its own drop shadow. */
   .panel-plain { box-shadow: none; }
-  .panel-2 {
+  /* A card inside another card: one line on a slightly raised ground. */
+  .panel-nested {
     background: linear-gradient(180deg, var(--color-panel-2-top), var(--color-panel-2));
-    border: 1px solid var(--color-line-soft);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-soft);
-    box-shadow: inset 0 0 0 2px var(--color-panel-2), inset 0 0 0 3px color-mix(in srgb, var(--color-gold-deep) 22%, transparent);
   }
   .label {
     font-family: var(--font-display); font-weight: 600;

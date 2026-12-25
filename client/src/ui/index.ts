@@ -23,7 +23,7 @@ export { EmptyState } from './EmptyState';
 export { StatTile } from './StatTile';
 export { Toast } from './Toast';
 export { Page, PageHeader, PageBody, Catalogue, CATALOGUE_SPLIT_PX, Divider, Centered, Overlay, Floating } from './Layout';
-export { Disclosure } from './Disclosure';
+export { Disclosure, DisclosureCard } from './Disclosure';
 export { KeyValueList, type KeyValue } from './KeyValueList';
 export { Row, Column } from './Flex';
 export { Grid, GridItem } from './Grid';

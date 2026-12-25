@@ -19,20 +19,22 @@
 // its readout (a compact stat block).
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BedDouble, Coffee, Plus, Search, MapPin, Trash2, X, Zap, ChevronLeft, AppWindow, ArrowUpCircle, Undo2 } from '../ui/icons';
+import { BedDouble, Coffee, Plus, Search, MapPin, MessageSquare, Trash2, X, Zap, ChevronLeft, AppWindow, ArrowUpCircle, Undo2 } from '../ui/icons';
 import { useStore } from '../lib/store';
 import { live } from '../lib/socket';
 import { rollModeFromEvent } from '../lib/rollMode';
 import { bus } from '../lib/bus';
 import { api } from '../lib/api';
+import { itemListing } from '../../../shared/listing';
 import { deriveCharacter, findSubclass, classSpells, classSummary, classLevels, normalizeInventory, characterSpellFilter, spellClassFilter, restFeatureUses } from '../../../shared/character';
 import { bookAbbr } from '../../../shared/sources';
 import { removeTopLevel, togglePrepared } from '../../../shared/levelup';
 import { ABILITIES, ABILITY_NAMES, SKILLS, fmtMod, canLevelUp, xpProgress, type Ability } from '../../../shared/rules';
 import { LevelUpDialog } from '../components/LevelUp';
+import { itemFacts } from '../components/Listings';
 import OutsideRulesetBadge from '../components/OutsideRulesetBadge';
 import { useDeriveRefs, useOutsideRuleset, useRulesetRefs } from '../lib/ruleset';
-import type { ArmorDef, CharacterData, ClassDef, Derived, FeatureEntry, FeatureUses, GearDef, InventoryItem, MagicProps, RefData, Ruleset, SpellDef, WeaponDef } from '../../../shared/types';
+import type { CharacterData, ClassDef, Derived, EquipmentRef, FeatureEntry, FeatureUses, InventoryItem, ItemListing, ListingType, MagicProps, RefData, Ruleset, SpellDef } from '../../../shared/types';
 import { roll as rollDice } from '../../../shared/dice';
 
 // Body tracks (see the layout note above). From 1200px the 280 | 280 | 616 split is kept as fractions with a 0 minimum.
@@ -45,7 +47,7 @@ const SHEET_ROWS = { '@1200': 'auto auto 1fr' };
 const VITALS_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr))';
 // The three tiles: at least 92px each (the Proficiency caption's width), so they wrap to two a line before they squeeze.
 const TILE_COLUMNS = 'repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr))';
-import { Avatar, Box, Button, Card, Chip, Column, ConfirmButton, Disclosure, EmptyState, Field, Grid, GridItem, Input, LinkButton, List, ListItem, NumberStepper, Dropdown, InfoTip, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Textarea, CardDivider, CardFooter, AttackHeader, ConditionList, ConditionPicker, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellFilter, TileLabel, CombatCard, SheetCard, SheetNameInput, FeatureRow, FeatureHead, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2, keepSelection } from '../ui';
+import { Avatar, Box, Button, Card, Chip, Column, ConfirmButton, Disclosure, DisclosureCard, EmptyState, Field, Grid, GridItem, Input, LinkButton, List, ListItem, NumberStepper, Dropdown, ProgressBar, Row, Segmented, StatTile, Tab, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Textarea, CardDivider, CardFooter, AttackHeader, ConditionList, ConditionPicker, DeathSaves, HitPointsCard, InspirationMark, InventoryRow, PickerOption, ProfileGroup, RollChip, ScoreBadge, SenseList, SenseRow, SheetPanel, SheetSection, SheetTabBar, SkillHeader, SkillRow, SlotLevel, SavePill, SavesGrid, SpellFilter, TileLabel, CombatCard, SheetCard, SheetNameInput, FeatureRow, FeatureHead, FeatureUsage, UsePips, Page, PageBody, P, Caption, Label, H2, keepSelection } from '../ui';
 import { characterDrop, uid } from '../lib/rules-ui';
 import { popOutSheet } from '../lib/windows';
 
@@ -84,6 +86,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const [tab, setTab] = useState<SheetTab>('actions');
   const panelId = useId();
   const [spellFilter, setSpellFilter] = useState<'all' | 'prepared'>('all');
+  const [spellLevel, setSpellLevel] = useState<number | null>(null);
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const dirty = useRef(false);
   const timer = useRef<number | undefined>(undefined);
@@ -114,6 +117,20 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
     }, 350);
   };
   const patch = (p: Partial<CharacterData>) => draft && commit({ ...draft, ...p });
+  /** Posts an entry of this sheet to the log. The server reads the stored sheet, so an edit still waiting goes out first. */
+  const post = async (type: ListingType, entryId: string, name: string) => {
+    if (dirty.current && draft) {
+      window.clearTimeout(timer.current);
+      live.saveCharacter(id, draft);
+      dirty.current = false;
+    }
+    try {
+      await live.postListing(id, type, entryId);
+      showToast(`${name} posted to chat.`);
+    } catch (err) {
+      showToast((err as Error).message, 'error');
+    }
+  };
 
   if (!refs || !offers) {
     const loading = <Box pad="2xl"><P tone="muted">Loading rules…</P></Box>;
@@ -197,10 +214,6 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   // Saves from when magic items were a list of their own are read as weapons, armor and gear (normalizeInventory).
   const inv = normalizeInventory(draft.inventory, refs);
   const setInv = (next: typeof inv) => patch({ inventory: next });
-  const carriedDef = (it: InventoryItem): WeaponDef | ArmorDef | GearDef | undefined => {
-    const list = it.kind === 'weapon' ? refs.equipment.weapons : it.kind === 'armor' ? refs.equipment.armor : it.kind === 'gear' ? refs.equipment.gear : [];
-    return list.find(x => x.id === it.ref);
-  };
   const addFromCatalogue = (kind: 'weapon' | 'armor' | 'gear', refId: string) => {
     const def = (kind === 'weapon' ? refs.equipment.weapons : kind === 'armor' ? refs.equipment.armor : refs.equipment.gear).find(x => x.id === refId);
     if (def) setInv([...inv, { uid: uid(), name: def.name, kind, ref: def.id, qty: 1, weight: def.weight, equipped: false }]);
@@ -218,6 +231,9 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
   const alwaysPrepared = new Set(d.spellcasting?.alwaysPrepared ?? []);
   const isPrepared = (id: string) => alwaysPrepared.has(id) || draft.spellsPrepared.includes(id);
   const knownSpells = [...new Set([...draft.spellsKnown, ...alwaysPrepared])].map(id => refs.spells.find(s => s.id === id)).filter((s): s is SpellDef => !!s);
+  const spellLevels = [...new Set(knownSpells.map(s => s.level))].sort((a, b) => a - b);
+  // The chosen level's chip goes with its last spell, so the choice goes too: otherwise the list stays empty with nothing to clear.
+  if (spellLevel !== null && !spellLevels.includes(spellLevel)) setSpellLevel(null);
   const masteryName = (m: string) => refs.options.find(g => g.id === 'weapon-mastery')?.options.find(o => o.id === m)?.name ?? m;
   const slots = d.spellcasting?.slots ?? [];
   const pact = d.spellcasting?.pact;
@@ -264,7 +280,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <P tone="muted">Equip a weapon to attack with it.</P>
             ) : (
               <Box className="overflow-x-auto">
-                <Card surface="single">
+                <Card>
                   <Table>
                     <TableHead>
                       <TableHeaderCell>Attack</TableHeaderCell>
@@ -302,6 +318,9 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
       case 'spells':
         if (!d.spellcasting) return <P tone="muted">This character has no spellcasting.</P>;
         const spellClass = spellClassFilter(draft, refs);
+        const shownSpells = knownSpells
+          .filter(s => (spellFilter === 'all' || isPrepared(s.id)) && (spellLevel === null || s.level === spellLevel))
+          .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
         return (
           <Box column gap="md">
             <Row wrap gap="xs">
@@ -333,24 +352,32 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   </Row>
                 </Column>
               )}
+            </EditControls>
+            {/* Only levels with a spell are offered, so a level alone never empties the list. */}
+            {spellFilter === 'prepared' && shownSpells.length === 0 && (
+              <P tone="muted">No prepared {spellLevel === null ? 'spells' : spellLevel === 0 ? 'cantrips' : `level ${spellLevel} spells`}.</P>
+            )}
+            {[...new Set(shownSpells.map(s => s.level))].map(level => (
+              <Column key={level} gap="xs">
+                <Label as="h3">{level === 0 ? 'Cantrips' : `Level ${level}`}</Label>
+                <List gap="xs">
+                  {shownSpells.filter(s => s.level === level).map(s => {
+                    // Roll with the class whose list has the spell; the first spellcasting class otherwise.
+                    const castsWith = d.spellcasting!.classes.find(k => k.id === spellClass(s)) ?? d.spellcasting!.classes[0] ?? d.spellcasting!;
+                    return (
+                    <SpellRow key={s.id} canEdit={canEdit} spell={s} mod={castsWith.attack} dc={castsWith.saveDc} slotsLeft={slotsLeft}
+                      onCast={(lvl) => castSpell(s, lvl)} onRoll={(expr, label) => roll(expr, label)} onRollD20={rollD20}
+                      onRemove={() => patch({ spellsKnown: draft.spellsKnown.filter(x => x !== s.id), spellsPrepared: draft.spellsPrepared.filter(x => x !== s.id) })}
+                      prepared={isPrepared(s.id)} outsideOf={outside(s.id) && !alwaysPrepared.has(s.id) ? ruleset : undefined}
+                      onPrepare={() => patch({ spellsPrepared: togglePrepared(draft, refs, s.id) })} onPost={() => post('spell', s.id, s.name)} />
+                    );
+                  })}
+                </List>
+              </Column>
+            ))}
+            <EditControls canEdit={canEdit}>
               <SpellPicker known={draft.spellsKnown} cls={cls} character={draft} refs={refs} allSpells={offers.spells} ruleset={ruleset} onChange={ids => patch({ spellsKnown: ids, spellsPrepared: ids })} />
             </EditControls>
-            <List gap="xs">
-              {knownSpells
-                .filter(s => spellFilter === 'all' || isPrepared(s.id))
-                .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
-                .map(s => {
-                  // Roll with the class whose list has the spell; the first spellcasting class otherwise.
-                  const castsWith = d.spellcasting!.classes.find(k => k.id === spellClass(s)) ?? d.spellcasting!.classes[0] ?? d.spellcasting!;
-                  return (
-                  <SpellRow key={s.id} canEdit={canEdit} spell={s} mod={castsWith.attack} dc={castsWith.saveDc} slotsLeft={slotsLeft}
-                    onCast={(lvl) => castSpell(s, lvl)} onRoll={(expr, label) => roll(expr, label)} onRollD20={rollD20}
-                    onRemove={() => patch({ spellsKnown: draft.spellsKnown.filter(x => x !== s.id), spellsPrepared: draft.spellsPrepared.filter(x => x !== s.id) })}
-                    prepared={isPrepared(s.id)} outsideOf={outside(s.id) && !alwaysPrepared.has(s.id) ? ruleset : undefined}
-                    onPrepare={() => patch({ spellsPrepared: togglePrepared(draft, refs, s.id) })} />
-                  );
-                })}
-            </List>
           </Box>
         );
 
@@ -361,49 +388,30 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
               <Label as="span">Carried</Label>
               <Chip tone={d.encumbrance !== 'none' ? 'enemy' : 'plain'}>{d.weight} / {d.carryCapacity} lb{d.encumbrance !== 'none' ? ` · ${d.encumbrance}` : ''}</Chip>
             </Row>
-            <Box measure="md">
-              {/* Each field stays wide enough for four digits: five share a line where they fit (the 448px box), else they wrap. */}
-              <Grid columns="repeat(auto-fit, minmax(5.375rem, 1fr))" gap="xs">
-                {(['cp', 'sp', 'ep', 'gp', 'pp'] as const).map(k => (
-                  <Card as="label" key={k} surface="single" column gap="xs" className="text-center">
-                    <Label as="span">{k}</Label>
-                    <Input type="number" min={0} numeric center value={draft.currency[k]} onChange={e => patch({ currency: { ...draft.currency, [k]: Math.max(0, Number(e.target.value) || 0) } })} />
-                  </Card>
-                ))}
-              </Grid>
-            </Box>
+            <EditControls canEdit={canEdit}>
+              <Box measure="md">
+                {/* Each field stays wide enough for four digits: five share a line where they fit (the 448px box), else they wrap. */}
+                <Grid columns="repeat(auto-fit, minmax(5.375rem, 1fr))" gap="xs">
+                  {(['cp', 'sp', 'ep', 'gp', 'pp'] as const).map(k => (
+                    <Card as="label" key={k} column gap="xs" className="text-center">
+                      <Label as="span">{k}</Label>
+                      <Input type="number" min={0} numeric center value={draft.currency[k]} onChange={e => patch({ currency: { ...draft.currency, [k]: Math.max(0, Number(e.target.value) || 0) } })} />
+                    </Card>
+                  ))}
+                </Grid>
+              </Box>
+            </EditControls>
             <List gap="xs">
               {inv.length === 0 && <ListItem><P tone="muted">Nothing carried yet.{canEdit && ' Add equipment below.'}</P></ListItem>}
               {inv.map((it, i) => (
-                <InventoryRow key={it.uid}>
-                  {(it.kind === 'weapon' || it.kind === 'armor') && (
-                    <Chip selected={it.equipped} aria-label={`${it.name} equipped`} aria-pressed={it.equipped} onClick={() => setInv(inv.map((x, j) => j === i ? { ...x, equipped: !x.equipped } : x))}>{it.equipped ? 'equipped' : 'stowed'}</Chip>
-                  )}
-                  {/* An explicit 8rem basis: the name truncates instead of pushing the controls down, until 8rem no longer fits. */}
-                  <Column as="span" grow className="basis-32">
-                    {/* The tip stands beside the name, not in it, so a truncated name does not hide it. */}
-                    <Row as="span" gap="xs">
-                      <P as="span" tone="parch" className="truncate">{it.name}</P>
-                      {carriedDef(it)?.description && <InfoTip>{carriedDef(it)!.description}</InfoTip>}
-                    </Row>
-                    {(() => {
-                      const d = carriedDef(it);
-                      const line = d?.rarity ? [d.itemType, d.rarity, d.attunement ? `attunement${d.attunementReq ? ` ${d.attunementReq}` : ''}` : ''].filter(Boolean).join(' · ') : it.notes;
-                      return line && <Caption as="span" className="truncate">{line}</Caption>;
-                    })()}
-                  </Column>
-                  {(it.kind === 'weapon' || it.kind === 'armor') && (carriedDef(it) as WeaponDef | ArmorDef | undefined)?.generic && (
-                    <Dropdown label={`Base of ${it.name}`} value={it.base} onChange={v => setBase(i, v)} placeholder={it.kind === 'weapon' ? 'Choose weapon…' : 'Choose armor…'} searchable
-                      options={(it.kind === 'weapon' ? offers.equipment.weapons.filter(w => !w.rarity) : offers.equipment.armor.filter(a => !a.rarity && a.type !== 'shield'))
-                        .map(x => ({ value: x.id, label: x.name })).sort((a, b) => a.label.localeCompare(b.label))} />
-                  )}
-                  <Caption as="span" numeric className="whitespace-nowrap">{(it.weight * it.qty).toFixed(1)} lb</Caption>
-                  <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} onChange={n => setInv(inv.map((x, j) => j === i ? { ...x, qty: n } : x))} />
-                  <ConfirmButton variant="ghost" label={`Drop ${it.name}`} idle={<Trash2 size="sm" />} armed="Drop" onConfirm={() => setInv(inv.filter((_, j) => j !== i))} />
-                </InventoryRow>
+                <InventoryItemRow key={it.uid} canEdit={canEdit} item={it} listing={itemListing(it, refs)} showMastery={ruleset === '2024'} offers={offers.equipment}
+                  onChange={p => setInv(inv.map((x, j) => j === i ? { ...x, ...p } : x))} onBase={v => setBase(i, v)}
+                  onDrop={() => setInv(inv.filter((_, j) => j !== i))} onPost={() => post('item', it.uid, it.name)} />
               ))}
             </List>
-            <AddItem onAdd={addFromCatalogue} onCustom={(name) => setInv([...inv, { uid: uid(), name, kind: 'custom', qty: 1, weight: 0, equipped: false }])} refs={offers} />
+            <EditControls canEdit={canEdit}>
+              <AddItem onAdd={addFromCatalogue} onCustom={(name) => setInv([...inv, { uid: uid(), name, kind: 'custom', qty: 1, weight: 0, equipped: false }])} refs={offers} />
+            </EditControls>
           </Box>
         );
 
@@ -411,7 +419,7 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
         // Class, subclass, feat, racial and background features (shared/character.ts), each a collapsible row.
         return (
           <List gap="xs">
-            {d.features.map(f => <FeatureItem key={f.id} canEdit={canEdit} feature={f} onUses={n => setFeatureUses(f.id, n)} />)}
+            {d.features.map(f => <FeatureItem key={f.id} canEdit={canEdit} feature={f} onUses={n => setFeatureUses(f.id, n)} onPost={() => post('feature', f.id, f.name)} />)}
             {!d.features.length && <ListItem><P tone="muted">Nothing recorded.</P></ListItem>}
           </List>
         );
@@ -652,8 +660,8 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
             </GridItem>
           </EditControls>
 
-          {/* Tabbed primary box: fixed tab bar and chip row, one scroll region. The spells and features tabs set their own
-              EditControls, around everything but the parts that open a row. */}
+          {/* Tabbed primary box: fixed tab bar and chip row, one scroll region. The spells, inventory and features tabs set their
+              own EditControls, around everything but the parts that open a row. */}
           <GridItem colSpan={{ '@xl': 2, '@1200': 1 }} column>
             <SheetCard grow tall>
               <SheetTabBar>
@@ -666,10 +674,14 @@ export default function Sheet({ charId, variant = 'page' }: { charId?: number; v
                   {(['all', 'prepared'] as const).map(f => (
                     <Chip key={f} selected={spellFilter === f} aria-pressed={spellFilter === f} onClick={() => setSpellFilter(f)}>{f === 'all' ? 'All' : 'Prepared'}</Chip>
                   ))}
+                  {spellLevels.map(l => (
+                    <Chip key={l} selected={spellLevel === l} aria-pressed={spellLevel === l} aria-label={l === 0 ? 'Cantrip spells' : `Level ${l} spells`}
+                      onClick={() => setSpellLevel(spellLevel === l ? null : l)}>{l === 0 ? 'Cantrip' : `L${l}`}</Chip>
+                  ))}
                 </SpellFilter>
               )}
               <SheetPanel id={panelId} label={SHEET_TABS.find(t => t.id === tab)!.label}>
-                {tab === 'spells' || tab === 'features' ? tabBody() : <EditControls canEdit={canEdit}>{tabBody()}</EditControls>}
+                {tab === 'spells' || tab === 'inventory' || tab === 'features' ? tabBody() : <EditControls canEdit={canEdit}>{tabBody()}</EditControls>}
               </SheetPanel>
             </SheetCard>
           </GridItem>
@@ -749,7 +761,7 @@ function SpellPicker({ known, cls, character, refs, allSpells, ruleset, onChange
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [allSpells, cls, onList, ruleset, q, level]);
   if (!open) return <Button size="sm" block onClick={() => setOpen(true)}><Plus size="sm" /> Add spells to your list</Button>;
   return (
-    <Card surface="single" column gap="sm">
+    <Card column gap="sm">
       <Row gap="sm" align="stretch">
         <Input grow placeholder="Search class spells" value={q} onChange={e => setQ(e.target.value)} />
         <Dropdown<'all' | number> label="Spell level" width="md" value={level} onChange={setLevel}
@@ -774,32 +786,101 @@ function SpellPicker({ known, cls, character, refs, allSpells, ruleset, onChange
   );
 }
 
-function SpellRow({ canEdit, spell: s, mod, dc, slotsLeft, onCast, onRoll, onRollD20, onRemove, prepared, onPrepare, outsideOf }: {
+/** Posts the open row's entry to the log. It changes nothing on the sheet, so it stays outside EditControls. */
+function PostButton({ name, onPost }: { name: string; onPost: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button size="sm" aria-label={`Post to chat: ${name}`} disabled={busy} onClick={() => { setBusy(true); void onPost().finally(() => setBusy(false)); }}>
+      <MessageSquare size="sm" /> Post to chat
+    </Button>
+  );
+}
+
+/** A carried item: a click on the row opens its facts and description; the controls stay visible. */
+function InventoryItemRow({ canEdit, item: it, listing, showMastery, offers, onChange, onBase, onDrop, onPost }: {
+  canEdit: boolean; item: InventoryItem; listing: ItemListing; showMastery: boolean;
+  /** What a generic weapon or armor may take as its base. */
+  offers: EquipmentRef;
+  onChange: (p: Partial<InventoryItem>) => void; onBase: (id: string) => void; onDrop: () => void; onPost: () => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const toggle = () => setOpen(o => !o);
+  const { def } = listing;
+  const wearable = it.kind === 'weapon' || it.kind === 'armor';
+  const line = def.rarity ? [def.itemType, def.rarity, def.attunement ? `attunement${def.attunementReq ? ` ${def.attunementReq}` : ''}` : ''].filter(Boolean).join(' · ') : it.notes;
+  const facts = itemFacts(listing, showMastery);
+  return (
+    <InventoryRow onToggle={toggle}>
+      {/* The basis keeps 8rem for the name, beside the equipped chip (6rem with its gap) when there is one: with less than
+          this left, the controls after it break onto the next line. */}
+      <Row grow gap="sm" className={wearable ? 'basis-56' : 'basis-32'}>
+        {/* As wide as its text, so the chip follows the name. */}
+        <Row className="min-w-0">
+          <Disclosure open={open} onClick={toggle}>
+            <Column as="span" grow gap="none">
+              <P as="span" tone="parch" className="wrap-anywhere">{it.name}</P>
+              {line && <Caption as="span" className="wrap-anywhere">{line}</Caption>}
+            </Column>
+          </Disclosure>
+        </Row>
+        {wearable && (
+          <EditControls canEdit={canEdit}>
+            <Chip selected={it.equipped} aria-label={`${it.name} equipped`} aria-pressed={it.equipped} onClick={() => onChange({ equipped: !it.equipped })}>{it.equipped ? 'equipped' : 'stowed'}</Chip>
+          </EditControls>
+        )}
+      </Row>
+      <EditControls canEdit={canEdit}>
+        {(listing.kind === 'weapon' || listing.kind === 'armor') && listing.def.generic && (
+          <Dropdown label={`Base of ${it.name}`} value={it.base} onChange={onBase} placeholder={listing.kind === 'weapon' ? 'Choose weapon…' : 'Choose armor…'} searchable
+            options={(listing.kind === 'weapon' ? offers.weapons.filter(w => !w.rarity) : offers.armor.filter(a => !a.rarity && a.type !== 'shield'))
+              .map(x => ({ value: x.id, label: x.name })).sort((a, b) => a.label.localeCompare(b.label))} />
+        )}
+        <Caption as="span" numeric className="whitespace-nowrap">{(it.weight * it.qty).toFixed(1)} lb</Caption>
+        <NumberStepper label={`Quantity of ${it.name}`} value={it.qty} min={1} max={99} onChange={n => onChange({ qty: n })} />
+        <ConfirmButton variant="ghost" label={`Drop ${it.name}`} idle={<Trash2 size="sm" />} armed="Drop" onConfirm={onDrop} />
+      </EditControls>
+      {open && (
+        <Box column gap="sm" enter className="basis-full">
+          {facts.length > 0 && <Caption>{facts.map(([k, v]) => `${k}: ${v}`).join(' · ')}</Caption>}
+          {(def.description?.trim() || !facts.length) && <P tone="soft">{def.description?.trim() || 'No description recorded.'}</P>}
+          <Row><PostButton name={it.name} onPost={onPost} /></Row>
+        </Box>
+      )}
+    </InventoryRow>
+  );
+}
+
+function SpellRow({ canEdit, spell: s, mod, dc, slotsLeft, onCast, onRoll, onRollD20, onRemove, prepared, onPrepare, onPost, outsideOf }: {
   canEdit: boolean; spell: SpellDef; mod: number; dc: number; slotsLeft: number[]; onCast: (lvl: number) => void;
-  onRoll: (expr: string, label: string) => void; onRollD20: (expr: string, label: string, e: ReactMouseEvent) => void; onRemove: () => void; prepared: boolean; onPrepare: () => void;
+  onRoll: (expr: string, label: string) => void; onRollD20: (expr: string, label: string, e: ReactMouseEvent) => void; onRemove: () => void; prepared: boolean; onPrepare: () => void; onPost: () => Promise<void>;
   /** The campaign ruleset this spell is outside of, if it is. */
   outsideOf?: Ruleset;
 }) {
   const [open, setOpen] = useState(false);
+  const toggle = () => setOpen(o => !o);
   const castLevels = [s.level, ...Array.from({ length: 9 - s.level }, (_, i) => s.level + 1 + i)].filter(l => l >= 1 && (slotsLeft[l - 1] ?? 0) > 0);
   const [lvl, setLvl] = useState(castLevels[0] ?? s.level);
   return (
-    <Card as="li" surface="single">
+    <DisclosureCard onToggle={toggle}>
       <Row wrap gap="sm">
-        {s.level > 0 && (
-          <EditControls canEdit={canEdit}>
-            <Chip selected={prepared} aria-label={`${s.name} prepared`} aria-pressed={prepared} onClick={onPrepare}>{prepared ? 'prepared' : 'not prepared'}</Chip>
-          </EditControls>
-        )}
-        {/* basis-32: with less than this left for the name, the controls after it break onto the next line. */}
-        <Row grow className="basis-32">
-          <Disclosure open={open} onClick={() => setOpen(o => !o)}>
-            {/* One run of inline text, so a long name and its caption wrap together. */}
-            <span className="min-w-0 text-sm">
-              <P as="span" tone="parch">{s.name}</P>
-              <Caption as="span"> · {s.level === 0 ? 'cantrip' : `L${s.level}`} {s.school}{s.concentration ? ' · conc.' : ''}</Caption>
-            </span>
-          </Disclosure>
+        {/* The basis keeps 8rem for the name, beside the prepared chip (6rem with its gap) when there is one: with less than
+            this left, the controls after it break onto the next line. */}
+        <Row grow gap="sm" className={s.level > 0 ? 'basis-56' : 'basis-32'}>
+          {/* As wide as its text, so the chip follows the name. */}
+          <Row className="min-w-0">
+            <Disclosure open={open} onClick={toggle}>
+              {/* One run of inline text, so a long name and its caption wrap together. */}
+              <span className="min-w-0 text-sm">
+                <P as="span" tone="parch">{s.name}</P>
+                <Caption as="span"> · {s.school}{s.concentration ? ' · conc.' : ''}</Caption>
+              </span>
+            </Disclosure>
+          </Row>
+          {s.level > 0 && (
+            <EditControls canEdit={canEdit}>
+              <Chip selected={prepared} aria-label={`${s.name} prepared`} aria-pressed={prepared} onClick={onPrepare}>{prepared ? 'prepared' : 'not prepared'}</Chip>
+            </EditControls>
+          )}
         </Row>
         {outsideOf && <OutsideRulesetBadge ruleset={outsideOf} />}
         <EditControls canEdit={canEdit}>
@@ -814,35 +895,37 @@ function SpellRow({ canEdit, spell: s, mod, dc, slotsLeft, onCast, onRoll, onRol
         <Box column gap="sm" enter className="mt-2">
           <Caption>{s.castingTime} · {s.range} · {s.components} · {s.duration}</Caption>
           <P tone="soft">{s.description}</P>
-          {s.level > 0 && (
-            <Box className="mt-1">
-              <Row gap="sm">
+          <Row wrap className="mt-1">
+            {s.level > 0 && (
+              <>
                 <EditControls canEdit={canEdit}>
                   <Dropdown label="Slot to cast with" width="md" value={lvl} onChange={setLvl}
                     options={castLevels.map(l => ({ value: l, label: `Level ${l} slot` }))} />
                   <Button variant="primary" size="sm" disabled={!castLevels.length} onClick={() => onCast(lvl)}><Zap size="sm" /> Cast</Button>
                 </EditControls>
                 {!castLevels.length && <Caption as="span">No slots left to cast this spell.</Caption>}
-              </Row>
-            </Box>
-          )}
+              </>
+            )}
+            <PostButton name={s.name} onPost={onPost} />
+          </Row>
         </Box>
       )}
-    </Card>
+    </DisclosureCard>
   );
 }
 
-/** A feature row: the name line opens its description; the usage marker sits beside it and stays visible. */
-function FeatureItem({ canEdit, feature: f, onUses }: { canEdit: boolean; feature: FeatureEntry; onUses: (used: number) => void }) {
+/** A feature row: a click on it opens its description; the usage marker sits beside the name and stays visible. */
+function FeatureItem({ canEdit, feature: f, onUses, onPost }: { canEdit: boolean; feature: FeatureEntry; onUses: (used: number) => void; onPost: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
+  const toggle = () => setOpen(o => !o);
   const tag = f.kind === 'race' ? f.source : f.kind === 'background' ? `${f.source} background` : `${f.source} ${f.level}`;
   const details = f.choices.filter(ch => ch.description);
   return (
-    <FeatureRow>
+    <FeatureRow onToggle={toggle}>
       <FeatureHead>
         {/* basis-56: the width at which the usage marker breaks onto its own line. */}
         <Row grow className="basis-56">
-          <Disclosure open={open} onClick={() => setOpen(o => !o)}>
+          <Disclosure open={open} onClick={toggle}>
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <P as="span" tone="parch">{f.name}</P>
               <Chip tone="muted">{tag}</Chip>
@@ -858,6 +941,7 @@ function FeatureItem({ canEdit, feature: f, onUses }: { canEdit: boolean; featur
         {details.map(ch => (
           <Caption key={ch.name}><Caption as="span" tone="gold">{ch.name}</Caption> · {ch.description}</Caption>
         ))}
+        <Row><PostButton name={f.name} onPost={onPost} /></Row>
       </Box>
     </FeatureRow>
   );

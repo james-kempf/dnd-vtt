@@ -11,11 +11,16 @@ type Named = { name: string; desc: string };
 // Headings: Cinzel and stat-block red come from `.statblock h2, h3`, so no library tone is set.
 const HEADING_RULE = 'mt-3 border-b border-stat-red/40 pb-1';
 
-// Parchment parts shared by the monster stat block and the spell detail (pages/Spells.tsx).
+// Parchment parts shared by the monster stat block and the spell, item and feature listings (components/Listings.tsx).
 
-/** The parchment ground. Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top. `label` is the entry's name. */
-export function StatBlockFrame({ label, children }: { label: string; children: ReactNode }) {
-  return <Box as="article" aria-label={label} enter tabIndex={0} className="@container statblock p-5 md:p-6 space-y-2">{children}</Box>;
+/** The parchment ground. Focusable so the keyboard can scroll the pane or dialog that holds it, and so a dialog opens at its top. `label` is the entry's name. `compact`: one of many in the log, which scrolls them itself: no focus stop, less padding. */
+export function StatBlockFrame({ label, compact, children }: { label: string; compact?: boolean; children: ReactNode }) {
+  return (
+    <Box as="article" aria-label={label} enter tabIndex={compact ? undefined : 0}
+      className={compact ? '@container statblock p-3 space-y-2 break-words' : '@container statblock p-5 md:p-6 space-y-2'}>
+      {children}
+    </Box>
+  );
 }
 
 /** The entry's name: the printed page's title, a stat-block-only step one size above H2 so it outranks the section headings. */

@@ -296,11 +296,11 @@ export default function Homebrew() {
                     const active = selected?.id === i.id && selected.source === i.source;
                     return (
                       <ListItem key={`${i.source}:${i.id}`}>
-                        <Card as="button" selected={active} aria-current={active}
+                        <Card as="button" column className="h-full" selected={active} aria-current={active}
                           onClick={() => choose({ kind: 'item', type, id: i.id, source: i.source })}>
                           <Row as="span" gap="md">
                             <Avatar fallback={i.name.charAt(0).toUpperCase()} />
-                            <Column as="span" grow gap="none">
+                            <Column as="span" grow gap="none" className="self-start">
                               <Row as="span" wrap gap="sm" align="start">
                                 <P as="span" tone="parch" className="block flex-1 min-w-min">{i.name}</P>
                                 {i.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
@@ -397,7 +397,7 @@ function ContentEditor({ cid, type, refs, item, initial, onDirty, onSaved, onDel
       </Column>
 
       {readOnly && (
-        <Card surface="inset" column gap="sm">
+        <Card column gap="sm">
           <P tone="soft">Reference content is read-only. Duplicate it to make your own version; the original stays as it is.</P>
           <Box><Button variant="primary" onClick={onDuplicate}><Copy size="sm" /> Duplicate as homebrew</Button></Box>
         </Card>

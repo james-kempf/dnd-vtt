@@ -8,20 +8,18 @@ import { useStore } from '../lib/store';
 import { useRuleset, useRulesetRefs } from '../lib/ruleset';
 import { api } from '../lib/api';
 import { useWiderThan } from '../lib/useWiderThan';
-import { ordinal } from '../../../shared/rules';
-import { classBrowseFilter, classSpells, onClassList } from '../../../shared/character';
+import { classBrowseFilter, classSpells } from '../../../shared/character';
+import { spellClassNames } from '../../../shared/listing';
 import { bookAbbr, bookFilterOptions, matchesBook } from '../../../shared/sources';
-import type { ClassDef, SpellDef } from '../../../shared/types';
-import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, KeyValueList, type KeyValue, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, CATALOGUE_SPLIT_PX, P, Caption } from '../ui';
-import { StatBlockEntry, StatBlockFrame, StatBlockRule, StatBlockSource, StatBlockTitle, StatBlockTypeLine } from '../components/StatBlock';
+import type { ClassDef } from '../../../shared/types';
+import { Avatar, Button, Card, Catalogue, Chip, Column, Dialog, EmptyState, Grid, ListItem, Page, PageHeader, PageBody, Row, SearchInput, Dropdown, CATALOGUE_SPLIT_PX, P, Caption } from '../ui';
+import { SpellDetail, spellTypeLine } from '../components/Listings';
 
 // Two cards across once each can be 216px wide; one below that (as the bestiary).
 const CARD_TRACKS = 'repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr))';
 const LEVELS = Array.from({ length: 10 }, (_, i) => i);
 
 const levelLabel = (n: number) => (n === 0 ? 'Cantrip' : `Level ${n}`);
-/** "Evocation cantrip" or "3rd-level evocation". */
-const typeLine = (s: SpellDef) => (s.level === 0 ? `${s.school} cantrip` : `${ordinal(s.level)}-level ${s.school.toLowerCase()}`);
 
 export default function Spells() {
   const { campaignId } = useParams();
@@ -54,7 +52,6 @@ export default function Spells() {
     if (!refs) return [];
     return refs.classes.filter(c => refs.spells.some(onList.get(c.id)!)).sort((a, b) => a.name.localeCompare(b.name));
   }, [refs, onList]);
-  const className = useMemo(() => new Map(refs?.classes.map(c => [c.id, c.name]) ?? []), [refs]);
 
   const clsDef = useMemo(() => (cls ? refs?.classes.find(c => c.id === cls) : undefined), [refs, cls]);
   const list = useMemo(() => {
@@ -71,11 +68,7 @@ export default function Spells() {
   const selected = useMemo(() => list.find(s => s.id === sel) ?? (wide ? list[0] : undefined) ?? null, [list, sel, wide]);
   const pick = (id: string) => { setSel(id); if (!wide) setSheetOpen(true); };
 
-  // The lists that tag the spell, then classes that reach it only through a feature or option (Evolutionist).
-  const detailClasses = useMemo(() => !selected || !refs ? [] : [
-    ...selected.classes.map(c => className.get(c) ?? c),
-    ...refs.classes.filter(c => !onClassList(selected, c) && onList.get(c.id)?.(selected)).map(c => c.name),
-  ], [selected, refs, className, onList]);
+  const detailClasses = useMemo(() => (selected && refs ? spellClassNames(selected, refs) : []), [selected, refs]);
   const detail = selected && <SpellDetail s={selected} classNames={detailClasses} />;
 
   return (
@@ -117,17 +110,17 @@ export default function Spells() {
                     const active = selected?.id === s.id;
                     return (
                       <ListItem key={s.id}>
-                        <Card as="button" selected={active} aria-current={active}
+                        <Card as="button" column className="h-full" selected={active} aria-current={active}
                           onClick={() => pick(s.id)}>
                           <Row as="span" gap="md">
                             <Avatar fallback={s.level === 0 ? 'C' : String(s.level)} />
-                            <Column as="span" grow gap="none">
+                            <Column as="span" grow gap="none" className="self-start">
                               <Row as="span" wrap gap="sm" align="start">
                                 <P as="span" tone="parch" className="block flex-1 min-w-min">{s.name}</P>
                                 {s.source === 'homebrew' ? <Chip tone="gold">homebrew</Chip>
                                   : s.book ? <Chip tone="muted" className="normal-nums">{bookAbbr(s.book)}</Chip> : null}
                               </Row>
-                              <Caption as="span" className="block">{typeLine(s)}</Caption>
+                              <Caption as="span" className="block">{spellTypeLine(s)}</Caption>
                               {(s.ritual || s.concentration) && (
                                 <Caption as="span" tone="soft" className="block">{[s.concentration && 'Concentration', s.ritual && 'Ritual'].filter(Boolean).join(' · ')}</Caption>
                               )}
@@ -147,32 +140,5 @@ export default function Spells() {
         <Dialog title="Spell details" onClose={() => setSheetOpen(false)}>{detail}</Dialog>
       )}
     </Page>
-  );
-}
-
-// Laid out as the bestiary's parchment stat block: header, facts, then the text.
-function SpellDetail({ s, classNames }: { s: SpellDef; classNames: string[] }) {
-  const casting: KeyValue[] = [
-    ['Casting Time', s.ritual ? `${s.castingTime} (ritual)` : s.castingTime],
-    ['Range', s.range],
-    ['Components', s.components],
-    ['Duration', s.concentration ? `Concentration, ${s.duration[0].toLowerCase()}${s.duration.slice(1)}` : s.duration],
-  ];
-  // The seed has no separate higher-level text; scaling is written into the description.
-  const higher = (s as SpellDef & { higherLevels?: string }).higherLevels;
-  return (
-    <StatBlockFrame label={s.name}>
-      <StatBlockTitle>{s.name}</StatBlockTitle>
-      <StatBlockTypeLine>{typeLine(s)}</StatBlockTypeLine>
-      {/* No book means SRD 5.1 (bookAbbr), which the monster block leaves unsaid but the spell list always cited. */}
-      <StatBlockSource book={s.book} label={s.source === 'homebrew' ? 'Homebrew' : s.book ? undefined : bookAbbr(s.book)} />
-      <StatBlockRule />
-      <KeyValueList items={casting} />
-      <StatBlockRule />
-      <KeyValueList items={[['Classes', classNames.join(', ') || '—']]} />
-      <StatBlockRule />
-      <StatBlockEntry desc={s.description} />
-      {higher && <StatBlockEntry name="At Higher Levels" desc={higher} />}
-    </StatBlockFrame>
   );
 }

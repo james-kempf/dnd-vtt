@@ -1,7 +1,7 @@
 // The single live connection. Same origin as the page (Vite proxies in dev, Express in prod),
 // so it works from any device on the LAN with no configuration.
 import { io, type Socket } from 'socket.io-client';
-import type { CharacterData, ChatEntry, ClientToServer, Drawing, FogOp, Token, HpBars, Role, Ruleset, Scene, Snapshot, SoundAsset } from '../../../shared/types';
+import type { CharacterData, ChatEntry, ClientToServer, Drawing, FogOp, ListingType, Token, HpBars, Role, Ruleset, Scene, Snapshot, SoundAsset } from '../../../shared/types';
 import { useStore } from './store';
 import { bus } from './bus';
 import { playTrack, stopTrack, stopAll } from './audio';
@@ -66,6 +66,8 @@ export const live = {
   roll: (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean }) =>
     emit('roll:post', { ...p, diceTheme: useStore.getState().diceTheme }),
   chat: (text: string, whisper = false) => emit('chat:send', { text, whisper }),
+  /** Posts a spell (its id), item (its inventory uid) or feature (its id) of a character's sheet to the log. */
+  postListing: (characterId: number, type: ListingType, id: string) => request<object>('chat:listing', { characterId, type, id }),
   /** GM: put a scene on screen. The current one stays until the requested one arrives (see the scene:state handler). */
   viewScene: (sceneId: number) => {
     useStore.getState().setPendingScene(sceneId);

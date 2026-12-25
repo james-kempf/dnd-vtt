@@ -112,7 +112,7 @@ export function Overlay({ placement, children }: { placement: keyof typeof OVERL
   return <div className={cx(OVERLAY.base, OVERLAY.placement[placement])}>{children}</div>;
 }
 
-/** A panel that floats over a canvas: accepts clicks even inside a click-through Overlay. */
+/** A toolbar that floats over a canvas: accepts clicks even inside a click-through Overlay. */
 export function Floating({ children }: { children: ReactNode }) {
-  return <Card surface="single" className="pointer-events-auto shadow-xl">{children}</Card>;
+  return <Card surface="toolbar" className="pointer-events-auto shadow-xl">{children}</Card>;
 }

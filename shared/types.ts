@@ -429,7 +429,7 @@ export interface ChatEntry {
   ts: number;
   author: string;
   role: Role;
-  kind: 'roll' | 'message' | 'system';
+  kind: 'roll' | 'message' | 'system' | 'listing';
   label?: string;
   expression?: string;
   total?: number;
@@ -444,7 +444,22 @@ export interface ChatEntry {
   text?: string;
   /** Roll entries: the roller's dice theme, so every viewer sees their dice. Absent on old rows and server-made rolls. */
   diceTheme?: DiceThemeId;
+  /** Listing entries: the posted spell, item or feature as it was when posted. */
+  listing?: ChatListing;
 }
+
+/** The kinds of sheet entry that can be posted to the log (shared/listing.ts). */
+export type ListingType = 'spell' | 'item' | 'feature';
+/** An item with its catalogue entry; `base` is what a `generic` one was given on the sheet. `custom`: not from the catalogue. */
+export type ItemListing =
+  | { kind: 'weapon'; def: WeaponDef; base?: WeaponDef }
+  | { kind: 'armor'; def: ArmorDef; base?: ArmorDef }
+  | { kind: 'gear' | 'custom'; def: GearDef };
+export type FeatureListing = Pick<FeatureEntry, 'name' | 'level' | 'description' | 'source' | 'kind' | 'choices'>;
+export type ChatListing =
+  | { type: 'spell'; spell: SpellDef; classNames: string[] }
+  | { type: 'item'; item: ItemListing }
+  | { type: 'feature'; feature: FeatureListing };
 
 export type TokenKind = 'pc' | 'npc' | 'monster';
 export type Faction = 'ally' | 'enemy' | 'neutral';
@@ -576,6 +591,8 @@ export interface ClientToServer {
   'session:leave': () => void;
   'roll:post': (p: { expression: string; label?: string; mode?: 'normal' | 'advantage' | 'disadvantage'; whisper?: boolean; diceTheme?: string }) => void;
   'chat:send': (p: { text: string; whisper?: boolean }) => void;
+  /** Posts an entry of a character's sheet to the log. `id`: a spell id, an inventory uid or a feature id; the server looks it up. */
+  'chat:listing': (p: { characterId: number; type: ListingType; id: string }, ack: (r: { ok: boolean; error?: string }) => void) => void;
   'scene:activate': (p: { sceneId: number }) => void;
   'scene:view': (p: { sceneId: number }) => void;
   /** GM only. Creates an empty scene; the ack carries it. */

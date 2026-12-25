@@ -96,7 +96,7 @@ export default function Initiative({ gm, selectedTokens, monsters, collapsed, on
   if (!turns.length) {
     if (!gm) return null;
     return (
-      <Card surface="single" className="pointer-events-auto shadow-xl">
+      <Card surface="toolbar" className="pointer-events-auto shadow-xl">
         <Button size="sm" onClick={() => roll(selectedTokens.length ? selectedTokens : scene?.tokens ?? [])}>
           <Swords size="sm" /> {selectedTokens.length ? `Roll initiative for ${selectedTokens.length} selected` : 'Roll initiative for all'}
         </Button>
@@ -113,7 +113,7 @@ export default function Initiative({ gm, selectedTokens, monsters, collapsed, on
   if (collapsed) {
     return (
       <div className="min-w-0">
-        <Card as="button" surface="single" onClick={onToggle} aria-expanded={false} title="Show the turn order"
+        <Card as="button" surface="toolbar" onClick={onToggle} aria-expanded={false} title="Show the turn order"
           className="pointer-events-auto flex max-w-full items-center gap-2 shadow-xl">
           <Swords size="md" className="text-gold" />
           <Label as="span" className="shrink-0">Round {combat.round}</Label>
@@ -143,7 +143,7 @@ export default function Initiative({ gm, selectedTokens, monsters, collapsed, on
   return (
     <section aria-label="Turn order" className={TRACKER.region}>
       {announce}
-      <Card surface="single" enter className={TRACKER.card}
+      <Card surface="toolbar" enter className={TRACKER.card}
         onWheel={e => { if (!e.deltaX && order.current) order.current.scrollLeft += e.deltaY; }}>
         <div className={TRACKER.now}>
           <Label className="truncate leading-3.5">Round {combat.round}</Label>

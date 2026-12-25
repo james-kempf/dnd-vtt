@@ -5,6 +5,7 @@ import { cx } from './cx';
 import { Button } from './Button';
 import { Card, CardButton, CARD_EDGE } from './Card';
 import { Chip } from './Chip';
+import { DisclosureCard } from './Disclosure';
 import { Input } from './Input';
 import { Checkbox } from './Checkbox';
 import { InfoTip } from './InfoTip';
@@ -114,9 +115,9 @@ export function SlotLevel({ level, max, used, left, onToggle }: {
   level: number; max: number; used: number; left: number; onToggle: (index: number, wasUsed: boolean) => void;
 }) {
   return (
-    <Card surface="single" className="text-center">
+    <Card className="text-center">
       <Caption className="uppercase">L{level}</Caption>
-      <div className={SLOT.pips}>
+      <div role="group" aria-label={`Level ${level} slots, ${left} of ${max} left`} className={SLOT.pips}>
         {Array.from({ length: max }).map((_, k) => {
           const wasUsed = k < used;
           return (
@@ -126,7 +127,6 @@ export function SlotLevel({ level, max, used, left, onToggle }: {
           );
         })}
       </div>
-      <Caption numeric className="mt-1">{left}/{max}</Caption>
     </Card>
   );
 }
@@ -261,7 +261,7 @@ export function SheetTabBar({ children }: { children: ReactNode }) {
 
 /** Chip row under the tab bar for the spell list filter. */
 export function SpellFilter({ children }: { children: ReactNode }) {
-  return <div className={cx('flex gap-1', CARD_EDGE.below)}>{children}</div>;
+  return <div className={cx('flex flex-wrap gap-1', CARD_EDGE.below)}>{children}</div>;
 }
 
 /** Scroll region of the tabbed box: the panel of the active tab. `id` is its tabs' `panelId`, `label` the tab's text. */
@@ -315,15 +315,15 @@ export function RollChip({ kind, onClick, children }: {
   return <button type="button" className={cx(ROLL_CHIP.base, ROLL_CHIP[kind])} onClick={onClick} onMouseDown={keepSelection}>{children}</button>;
 }
 
-/** Inventory line: a bordered row that wraps its controls. */
-export function InventoryRow({ children }: { children: ReactNode }) {
-  return <Card as="li" surface="single" className="flex flex-wrap items-center gap-2 gap-y-1 text-sm">{children}</Card>;
+/** Inventory line: a DisclosureCard that wraps its controls. */
+export function InventoryRow({ onToggle, children }: { onToggle: () => void; children: ReactNode }) {
+  return <DisclosureCard onToggle={onToggle} className="flex flex-wrap items-center gap-2 gap-y-1 text-sm">{children}</DisclosureCard>;
 }
 
-/** One feature on the Features & Traits tab: a bordered row. The header line holds the disclosure and the
+/** One feature on the Features & Traits tab: a DisclosureCard. The header line holds the disclosure and the
  *  usage marker side by side (never nested), so using a marker does not open or close the row. */
-export function FeatureRow({ children }: { children: ReactNode }) {
-  return <Card as="li" surface="single" className="text-sm">{children}</Card>;
+export function FeatureRow({ onToggle, children }: { onToggle: () => void; children: ReactNode }) {
+  return <DisclosureCard onToggle={onToggle} className="text-sm">{children}</DisclosureCard>;
 }
 
 /** Header line of a FeatureRow: the disclosure, then the usage marker, wrapping below on a narrow pane. */
@@ -361,9 +361,9 @@ export function PickerOption({ selected, onClick, info, children }: {
   children: ReactNode;
 }) {
   const className = cx('text-sm', selected ? 'text-gold' : 'text-parch');
-  if (!info) return <Card as="button" surface="row" selected={selected} aria-pressed={selected} onClick={onClick} className={className}>{children}</Card>;
+  if (!info) return <Card as="button" selected={selected} aria-pressed={selected} onClick={onClick} className={className}>{children}</Card>;
   return (
-    <Card surface="row" interactive selected={selected} className={className}>
+    <Card interactive selected={selected} className={className}>
       <CardButton aria-pressed={selected} onClick={onClick}>{children}</CardButton> <InfoTip>{info}</InfoTip>
     </Card>
   );

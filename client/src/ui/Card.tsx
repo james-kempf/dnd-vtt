@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { createContext, useContext, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from './cx';
 import { boxClass, type BoxStyle } from './Box';
 
@@ -30,49 +30,54 @@ export const CARD_EDGE = {
   below: 'mt-(--card-pad)',
 } as const;
 
-interface SurfaceStyle {
+interface FrameStyle {
   frame: string;
-  /** Exactly one of these joins the frame, so their border and ground never compete. */
-  idle?: string;
-  selected?: string;
+  selected: string;
   /** Hover and focus of an interactive card. */
   interactive: string;
+  /** Hover of an interactive card that is not selected, so its border never competes with the selected one. */
+  idle?: string;
 }
 
-// A double outline lights its brass rule on hover. A single outline stays one line, and draws the focus ring over the
-// border instead of outside it.
-const SURFACE = {
-  // A framed card.
-  raised: {
+// The outline follows the nesting: a double one (border plus inset brass rule) on a card that stands on the page, one line
+// on a card inside another. A double outline lights its brass rule on hover. A single one lights its line, and draws the
+// focus ring over the border instead of outside it, where a scroll region would clip it.
+const SINGLE = {
+  selected: 'border-gold-deep bg-panel-3 bg-none hover:border-gold',
+  interactive: 'transition-colors -outline-offset-2',
+  idle: 'hover:border-gold-deep',
+} as const;
+
+const FRAME = {
+  double: {
     frame: 'panel [--card-pad:0.75rem]',
     selected: 'border-gold-deep bg-panel-2',
-    interactive: 'card-hover',
-  },
-  // A one-line card or panel, optionally with its own caller-added shadow.
-  single: {
-    frame: 'panel panel-plain [--card-pad:0.5rem]',
-    interactive: 'transition-colors focus-visible:-outline-offset-2 hover:border-gold-deep',
-  },
-  // A nested well inside a card.
-  inset: {
-    frame: 'panel-2 [--card-pad:0.75rem]',
-    interactive: 'card-hover',
-  },
-  // A block option inside a picker.
-  choice: {
-    frame: 'panel-2 [--card-pad:0.75rem] transition-colors',
-    idle: 'hover:border-line',
-    selected: 'border-gold-deep',
     interactive: 'card-hover outline-offset-2',
   },
-  // A dense option in a list. Its line shows on hover and when selected; the space for it is always there.
-  row: {
-    frame: 'rounded-[var(--radius-soft)] border [--card-pad:0.5rem]',
-    idle: 'border-transparent hover:border-line hover:bg-panel-3',
-    selected: 'border-gold-deep bg-panel-3 hover:border-gold',
-    interactive: 'transition-colors -outline-offset-2',
+  nested: { frame: 'panel-nested [--card-pad:0.5rem]', ...SINGLE },
+  toolbar: { frame: 'panel panel-plain [--card-pad:0.5rem]', ...SINGLE },
+  floating: {
+    frame: 'panel panel-float [--card-pad:0.75rem]',
+    selected: 'border-gold-deep bg-panel-2',
+    interactive: 'card-hover outline-offset-2',
   },
-} satisfies Record<string, SurfaceStyle>;
+} satisfies Record<string, FrameStyle>;
+
+/**
+ * True inside a card. Card, Dialog and Popover set it for their content; it follows the rendered tree, so a component
+ * need not know whether its caller put it in a card.
+ */
+const Nested = createContext(false);
+
+/** Marks its content as inside a card, for a library frame that is not a Card (Dialog). */
+export function NestedCards({ children }: { children: ReactNode }) {
+  return <Nested value={true}>{children}</Nested>;
+}
+
+/** The outline a card draws where it is rendered, for a library part that sets its own padding (EmptyState). */
+export function useCardFrame(): string {
+  return FRAME[useContext(Nested) ? 'nested' : 'double'].frame;
+}
 
 // The Box styles cards use. Add one here when a card needs it.
 type CardBoxStyle = Pick<BoxStyle, 'column' | 'gap' | 'enter' | 'measure'>;
@@ -81,24 +86,28 @@ type CardProps = HTMLAttributes<HTMLElement> & CardBoxStyle & {
   as?: 'div' | 'section' | 'article' | 'li' | 'button' | 'label' | 'form';
   /** Lights the frame on hover. Default on for `as="button"` and cards with `onClick`. */
   interactive?: boolean;
+  /** Lit as the active item or chosen option. */
+  selected?: boolean;
+  /**
+   * Leave it out for a card: double outline, or a single one inside another card.
+   * `toolbar`: a strip of tools over the map, always a single outline. `floating`: a panel over the page (menu, popover),
+   * always a double outline, with a deeper drop shadow.
+   */
+  surface?: 'toolbar' | 'floating';
   children: ReactNode;
-} & (
-  | {
-    surface?: 'raised' | 'choice' | 'row';
-    /** Lit as the active item or chosen option. */
-    selected?: boolean;
-  }
-  | { surface: 'single' | 'inset'; selected?: never }
-);
+};
 
-/** A framed surface. Layout and sizing props come from the Box styles in CardBoxStyle. */
-export function Card({ surface = 'raised', selected = false, as: Tag = 'div', interactive, className, measure, enter, column, gap, ...rest }: CardProps) {
-  const look: SurfaceStyle = SURFACE[surface];
+/** A framed surface that picks its outline from where it is rendered. Layout and sizing props come from the Box styles in CardBoxStyle. */
+export function Card({ surface, selected = false, as: Tag = 'div', interactive, className, measure, enter, column, gap, children, ...rest }: CardProps) {
+  const nested = useContext(Nested);
+  const look: FrameStyle = FRAME[surface ?? (nested ? 'nested' : 'double')];
   const button = Tag === 'button';
   const live = interactive ?? (button || rest.onClick != null);
   return (
     <Tag type={button ? 'button' : undefined}
-      className={cx(CARD.base, CARD.holder, look.frame, selected ? look.selected : look.idle, live && look.interactive, button && CARD.button, boxClass({ measure, enter, column, gap }), className)} {...rest} />
+      className={cx(CARD.base, CARD.holder, look.frame, selected ? look.selected : live && look.idle, live && look.interactive, button && CARD.button, boxClass({ measure, enter, column, gap }), className)} {...rest}>
+      <NestedCards>{children}</NestedCards>
+    </Tag>
   );
 }
 

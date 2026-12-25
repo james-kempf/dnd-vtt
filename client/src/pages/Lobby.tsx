@@ -142,7 +142,7 @@ export default function Lobby() {
                 <List gap="sm">
                   {pick.characters.map(ch => (
                     <ListItem key={ch.id}>
-                      <Card as="button" surface="inset" onClick={() => choose(pick.campaign, ch.id)}>
+                      <Card as="button" onClick={() => choose(pick.campaign, ch.id)}>
                         <Row gap="md" as="span">
                           <Avatar size="sm" fallback={(ch.data.name || '?').slice(0, 1)} />
                           <Column grow as="span" gap="none">
